@@ -29,7 +29,7 @@ internal sealed partial class MainWindow
         if (CanGoBack)
             DrawIconButton(Icons.Back, 21, 30, NavigateBack, 15, false, 32);
         bool isLogoHovered = AddHitArea(_contentLeft, 10, 76, 40, () => Navigate(Page.Home));
-        DrawWordmark(_graphics, _contentLeft + 8, 22, 16, ToColor(InkColor));
+        DrawWordmark(_canvas.Graphics, _contentLeft + 8, 22, 16, ToColor(InkColor));
         if (isLogoHovered)
             SetTooltip(Translate("Home"), _contentLeft + 30, 30);
         float x = _contentLeft + 108;
@@ -58,7 +58,7 @@ internal sealed partial class MainWindow
             Page.Settings,
             out float hover
         );
-        DrawGear(_graphics, x + iconSize / 2, 30.5f, iconSize, ToColor(color), hover);
+        DrawGear(_canvas.Graphics, x + iconSize / 2, 30.5f, iconSize, ToColor(color), hover);
         return x;
     }
 
@@ -78,7 +78,7 @@ internal sealed partial class MainWindow
         if (isHovered)
             SetTooltip(label, x + width / 2, 30);
         if (isSelected)
-            FillRoundedRect(x, 46, width, 2, InkColor, 1);
+            _canvas.FillRoundedRect(x, 46, width, 2, InkColor, 1);
         return BlendRgb(isSelected ? InkColor : MutedColor, InkColor, hover);
     }
 
@@ -93,13 +93,13 @@ internal sealed partial class MainWindow
         var area = new RectangleF(centerX - size / 2, middle - size / 2, size, size);
         area.Inflate(grow, grow);
         using (var brush = CreateHaloBrush(area))
-            _graphics.FillEllipse(brush, area);
+            _canvas.Graphics.FillEllipse(brush, area);
         if (_overlay == Overlay.Dj)
         {
             using var border = new Pen(ToColor(InkColor), 2);
-            _graphics.DrawEllipse(border, area);
+            _canvas.Graphics.DrawEllipse(border, area);
         }
-        DrawRecord(_graphics, centerX, middle, 20, Color.Black);
+        DrawRecord(_canvas.Graphics, centerX, middle, 20, Color.Black);
         if (isHovered)
             SetTooltip(Translate("Aura DJ"), centerX, middle);
     }
@@ -134,8 +134,8 @@ internal sealed partial class MainWindow
         )
             return;
         string title = GetPageCaption();
-        float width = Math.Min(right - left, MeasureText(title, 15, 1) + 2);
-        DrawLabel(title, right - width, 14, width, 32, 15, InkColor, 1);
+        float width = Math.Min(right - left, _canvas.MeasureText(title, 15, 1) + 2);
+        _canvas.DrawLabel(title, right - width, 14, width, 32, 15, InkColor, 1);
     }
 
     private string GetPageCaption() =>
@@ -162,7 +162,7 @@ internal sealed partial class MainWindow
         float y = _playerTop;
         float centerX = _windowWidth / 2;
         float middle = y + PlayerHeight / 2 + 1;
-        FillRoundedRect(0, y, _windowWidth, PlayerHeight + 1, BackgroundColor);
+        _canvas.FillRoundedRect(0, y, _windowWidth, PlayerHeight + 1, BackgroundColor);
         AnimateTrackChange();
         DrawPlayerTrack(y, centerX - 150);
         DrawIconButton(
@@ -185,7 +185,7 @@ internal sealed partial class MainWindow
         );
         if (isHovered)
             SetTooltipForIcon("play", centerX, middle);
-        DrawPlayPauseIcon(
+        _canvas.DrawPlayPauseIcon(
             centerX,
             middle,
             _isPlaying,
@@ -235,11 +235,11 @@ internal sealed partial class MainWindow
             DrawCover(cover, x, y, size);
             return;
         }
-        var state = _graphics.Save();
-        _graphics.SetClip(new RectangleF(x, y, size, size), CombineMode.Intersect);
+        var state = _canvas.Graphics.Save();
+        _canvas.Graphics.SetClip(new RectangleF(x, y, size, size), CombineMode.Intersect);
         DrawCover(_lastPlayerCover, x, y - size * progress, size);
         DrawCover(cover, x, y + size * (1 - progress), size);
-        _graphics.Restore(state);
+        _canvas.Graphics.Restore(state);
     }
 
     private void DrawPlayerTrack(float y, float right)
@@ -255,7 +255,7 @@ internal sealed partial class MainWindow
         float room = right - x - 46;
         if (_currentTrack == null)
         {
-            DrawLabel(
+            _canvas.DrawLabel(
                 IsWaitingForTrack ? Translate("Switching…") : Translate("Nothing playing"),
                 x,
                 middle - 21,
@@ -265,7 +265,7 @@ internal sealed partial class MainWindow
                 InkColor,
                 1
             );
-            DrawLabel(
+            _canvas.DrawLabel(
                 IsWaitingForTrack ? "Spotify" : Translate("Choose a song"),
                 x,
                 middle + 1,
@@ -276,8 +276,8 @@ internal sealed partial class MainWindow
             );
             return;
         }
-        float titleWidth = Math.Min(room, MeasureText(_currentTrack.Title, 15, 1) + 4);
-        float artistWidth = Math.Min(room, MeasureText(_currentTrack.Artist, 13) + 4);
+        float titleWidth = Math.Min(room, _canvas.MeasureText(_currentTrack.Title, 15, 1) + 4);
+        float artistWidth = Math.Min(room, _canvas.MeasureText(_currentTrack.Artist, 13) + 4);
         float textWidth = Math.Max(titleWidth, artistWidth);
         if (AddHitArea(0, y + 13, textX + titleWidth, 34, () => Navigate(Page.NowPlaying)))
             SetTooltip(Translate("Show lyrics"), x + titleWidth / 2, middle);
@@ -332,9 +332,9 @@ internal sealed partial class MainWindow
         if (_currentTrack == null)
             return;
         string time = FormatClock(ProgressMs) + " / " + FormatClock(_currentTrack.Duration);
-        float timeWidth = MeasureText(time, 13) + 4;
+        float timeWidth = _canvas.MeasureText(time, 13) + 4;
         if (timeRight - timeWidth >= left)
-            DrawLabel(
+            _canvas.DrawLabel(
                 time,
                 timeRight - timeWidth,
                 middle - 12,

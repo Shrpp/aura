@@ -423,7 +423,7 @@ internal sealed partial class MainWindow
         var current = _currentTrack;
         if (current != null)
             DrawIconButton(Icons.SaveList, x + w - 114, y + 33, SaveQueueAsPlaylist, 16);
-        DrawRule(x + 1, y + 66, w - 2);
+        _canvas.DrawRule(x + 1, y + 66, w - 2);
         if (current != null)
         {
             AddHitArea(x + 1, y + 67, w - 2, 74, () => RunAndReport(TogglePlaybackAsync));
@@ -438,11 +438,11 @@ internal sealed partial class MainWindow
                 16,
                 AccentColor
             );
-            DrawLabel(current.Artist, x + 92, y + 105, w - 160, 20, 13, MutedColor);
+            _canvas.DrawLabel(current.Artist, x + 92, y + 105, w - 160, 20, 13, MutedColor);
             DrawEqualizer(x + w - 38, y + 110);
         }
         else
-            DrawLabel(
+            _canvas.DrawLabel(
                 IsWaitingForTrack ? Translate("Switching…") : Translate("Nothing playing"),
                 x + 24,
                 y + 67,
@@ -452,7 +452,7 @@ internal sealed partial class MainWindow
                 MutedColor,
                 1
             );
-        DrawRule(x + 1, y + 141, w - 2);
+        _canvas.DrawRule(x + 1, y + 141, w - 2);
         var list = _showingSourceList ? source.Items : _upcoming;
         // Extra row that separates the user's queue from Spotify's recommendations.
         int recommendedStart = _showingSourceList ? list.Count : FindRecommendedStart();
@@ -466,13 +466,13 @@ internal sealed partial class MainWindow
             : list.Count > 0 && _overlayScroll >= recommendedStart
                 ? Translate("Recommended for you")
             : Translate("Up next");
-        DrawLabel(section, x + 24, y + 143, w - 104, 33, 13, MutedColor, 1);
-        DrawLabel(list.Count.ToString(), x + w - 82, y + 143, 56, 33, 13, MutedColor, 0, 2);
+        _canvas.DrawLabel(section, x + 24, y + 143, w - 104, 33, 13, MutedColor, 1);
+        _canvas.DrawLabel(list.Count.ToString(), x + w - 82, y + 143, 56, 33, 13, MutedColor, 0, 2);
         _overlayScrollLimit = Math.Max(0, rowCount - rows);
         _overlayScroll = Math.Clamp(_overlayScroll, 0, _overlayScrollLimit);
         if (list.Count == 0 && !_isLoadingQueue && !_isShuffling)
         {
-            DrawLabel(
+            _canvas.DrawLabel(
                 Translate("Your queue is empty"),
                 x + 24,
                 y + 188,
@@ -506,7 +506,7 @@ internal sealed partial class MainWindow
             float top = y + 172 + 56 * (i - _overlayScroll);
             if (hasDivider && i == recommendedStart)
             {
-                DrawLabel(
+                _canvas.DrawLabel(
                     Translate("Recommended for you"),
                     x + 24,
                     top + 16,
@@ -531,7 +531,14 @@ internal sealed partial class MainWindow
                     y + 150,
                     _overlayBounds.Bottom - ScrollStep
                 );
-                FillRoundedRect(x + 12, top, w - 30, ScrollStep, Shade(0x202020), ControlRadius);
+                _canvas.FillRoundedRect(
+                    x + 12,
+                    top,
+                    w - 30,
+                    ScrollStep,
+                    Shade(0x202020),
+                    ControlRadius
+                );
             }
             bool isHovered = AddHitArea(x + 1, top, w - 14, ScrollStep, () =>
             {
@@ -543,7 +550,7 @@ internal sealed partial class MainWindow
             var row = _hitAreas[^1].Bounds;
             OfferMenu(track, fromList ? -1 : index);
             float highlight = isDragged ? 2 : GetHoverAmount(isHovered);
-            FillGlass(x + 12, top, w - 30, ScrollStep, .08f * highlight, ControlRadius);
+            _canvas.FillGlass(x + 12, top, w - 30, ScrollStep, .08f * highlight, ControlRadius);
             bool showsTools = !fromList && (isDragged || row.Contains(_pointer));
             DrawCover(track.Cover, x + 24, top + 7, 42);
             if (isHovered)
@@ -560,11 +567,11 @@ internal sealed partial class MainWindow
                 1,
                 isHovered
             );
-            DrawLabel(track.Artist, x + 82, top + 29, w - 170, 19, 13, MutedColor);
+            _canvas.DrawLabel(track.Artist, x + 82, top + 29, w - 170, 19, 13, MutedColor);
             if (showsTools)
                 DrawQueueRowTools(index, x + w - 14, top);
             else
-                DrawLabel(
+                _canvas.DrawLabel(
                     FormatClock(track.Duration),
                     x + w - 80,
                     top,
@@ -583,7 +590,7 @@ internal sealed partial class MainWindow
     private void DrawOverlayScrollbar(float x, float y, float height, int rows, int rowCount)
     {
         float thumbHeight = Math.Max(25, height * rows / rowCount);
-        FillGlass(
+        _canvas.FillGlass(
             x,
             y + (height - thumbHeight) * _overlayScroll / _overlayScrollLimit,
             3,

@@ -36,8 +36,8 @@ internal sealed partial class MainWindow
     private float GetSearchBoxWidth(float room)
     {
         const float iconOnly = SearchIconSize + 2 * SearchBarPadding;
-        float withKeys = iconOnly + MeasureKeys(SearchKeys, SearchKeySize) + 8;
-        float withWord = withKeys + MeasureText(Translate("Search"), 15) + 16;
+        float withKeys = iconOnly + _canvas.MeasureKeys(SearchKeys, SearchKeySize) + 8;
+        float withWord = withKeys + _canvas.MeasureText(Translate("Search"), 15) + 16;
         if (IsListPage(_page) || _page == Page.Artist)
             room -= StickyTitleRoom;
         return room >= withWord ? Math.Min(room, SearchBoxWidth)
@@ -70,7 +70,7 @@ internal sealed partial class MainWindow
             DrawField(_inputBox, left, SearchBarTop, width, SearchBarHeight);
         else
         {
-            FillGlass(
+            _canvas.FillGlass(
                 left,
                 SearchBarTop,
                 width,
@@ -78,7 +78,7 @@ internal sealed partial class MainWindow
                 .07f + .05f * hover,
                 ControlRadius
             );
-            DrawOutline(
+            _canvas.DrawOutline(
                 left,
                 SearchBarTop,
                 width,
@@ -87,7 +87,7 @@ internal sealed partial class MainWindow
                 ControlRadius
             );
         }
-        DrawIcon(
+        _canvas.DrawIcon(
             Icons.Search,
             x + SearchIconSize / 2,
             30.5f,
@@ -106,14 +106,14 @@ internal sealed partial class MainWindow
 
     private void DrawSearchBoxHint(float textX, float right, float hover)
     {
-        float keysLeft = right - SearchKeysMargin - MeasureKeys(SearchKeys, SearchKeySize);
+        float keysLeft = right - SearchKeysMargin - _canvas.MeasureKeys(SearchKeys, SearchKeySize);
         if (keysLeft < textX - 6)
             return;
-        DrawKeys(SearchKeys, right - SearchKeysMargin, SearchBarMiddle, SearchKeySize);
+        _canvas.DrawKeys(SearchKeys, right - SearchKeysMargin, SearchBarMiddle, SearchKeySize);
         string word = Translate("Search");
         float room = keysLeft - 8 - textX;
-        if (MeasureText(word, 15) <= room)
-            DrawLabel(
+        if (_canvas.MeasureText(word, 15) <= room)
+            _canvas.DrawLabel(
                 word,
                 textX,
                 SearchBarTop,
@@ -129,7 +129,7 @@ internal sealed partial class MainWindow
         const float clearWidth = 34;
         float endWidth =
             _searchText == ""
-                ? MeasureKeys(SearchKeys, SearchKeySize) + 2 * SearchKeysMargin
+                ? _canvas.MeasureKeys(SearchKeys, SearchKeySize) + 2 * SearchKeysMargin
                 : clearWidth;
         float textWidth = Math.Max(1, right - endWidth - textX);
         var area = new RectangleF(textX, SearchBarTop, textWidth, SearchBarHeight - 1);
@@ -142,12 +142,12 @@ internal sealed partial class MainWindow
         }
         if (_searchText == "")
         {
-            DrawKeys(SearchKeys, right - SearchKeysMargin, SearchBarMiddle, SearchKeySize);
+            _canvas.DrawKeys(SearchKeys, right - SearchKeysMargin, SearchBarMiddle, SearchKeySize);
             return;
         }
         // Panels hide the real text box, and the pictures of the tests do not include it.
         if (!_inputBox.Visible || _isTestMode)
-            DrawLabel(_searchText, textX, SearchBarTop, textWidth, SearchBarHeight, 15);
+            _canvas.DrawLabel(_searchText, textX, SearchBarTop, textWidth, SearchBarHeight, 15);
         DrawIconButton(Icons.Close, right - clearWidth / 2, 30, ClearSearchText, 10, false, 30);
     }
 

@@ -83,7 +83,7 @@ internal sealed partial class MainWindow
             DrawSkeletonRows(rowsY, 8);
         else if (_tracks.Count == 0 && DrawLimitNotice(PageRequestKinds[0], rowsY + 8)) { }
         else if (shown.Count == 0)
-            DrawLabel(
+            _canvas.DrawLabel(
                 _listView != DefaultListView ? Translate("Nothing matches your search.")
                     : IsSpotifyList
                         ? Translate("Spotify shows this playlist's songs once it starts playing.")
@@ -135,10 +135,10 @@ internal sealed partial class MainWindow
         float width = _contentRight - x;
         string title = GetPageCaption();
         float titleSize = 60;
-        while (titleSize > 30 && MeasureText(title, titleSize, 2) > width)
+        while (titleSize > 30 && _canvas.MeasureText(title, titleSize, 2) > width)
             titleSize -= 3;
         float bottom = y + coverSize;
-        DrawLabel(
+        _canvas.DrawLabel(
             title,
             x - titleSize * .04f,
             bottom - 88 - titleSize * 1.2f,
@@ -148,7 +148,7 @@ internal sealed partial class MainWindow
             InkColor,
             2
         );
-        DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
+        _canvas.DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
         bool isPlayingHere = IsPlayingThisList && _isPlaying;
         DrawButton(
             isPlayingHere ? Translate("Pause") : Translate("Play"),
@@ -226,7 +226,7 @@ internal sealed partial class MainWindow
     {
         const float headerHeight = 88;
         float y = BeginScroll(headerHeight + _upcoming.Count * ScrollStep + 44);
-        DrawLabel(Translate("Queue"), _contentLeft, y + 12, 500, 52, 38, InkColor, 2);
+        _canvas.DrawLabel(Translate("Queue"), _contentLeft, y + 12, 500, 52, 38, InkColor, 2);
         DrawTrackTable(
             _upcoming,
             _contentLeft,

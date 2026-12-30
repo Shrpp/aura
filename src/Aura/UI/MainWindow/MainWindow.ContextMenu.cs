@@ -54,7 +54,7 @@ internal sealed partial class MainWindow
             return;
         _menu = CreateMenu();
         FillMenu(_menu, entries, header);
-        _menu.Show(this, new Point(ToPixels(point.X), ToPixels(point.Y)));
+        _menu.Show(this, new Point(_canvas.ToPixels(point.X), _canvas.ToPixels(point.Y)));
     }
 
     /// <summary>Closes the menu when the user is already in another program.</summary>

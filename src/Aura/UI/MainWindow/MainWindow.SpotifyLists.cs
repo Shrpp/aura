@@ -67,10 +67,10 @@ internal sealed partial class MainWindow
                 AddHitArea(buttonX, buttonY, button, button, () =>
                     RunAndReport(() => PlayWholeListAsync(item, Page.Playlist))
                 );
-                DrawRoundPlayButton(buttonX, buttonY, button);
+                _canvas.DrawRoundPlayButton(buttonX, buttonY, button);
             }
-            DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1);
-            DrawLabel(item.Info, x, y + size + 28, size, 19, 13, MutedColor);
+            _canvas.DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1);
+            _canvas.DrawLabel(item.Info, x, y + size + 28, size, 19, 13, MutedColor);
         }
     }
 

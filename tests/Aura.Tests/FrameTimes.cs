@@ -43,8 +43,8 @@ internal sealed partial class MainWindow
     internal static void MeasureFrames()
     {
         var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
-        window._uiScale = window.DeviceDpi / 96f;
-        window.ClientSize = new(window.ToPixels(1170), window.ToPixels(758));
+        window._canvas.Scale = window.DeviceDpi / 96f;
+        window.ClientSize = new(window._canvas.ToPixels(1170), window._canvas.ToPixels(758));
         window.CenterToScreen();
         window.FillWithDemoMusic();
         window._lyrics = LyricsFile.Parse(TimedLyricsFile);

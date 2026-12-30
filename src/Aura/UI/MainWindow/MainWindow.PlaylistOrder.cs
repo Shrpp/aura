@@ -139,6 +139,6 @@ internal sealed partial class MainWindow
     private void DrawDragHandle(float x, float middle, bool isHovered)
     {
         for (int line = -1; line <= 1; line++)
-            FillGlass(x, middle + line * 5 - 1, 14, 2, isHovered ? 1 : .6f, 1);
+            _canvas.FillGlass(x, middle + line * 5 - 1, 14, 2, isHovered ? 1 : .6f, 1);
     }
 }

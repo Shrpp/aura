@@ -91,8 +91,8 @@ internal sealed partial class MainWindow
             Translate("Back {0}. It will load by itself."),
             RateLimitedException.DescribeWait(until)
         );
-        DrawLabel(title, _contentLeft, y, _contentWidth, 26, 17, InkColor, 1);
-        DrawLabel(detail, _contentLeft, y + 28, _contentWidth, 24, 14, MutedColor);
+        _canvas.DrawLabel(title, _contentLeft, y, _contentWidth, 26, 17, InkColor, 1);
+        _canvas.DrawLabel(detail, _contentLeft, y + 28, _contentWidth, 24, 14, MutedColor);
         return true;
     }
 }

@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
                 WindowState = FormWindowState.Normal;
             _restoredBounds = Bounds;
             _isMiniPlayer = true;
-            MinimumSize = new Size(ToPixels(MiniWidth), ToPixels(MiniHeight));
+            MinimumSize = new Size(_canvas.ToPixels(MiniWidth), _canvas.ToPixels(MiniHeight));
             Size = MinimumSize;
             var area = Screen.FromControl(this).WorkingArea;
             Location = new Point(area.Right - Width - 24, area.Bottom - Height - 24);
@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
         {
             _isMiniPlayer = false;
             TopMost = false;
-            MinimumSize = new Size(ToPixels(880), ToPixels(610));
+            MinimumSize = new Size(_canvas.ToPixels(880), _canvas.ToPixels(610));
             Bounds = _restoredBounds;
         }
         _focusedHitArea = -1;
@@ -53,7 +53,7 @@ internal sealed partial class MainWindow
 
     private void DrawMiniPlayer()
     {
-        FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
+        _canvas.FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
         // The whole mini player changes the volume with the wheel.
         _volumeArea = new(0, 0, _windowWidth, _windowHeight);
         DrawCover(_currentTrack?.Cover, 10, 10, _windowHeight - 20);
@@ -69,7 +69,7 @@ internal sealed partial class MainWindow
         if (_settings.ShowsMiniLyrics && _lyrics.Times.Length > 0)
             ScheduleNextLyric(_lyrics.FindLineAt(LyricLinePositionMs));
         if (_currentTrack?.Duration > 0)
-            FillRoundedRect(
+            _canvas.FillRoundedRect(
                 0,
                 _windowHeight - 2,
                 _windowWidth * ProgressMs / _currentTrack.Duration,
@@ -83,7 +83,7 @@ internal sealed partial class MainWindow
         const float buttonsWidth = 212;
         float room = _windowWidth - x - buttonsWidth;
         if (_currentTrack == null)
-            DrawLabel(
+            _canvas.DrawLabel(
                 IsWaitingForTrack ? Translate("Switching…") : "Aura",
                 x,
                 15,
@@ -95,7 +95,7 @@ internal sealed partial class MainWindow
             );
         else
             DrawSongTitle(MarqueeSlot.Mini, _currentTrack, x, 15, room, 24, 15, InkColor);
-        DrawLabel(
+        _canvas.DrawLabel(
             _currentTrack?.Artist ?? (IsWaitingForTrack ? "Spotify" : Translate("Not connected")),
             x,
             38,
@@ -117,18 +117,18 @@ internal sealed partial class MainWindow
             _lastLyricLine = line;
             Animate(LyricFadeMs);
         }
-        FillRoundedRect(x - 4, 0, _windowWidth - x + 4, _windowHeight, BackgroundColor);
+        _canvas.FillRoundedRect(x - 4, 0, _windowWidth - x + 4, _windowHeight, BackgroundColor);
         string song = _currentTrack.Title + "  ·  " + _currentTrack.Artist;
-        DrawLabel(song, x, 8, room, 18, 12, MutedColor);
+        _canvas.DrawLabel(song, x, 8, room, 18, 12, MutedColor);
 
         string text = _lyrics.Lines[line];
         // A short line is large. A long one gets smaller until its two rows fit.
         float size = 18;
-        float height = MeasureParagraph(text, room, size);
+        float height = _canvas.MeasureParagraph(text, room, size, 1);
         while (height > textHeight && size > 11)
-            height = MeasureParagraph(text, room, --size);
+            height = _canvas.MeasureParagraph(text, room, --size, 1);
         float change = GetAnimationProgress(_lyricLineChangedAt, LyricFadeMs);
-        DrawParagraph(
+        _canvas.DrawParagraph(
             text,
             x,
             textTop + (textHeight - height) / 2 + 5 * (1 - change),
@@ -139,9 +139,6 @@ internal sealed partial class MainWindow
         );
     }
 
-    private float MeasureParagraph(string text, float width, float size) =>
-        _graphics.MeasureString(text, GetFont(size, 1), (int)width, TypographicFormat).Height;
-
     private void DrawMiniControls()
     {
         DrawIconButton(Icons.Previous, _windowWidth - 184, 37, () =>
@@ -150,7 +147,7 @@ internal sealed partial class MainWindow
         bool isHovered = AddHitArea(_windowWidth - 162, 17, 40, 40, () =>
             RunAndReport(TogglePlaybackAsync)
         );
-        DrawPlayPauseIcon(
+        _canvas.DrawPlayPauseIcon(
             _windowWidth - 142,
             37,
             _isPlaying,

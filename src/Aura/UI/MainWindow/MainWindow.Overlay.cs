@@ -98,7 +98,7 @@ internal sealed partial class MainWindow
                 Color.FromArgb((int)((IsLight ? 90 : 150) * fade), Color.Black)
             )
         )
-            _graphics.FillRectangle(dim, 0, 0, _windowWidth, _playerTop);
+            _canvas.Graphics.FillRectangle(dim, 0, 0, _windowWidth, _playerTop);
         int rows = Math.Clamp((int)((_playerTop - FloatingMargin - 233) / 56), 4, 7);
         float width = OverlayWidth;
         float height = _overlay switch
@@ -118,8 +118,15 @@ internal sealed partial class MainWindow
         _overlayBounds = new(x, y, width, height);
         void PanelBody()
         {
-            FillRoundedRect(x, y, width, height, Shade(0x303030), PanelRadius);
-            FillRoundedRect(x + 1, y + 1, width - 2, height - 2, PanelColor, PanelRadius - 1);
+            _canvas.FillRoundedRect(x, y, width, height, Shade(0x303030), PanelRadius);
+            _canvas.FillRoundedRect(
+                x + 1,
+                y + 1,
+                width - 2,
+                height - 2,
+                PanelColor,
+                PanelRadius - 1
+            );
             if (_overlay == Overlay.Dj)
                 DrawDjOverlay(x, y, width);
             else if (_overlay == Overlay.Credits)
@@ -137,29 +144,20 @@ internal sealed partial class MainWindow
             PanelBody();
             return;
         }
-        var target = _graphics;
         using var layer = new Bitmap(
-            ToPixels(width) + 2,
-            ToPixels(height) + 2,
+            _canvas.ToPixels(width) + 2,
+            _canvas.ToPixels(height) + 2,
             PixelFormat.Format32bppPArgb
         );
         using var graphics = Graphics.FromImage(layer);
-        try
+        _canvas.DrawOn(graphics, () =>
         {
-            _graphics = graphics;
-            _graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            _graphics.TextRenderingHint = TextHint;
-            _graphics.ScaleTransform(_uiScale, _uiScale);
-            _graphics.TranslateTransform(-(int)x, -(int)y);
+            graphics.TranslateTransform(-(int)x, -(int)y);
             PanelBody();
-        }
-        finally
-        {
-            _graphics = target;
-        }
+        });
         using var alpha = new ImageAttributes();
         alpha.SetColorMatrix(new ColorMatrix { Matrix33 = fade });
-        _graphics.DrawImage(
+        _canvas.Graphics.DrawImage(
             layer,
             new Rectangle((int)x, (int)(y + 12 * (1 - fade)), (int)width, (int)height),
             0,

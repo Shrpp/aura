@@ -175,7 +175,7 @@ internal sealed partial class MainWindow
         DrawTextLink(page, x, y + 60, OpenSoloistPage);
         DrawTextLink(
             Translate("Choose the file"),
-            x + MeasureText(page, 13, 1) + 24,
+            x + _canvas.MeasureText(page, 13, 1) + 24,
             y + 60,
             ChooseSoloist
         );
@@ -185,13 +185,13 @@ internal sealed partial class MainWindow
     private void DrawSoloistProgress(float x, float y, float width)
     {
         const float height = 6;
-        FillRoundedRect(x, y, width, height, FieldColor, height / 2);
+        _canvas.FillRoundedRect(x, y, width, height, FieldColor, height / 2);
         // A bar narrower than its own height would not be round.
         float done = Math.Max(height, width * _soloistProgress);
         using var bar = CreateRoundedRect(x, y, done, height, height / 2);
         using var brush = CreateHaloBrush(new(x, y, width, height));
-        _graphics.FillPath(brush, bar);
-        DrawLabel(
+        _canvas.Graphics.FillPath(brush, bar);
+        _canvas.DrawLabel(
             _soloistProgress < 1 ? Translate("Downloading…") : Translate("Installing…"),
             x,
             y + 16,
@@ -204,7 +204,7 @@ internal sealed partial class MainWindow
 
     private void DrawStep(string title, string hint, float x, float y, float width)
     {
-        DrawLabel(title, x, y, width, 26, 16, InkColor, 1);
-        DrawLabel(hint, x, y + 27, width, 22, 14, MutedColor);
+        _canvas.DrawLabel(title, x, y, width, 26, 16, InkColor, 1);
+        _canvas.DrawLabel(hint, x, y + 27, width, 22, 14, MutedColor);
     }
 }

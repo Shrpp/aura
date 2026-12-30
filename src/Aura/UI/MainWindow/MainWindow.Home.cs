@@ -60,7 +60,7 @@ internal sealed partial class MainWindow
     }
 
     private void DrawSectionTitle(string title, float y) =>
-        DrawLabel(title, _contentLeft, y, _contentWidth, 28, 21, InkColor, 1);
+        _canvas.DrawLabel(title, _contentLeft, y, _contentWidth, 28, 21, InkColor, 1);
 
     private void DrawWelcomeHome() =>
         DrawEmptyState(
@@ -95,9 +95,9 @@ internal sealed partial class MainWindow
         DrawCover(opener?.Cover ?? _currentTrack?.Cover, coverX, y, height, Icons.HeartFilled);
         string title = GetMomentName(DateTime.Now);
         float titleSize = 62;
-        while (titleSize > 34 && MeasureText(title, titleSize, 2) > width)
+        while (titleSize > 34 && _canvas.MeasureText(title, titleSize, 2) > width)
             titleSize -= 2;
-        DrawLabel(
+        _canvas.DrawLabel(
             title,
             _contentLeft - titleSize * .04f,
             bottom - 106 - titleSize * 1.2f,
@@ -107,7 +107,7 @@ internal sealed partial class MainWindow
             InkColor,
             2
         );
-        DrawLabel(
+        _canvas.DrawLabel(
             _isBuildingDj
                 ? _djPoolSize == 0
                     ? Translate("Reading your library…")
@@ -196,8 +196,8 @@ internal sealed partial class MainWindow
             float hover = GetHoverAmount(isHovered);
             DrawRowHighlight(x, top, width, ShortcutHeight, .09f * hover);
             DrawCover(item.Cover, x, top + 9, 44, isLiked ? Icons.HeartFilled : Icons.Library);
-            DrawLabel(item.Name, x + 58, top + 10, width - 58, 22, 15, InkColor, 1);
-            DrawLabel(
+            _canvas.DrawLabel(item.Name, x + 58, top + 10, width - 58, 22, 15, InkColor, 1);
+            _canvas.DrawLabel(
                 item.Count > 0 ? FormatTrackCount(item.Count) : item.Info,
                 x + 58,
                 top + 32,
@@ -262,8 +262,8 @@ internal sealed partial class MainWindow
         OfferMenu(item, isPlaylist ? Page.Playlist : Page.Album);
         DrawCover(item.Cover, x, y, size);
         DrawCoverHighlight(x, y, size, isHovered);
-        DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1);
-        DrawLabel(
+        _canvas.DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1);
+        _canvas.DrawLabel(
             item.Info == "" ? "Playlist" : item.Info,
             x,
             y + size + 28,
@@ -290,7 +290,7 @@ internal sealed partial class MainWindow
                 DrawRowHighlight(_contentLeft, y, _contentWidth, ReleaseRowHeight, .09f * hover);
                 DrawCover(release.Album.Cover, _contentLeft, y + 10, 56);
                 float width = _contentWidth - 230;
-                DrawLabel(
+                _canvas.DrawLabel(
                     release.Album.Name,
                     _contentLeft + 74 + 4 * hover,
                     y + 12,
@@ -300,7 +300,7 @@ internal sealed partial class MainWindow
                     InkColor,
                     1
                 );
-                DrawLabel(
+                _canvas.DrawLabel(
                     release.Album.Info,
                     _contentLeft + 74 + 4 * hover,
                     y + 43,
@@ -309,7 +309,7 @@ internal sealed partial class MainWindow
                     13,
                     MutedColor
                 );
-                DrawLabel(
+                _canvas.DrawLabel(
                     DescribeReleaseDate(release.Date, DateTime.Today),
                     _contentRight - 150,
                     y,

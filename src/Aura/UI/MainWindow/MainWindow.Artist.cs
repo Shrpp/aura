@@ -113,11 +113,11 @@ internal sealed partial class MainWindow
             && AddHitArea(
                 x,
                 y,
-                Math.Min(width, MeasureText(track.Artist, size, weight) + 6),
+                Math.Min(width, _canvas.MeasureText(track.Artist, size, weight) + 6),
                 height,
                 () => OpenArtist(new(track.ArtistId, track.PrimaryArtist))
             );
-        DrawLabel(
+        _canvas.DrawLabel(
             track.Artist,
             x,
             y,
@@ -129,8 +129,8 @@ internal sealed partial class MainWindow
         );
         if (isHovered)
         {
-            float lineWidth = Math.Min(width, MeasureText(track.Artist, size, weight));
-            FillGlass(x, y + height / 2 + size * .55f, lineWidth, 1, .8f);
+            float lineWidth = Math.Min(width, _canvas.MeasureText(track.Artist, size, weight));
+            _canvas.FillGlass(x, y + height / 2 + size * .55f, lineWidth, 1, .8f);
         }
     }
 
@@ -309,7 +309,7 @@ internal sealed partial class MainWindow
 
         y += tracksHeight;
         DrawSectionTitle(Translate("Discography"), y);
-        float filterX = _contentLeft + MeasureText(Translate("Discography"), 21, 1) + 36;
+        float filterX = _contentLeft + _canvas.MeasureText(Translate("Discography"), 21, 1) + 36;
         (string Name, ReleaseFilter Kind)[] filters =
         [
             (Translate("All"), ReleaseFilter.All),
@@ -353,7 +353,7 @@ internal sealed partial class MainWindow
             if (!IsInViewport(y, ScrollStep))
                 continue;
             bool isCurrent = _tracks[i].Id == _currentTrack?.Id;
-            DrawLabel(
+            _canvas.DrawLabel(
                 (i + 1).ToString(),
                 x,
                 y,
@@ -391,9 +391,9 @@ internal sealed partial class MainWindow
         }
         string name = _currentItem.Name;
         float titleSize = Math.Min(112, height * .38f);
-        while (titleSize > 34 && MeasureText(name, titleSize, 2) > width)
+        while (titleSize > 34 && _canvas.MeasureText(name, titleSize, 2) > width)
             titleSize -= 3;
-        DrawLabel(
+        _canvas.DrawLabel(
             name,
             _contentLeft - titleSize * .04f,
             bottom - 56 - titleSize * 1.2f,
@@ -420,7 +420,7 @@ internal sealed partial class MainWindow
             showsPlay: true
         );
         string followLabel = IsPageItemSaved ? Translate("Following") : Translate("Follow");
-        float followWidth = MeasureText(followLabel, 14, 1) + 36;
+        float followWidth = _canvas.MeasureText(followLabel, 14, 1) + 36;
         DrawButton(
             followLabel,
             _contentLeft + 148,
@@ -434,7 +434,7 @@ internal sealed partial class MainWindow
             openLabel,
             _contentLeft + 160 + followWidth,
             bottom - 40,
-            MeasureText(openLabel, 14, 1) + 36,
+            _canvas.MeasureText(openLabel, 14, 1) + 36,
             () => OpenUrl("https://open.spotify.com/artist/" + _currentItem.Id),
             false
         );
@@ -446,7 +446,7 @@ internal sealed partial class MainWindow
         if (_artistPortraitUrl == "")
             return false;
         var source = FindCover(GetLargeCover(_artistPortraitUrl)) ?? FindCover(_artistPortraitUrl);
-        int height = ToPixels(ArtistPhotoHeight);
+        int height = _canvas.ToPixels(ArtistPhotoHeight);
         int width = Math.Min((int)(height * 1.7f), ClientSize.Width * 7 / 10);
         var key = (source, width, height);
         if (source != null && key != _artistPhotoKey)
@@ -468,17 +468,17 @@ internal sealed partial class MainWindow
         float opacity =
             GetAnimationProgress(_artistPhotoShownAt, ColorChangeMs) * (1 - scrolled * scrolled);
         // The page is clipped below the top bar, and the photo starts behind it.
-        _graphics.Restore(_scrollState);
-        _scrollState = _graphics.Save();
-        _graphics.ResetTransform();
+        _canvas.Graphics.Restore(_scrollState);
+        _scrollState = _canvas.Graphics.Save();
+        _canvas.Graphics.ResetTransform();
         using var alpha = new ImageAttributes();
         alpha.SetColorMatrix(new ColorMatrix { Matrix33 = opacity });
-        _graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-        _graphics.DrawImage(
+        _canvas.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+        _canvas.Graphics.DrawImage(
             _artistPhoto,
             new Rectangle(
                 ClientSize.Width - _artistPhoto.Width,
-                -ToPixels(_scrollOffset),
+                -_canvas.ToPixels(_scrollOffset),
                 _artistPhoto.Width,
                 _artistPhoto.Height
             ),
@@ -489,9 +489,9 @@ internal sealed partial class MainWindow
             GraphicsUnit.Pixel,
             opacity < 1 ? alpha : null
         );
-        _graphics.Restore(_scrollState);
-        _scrollState = _graphics.Save();
-        _graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        _canvas.Graphics.Restore(_scrollState);
+        _scrollState = _canvas.Graphics.Save();
+        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
         return true;
     }
 
@@ -507,8 +507,8 @@ internal sealed partial class MainWindow
         bool isHovered = AddHitArea(x, y, size, size + 52, () => OpenRelease(release));
         DrawCover(release.Cover, x, y, size);
         DrawCoverHighlight(x, y, size, isHovered);
-        DrawLabel(release.Name, x, y + size + 7, size, 21, 15, InkColor, 1);
-        DrawLabel(release.Info, x, y + size + 28, size, 19, 13, MutedColor);
+        _canvas.DrawLabel(release.Name, x, y + size + 7, size, 21, 15, InkColor, 1);
+        _canvas.DrawLabel(release.Info, x, y + size + 28, size, 19, 13, MutedColor);
     }
 
     private static (int main, int second) ExtractPalette(Bitmap photo)

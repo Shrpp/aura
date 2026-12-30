@@ -15,9 +15,7 @@ internal sealed partial class MainWindow
                 .ToArray()
         )
             RemoveCover(url);
-        _textRasters.Clear();
-        _coverRasters.Clear();
-        ClearTextOutlines();
+        _canvas.Release();
         BufferedGraphicsManager.Current.Invalidate();
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
     }

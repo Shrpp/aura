@@ -1,53 +1,8 @@
 namespace Aura;
 
-/// <summary>Shortcuts drawn as the keys of a keyboard, and the settings page that lists them.</summary>
+/// <summary>The settings page that lists the shortcuts.</summary>
 internal sealed partial class MainWindow
 {
-    private const float KeySize = 24;
-    private const float KeyGap = 5;
-    private const float KeyChoiceGap = 16;
-    private const string KeyChoice = "  /  ";
-
-    private float MeasureKey(string key, float size) =>
-        MathF.Ceiling(Math.Max(size, MeasureText(key, size * .52f, 1) + size * .62f));
-
-    /// <param name="keys">Keys separated by spaces, and combinations by <see cref="KeyChoice"/>.</param>
-    private float MeasureKeys(string keys, float size = KeySize)
-    {
-        float width = 0;
-        foreach (string combination in keys.Split(KeyChoice))
-        {
-            string[] caps = combination.Split(' ');
-            width += width > 0 ? KeyChoiceGap : 0;
-            width += caps.Sum(key => MeasureKey(key, size)) + (caps.Length - 1) * KeyGap;
-        }
-        return width;
-    }
-
-    private void DrawKeys(string keys, float right, float middle, float size = KeySize)
-    {
-        float x = right - MeasureKeys(keys, size);
-        foreach (string combination in keys.Split(KeyChoice))
-        {
-            foreach (string key in combination.Split(' '))
-            {
-                float width = MeasureKey(key, size);
-                DrawKey(key, x, middle - size / 2, width, size);
-                x += width + KeyGap;
-            }
-            x += KeyChoiceGap - KeyGap;
-        }
-    }
-
-    private void DrawKey(string key, float x, float y, float width, float size)
-    {
-        float radius = size * .27f;
-        // The edge that shows below gives the key its height.
-        FillRoundedRect(x, y, width, size, Shade(0x4a4a4a), radius);
-        FillRoundedRect(x, y, width, size - 2, Shade(0x2c2c2c), radius);
-        DrawLabel(key, x, y - 1, width, size, size * .52f, InkColor, 1, 1);
-    }
-
     private void DrawKeyboardSettings(float x, float width)
     {
         DrawPaletteCard(x, width);
@@ -108,17 +63,17 @@ internal sealed partial class MainWindow
             width + 2 * SettingCardPadding,
             height
         );
-        FillGlass(area.X, area.Y, area.Width, area.Height, .055f, 16);
+        _canvas.FillGlass(area.X, area.Y, area.Width, area.Height, .055f, 16);
         var inside = RectangleF.Inflate(area, -1, -1);
         using (var edge = CreateRoundedRect(inside.X, inside.Y, inside.Width, inside.Height, 15))
         using (var halo = CreateHaloBrush(area))
         using (var pen = new Pen(halo, 2))
-            _graphics.DrawPath(pen, edge);
+            _canvas.Graphics.DrawPath(pen, edge);
         float middle = area.Y + height / 2;
-        float keysWidth = MeasureKeys(keys, keySize);
-        DrawKeys(keys, x + 4 + keysWidth, middle, keySize);
+        float keysWidth = _canvas.MeasureKeys(keys, keySize);
+        _canvas.DrawKeys(keys, x + 4 + keysWidth, middle, keySize);
         string action = Translate("Try it");
-        float buttonWidth = MeasureText(action, 14, 1) + 44;
+        float buttonWidth = _canvas.MeasureText(action, 14, 1) + 44;
         DrawButton(
             action,
             x + width - buttonWidth,
@@ -131,15 +86,15 @@ internal sealed partial class MainWindow
         float room = x + width - buttonWidth - 16 - left;
         string detail = Translate("Jump to a song, a playlist or a setting from any page.");
         // One line of detail leaves the pair in the middle of the card.
-        float top = middle - (MeasureText(detail, 14) <= room ? 29 : 37);
-        DrawLabel(Translate("Quick palette"), left, top, room, 32, 22, InkColor, 2);
-        DrawParagraph(detail, left, top + 36, room, 14, MutedColor);
+        float top = middle - (_canvas.MeasureText(detail, 14) <= room ? 29 : 37);
+        _canvas.DrawLabel(Translate("Quick palette"), left, top, room, 32, 22, InkColor, 2);
+        _canvas.DrawParagraph(detail, left, top + 36, room, 14, MutedColor);
         _settingY += height + 10;
     }
 
     private void DrawShortcutTitle(float x, float width, string title)
     {
-        DrawLabel(title, x, _settingY + 14, width, 26, 15, MutedColor, 1);
+        _canvas.DrawLabel(title, x, _settingY + 14, width, 26, 15, MutedColor, 1);
         _settingY += 46;
     }
 
@@ -162,11 +117,20 @@ internal sealed partial class MainWindow
         for (int i = 0; i < shortcuts.Length; i++)
         {
             var (action, keys) = shortcuts[i];
-            float keysWidth = MeasureKeys(keys);
+            float keysWidth = _canvas.MeasureKeys(keys);
             if (i > 0)
-                DrawRule(x, _settingY, width, .07f);
-            DrawLabel(action, x, _settingY, width - keysWidth - 14, rowHeight, 15, InkColor, 1);
-            DrawKeys(keys, x + width, _settingY + rowHeight / 2);
+                _canvas.DrawRule(x, _settingY, width, .07f);
+            _canvas.DrawLabel(
+                action,
+                x,
+                _settingY,
+                width - keysWidth - 14,
+                rowHeight,
+                15,
+                InkColor,
+                1
+            );
+            _canvas.DrawKeys(keys, x + width, _settingY + rowHeight / 2);
             _settingY += rowHeight;
         }
     }

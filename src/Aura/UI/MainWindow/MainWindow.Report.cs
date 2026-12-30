@@ -20,7 +20,7 @@ internal sealed partial class MainWindow
     private bool IsTyping =>
         _inputBox.Focused || _receiverKeyBox.Focused || _streamKeyBox.Focused || _reportBox.Focused;
 
-    private float ReportWidth => Math.Min(ClientSize.Width / _uiScale - 2 * PageMargin, 720);
+    private float ReportWidth => Math.Min(ClientSize.Width / _canvas.Scale - 2 * PageMargin, 720);
 
     private void InitializeReport()
     {
@@ -38,9 +38,9 @@ internal sealed partial class MainWindow
         PlaceField(_reportBox, PageMargin + 14, ReportFieldY, ReportWidth - 28, 40, 15);
         _reportBox.SetBounds(
             0,
-            ToPixels(ReportFieldY + 11),
+            _canvas.ToPixels(ReportFieldY + 11),
             0,
-            ToPixels(ReportFieldHeight - 20),
+            _canvas.ToPixels(ReportFieldHeight - 20),
             BoundsSpecified.Y | BoundsSpecified.Height
         );
     }
@@ -77,7 +77,7 @@ internal sealed partial class MainWindow
         return
         [
             $"Aura {Application.ProductVersion.Split('+')[0]}, Windows {Environment.OSVersion.Version}, .NET {Environment.Version}",
-            $"Language {_settings.Language}, theme {_settings.Theme}, scale {_uiScale:P0}".Replace(
+            $"Language {_settings.Language}, theme {_settings.Theme}, scale {_canvas.Scale:P0}".Replace(
                 '\u00a0',
                 ' '
             ),
@@ -131,18 +131,27 @@ internal sealed partial class MainWindow
     {
         const float lineHeight = 21;
         DrawPageTitle(Translate("Report a problem"));
-        DrawLabel(Translate("What happened?"), _contentLeft, 140, ReportWidth, 26, 16, InkColor, 1);
+        _canvas.DrawLabel(
+            Translate("What happened?"),
+            _contentLeft,
+            140,
+            ReportWidth,
+            26,
+            16,
+            InkColor,
+            1
+        );
         DrawField(_reportBox, _contentLeft, ReportFieldY, ReportWidth, ReportFieldHeight);
         float y = ReportFieldY + ReportFieldHeight + 14;
         string write = Translate("Open the email");
-        float width = MeasureText(write, 14, 1) + 40;
+        float width = _canvas.MeasureText(write, 14, 1) + 40;
         DrawButton(write, _contentLeft, y, width, OpenEmail);
         string copy = Translate("Copy");
         DrawButton(
             copy,
             _contentLeft + width + 10,
             y,
-            MeasureText(copy, 14, 1) + 40,
+            _canvas.MeasureText(copy, 14, 1) + 40,
             CopyReport,
             false
         );
@@ -151,13 +160,22 @@ internal sealed partial class MainWindow
             y + 48
         );
         y += 84;
-        DrawLabel(Translate("Aura adds this"), _contentLeft, y, ReportWidth, 24, 14, InkColor, 1);
+        _canvas.DrawLabel(
+            Translate("Aura adds this"),
+            _contentLeft,
+            y,
+            ReportWidth,
+            24,
+            14,
+            InkColor,
+            1
+        );
         y += 25;
         foreach (string line in DescribeAura())
         {
             if (y + lineHeight > _playerTop)
                 break;
-            DrawLabel(line, _contentLeft, y, _contentWidth, lineHeight, 13, MutedColor);
+            _canvas.DrawLabel(line, _contentLeft, y, _contentWidth, lineHeight, 13, MutedColor);
             y += lineHeight;
         }
     }

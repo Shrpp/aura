@@ -160,9 +160,9 @@ internal sealed partial class MainWindow
         using (var halo = CreateHaloBrush(area))
         {
             if (isReady)
-                _graphics.FillPath(halo, card);
+                _canvas.Graphics.FillPath(halo, card);
             else
-                FillGlass(area.X, area.Y, area.Width, area.Height, .055f, 16);
+                _canvas.FillGlass(area.X, area.Y, area.Width, area.Height, .055f, 16);
         }
         if (!isReady)
         {
@@ -175,24 +175,24 @@ internal sealed partial class MainWindow
             );
             using var halo = CreateHaloBrush(area);
             using var pen = new Pen(halo, 2);
-            _graphics.DrawPath(pen, edge);
+            _canvas.Graphics.DrawPath(pen, edge);
         }
         float middle = area.Y + height / 2;
         DrawVersionMark(x + 6, middle - markSize / 2, markSize, isReady);
 
         string action = isReady ? Translate("Update") : Translate("Check");
-        float buttonWidth = MeasureText(action, 14, 1) + 44;
+        float buttonWidth = _canvas.MeasureText(action, 14, 1) + 44;
         float buttonX = x + width - buttonWidth;
         float buttonY = middle - buttonHeight / 2;
         bool isUpToDate = _upToDateAt != 0 && NowMs - _upToDateAt < UpToDateMs;
         if (!isReady && (_isLookingForUpdate || isUpToDate))
         {
-            FillGlass(buttonX, buttonY, buttonWidth, buttonHeight, .13f, ControlRadius);
+            _canvas.FillGlass(buttonX, buttonY, buttonWidth, buttonHeight, .13f, ControlRadius);
             float center = buttonX + buttonWidth / 2;
             if (_isLookingForUpdate)
                 DrawSpinner(center, middle, 18);
             else
-                DrawIcon(
+                _canvas.DrawIcon(
                     Icons.CheckMark,
                     center,
                     middle,
@@ -214,14 +214,14 @@ internal sealed partial class MainWindow
         float room = x + width - buttonWidth - 16 - left;
         int ink = isReady ? 0x000000 : InkColor;
         string name = "Aura " + Application.ProductVersion.Split('+')[0];
-        DrawLabel(name, left, middle - 36, room, 38, 28, ink, 2);
+        _canvas.DrawLabel(name, left, middle - 36, room, 38, 28, ink, 2);
         float textLeft = left;
         if (isLatest && _updateCheckedAt != null)
         {
-            DrawIcon(Icons.CheckMark, left + 7, middle + 18, 14, ReadyColor);
+            _canvas.DrawIcon(Icons.CheckMark, left + 7, middle + 18, 14, ReadyColor);
             textLeft += 23;
         }
-        DrawParagraph(
+        _canvas.DrawParagraph(
             DescribeUpdate(),
             textLeft,
             middle + 8,
@@ -237,7 +237,7 @@ internal sealed partial class MainWindow
     {
         var area = new RectangleF(centerX - size / 2, centerY - size / 2, size, size);
         using var track = new Pen(GetClearInk(.18f), 2.6f);
-        _graphics.DrawEllipse(track, area);
+        _canvas.Graphics.DrawEllipse(track, area);
         using var arc = new Pen(ToColor(InkColor), 2.6f)
         {
             StartCap = LineCap.Round,
@@ -245,7 +245,7 @@ internal sealed partial class MainWindow
         };
         // Without animations it stays still, and the text says what is happening.
         float turn = _animationsEnabled ? NowMs % 900 * .4f : 0;
-        _graphics.DrawArc(arc, area, turn - 90, 100);
+        _canvas.Graphics.DrawArc(arc, area, turn - 90, 100);
         Animate(60);
     }
 
@@ -253,13 +253,13 @@ internal sealed partial class MainWindow
     {
         if (isOnColor)
         {
-            DrawLogo(_graphics, x + 4, y + 4, size - 8, Color.Black);
+            DrawLogo(_canvas.Graphics, x + 4, y + 4, size - 8, Color.Black);
             return;
         }
         // The mark has a white part, which would be lost on the light theme.
-        FillRoundedRect(x, y, size, size, 0x000000, 14);
+        _canvas.FillRoundedRect(x, y, size, size, 0x000000, 14);
         float inset = size * .22f;
-        DrawLogo(_graphics, x + inset, y + inset, size - 2 * inset);
+        DrawLogo(_canvas.Graphics, x + inset, y + inset, size - 2 * inset);
     }
 
     /// <summary>After an update, the music goes on as soon as Aura PC is ready.</summary>
@@ -284,7 +284,7 @@ internal sealed partial class MainWindow
         if (_newVersion == null)
             return 0;
         string label = Translate("Update");
-        float width = MeasureText(label, 13, 1) + 26;
+        float width = _canvas.MeasureText(label, 13, 1) + 26;
         float x = right - width;
         DrawButton(label, x, 15, width, InstallUpdate, height: 30);
         if (new RectangleF(x, 15, width, 30).Contains(_pointer))

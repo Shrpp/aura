@@ -79,7 +79,12 @@ internal sealed partial class MainWindow
     {
         DrawSectionTitle(Translate("Recent searches"), y);
         string clear = Translate("Clear all");
-        DrawTextLink(clear, _contentRight - MeasureText(clear, 13, 1), y + 3, ForgetSearches);
+        DrawTextLink(
+            clear,
+            _contentRight - _canvas.MeasureText(clear, 13, 1),
+            y + 3,
+            ForgetSearches
+        );
         y += SectionTitleHeight;
         foreach (string query in RecentSearches)
         {
@@ -88,9 +93,24 @@ internal sealed partial class MainWindow
             );
             float hover = GetHoverAmount(isHovered);
             DrawRowHighlight(_contentLeft, y, _contentWidth, RecentSearchHeight, .08f * hover);
-            DrawIcon(Icons.Clock, _contentLeft + 14, y + RecentSearchHeight / 2, 16, MutedColor);
+            _canvas.DrawIcon(
+                Icons.Clock,
+                _contentLeft + 14,
+                y + RecentSearchHeight / 2,
+                16,
+                MutedColor
+            );
             float width = _contentWidth - 96;
-            DrawLabel(query, _contentLeft + 40, y, width, RecentSearchHeight, 16, InkColor, 1);
+            _canvas.DrawLabel(
+                query,
+                _contentLeft + 40,
+                y,
+                width,
+                RecentSearchHeight,
+                16,
+                InkColor,
+                1
+            );
             DrawIconButton(
                 Icons.Close,
                 _contentRight - 22,

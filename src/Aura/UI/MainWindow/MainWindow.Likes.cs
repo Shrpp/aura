@@ -344,7 +344,7 @@ internal sealed partial class MainWindow
         float radius = 8 + 13 * EaseOut(progress);
         int opacity = (int)(200 * (1 - progress));
         using var ring = new Pen(Color.FromArgb(opacity, ToColor(AccentColor)), 2);
-        _graphics.DrawEllipse(ring, x - radius, y - radius, 2 * radius, 2 * radius);
+        _canvas.Graphics.DrawEllipse(ring, x - radius, y - radius, 2 * radius, 2 * radius);
         return 7 * MathF.Sin(progress * MathF.PI) * (1 - progress);
     }
 
@@ -366,7 +366,7 @@ internal sealed partial class MainWindow
             );
         if (_savingLikes.Contains(track.Id))
         {
-            DrawLabel("…", x - 16, y - 20, 32, 34, 18, AccentColor, 1, 1);
+            _canvas.DrawLabel("…", x - 16, y - 20, 32, 34, 18, AccentColor, 1, 1);
             return;
         }
         float size =
@@ -374,7 +374,7 @@ internal sealed partial class MainWindow
             + 1.5f * GetHoverAmount(isHovered)
             - 3 * GetPressAmount()
             + DrawHeartPop(track, x, y);
-        DrawIcon(
+        _canvas.DrawIcon(
             isSaved ? Icons.HeartFilled : Icons.Heart,
             x,
             y,

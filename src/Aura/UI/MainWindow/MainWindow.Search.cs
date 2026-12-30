@@ -298,8 +298,25 @@ internal sealed partial class MainWindow
         else
             DrawCover(item.Cover, x, y + 7, size, Icons.Library);
         float textX = x + size + 16;
-        DrawLabel(item.Name, textX, y + height / 2 - 21, width - size - 24, 22, 15, InkColor, 1);
-        DrawLabel(item.Info, textX, y + height / 2 + 1, width - size - 24, 19, 13, MutedColor);
+        _canvas.DrawLabel(
+            item.Name,
+            textX,
+            y + height / 2 - 21,
+            width - size - 24,
+            22,
+            15,
+            InkColor,
+            1
+        );
+        _canvas.DrawLabel(
+            item.Info,
+            textX,
+            y + height / 2 + 1,
+            width - size - 24,
+            19,
+            13,
+            MutedColor
+        );
     }
 
     private void DrawRoundCover(string url, float x, float y, float size)
@@ -307,11 +324,17 @@ internal sealed partial class MainWindow
         var bitmap = string.IsNullOrEmpty(url) ? null : FindCover(url);
         if (bitmap == null)
         {
-            FillRoundedRect(x, y, size, size, Shade(0x1b1b1b), size / 2);
-            DrawIcon(Icons.Person, x + size / 2, y + size / 2, size * .36f, Shade(0x707070));
+            _canvas.FillRoundedRect(x, y, size, size, Shade(0x1b1b1b), size / 2);
+            _canvas.DrawIcon(
+                Icons.Person,
+                x + size / 2,
+                y + size / 2,
+                size * .36f,
+                Shade(0x707070)
+            );
             return;
         }
-        DrawPicture(bitmap, x, y, size, size, size / 2);
+        _canvas.DrawPicture(bitmap, x, y, size, size, size / 2);
     }
 
     private const float SearchHeaderHeight = 64;

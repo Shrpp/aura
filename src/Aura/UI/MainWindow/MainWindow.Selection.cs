@@ -59,8 +59,8 @@ internal sealed partial class MainWindow
         var selected = SelectedTracks;
         float x = _contentLeft;
         string count = string.Format(Translate("{0} selected"), selected.Count);
-        DrawLabel(count, x, y, 170, ColumnHeaderHeight, 14, InkColor, 1);
-        x += MeasureText(count, 14, 1) + 28;
+        _canvas.DrawLabel(count, x, y, 170, ColumnHeaderHeight, 14, InkColor, 1);
+        x += _canvas.MeasureText(count, 14, 1) + 28;
         x = DrawSelectionAction(Translate("Add to a playlist…"), x, y, () =>
             OfferPlaylists(selected, new(_pointer.X, y + ColumnHeaderHeight))
         );
@@ -90,10 +90,10 @@ internal sealed partial class MainWindow
 
     private float DrawSelectionAction(string label, float x, float y, Action action)
     {
-        float width = MeasureText(label, 14, 1) + 2;
+        float width = _canvas.MeasureText(label, 14, 1) + 2;
         bool isHovered = AddHitArea(x - 8, y, width + 16, ColumnHeaderHeight, action);
         int color = BlendRgb(MutedColor, InkColor, GetHoverAmount(isHovered));
-        DrawLabel(label, x, y, width, ColumnHeaderHeight, 14, color, 1);
+        _canvas.DrawLabel(label, x, y, width, ColumnHeaderHeight, 14, color, 1);
         return x + width + 24;
     }
 

@@ -62,14 +62,14 @@ internal sealed partial class MainWindow
             float y = 0;
             foreach (var word in words)
             {
-                float visibleWidth = MeasureText(word.Text.TrimEnd(), size, 1);
+                float visibleWidth = _canvas.MeasureText(word.Text.TrimEnd(), size, 1);
                 if (x > 0 && x + visibleWidth > width)
                 {
                     x = 0;
                     y += lineHeight;
                 }
                 pieces.Add(new(word.Text, x, y, visibleWidth, word.StartMs, word.EndMs));
-                x += MeasureText(word.Text, size, 1);
+                x += _canvas.MeasureText(word.Text, size, 1);
             }
             _lyricRows[i] = new(pieces.ToArray(), top, y + lineHeight);
             top += y + lineHeight + size * .62f;
@@ -152,7 +152,7 @@ internal sealed partial class MainWindow
             2
         );
         string credits = Translate("Credits");
-        float creditsWidth = MeasureText(credits, 13, 1);
+        float creditsWidth = _canvas.MeasureText(credits, 13, 1);
         float artistY = y + size + 55 * growth;
         DrawArtistLink(
             _currentTrack,
@@ -174,10 +174,10 @@ internal sealed partial class MainWindow
         if (_isLoadingLyrics || _pendingChange != null)
         {
             for (int i = 0; i < 4; i++)
-                FillGlass(x, y + i * 46, width * (.62f - i % 3 * .13f), 18, .1f, 6);
+                _canvas.FillGlass(x, y + i * 46, width * (.62f - i % 3 * .13f), 18, .1f, 6);
             return;
         }
-        float textHeight = DrawParagraph(
+        float textHeight = _canvas.DrawParagraph(
             _lyricsMessage == ""
                 ? Translate("Nobody has shared the lyrics of this song.")
                 : _lyricsMessage,
@@ -247,15 +247,15 @@ internal sealed partial class MainWindow
         }
         MoveLyrics(GetTarget(_lyricRows[_scroll]));
         _viewport = new RectangleF(0, TopBarHeight, _windowWidth, height);
-        var state = _graphics.Save();
-        _graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        var state = _canvas.Graphics.Save();
+        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
         for (int i = 0; i < _lyricRows.Length; i++)
         {
             float y = TopBarHeight + _lyricRows[i].Top - _lyricOffset;
             if (IsInViewport(y, _lyricRows[i].Height))
                 DrawLyricRow(i, current, x, y, width, size, isTimed);
         }
-        _graphics.Restore(state);
+        _canvas.Graphics.Restore(state);
         _viewport = null;
     }
 
@@ -321,7 +321,7 @@ internal sealed partial class MainWindow
         opacity *= Math.Clamp(edge / 90, 0, 1);
         using var brush = new SolidBrush(ToOpacity(opacity));
         using var sung = new SolidBrush(ToOpacity(1));
-        var font = GetFont(size, 1);
+        var font = _canvas.GetFont(size, 1);
         int positionMs = LyricPositionMs;
         bool isSinging = false;
         foreach (var piece in row.Pieces)
@@ -341,20 +341,20 @@ internal sealed partial class MainWindow
                 DrawPiece(piece.Text, font, sung, point);
                 continue;
             }
-            var state = _graphics.Save();
-            _graphics.SetClip(
+            var state = _canvas.Graphics.Save();
+            _canvas.Graphics.SetClip(
                 new RectangleF(point.X - 2, point.Y - 4, 2 + piece.Width * sungPart, size * 1.6f),
                 CombineMode.Intersect
             );
             DrawPiece(piece.Text, font, sung, point);
-            _graphics.Restore(state);
+            _canvas.Graphics.Restore(state);
         }
         if (isSinging && _isPlaying && _animationsEnabled)
             RequestRepaint(new RectangleF(x - 4, y - 6, width + 8, row.Height + 12), WordFrameMs);
     }
 
     private void DrawPiece(string text, Font font, SolidBrush brush, PointF point) =>
-        DrawText(text, font, brush, new(point, SizeF.Empty), TypographicFormat);
+        _canvas.DrawText(text, font, brush, new(point, SizeF.Empty), Canvas.TypographicFormat);
 
     private static Color ToOpacity(float opacity) => GetClearInk(opacity);
 }

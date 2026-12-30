@@ -137,8 +137,17 @@ internal sealed partial class MainWindow
 
     private void DrawEqualizerSteps(float x, float width)
     {
-        DrawLabel(Translate("How to set it up"), x, _settingY + 14, width, 26, 18, InkColor, 2);
-        float introduction = DrawParagraph(
+        _canvas.DrawLabel(
+            Translate("How to set it up"),
+            x,
+            _settingY + 14,
+            width,
+            26,
+            18,
+            InkColor,
+            2
+        );
+        float introduction = _canvas.DrawParagraph(
             Translate(
                 "You only do this once. It changes Aura's music and other programs sound the same."
             ),
@@ -206,17 +215,32 @@ internal sealed partial class MainWindow
         const float numberWidth = 36;
         // Every step keeps the same column, with or without a button.
         const float buttonColumn = 124;
-        DrawRule(x, _settingY, width);
+        _canvas.DrawRule(x, _settingY, width);
         if (isDone)
-            DrawIcon(Icons.CheckMark, x + 9, _settingY + 25, 15);
+            _canvas.DrawIcon(Icons.CheckMark, x + 9, _settingY + 25, 15);
         else
-            DrawLabel(number.ToString(), x, _settingY + 13, numberWidth, 24, 16, MutedColor, 1);
+            _canvas.DrawLabel(
+                number.ToString(),
+                x,
+                _settingY + 13,
+                numberWidth,
+                24,
+                16,
+                MutedColor,
+                1
+            );
         float textWidth = width - numberWidth - buttonColumn;
-        DrawLabel(title, x + numberWidth, _settingY + 13, textWidth, 24, 16, InkColor, 1);
-        float height = DrawParagraph(detail, x + numberWidth, _settingY + 41, textWidth, 13);
+        _canvas.DrawLabel(title, x + numberWidth, _settingY + 13, textWidth, 24, 16, InkColor, 1);
+        float height = _canvas.DrawParagraph(
+            detail,
+            x + numberWidth,
+            _settingY + 41,
+            textWidth,
+            13
+        );
         if (action != "")
         {
-            float buttonWidth = MeasureText(action, 14, 1) + 32;
+            float buttonWidth = _canvas.MeasureText(action, 14, 1) + 32;
             DrawButton(
                 action,
                 x + width - buttonWidth,
@@ -241,8 +265,8 @@ internal sealed partial class MainWindow
         foreach (int gain in new[] { SystemEqualizer.MaxGain, 0, -SystemEqualizer.MaxGain })
         {
             float lineY = middle - gain * EqualizerHeight / 2 / SystemEqualizer.MaxGain;
-            DrawLabel(FormatGain(gain), x, lineY - 12, scaleWidth - 8, 24, 12, MutedColor);
-            DrawRule(left, lineY, width - scaleWidth, gain == 0 ? .2f : .08f);
+            _canvas.DrawLabel(FormatGain(gain), x, lineY - 12, scaleWidth - 8, 24, 12, MutedColor);
+            _canvas.DrawRule(left, lineY, width - scaleWidth, gain == 0 ? .2f : .08f);
         }
 
         var points = new PointF[gains.Length];
@@ -262,7 +286,7 @@ internal sealed partial class MainWindow
                 EndCap = LineCap.Round,
             }
         )
-            _graphics.DrawCurve(pen, points, .4f);
+            _canvas.Graphics.DrawCurve(pen, points, .4f);
 
         for (int i = 0; i < gains.Length; i++)
         {
@@ -276,7 +300,7 @@ internal sealed partial class MainWindow
             );
             float hover = _draggedBand == i ? 1 : GetHoverAmount(isHovered && _draggedBand < 0);
             float size = EqualizerHandle + 4 * hover;
-            FillRoundedRect(
+            _canvas.FillRoundedRect(
                 points[i].X - size / 2,
                 points[i].Y - size / 2,
                 size,
@@ -289,7 +313,7 @@ internal sealed partial class MainWindow
             // The number replaces the frequency while the band is being changed.
             string text = hover > 0 ? FormatGain(gains[i]) : name;
             int color = BlendRgb(MutedColor, InkColor, hover);
-            DrawLabel(
+            _canvas.DrawLabel(
                 text,
                 points[i].X - step / 2,
                 top + EqualizerHeight + 18,

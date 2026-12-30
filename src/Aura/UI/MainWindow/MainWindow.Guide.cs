@@ -111,8 +111,8 @@ internal sealed partial class MainWindow
         };
         float y = Math.Max(52, (_windowHeight - height) / 2);
         var (title, hint) = GetGuideTexts();
-        DrawTitle(title, x - 1, y, width + 16, 44, 34);
-        DrawLabel(hint, x, y + 48, width, 24, 15, MutedColor);
+        _canvas.DrawTitle(title, x - 1, y, width + 16, 44, 34);
+        _canvas.DrawLabel(hint, x, y + 48, width, 24, 15, MutedColor);
         y += 92;
         switch (_guideStep)
         {
@@ -168,9 +168,9 @@ internal sealed partial class MainWindow
     {
         const float rowHeight = 62;
         const float circle = 32;
-        FillRoundedRect(0, 0, width, _windowHeight, Shade(0x0d0d0d));
+        _canvas.FillRoundedRect(0, 0, width, _windowHeight, Shade(0x0d0d0d));
         float x = Math.Clamp(width * .16f, 48, 90);
-        DrawWordmark(_graphics, x, 54, 20, ToColor(InkColor));
+        DrawWordmark(_canvas.Graphics, x, 54, 20, ToColor(InkColor));
         (GuideStep Step, string Name)[] steps =
         [
             (GuideStep.Account, Translate("Your Spotify")),
@@ -184,7 +184,7 @@ internal sealed partial class MainWindow
             bool isDone = steps[i].Step < _guideStep;
             bool isCurrent = steps[i].Step == _guideStep;
             if (i < steps.Length - 1)
-                FillGlass(
+                _canvas.FillGlass(
                     x + circle / 2 - 1,
                     y + circle + 5,
                     2,
@@ -193,7 +193,7 @@ internal sealed partial class MainWindow
                     1
                 );
             DrawGuideNumber(i + 1, x, y, circle, isDone, isCurrent);
-            DrawLabel(
+            _canvas.DrawLabel(
                 steps[i].Name,
                 x + circle + 18,
                 y,
@@ -220,14 +220,14 @@ internal sealed partial class MainWindow
         {
             using var circle = CreateRoundedRect(x, y, size, size, size / 2);
             using var brush = CreateHaloBrush(new(x, y, size, size));
-            _graphics.FillPath(brush, circle);
+            _canvas.Graphics.FillPath(brush, circle);
             using var pen = new Pen(Color.White, 2.6f)
             {
                 StartCap = LineCap.Round,
                 EndCap = LineCap.Round,
                 LineJoin = LineJoin.Round,
             };
-            _graphics.DrawLines(
+            _canvas.Graphics.DrawLines(
                 pen,
                 [
                     new PointF(x + size * .31f, y + size * .52f),
@@ -238,11 +238,11 @@ internal sealed partial class MainWindow
             return;
         }
         if (isCurrent)
-            FillRoundedRect(x, y, size, size, InkColor, size / 2);
+            _canvas.FillRoundedRect(x, y, size, size, InkColor, size / 2);
         else
-            FillGlass(x, y, size, size, .1f, size / 2);
+            _canvas.FillGlass(x, y, size, size, .1f, size / 2);
         int color = isCurrent ? BackgroundColor : MutedColor;
-        DrawLabel(number.ToString(), x, y, size, size, size * .45f, color, 1, 1);
+        _canvas.DrawLabel(number.ToString(), x, y, size, size, size * .45f, color, 1, 1);
     }
 
     private void DrawGuideWelcome(float x, float y, float width)
@@ -252,7 +252,7 @@ internal sealed partial class MainWindow
             DrawPermission(name, reason, scopes, x, y, width);
             y += WelcomeRowHeight;
         }
-        DrawRule(x, y, width);
+        _canvas.DrawRule(x, y, width);
         DrawConsent(x, y + 16);
         float right = DrawGuideAction(Translate("Start"), x, y + 50, StartGuide);
         DrawTab(Translate("Not now"), right, y + 55, false, LeaveGuide, 14);
@@ -312,7 +312,15 @@ internal sealed partial class MainWindow
             !isWaiting
         );
         if (isWaiting)
-            DrawLabel(Translate("Finish in your browser…"), right, y, 240, 44, 14, MutedColor);
+            _canvas.DrawLabel(
+                Translate("Finish in your browser…"),
+                right,
+                y,
+                240,
+                44,
+                14,
+                MutedColor
+            );
         else
             DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
@@ -392,7 +400,7 @@ internal sealed partial class MainWindow
             !_receiverRunning
         );
         DrawTab(Translate("Change key"), right, y + 5, false, EditReceiverKey, 14);
-        right += MeasureText(Translate("Change key"), 14, 1) + 28;
+        right += _canvas.MeasureText(Translate("Change key"), 14, 1) + 28;
         DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
 
@@ -408,8 +416,8 @@ internal sealed partial class MainWindow
     )
     {
         const float indent = GuideNumberSize + 14;
-        FillGlass(x, y + 6, GuideNumberSize, GuideNumberSize, .1f, GuideNumberSize / 2);
-        DrawLabel(
+        _canvas.FillGlass(x, y + 6, GuideNumberSize, GuideNumberSize, .1f, GuideNumberSize / 2);
+        _canvas.DrawLabel(
             number.ToString(),
             x,
             y + 6,
@@ -420,10 +428,10 @@ internal sealed partial class MainWindow
             1,
             1
         );
-        float linkWidth = link == null ? 0 : MeasureText(link, 13, 1);
+        float linkWidth = link == null ? 0 : _canvas.MeasureText(link, 13, 1);
         float textWidth = width - indent - (link == null ? 0 : linkWidth + 14);
-        DrawLabel(title, x + indent, y, textWidth, 21, 15, InkColor, 1);
-        DrawLabel(hint, x + indent, y + 21, width - indent, 19, 13, MutedColor);
+        _canvas.DrawLabel(title, x + indent, y, textWidth, 21, 15, InkColor, 1);
+        _canvas.DrawLabel(hint, x + indent, y + 21, width - indent, 19, 13, MutedColor);
         if (link != null)
             DrawTextLink(link, x + width - linkWidth, y - 2, action);
     }
@@ -448,7 +456,7 @@ internal sealed partial class MainWindow
         bool isPrimary = true
     )
     {
-        float width = MeasureText(label, 14, 1) + 48;
+        float width = _canvas.MeasureText(label, 14, 1) + 48;
         DrawButton(label, x, y, width, action, isPrimary, 44);
         return x + width + 24;
     }

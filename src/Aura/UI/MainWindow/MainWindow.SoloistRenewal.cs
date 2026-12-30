@@ -91,7 +91,7 @@ internal sealed partial class MainWindow
                 Translate("Renew"),
                 _contentLeft,
                 y + 38,
-                MeasureText(Translate("Renew"), 14, 1) + 40,
+                _canvas.MeasureText(Translate("Renew"), 14, 1) + 40,
                 RenewSoloist
             );
     }

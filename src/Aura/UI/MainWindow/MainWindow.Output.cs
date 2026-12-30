@@ -223,7 +223,7 @@ internal sealed partial class MainWindow
         string label = OutputLabel;
         float picture = online ? AccountPhotoSize : 7;
         float textStart = picture + (online ? 10 : 8);
-        float width = Math.Min(maxWidth, MeasureText(label, 13, 1) + textStart + 3);
+        float width = Math.Min(maxWidth, _canvas.MeasureText(label, 13, 1) + textStart + 3);
         float x = right - width;
         bool isHovered = AddHitArea(x - 6, middle - 18, width + 12, 36, () =>
             Navigate(
@@ -239,8 +239,8 @@ internal sealed partial class MainWindow
         if (online)
             DrawAccountPhoto(x, middle, stateColor);
         else
-            FillRoundedRect(x, middle - 3, 7, 7, stateColor, 3.5f);
-        DrawLabel(
+            _canvas.FillRoundedRect(x, middle - 3, 7, 7, stateColor, 3.5f);
+        _canvas.DrawLabel(
             label,
             x + textStart,
             middle - 12,

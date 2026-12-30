@@ -124,20 +124,20 @@ internal sealed partial class MainWindow
         if (!string.IsNullOrEmpty(url))
         {
             string largeUrl = GetLargeCover(url);
-            bool wantsLarge = largeUrl != url && size * _uiScale > CoverCache.DefaultSide;
+            bool wantsLarge = largeUrl != url && size * _canvas.Scale > CoverCache.DefaultSide;
             var bitmap = (wantsLarge ? FindCover(largeUrl) : null) ?? FindCover(url);
             if (bitmap != null)
             {
-                DrawPicture(bitmap, x, y, size, size, GetCoverRadius(size));
+                _canvas.DrawPicture(bitmap, x, y, size, size, GetCoverRadius(size));
                 float hidden =
                     1 - GetAnimationProgress(_coverArrivedAt.GetValueOrDefault(url), CoverFadeMs);
                 if (hidden > 0)
-                    FillShape(x, y, size, size, GetCoverVeil(hidden), GetCoverRadius(size));
+                    _canvas.FillShape(x, y, size, size, GetCoverVeil(hidden), GetCoverRadius(size));
                 return;
             }
         }
         bool isHeart = icon == Icons.HeartFilled;
-        FillRoundedRect(
+        _canvas.FillRoundedRect(
             x,
             y,
             size,
@@ -145,7 +145,7 @@ internal sealed partial class MainWindow
             isHeart ? AccentColor : Shade(0x1b1b1b),
             GetCoverRadius(size)
         );
-        DrawIcon(
+        _canvas.DrawIcon(
             icon,
             x + size / 2,
             y + size / 2,

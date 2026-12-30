@@ -25,21 +25,21 @@ internal sealed partial class MainWindow
         float y = middle - size / 2;
         var photo = _accountPhoto == "" ? null : FindCover(_accountPhoto);
         if (photo != null)
-            DrawPicture(photo, x, y, size, size, size / 2);
+            _canvas.DrawPicture(photo, x, y, size, size, size / 2);
         else
         {
-            FillRoundedRect(x, y, size, size, Shade(0x2b2b2b), size / 2);
+            _canvas.FillRoundedRect(x, y, size, size, Shade(0x2b2b2b), size / 2);
             string initial = StringInfo
                 .GetNextTextElement(_accountName.Trim())
                 .ToUpper(CurrentCulture);
             if (initial == "")
-                DrawIcon(Icons.Person, x + size / 2, middle, 12, MutedColor);
+                _canvas.DrawIcon(Icons.Person, x + size / 2, middle, 12, MutedColor);
             else
-                DrawLabel(initial, x, y, size, size, 13, InkColor, 1, 1);
+                _canvas.DrawLabel(initial, x, y, size, size, 13, InkColor, 1, 1);
         }
         float dotX = x + size - dot + 1;
         float dotY = y + size - dot + 1;
-        FillRoundedRect(
+        _canvas.FillRoundedRect(
             dotX - ring,
             dotY - ring,
             dot + 2 * ring,
@@ -47,6 +47,6 @@ internal sealed partial class MainWindow
             BackgroundColor,
             dot / 2 + ring
         );
-        FillRoundedRect(dotX, dotY, dot, dot, stateColor, dot / 2);
+        _canvas.FillRoundedRect(dotX, dotY, dot, dot, stateColor, dot / 2);
     }
 }

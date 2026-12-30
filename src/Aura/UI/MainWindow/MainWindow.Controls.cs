@@ -64,34 +64,34 @@ internal sealed partial class MainWindow
             || _focusedHitArea >= 0
         )
             return;
-        float width = MeasureText(_tooltipText, 13) + 22;
+        float width = _canvas.MeasureText(_tooltipText, 13) + 22;
         float x = Math.Clamp(_tooltipX - width / 2, 8, Math.Max(8, _windowWidth - width - 8));
         float y = _tooltipY < 80 ? _tooltipY + 24 : _tooltipY - 52;
-        FillRoundedRect(x, y, width, 28, Shade(0x2b2b2b), 8);
-        DrawLabel(_tooltipText, x, y, width, 28, 13, InkColor, 0, 1);
+        _canvas.FillRoundedRect(x, y, width, 28, Shade(0x2b2b2b), 8);
+        _canvas.DrawLabel(_tooltipText, x, y, width, 28, 13, InkColor, 0, 1);
     }
 
     private void DrawField(TextBox field, float x, float y, float width, float height)
     {
-        FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
-        DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
+        _canvas.FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
+        _canvas.DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
     }
 
     /// <summary>Places a text box inside the frame that DrawField paints.</summary>
     private void PlaceField(TextBox field, float x, float y, float width, float height, float size)
     {
-        float fontSize = size * _uiScale;
+        float fontSize = size * _canvas.Scale;
         if (Math.Abs(field.Font.Size - fontSize) > .01)
-            field.Font = GetFont(fontSize, 0);
+            field.Font = _canvas.GetFont(fontSize, 0);
         // The height that Windows prefers cuts the lower part of letters such as "y" in this font.
         field.AutoSize = false;
         int fieldHeight = (int)MathF.Ceiling(fontSize * 1.45f);
         // Windows leaves empty space above the text, so the box goes a little higher.
         int centredHeight = (int)(fontSize * 1.65f);
         field.SetBounds(
-            ToPixels(x),
-            ToPixels(y) + (ToPixels(height) - centredHeight) / 2,
-            ToPixels(width),
+            _canvas.ToPixels(x),
+            _canvas.ToPixels(y) + (_canvas.ToPixels(height) - centredHeight) / 2,
+            _canvas.ToPixels(width),
             fieldHeight
         );
     }
@@ -115,8 +115,8 @@ internal sealed partial class MainWindow
             value = _dragValue;
         float thickness = drag ? 1 : GetHoverAmount(isHovered);
         float height = 2 + 3 * thickness;
-        FillRoundedRect(x, y - height / 2, width, height, Shade(0x333333), height / 2);
-        FillRoundedRect(
+        _canvas.FillRoundedRect(x, y - height / 2, width, height, Shade(0x333333), height / 2);
+        _canvas.FillRoundedRect(
             x,
             y - height / 2,
             width * value,
@@ -127,7 +127,7 @@ internal sealed partial class MainWindow
         if (thickness > 0.01f)
         {
             float radius = 6 * thickness;
-            FillRoundedRect(
+            _canvas.FillRoundedRect(
                 x + width * value - radius,
                 y - radius,
                 2 * radius,
@@ -146,8 +146,8 @@ internal sealed partial class MainWindow
                 ? FormatClock((int)(_currentTrack.Duration * fraction))
                 : $"{Math.Round(fraction * 100)}%";
             float bubbleLeft = Math.Clamp(x + fraction * width - 27, 5, _windowWidth - 59);
-            FillRoundedRect(bubbleLeft, y - 40, 54, 26, Shade(0x2b2b2b), 8);
-            DrawLabel(label, bubbleLeft, y - 40, 54, 26, 13, InkColor, 1, 1);
+            _canvas.FillRoundedRect(bubbleLeft, y - 40, 54, 26, Shade(0x2b2b2b), 8);
+            _canvas.DrawLabel(label, bubbleLeft, y - 40, 54, 26, 13, InkColor, 1, 1);
         }
     }
 
@@ -160,7 +160,7 @@ internal sealed partial class MainWindow
             float level = isMoving
                 ? .3f + .7f * Math.Abs(MathF.Sin(NowMs / 330f + i * 1.9f))
                 : .35f + i % 2 * .4f;
-            FillRoundedRect(
+            _canvas.FillRoundedRect(
                 x + 4 * i,
                 y - height * level,
                 2,
@@ -176,8 +176,8 @@ internal sealed partial class MainWindow
     /// <summary>Darkens a cover and shows the play symbol over it.</summary>
     private void DrawPlayOverlay(float x, float y, float size)
     {
-        FillShape(x, y, size, size, Color.FromArgb(150, Color.Black), GetCoverRadius(size));
-        DrawPlayPauseIcon(x + size / 2, y + size / 2, false, OnCoverColor);
+        _canvas.FillShape(x, y, size, size, Color.FromArgb(150, Color.Black), GetCoverRadius(size));
+        _canvas.DrawPlayPauseIcon(x + size / 2, y + size / 2, false, OnCoverColor);
     }
 
     private void DrawButton(
@@ -200,7 +200,7 @@ internal sealed partial class MainWindow
         width -= 2 * inset;
         height -= 2 * inset;
         if (isPrimary)
-            FillRoundedRect(
+            _canvas.FillRoundedRect(
                 x,
                 y,
                 width,
@@ -209,17 +209,17 @@ internal sealed partial class MainWindow
                 ControlRadius
             );
         else
-            FillGlass(x, y, width, height, .13f + .09f * hover, ControlRadius);
+            _canvas.FillGlass(x, y, width, height, .13f + .09f * hover, ControlRadius);
         int color = isPrimary ? BackgroundColor : InkColor;
         if (!showsPlay)
         {
-            DrawLabel(label, x + 4, y, width - 8, height, 14, color, 1, 1);
+            _canvas.DrawLabel(label, x + 4, y, width - 8, height, 14, color, 1, 1);
             return;
         }
-        float textWidth = MeasureText(label, 14, 1);
+        float textWidth = _canvas.MeasureText(label, 14, 1);
         float left = x + (width - textWidth - 21) / 2;
-        DrawPlayPauseIcon(left + 5, y + height / 2, false, color, .72f);
-        DrawLabel(label, left + 21, y, textWidth + 4, height, 14, color, 1);
+        _canvas.DrawPlayPauseIcon(left + 5, y + height / 2, false, color, .72f);
+        _canvas.DrawLabel(label, left + 21, y, textWidth + 4, height, 14, color, 1);
     }
 
     private void DrawIconButton(
@@ -237,7 +237,7 @@ internal sealed partial class MainWindow
             SetTooltipForIcon(icon, x, y);
         float hover = GetHoverAmount(isHovered);
         float centerY = y + GetPressAmount() * 1.5f;
-        DrawIcon(
+        _canvas.DrawIcon(
             icon,
             x,
             centerY,
@@ -246,7 +246,7 @@ internal sealed partial class MainWindow
         );
         // Colour alone would not tell every user that the option is on.
         if (isActive)
-            FillRoundedRect(x - 1.5f, y + size * .5f + 5, 3, 3, AccentColor, 1.5f);
+            _canvas.FillRoundedRect(x - 1.5f, y + size * .5f + 5, 3, 3, AccentColor, 1.5f);
     }
 
     /// <summary>Text that works as a tab or as one of several options.</summary>
@@ -261,9 +261,9 @@ internal sealed partial class MainWindow
         float gap = 26
     )
     {
-        float width = MeasureText(label, size, 1);
+        float width = _canvas.MeasureText(label, size, 1);
         bool isHovered = AddHitArea(x - 6, y, width + 12, 36, action);
-        DrawLabel(
+        _canvas.DrawLabel(
             label,
             x,
             y,
@@ -274,58 +274,15 @@ internal sealed partial class MainWindow
             1
         );
         if (isSelected)
-            FillRoundedRect(x, y + 32, width, 2, InkColor, 1);
+            _canvas.FillRoundedRect(x, y + 32, width, 2, InkColor, 1);
         return x + width + gap;
     }
 
-    private void DrawPlayPauseIcon(float x, float y, bool pause, int color, float scale = 1)
-    {
-        if (pause)
-        {
-            FillRoundedRect(
-                x - 6 * scale,
-                y - 8 * scale,
-                4 * scale,
-                16 * scale,
-                color,
-                1.2f * scale
-            );
-            FillRoundedRect(
-                x + 2 * scale,
-                y - 8 * scale,
-                4 * scale,
-                16 * scale,
-                color,
-                1.2f * scale
-            );
-            return;
-        }
-        using var brush = new SolidBrush(ToColor(color));
-        // The line around the triangle rounds its corners.
-        using var pen = new Pen(brush, 2.4f * scale) { LineJoin = LineJoin.Round };
-        PointF[] triangle =
-        [
-            new(x - 3.8f * scale, y - 6.6f * scale),
-            new(x + 7.2f * scale, y),
-            new(x - 3.8f * scale, y + 6.6f * scale),
-        ];
-        _graphics.FillPolygon(brush, triangle);
-        _graphics.DrawPolygon(pen, triangle);
-    }
-
     private void DrawPageTitle(string text) =>
-        DrawTitle(text, _contentLeft, 72, _contentWidth, 52, 38);
-
-    /// <summary>A large text that gets smaller in the languages where it would be cut.</summary>
-    private void DrawTitle(string text, float x, float y, float width, float height, float size)
-    {
-        while (size > 20 && MeasureText(text, size, 2) > width)
-            size -= 2;
-        DrawLabel(text, x, y, width + 4, height, size, InkColor, 2);
-    }
+        _canvas.DrawTitle(text, _contentLeft, 72, _contentWidth, 52, 38);
 
     private void DrawHintText(string text, float y) =>
-        DrawLabel(text, _contentLeft, y, _contentWidth, 29, 15, MutedColor);
+        _canvas.DrawLabel(text, _contentLeft, y, _contentWidth, 29, 15, MutedColor);
 
     private void DrawEmptyState(
         string title,
@@ -336,10 +293,16 @@ internal sealed partial class MainWindow
     )
     {
         float y = start + (_playerTop - start) / 2 - 78;
-        DrawLabel(title, _contentLeft, y, _contentWidth, 48, 34, InkColor, 2);
-        DrawLabel(hint, _contentLeft, y + 52, _contentWidth, 28, 15, MutedColor);
+        _canvas.DrawLabel(title, _contentLeft, y, _contentWidth, 48, 34, InkColor, 2);
+        _canvas.DrawLabel(hint, _contentLeft, y + 52, _contentWidth, 28, 15, MutedColor);
         if (click != null)
-            DrawButton(action, _contentLeft, y + 100, MeasureText(action, 14, 1) + 44, click);
+            DrawButton(
+                action,
+                _contentLeft,
+                y + 100,
+                _canvas.MeasureText(action, 14, 1) + 44,
+                click
+            );
     }
 
     /// <summary>A dot that crosses a thin line from left to right while Spotify answers.</summary>
@@ -349,9 +312,9 @@ internal sealed partial class MainWindow
         float x = _contentLeft + (_contentWidth - width) / 2;
         float cycle = _animationsEnabled ? (NowMs - _loadingStartedAt) % 1100 / 1100f : .5f;
         float eased = cycle * cycle * (3 - 2 * cycle);
-        FillGlass(x, y - .5f, width, 1, .2f);
+        _canvas.FillGlass(x, y - .5f, width, 1, .2f);
         float radius = 3.5f * Math.Min(1, 6 * Math.Min(cycle, 1 - cycle));
-        FillRoundedRect(
+        _canvas.FillRoundedRect(
             x + width * eased - radius,
             y - radius,
             2 * radius,
@@ -366,8 +329,8 @@ internal sealed partial class MainWindow
         for (int i = 0; i < count && top + 52 < _playerTop; i++, top += ScrollStep)
         {
             float title = Math.Min(_contentWidth * .3f, 154 + i % 3 * 41);
-            FillGlass(_contentLeft + 44, top + 17, title, 9, .09f, 4);
-            FillGlass(_contentLeft + 44, top + 34, title * .6f, 7, .06f, 3);
+            _canvas.FillGlass(_contentLeft + 44, top + 17, title, 9, .09f, 4);
+            _canvas.FillGlass(_contentLeft + 44, top + 34, title * .6f, 7, .06f, 3);
         }
     }
 }

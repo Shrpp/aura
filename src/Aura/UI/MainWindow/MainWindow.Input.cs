@@ -91,7 +91,7 @@ internal sealed partial class MainWindow
             Math.Min(ControlRadius + 2, rect.Height / 2)
         );
         using var pen = new Pen(ToColor(InkColor), 2);
-        _graphics.DrawPath(pen, path);
+        _canvas.Graphics.DrawPath(pen, path);
     }
 
     private void UpdateSliderDrag(float x)
@@ -101,9 +101,9 @@ internal sealed partial class MainWindow
         Invalidate(
             new Rectangle(
                 0,
-                ClientSize.Height - ToPixels(PlayerHeight + 46),
+                ClientSize.Height - _canvas.ToPixels(PlayerHeight + 46),
                 ClientSize.Width,
-                ToPixels(PlayerHeight + 46)
+                _canvas.ToPixels(PlayerHeight + 46)
             )
         );
     }
@@ -119,7 +119,7 @@ internal sealed partial class MainWindow
         }
         if (_activeSliderAction != null && e.Button == MouseButtons.Left)
         {
-            UpdateSliderDrag(e.X / _uiScale);
+            UpdateSliderDrag(e.X / _canvas.Scale);
             var commit = _activeSliderAction;
             _activeSliderAction = null;
             Capture = false;
@@ -129,7 +129,7 @@ internal sealed partial class MainWindow
             Invalidate();
         }
         if (e.Button == MouseButtons.Right)
-            ShowMenu(new(e.X / _uiScale, e.Y / _uiScale));
+            ShowMenu(new(e.X / _canvas.Scale, e.Y / _canvas.Scale));
         base.OnMouseUp(e);
     }
 
@@ -236,7 +236,7 @@ internal sealed partial class MainWindow
         if (_isMiniPlayer && _pointer.X < 0)
             Invalidate();
         var old = FindHitArea(_pointer);
-        _pointer = new(e.X / _uiScale, e.Y / _uiScale);
+        _pointer = new(e.X / _canvas.Scale, e.Y / _canvas.Scale);
         var hit = FindHitArea(_pointer);
         if (_draggedBand >= 0)
         {
@@ -277,7 +277,7 @@ internal sealed partial class MainWindow
             NavigateBack();
         if (e.Button != MouseButtons.Left)
             return;
-        _pointer = new(e.X / _uiScale, e.Y / _uiScale);
+        _pointer = new(e.X / _canvas.Scale, e.Y / _canvas.Scale);
         int index = FindHitArea(_pointer);
         if (index >= 0)
         {
@@ -339,7 +339,10 @@ internal sealed partial class MainWindow
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         const int deltaPerRow = 40;
-        if (_volumeArea.Contains(e.X / _uiScale, e.Y / _uiScale) && _overlay != Overlay.Welcome)
+        if (
+            _volumeArea.Contains(e.X / _canvas.Scale, e.Y / _canvas.Scale)
+            && _overlay != Overlay.Welcome
+        )
         {
             RunAndReport(() => ChangeVolumeAsync(Math.Sign(e.Delta) * VolumeStep));
             return;

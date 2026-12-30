@@ -125,7 +125,7 @@ internal sealed partial class MainWindow
     }
 
     private float ReceiverFieldWidth =>
-        Math.Min(ClientSize.Width / _uiScale - 2 * PageMargin - 330, 480);
+        Math.Min(ClientSize.Width / _canvas.Scale - 2 * PageMargin - 330, 480);
 
     private void OpenLocalAudio()
     {
@@ -347,14 +347,14 @@ internal sealed partial class MainWindow
             : _receiverRunning ? Translate("Waiting for Spotify to find Aura PC")
             : _receiverConfigured ? Translate("Soloist is stopped")
             : Translate("Soloist is installed. Your personal key is missing");
-        FillRoundedRect(_contentLeft, 149, 8, 8, isReady ? ReadyColor : FaintColor, 4);
-        DrawLabel(state, _contentLeft + 20, 138, _contentWidth - 20, 30, 17, InkColor, 1);
+        _canvas.FillRoundedRect(_contentLeft, 149, 8, 8, isReady ? ReadyColor : FaintColor, 4);
+        _canvas.DrawLabel(state, _contentLeft + 20, 138, _contentWidth - 20, 30, 17, InkColor, 1);
     }
 
     private void DrawReceiverKeyStep()
     {
         string first = Translate("1. Create your Soloist key and paste it here");
-        DrawLabel(first, _contentLeft, 208, _contentWidth, 30, 17, InkColor, 1);
+        _canvas.DrawLabel(first, _contentLeft, 208, _contentWidth, 30, 17, InkColor, 1);
         float field = ReceiverFieldWidth;
         DrawField(_receiverKeyBox, _contentLeft, 256, field, 44);
         DrawButton(
@@ -376,7 +376,7 @@ internal sealed partial class MainWindow
         );
         DrawHintText(Translate("It's private. Soloist stores it in your Windows profile."), 306);
         string second = Translate("2. Link your phone, just once");
-        DrawLabel(second, _contentLeft, 362, _contentWidth, 30, 17, InkColor, 1);
+        _canvas.DrawLabel(second, _contentLeft, 362, _contentWidth, 30, 17, InkColor, 1);
         DrawHintText(
             Translate(
                 "On the same network, open Spotify on your phone and choose Devices, Aura PC."
@@ -460,7 +460,7 @@ internal sealed partial class MainWindow
 
     private float DrawReceiverButton(string label, float x, Action action, bool isPrimary)
     {
-        float width = MeasureText(label, 14, 1) + 40;
+        float width = _canvas.MeasureText(label, 14, 1) + 40;
         DrawButton(label, x, 262, width, action, isPrimary);
         return x + width + 10;
     }

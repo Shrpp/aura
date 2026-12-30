@@ -56,8 +56,8 @@ internal sealed partial class MainWindow
 
     private RectangleF GetPaletteBounds()
     {
-        float windowWidth = ClientSize.Width / _uiScale;
-        float room = ClientSize.Height / _uiScale - PlayerHeight - TopBarHeight;
+        float windowWidth = ClientSize.Width / _canvas.Scale;
+        float room = ClientSize.Height / _canvas.Scale - PlayerHeight - TopBarHeight;
         // The top stays in place while the number of results changes.
         float tallest = PaletteListTop + MaxPaletteRows * PaletteRowHeight + PalettePadding;
         float top = TopBarHeight + Math.Max(4, (room - tallest) * .3f);
@@ -382,7 +382,7 @@ internal sealed partial class MainWindow
     {
         var field = PaletteField;
         DrawField(_inputBox, field.X, field.Y, field.Width, field.Height);
-        DrawIcon(
+        _canvas.DrawIcon(
             Icons.Search,
             field.X + PaletteIconLeft,
             field.Y + field.Height / 2,
@@ -391,7 +391,7 @@ internal sealed partial class MainWindow
         );
         // The pictures of the tests do not include the real text box.
         if (_isTestMode)
-            DrawLabel(
+            _canvas.DrawLabel(
                 _inputBox.Text == "" ? _inputBox.PlaceholderText : _inputBox.Text,
                 field.X + PaletteTextLeft,
                 field.Y,
@@ -417,7 +417,7 @@ internal sealed partial class MainWindow
             _paletteIndex = index;
         bool isSelected = _paletteIndex == index;
         if (isSelected)
-            FillGlass(x, y + 1, width, PaletteRowHeight - 2, .1f, ControlRadius);
+            _canvas.FillGlass(x, y + 1, width, PaletteRowHeight - 2, .1f, ControlRadius);
         float middle = y + PaletteRowHeight / 2;
         float iconX = x + PaletteIconLeft;
         int iconColor = isSelected ? InkColor : MutedColor;
@@ -430,21 +430,30 @@ internal sealed partial class MainWindow
                 entry.Icon
             );
         else if (entry.Icon == Icons.Settings)
-            DrawGear(_graphics, iconX, middle, 18, ToColor(iconColor), 0);
+            DrawGear(_canvas.Graphics, iconX, middle, 18, ToColor(iconColor), 0);
         else
-            DrawIcon(entry.Icon, iconX, middle, 17, iconColor);
+            _canvas.DrawIcon(entry.Icon, iconX, middle, 17, iconColor);
         float detailWidth =
             entry.Keys != ""
-                ? MeasureKeys(entry.Keys)
-                : Math.Min(width * .36f, MeasureText(entry.Detail, 13) + 4);
+                ? _canvas.MeasureKeys(entry.Keys)
+                : Math.Min(width * .36f, _canvas.MeasureText(entry.Detail, 13) + 4);
         float nameWidth = width - PaletteTextLeft - detailWidth - 28;
-        DrawLabel(entry.Name, x + PaletteTextLeft, y, nameWidth, PaletteRowHeight, 15, InkColor, 1);
+        _canvas.DrawLabel(
+            entry.Name,
+            x + PaletteTextLeft,
+            y,
+            nameWidth,
+            PaletteRowHeight,
+            15,
+            InkColor,
+            1
+        );
         if (entry.Keys != "")
         {
-            DrawKeys(entry.Keys, x + width - 14, middle);
+            _canvas.DrawKeys(entry.Keys, x + width - 14, middle);
             return;
         }
-        DrawLabel(
+        _canvas.DrawLabel(
             entry.Detail,
             x + width - detailWidth - 14,
             y,

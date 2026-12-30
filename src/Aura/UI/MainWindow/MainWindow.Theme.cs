@@ -34,7 +34,7 @@ internal sealed partial class MainWindow
             field.ForeColor = ToColor(InkColor);
         }
         // Each saved picture has a thin edge of the ink.
-        _coverRasters.Clear();
+        _canvas.ReleasePictures();
         _accentFrom = _accentTo = InkColor;
         _accentSource = "";
         ReplaceLight(null, "");
@@ -110,7 +110,7 @@ internal sealed partial class MainWindow
             return;
         var shape = _page == Page.NowPlaying ? CoverLight.Shape.Full : CoverLight.Shape.Corner;
         int width = ClientSize.Width;
-        int height = ToPixels(
+        int height = _canvas.ToPixels(
             shape == CoverLight.Shape.Full ? _windowHeight : Math.Min(560, _windowHeight * .72f)
         );
         string request = $"{source} {shape} {width}x{height} {_settings.LightPercent}";
@@ -189,9 +189,9 @@ internal sealed partial class MainWindow
 
     private void DrawLightLayer(Bitmap light, float opacity)
     {
-        var state = _graphics.Save();
-        _graphics.ResetTransform();
-        _graphics.InterpolationMode = InterpolationMode.Bilinear;
+        var state = _canvas.Graphics.Save();
+        _canvas.Graphics.ResetTransform();
+        _canvas.Graphics.InterpolationMode = InterpolationMode.Bilinear;
         var target = new Rectangle(
             0,
             0,
@@ -201,17 +201,17 @@ internal sealed partial class MainWindow
         if (opacity >= .999f && light.Width == target.Width)
         {
             // The light has no transparent pixels, so copying it is enough.
-            _graphics.CompositingMode = CompositingMode.SourceCopy;
+            _canvas.Graphics.CompositingMode = CompositingMode.SourceCopy;
             // Soft edges would leave a transparent line around it.
-            _graphics.SmoothingMode = SmoothingMode.None;
-            _graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-            _graphics.DrawImageUnscaled(light, 0, 0);
+            _canvas.Graphics.SmoothingMode = SmoothingMode.None;
+            _canvas.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+            _canvas.Graphics.DrawImageUnscaled(light, 0, 0);
         }
         else
         {
             using var alpha = new ImageAttributes();
             alpha.SetColorMatrix(new ColorMatrix { Matrix33 = opacity });
-            _graphics.DrawImage(
+            _canvas.Graphics.DrawImage(
                 light,
                 target,
                 0,
@@ -222,6 +222,6 @@ internal sealed partial class MainWindow
                 alpha
             );
         }
-        _graphics.Restore(state);
+        _canvas.Graphics.Restore(state);
     }
 }

@@ -129,9 +129,9 @@ internal sealed partial class MainWindow
             ReleaseOldFrame();
             return;
         }
-        int height = ToPixels(_playerTop);
+        int height = _canvas.ToPixels(_playerTop);
         var blend = new BlendFunction { Opacity = (byte)(255 * (1 - progress)) };
-        IntPtr target = _graphics.GetHdc();
+        IntPtr target = _canvas.Graphics.GetHdc();
         try
         {
             IntPtr memory = CreateCompatibleDC(target);
@@ -143,7 +143,7 @@ internal sealed partial class MainWindow
         }
         finally
         {
-            _graphics.ReleaseHdc(target);
+            _canvas.Graphics.ReleaseHdc(target);
         }
     }
 
@@ -156,8 +156,8 @@ internal sealed partial class MainWindow
 
     /// <summary>A new page comes up a little while it appears.</summary>
     private float GetPageRise() =>
-        MathF.Round(PageRise * (1 - GetAnimationProgress(_pageShownAt, PageRiseMs)) * _uiScale)
-        / _uiScale;
+        MathF.Round(PageRise * (1 - GetAnimationProgress(_pageShownAt, PageRiseMs)) * _canvas.Scale)
+        / _canvas.Scale;
 
     /// <summary>The rows between both places slide to leave room for the one that moves.</summary>
     private void ShiftRows(int from, int to)

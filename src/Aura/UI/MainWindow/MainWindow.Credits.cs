@@ -100,10 +100,7 @@ internal sealed partial class MainWindow
     private float MeasureCreditRow(CreditRow row)
     {
         int width = (int)(OverlayWidth - 48 - CreditsLabelWidth);
-        float height = _graphics
-            .MeasureString(row.Text, GetFont(14, 0), width, TypographicFormat)
-            .Height;
-        return Math.Max(20, height);
+        return Math.Max(20, _canvas.MeasureParagraph(row.Text, width, 14));
     }
 
     private float GetCreditsHeight()
@@ -119,10 +116,10 @@ internal sealed partial class MainWindow
         float left = x + 24;
         float room = width - 48;
         float bottom = y + height - CreditsFooterHeight;
-        DrawLabel(Translate("Credits"), left, y + 16, 300, 36, 21, InkColor, 1);
+        _canvas.DrawLabel(Translate("Credits"), left, y + 16, 300, 36, 21, InkColor, 1);
         DrawCover(song.Cover, left, y + 68, 52);
-        DrawLabel(song.Title, left + 68, y + 71, room - 68, 24, 16, InkColor, 1);
-        DrawLabel(song.Artist, left + 68, y + 95, room - 68, 20, 13, MutedColor);
+        _canvas.DrawLabel(song.Title, left + 68, y + 71, room - 68, 24, 16, InkColor, 1);
+        _canvas.DrawLabel(song.Artist, left + 68, y + 95, room - 68, 20, 13, MutedColor);
 
         float rowY = y + CreditsHeaderHeight;
         foreach (var row in GetCreditRows(song))
@@ -131,15 +128,15 @@ internal sealed partial class MainWindow
             // A small window leaves out the last rows before covering the button.
             if (rowY + rowHeight > bottom)
                 break;
-            DrawLabel(row.Label, left, rowY, CreditsLabelWidth, 20, 13, MutedColor);
+            _canvas.DrawLabel(row.Label, left, rowY, CreditsLabelWidth, 20, 13, MutedColor);
             DrawCreditText(row, left + CreditsLabelWidth, rowY, room - CreditsLabelWidth);
             rowY += rowHeight + CreditsRowGap;
         }
 
-        DrawRule(left, bottom + 4, room);
+        _canvas.DrawRule(left, bottom + 4, room);
         string link = "https://open.spotify.com/track/" + song.Id.Split(':')[^1];
         string button = Translate("Open in Spotify");
-        float buttonWidth = MeasureText(button, 14, 1) + 32;
+        float buttonWidth = _canvas.MeasureText(button, 14, 1) + 32;
         DrawButton(
             button,
             x + width - 24 - buttonWidth,
@@ -148,7 +145,7 @@ internal sealed partial class MainWindow
             () => OpenUrl(link),
             false
         );
-        DrawParagraph(
+        _canvas.DrawParagraph(
             _isLoadingCredits
                 ? Translate("Asking Spotify…")
                 : Translate(
@@ -165,17 +162,17 @@ internal sealed partial class MainWindow
     {
         if (row.Open == null)
         {
-            DrawParagraph(row.Text, x, y, width, 14, InkColor);
+            _canvas.DrawParagraph(row.Text, x, y, width, 14, InkColor);
             return;
         }
-        float textWidth = Math.Min(width, MeasureText(row.Text, 14, 1));
+        float textWidth = Math.Min(width, _canvas.MeasureText(row.Text, 14, 1));
         bool isHovered = AddHitArea(x - 4, y - 4, textWidth + 8, 28, () =>
         {
             CloseOverlay();
             row.Open();
         });
-        DrawLabel(row.Text, x, y, width, 20, 14, InkColor, 1);
+        _canvas.DrawLabel(row.Text, x, y, width, 20, 14, InkColor, 1);
         if (isHovered)
-            FillGlass(x, y + 19, textWidth, 1, .8f);
+            _canvas.FillGlass(x, y + 19, textWidth, 1, .8f);
     }
 }

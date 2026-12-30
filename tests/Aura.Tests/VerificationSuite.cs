@@ -173,7 +173,7 @@ internal sealed partial class MainWindow
         using (var image = new Bitmap(1170, 758))
         {
             using var draw = Graphics.FromImage(image);
-            _graphics = draw;
+            _canvas.Graphics = draw;
             _sliders.Clear();
             _hitAreas.Clear();
             DrawSlider(100, 60, 200, .4f, f => sent = f);
@@ -209,12 +209,12 @@ internal sealed partial class MainWindow
         Snapshot("soloist");
         Snapshot("soloist-compact", 880, 610);
         // Cover the connection transitions even on computers without Soloist.
-        var originalUi = _uiScale;
+        var originalUi = _canvas.Scale;
         _receiverRunning = _receiverConfigured = _prefersLocalOutput = true;
         foreach (var factor in new[] { 1f, 1.25f, 1.5f, 2f })
         {
-            _uiScale = factor;
-            ClientSize = new Size(ToPixels(916), ToPixels(654));
+            _canvas.Scale = factor;
+            ClientSize = new Size(_canvas.ToPixels(916), _canvas.ToPixels(654));
             using var canvas = new Bitmap(ClientSize.Width, ClientSize.Height);
             using var dc = Graphics.FromImage(canvas);
             foreach (bool animate in new[] { false, true })
@@ -259,14 +259,14 @@ internal sealed partial class MainWindow
                 _receiverRunning = true;
             }
             Check(
-                _paintRecoveries == 0 && _graphics != null,
+                _paintRecoveries == 0 && _canvas.Graphics != null,
                 "Soloist page at " + (factor * 100) + " % with and without animation"
             );
         }
         _animationsEnabled = false;
         _receiverDeviceId = "";
         _prefersLocalOutput = false;
-        _uiScale = originalUi;
+        _canvas.Scale = originalUi;
         _scanStartedAt = 0;
         _isScanningDevices = false;
         Snapshot("soloist-waiting", 880, 610);

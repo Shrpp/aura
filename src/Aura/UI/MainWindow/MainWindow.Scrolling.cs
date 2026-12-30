@@ -50,7 +50,8 @@ internal sealed partial class MainWindow
         _scrollPosition = Math.Clamp(_scrollPosition, 0, _scrollLimit);
         // Whole pixels keep texts and covers together while they move.
         _scrollOffset =
-            MathF.Round(Math.Min(_scrollPosition * ScrollStep, overflow) * _uiScale) / _uiScale;
+            MathF.Round(Math.Min(_scrollPosition * ScrollStep, overflow) * _canvas.Scale)
+            / _canvas.Scale;
         _scrollContentHeight = contentHeight;
         _viewport = new RectangleF(
             0,
@@ -58,8 +59,8 @@ internal sealed partial class MainWindow
             _windowWidth,
             viewportHeight - fixedHeaderHeight
         );
-        _scrollState = _graphics.Save();
-        _graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        _scrollState = _canvas.Graphics.Save();
+        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
         return TopBarHeight - _scrollOffset + GetPageRise();
     }
 
@@ -68,12 +69,12 @@ internal sealed partial class MainWindow
     {
         var viewport = _viewport.Value;
         _viewport = RectangleF.FromLTRB(viewport.Left, top, viewport.Right, viewport.Bottom);
-        _graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
     }
 
     private void EndScroll()
     {
-        _graphics.Restore(_scrollState);
+        _canvas.Graphics.Restore(_scrollState);
         _viewport = null;
         if (_scrollLimit == 0)
             return;
@@ -92,7 +93,7 @@ internal sealed partial class MainWindow
         });
         float width = 3 + 3 * GetHoverAmount(isHovered);
         float travelled = _scrollOffset / Math.Max(1, _scrollContentHeight - viewportHeight);
-        FillGlass(
+        _canvas.FillGlass(
             x + 3 - width,
             trackTop + travelled * (trackHeight - thumbHeight),
             width,

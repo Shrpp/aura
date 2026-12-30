@@ -23,14 +23,23 @@ internal sealed partial class MainWindow
         var opener = GetNextOpener();
 
         DrawDjCover(IsDjPlaying ? _currentTrack : opener, left + room - 132, y + 58, 132);
-        DrawLabel(Translate("Aura DJ"), left, y + 22, 240, 24, 14, MutedColor, 1);
+        _canvas.DrawLabel(Translate("Aura DJ"), left, y + 22, 240, 24, 14, MutedColor, 1);
         // The day and the part of the day go on separate lines, next to the cover.
         string[] moment = GetMomentName(DateTime.Now).Split(' ', 2);
         for (int i = 0; i < moment.Length; i++)
-            DrawLabel(moment[i], left - 1, y + 74 + 42 * i, room - 150, 46, 34, InkColor, 2);
+            _canvas.DrawLabel(
+                moment[i],
+                left - 1,
+                y + 74 + 42 * i,
+                room - 150,
+                46,
+                34,
+                InkColor,
+                2
+            );
 
         DrawDjLevels(left, y + 222, room);
-        DrawRule(left, y + 300, room);
+        _canvas.DrawRule(left, y + 300, room);
         DrawDjOpener(opener, left, y + 313, room);
         DrawDjButtons(left, y + 376, room);
 
@@ -51,8 +60,8 @@ internal sealed partial class MainWindow
             DrawCover(track.Cover, x, y, size);
             return;
         }
-        FillRoundedRect(x, y, size, size, 0x000000, GetCoverRadius(size));
-        DrawLogo(_graphics, x + size * .28f, y + size * .28f, size * .44f);
+        _canvas.FillRoundedRect(x, y, size, size, 0x000000, GetCoverRadius(size));
+        DrawLogo(_canvas.Graphics, x + size * .28f, y + size * .28f, size * .44f);
     }
 
     /// <summary>A line with three stops, from the user's own music to new music.</summary>
@@ -64,11 +73,11 @@ internal sealed partial class MainWindow
         float position = (int)_previousDjLevel + ((int)Taste.Level - (int)_previousDjLevel) * moved;
         float handleX = left + handle / 2 + position * (room - handle) / 2;
 
-        FillRoundedRect(left, y - 1.5f, room, 3, Shade(0x333333), 1.5f);
+        _canvas.FillRoundedRect(left, y - 1.5f, room, 3, Shade(0x333333), 1.5f);
         var filled = new RectangleF(left, y - 1.5f, Math.Max(3, handleX - left), 3);
         // The colours belong to the whole line, so more of them appear as the level rises.
         using (var halo = CreateHaloBrush(new RectangleF(left, y - 1.5f, room, 3)))
-            _graphics.FillRectangle(halo, filled);
+            _canvas.Graphics.FillRectangle(halo, filled);
         for (int i = 0; i < DjLevels.Length; i++)
         {
             var (level, name) = DjLevels[i];
@@ -78,9 +87,16 @@ internal sealed partial class MainWindow
             float areaWidth = i == 1 ? step : step / 2;
             bool isHovered = AddHitArea(areaX, y - 16, areaWidth, 50, () => SetDjLevel(level));
             float hover = GetHoverAmount(isHovered);
-            FillRoundedRect(stopX - 3, y - 3, 6, 6, BlendRgb(Shade(0x5a5a5a), InkColor, hover), 3);
+            _canvas.FillRoundedRect(
+                stopX - 3,
+                y - 3,
+                6,
+                6,
+                BlendRgb(Shade(0x5a5a5a), InkColor, hover),
+                3
+            );
             int color = BlendRgb(isSelected ? InkColor : MutedColor, InkColor, hover);
-            DrawLabel(
+            _canvas.DrawLabel(
                 name,
                 areaX,
                 y + 12,
@@ -94,8 +110,15 @@ internal sealed partial class MainWindow
                     : 2
             );
         }
-        FillRoundedRect(handleX - handle / 2, y - handle / 2, handle, handle, InkColor, handle / 2);
-        DrawLabel(DescribeDjLevel(Taste.Level), left, y + 40, room, 24, 14, MutedColor);
+        _canvas.FillRoundedRect(
+            handleX - handle / 2,
+            y - handle / 2,
+            handle,
+            handle,
+            InkColor,
+            handle / 2
+        );
+        _canvas.DrawLabel(DescribeDjLevel(Taste.Level), left, y + 40, room, 24, 14, MutedColor);
     }
 
     private static string DescribeDjLevel(DjLevel level) =>
@@ -113,7 +136,7 @@ internal sealed partial class MainWindow
         const float size = 44;
         if (opener == null)
         {
-            DrawLabel(
+            _canvas.DrawLabel(
                 Translate("The DJ will choose the first song when it starts."),
                 left,
                 y,
@@ -127,7 +150,7 @@ internal sealed partial class MainWindow
         DrawCover(opener.Cover, left, y, size);
         float textX = left + size + 14;
         float textRoom = room - size - 14 - 44;
-        DrawLabel(
+        _canvas.DrawLabel(
             string.Format(Translate("Starts with {0}"), opener.PrimaryArtist),
             textX,
             y + 1,
@@ -136,7 +159,7 @@ internal sealed partial class MainWindow
             13,
             MutedColor
         );
-        DrawLabel(opener.Title, textX, y + 20, textRoom, 24, 15, InkColor, 1);
+        _canvas.DrawLabel(opener.Title, textX, y + 20, textRoom, 24, 15, InkColor, 1);
         if (!_isBuildingDj)
         {
             DrawIconButton(Icons.Refresh, left + room - 16, y + size / 2, PlanDailyMix, 16);
@@ -152,7 +175,7 @@ internal sealed partial class MainWindow
         const float gap = 10;
         if (_isBuildingDj)
         {
-            DrawLabel(
+            _canvas.DrawLabel(
                 _djPoolSize == 0
                     ? Translate("Reading your library…")
                     : string.Format(
@@ -193,7 +216,7 @@ internal sealed partial class MainWindow
     private void DrawDjPermission(float left, float y, float room)
     {
         const float buttonWidth = 132;
-        DrawLabel(Translate("Use your top songs"), left, y, room, 36, 14, MutedColor);
+        _canvas.DrawLabel(Translate("Use your top songs"), left, y, room, 36, 14, MutedColor);
         DrawButton(
             Translate("Allow"),
             left + room - buttonWidth,
@@ -209,13 +232,13 @@ internal sealed partial class MainWindow
     private void DrawVoiceDjLink(float left, float y)
     {
         string label = Translate("Open Spotify's DJ with voice");
-        float width = MeasureText(label, 13) + 4;
+        float width = _canvas.MeasureText(label, 13) + 4;
         bool isHovered = AddHitArea(left - 6, y, width + 12, 26, () =>
             OpenUrl("https://open.spotify.com/search/DJ")
         );
         int color = BlendRgb(FaintColor, InkColor, GetHoverAmount(isHovered));
-        DrawLabel(label, left, y, width, 26, 13, color);
+        _canvas.DrawLabel(label, left, y, width, 26, 13, color);
         if (isHovered)
-            FillRoundedRect(left, y + 23, width - 4, 1, color);
+            _canvas.FillRoundedRect(left, y + 23, width - 4, 1, color);
     }
 }

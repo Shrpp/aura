@@ -96,7 +96,7 @@ internal sealed partial class MainWindow
         _menuTargets.Clear();
         _sliders.Clear();
         _overlayBounds = new RectangleF(0, 0, _windowWidth, _windowHeight);
-        FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
+        _canvas.FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
         float pictureWidth = _windowWidth * .42f;
         float x = pictureWidth + Math.Clamp(_windowWidth * .05f, 40, 84);
         float width = Math.Min(_windowWidth - x - 44, 520);
@@ -109,8 +109,8 @@ internal sealed partial class MainWindow
         DrawWindowButtons();
         float height = 238 + Permissions.Length * WelcomeRowHeight;
         float y = Math.Max(52, (_windowHeight - height) / 2);
-        DrawTitle(Translate("Spotify permissions"), x - 2, y, width + 16, 54, 42);
-        DrawLabel(
+        _canvas.DrawTitle(Translate("Spotify permissions"), x - 2, y, width + 16, 54, 42);
+        _canvas.DrawLabel(
             Translate("Asked only once. The session is stored encrypted on your PC."),
             x,
             y + 58,
@@ -125,7 +125,7 @@ internal sealed partial class MainWindow
             DrawPermission(name, reason, scopes, x, y, width);
             y += WelcomeRowHeight;
         }
-        DrawRule(x, y, width);
+        _canvas.DrawRule(x, y, width);
         y += 18;
         DrawConsent(x, y);
         DrawWelcomeActions(x, y + 34);
@@ -136,10 +136,10 @@ internal sealed partial class MainWindow
     {
         string consent = Translate("By continuing you accept:");
         string terms = Translate("Terms of use");
-        DrawLabel(consent, x, y, 300, 24, 13, MutedColor);
-        x += MeasureText(consent, 13) + 10;
+        _canvas.DrawLabel(consent, x, y, 300, 24, 13, MutedColor);
+        x += _canvas.MeasureText(consent, 13) + 10;
         DrawTextLink(terms, x, y, () => OpenUrl(DocumentsAddress + "TERMS.md"));
-        x += MeasureText(terms, 13, 1) + 18;
+        x += _canvas.MeasureText(terms, 13, 1) + 18;
         DrawTextLink(Translate("Privacy"), x, y, () => OpenUrl(DocumentsAddress + "PRIVACY.md"));
     }
 
@@ -152,14 +152,14 @@ internal sealed partial class MainWindow
         float width
     )
     {
-        DrawRule(x, y, width);
+        _canvas.DrawRule(x, y, width);
         float top = y + (WelcomeRowHeight - 40) / 2;
-        DrawLabel(name, x, top, width - 90, 21, 15, InkColor, 1);
-        DrawLabel(reason, x, top + 21, width - 90, 19, 13, MutedColor);
+        _canvas.DrawLabel(name, x, top, width - 90, 21, 15, InkColor, 1);
+        _canvas.DrawLabel(reason, x, top + 21, width - 90, 19, 13, MutedColor);
         if (!_spotify.Connected)
             return;
         bool isGranted = !scopes.Intersect(_spotify.MissingPermissions).Any();
-        DrawLabel(
+        _canvas.DrawLabel(
             isGranted ? Translate("Granted") : Translate("Missing"),
             x + width - 90,
             y,
@@ -178,21 +178,21 @@ internal sealed partial class MainWindow
         var picture = cover == "" ? null : FindCover(GetLargeCover(cover)) ?? FindCover(cover);
         if (picture != null)
         {
-            DrawPicture(picture, 0, 0, width, _windowHeight);
+            _canvas.DrawPicture(picture, 0, 0, width, _windowHeight);
             return;
         }
         // Without music yet, Aura shows its own mark.
-        FillRoundedRect(0, 0, width, _windowHeight, Shade(0x0d0d0d));
+        _canvas.FillRoundedRect(0, 0, width, _windowHeight, Shade(0x0d0d0d));
         float size = Math.Min(width * .46f, 230);
-        DrawLogo(_graphics, (width - size) / 2, (_windowHeight - size) / 2, size);
+        DrawLogo(_canvas.Graphics, (width - size) / 2, (_windowHeight - size) / 2, size);
     }
 
     private void DrawTextLink(string text, float x, float y, Action action)
     {
-        float width = MeasureText(text, 13, 1);
+        float width = _canvas.MeasureText(text, 13, 1);
         bool isHovered = AddHitArea(x - 4, y - 4, width + 8, 32, action);
-        DrawLabel(text, x, y, width + 4, 24, 13, InkColor, 1);
-        FillGlass(x, y + 21, width, 1, isHovered ? 1 : .4f);
+        _canvas.DrawLabel(text, x, y, width + 4, 24, 13, InkColor, 1);
+        _canvas.FillGlass(x, y + 21, width, 1, isHovered ? 1 : .4f);
     }
 
     private void DrawWelcomeActions(float x, float y)
@@ -203,7 +203,7 @@ internal sealed partial class MainWindow
             isComplete ? Translate("Done")
             : isWaiting ? Translate("Cancel")
             : Translate("Continue with Spotify");
-        float width = MeasureText(label, 14, 1) + 48;
+        float width = _canvas.MeasureText(label, 14, 1) + 48;
         DrawButton(
             label,
             x,
@@ -214,7 +214,7 @@ internal sealed partial class MainWindow
             44
         );
         if (isWaiting)
-            DrawLabel(
+            _canvas.DrawLabel(
                 Translate("Finish in your browser…"),
                 x + width + 20,
                 y,

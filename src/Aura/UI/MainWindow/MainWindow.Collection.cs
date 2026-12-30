@@ -65,7 +65,7 @@ internal sealed partial class MainWindow
             previewSize,
             IsLikedShortcut(preview) ? Icons.HeartFilled : Icons.Library
         );
-        DrawLabel(
+        _canvas.DrawLabel(
             preview.Name,
             previewX,
             previewY + previewSize + 14,
@@ -75,7 +75,7 @@ internal sealed partial class MainWindow
             InkColor,
             1
         );
-        DrawLabel(
+        _canvas.DrawLabel(
             GetItemDetail(preview),
             previewX,
             previewY + previewSize + 37,
@@ -144,7 +144,7 @@ internal sealed partial class MainWindow
         bool isSelected = _indexPreview == index;
         float hover = isSelected ? 1 : GetHoverAmount(isHovered);
         DrawRowHighlight(_contentLeft, y, width, ScrollStep, .08f * hover);
-        DrawLabel(
+        _canvas.DrawLabel(
             item.Name,
             _contentLeft + 6 * hover,
             y,
@@ -155,7 +155,7 @@ internal sealed partial class MainWindow
             1
         );
         if (item.Count > 0)
-            DrawLabel(
+            _canvas.DrawLabel(
                 item.Count.ToString("N0", CurrentCulture),
                 _contentLeft + width - 74,
                 y,
@@ -205,7 +205,7 @@ internal sealed partial class MainWindow
         }
         const float top = 156;
         float y = BeginScroll(top - TopBarHeight + _devices.Count * 64 + 120);
-        DrawLabel(Translate("Devices"), _contentLeft, y + 12, 500, 52, 38, InkColor, 2);
+        _canvas.DrawLabel(Translate("Devices"), _contentLeft, y + 12, 500, 52, 38, InkColor, 2);
         DrawIconButton(Icons.Refresh, _contentRight - 14, y + 40, () =>
             RunAndReport(RefreshDevicesAsync)
         );
@@ -218,14 +218,14 @@ internal sealed partial class MainWindow
             );
             float hover = GetHoverAmount(isHovered);
             DrawRowHighlight(_contentLeft, y, _contentWidth, 64, .05f + .05f * hover);
-            DrawIcon(
+            _canvas.DrawIcon(
                 device.Name == SoloistReceiver.DeviceName ? Icons.Computer : Icons.Devices,
                 _contentLeft + 22,
                 y + 32,
                 20,
                 isActive ? ReadyColor : InkColor
             );
-            DrawLabel(
+            _canvas.DrawLabel(
                 device.Name,
                 _contentLeft + 58,
                 y + 10,
@@ -235,7 +235,7 @@ internal sealed partial class MainWindow
                 InkColor,
                 1
             );
-            DrawLabel(
+            _canvas.DrawLabel(
                 device.Info,
                 _contentLeft + 58,
                 y + 34,
@@ -245,13 +245,13 @@ internal sealed partial class MainWindow
                 MutedColor
             );
             if (isActive)
-                DrawIcon(Icons.CheckMark, _contentRight - 22, y + 32, 15, ReadyColor);
+                _canvas.DrawIcon(Icons.CheckMark, _contentRight - 22, y + 32, 15, ReadyColor);
             y += 64;
         }
         if (_devices.Count == 0 && _isScanningDevices)
             DrawSkeletonRows(y, 3);
         else if (_devices.Count == 0)
-            DrawLabel(
+            _canvas.DrawLabel(
                 Translate("Link Aura PC to Spotify from your phone the first time."),
                 _contentLeft,
                 y,

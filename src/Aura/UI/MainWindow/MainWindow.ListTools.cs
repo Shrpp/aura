@@ -194,7 +194,7 @@ internal sealed partial class MainWindow
                 )
             : _listView.HasFilters ? FormatTrackCount(ShownTracks.Count)
             : "";
-        DrawLabel(state, x + 8, y, 260, 34, 13, MutedColor);
+        _canvas.DrawLabel(state, x + 8, y, 260, 34, 13, MutedColor);
     }
 
     /// <summary>A button that opens its values, or the chosen value with a cross to remove it.</summary>
@@ -210,7 +210,7 @@ internal sealed partial class MainWindow
         const float height = 34;
         bool isActive = value != "";
         string text = isActive ? value : name;
-        float textWidth = Math.Min(MeasureText(text, 14, 1) + 2, 220);
+        float textWidth = Math.Min(_canvas.MeasureText(text, 14, 1) + 2, 220);
         float width = textWidth + 46;
         bool isHovered = AddHitArea(x, y, width, height, () =>
         {
@@ -221,7 +221,7 @@ internal sealed partial class MainWindow
         });
         float hover = GetHoverAmount(isHovered);
         if (isActive)
-            FillRoundedRect(
+            _canvas.FillRoundedRect(
                 x,
                 y,
                 width,
@@ -230,10 +230,10 @@ internal sealed partial class MainWindow
                 ControlRadius
             );
         else
-            FillGlass(x, y, width, height, .1f + .1f * hover, ControlRadius);
+            _canvas.FillGlass(x, y, width, height, .1f + .1f * hover, ControlRadius);
         int color = isActive ? BackgroundColor : InkColor;
-        DrawLabel(text, x + 14, y, textWidth, height, 14, color, 1);
-        DrawIcon(
+        _canvas.DrawLabel(text, x + 14, y, textWidth, height, 14, color, 1);
+        _canvas.DrawIcon(
             isActive ? Icons.Close : Icons.ChevronDown,
             x + width - 17,
             y + height / 2,
@@ -251,7 +251,7 @@ internal sealed partial class MainWindow
     {
         float x = _contentLeft + RowNumberWidth;
         float width = _contentWidth - RowNumberWidth;
-        DrawLabel("#", _contentLeft + 2, y, 30, ColumnHeaderHeight, 13, MutedColor);
+        _canvas.DrawLabel("#", _contentLeft + 2, y, 30, ColumnHeaderHeight, 13, MutedColor);
         float artistX = DrawColumnName(Translate("Title"), ListSort.Title, x + 58, y);
         DrawColumnName(Translate("Artist"), ListSort.Artist, artistX, y);
         if (width > MinWidthForAlbum)
@@ -260,21 +260,21 @@ internal sealed partial class MainWindow
             DrawColumnName(Translate("Added"), ListSort.Added, GetAddedColumnX(x + width), y);
         string duration = Translate("Duration");
         float durationWidth =
-            MeasureText(duration, 13, 1) + (_listView.Sort == ListSort.Duration ? 16 : 0);
+            _canvas.MeasureText(duration, 13, 1) + (_listView.Sort == ListSort.Duration ? 16 : 0);
         DrawColumnName(duration, ListSort.Duration, _contentRight - durationWidth - 4, y);
     }
 
     private float DrawColumnName(string name, ListSort sort, float x, float y)
     {
         bool isSorted = _listView.Sort == sort;
-        float width = MeasureText(name, 13, 1) + 2;
+        float width = _canvas.MeasureText(name, 13, 1) + 2;
         bool isHovered = AddHitArea(x - 6, y, width + 24, ColumnHeaderHeight, () =>
             SortListBy(sort)
         );
         int color = isSorted ? InkColor : BlendRgb(MutedColor, InkColor, GetHoverAmount(isHovered));
-        DrawLabel(name, x, y, width, ColumnHeaderHeight, 13, color, 1);
+        _canvas.DrawLabel(name, x, y, width, ColumnHeaderHeight, 13, color, 1);
         if (isSorted)
-            DrawIcon(
+            _canvas.DrawIcon(
                 _listView.IsDescending ? Icons.ChevronDown : Icons.ChevronUp,
                 x + width + 8,
                 y + ColumnHeaderHeight / 2,

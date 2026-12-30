@@ -110,7 +110,7 @@ internal sealed partial class MainWindow
         DrawSettingsNavigation(navigationWidth);
         // The height is known once the rows are drawn, so each frame uses the one before.
         float y = BeginScroll(_settingY + 40);
-        DrawLabel(
+        _canvas.DrawLabel(
             GetSectionName(_settingsSection),
             left - SettingCardPadding,
             y + 18,
@@ -136,11 +136,11 @@ internal sealed partial class MainWindow
                 OpenSettings(section)
             );
             float light = isSelected ? .12f : .06f * GetHoverAmount(isHovered);
-            FillGlass(_contentLeft - 12, y, width, 38, light, ControlRadius);
+            _canvas.FillGlass(_contentLeft - 12, y, width, 38, light, ControlRadius);
             int color = isSelected
                 ? InkColor
                 : BlendRgb(Shade(0x8f8f8f), InkColor, GetHoverAmount(isHovered));
-            DrawLabel(GetSectionName(section), _contentLeft, y, width, 38, 18, color, 1);
+            _canvas.DrawLabel(GetSectionName(section), _contentLeft, y, width, 38, 18, color, 1);
             y += 40;
         }
     }
@@ -359,7 +359,7 @@ internal sealed partial class MainWindow
         DrawButton("−", right - 236, y, 38, () => ShiftLyrics(-LyricsOffsetStepMs), false, 34);
         string offset = GetLyricsOffsetText();
         AddHitArea(right - 198, y, 160, 34, () => ShiftLyrics(-_settings.LyricsOffsetMs));
-        DrawLabel(offset, right - 198, y, 160, 34, 14, InkColor, 1, 1);
+        _canvas.DrawLabel(offset, right - 198, y, 160, 34, 14, InkColor, 1, 1);
         DrawButton("+", right - 38, y, 38, () => ShiftLyrics(LyricsOffsetStepMs), false, 34);
     }
 
@@ -461,9 +461,18 @@ internal sealed partial class MainWindow
                 ChangeSetting(() => _settings.Language = code)
             );
             DrawSettingCard(x, width, rowHeight, GetHoverAmount(isHovered));
-            DrawLabel(name, x, _settingY, width - 60, rowHeight, 17, InkColor, isSelected ? 1 : 0);
+            _canvas.DrawLabel(
+                name,
+                x,
+                _settingY,
+                width - 60,
+                rowHeight,
+                17,
+                InkColor,
+                isSelected ? 1 : 0
+            );
             if (isSelected)
-                DrawIcon(Icons.CheckMark, x + width - 16, _settingY + rowHeight / 2, 15);
+                _canvas.DrawIcon(Icons.CheckMark, x + width - 16, _settingY + rowHeight / 2, 15);
             _settingY += rowHeight;
         }
     }
@@ -538,11 +547,11 @@ internal sealed partial class MainWindow
         DrawSettingCard(x, width, SettingRowHeight);
         float textWidth = width - controlWidth - 12;
         if (detail == "")
-            DrawLabel(title, x, _settingY, textWidth, SettingRowHeight, 16, InkColor, 1);
+            _canvas.DrawLabel(title, x, _settingY, textWidth, SettingRowHeight, 16, InkColor, 1);
         else
         {
-            DrawLabel(title, x, _settingY + 11, textWidth, 23, 16, InkColor, 1);
-            DrawLabel(detail, x, _settingY + 35, textWidth, 20, 13, MutedColor);
+            _canvas.DrawLabel(title, x, _settingY + 11, textWidth, 23, 16, InkColor, 1);
+            _canvas.DrawLabel(detail, x, _settingY + 35, textWidth, 20, 13, MutedColor);
         }
         _settingY += SettingRowHeight;
     }
@@ -556,7 +565,7 @@ internal sealed partial class MainWindow
         Action run
     )
     {
-        float buttonWidth = action == "" ? 0 : MeasureText(action, 14, 1) + 32;
+        float buttonWidth = action == "" ? 0 : _canvas.MeasureText(action, 14, 1) + 32;
         BeginSetting(x, width, title, detail, buttonWidth);
         if (action != "")
             DrawButton(
@@ -622,14 +631,14 @@ internal sealed partial class MainWindow
     private void DrawSwitch(float x, float middle, bool isOn, Action<bool> change)
     {
         bool isHovered = AddHitArea(x - 6, middle - 17, 52, 34, () => change(!isOn));
-        FillRoundedRect(x, middle - 11, 40, 22, isOn ? InkColor : Shade(0x7a7a7a), 11);
+        _canvas.FillRoundedRect(x, middle - 11, 40, 22, isOn ? InkColor : Shade(0x7a7a7a), 11);
         if (!isOn)
         {
             int inside = BlendRgb(BackgroundColor, Shade(0x2a2a2a), GetHoverAmount(isHovered));
-            FillRoundedRect(x + 1.5f, middle - 9.5f, 37, 19, inside, 9.5f);
+            _canvas.FillRoundedRect(x + 1.5f, middle - 9.5f, 37, 19, inside, 9.5f);
         }
         float knobX = isOn ? x + 21 : x + 4;
-        FillRoundedRect(
+        _canvas.FillRoundedRect(
             knobX,
             middle - 7.5f,
             15,
@@ -649,7 +658,7 @@ internal sealed partial class MainWindow
     )
     {
         const float gap = 20;
-        float total = choices.Sum(choice => MeasureText(choice.Name, 14, 1) + gap) - gap;
+        float total = choices.Sum(choice => _canvas.MeasureText(choice.Name, 14, 1) + gap) - gap;
         BeginSetting(x, width, title, "", total);
         float left = x + width - total;
         foreach (var (name, value) in choices)

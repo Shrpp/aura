@@ -41,8 +41,8 @@ internal sealed partial class MainWindow : Form
         _systemScale = verify ? 1 : DeviceDpi / 96f;
         LoadSettings();
         Size = new(
-            Math.Min(work.Width - 12, ToPixels(1170)),
-            Math.Min(work.Height - 12, ToPixels(758))
+            Math.Min(work.Width - 12, _canvas.ToPixels(1170)),
+            Math.Min(work.Height - 12, _canvas.ToPixels(758))
         );
         MaximizedBounds = work;
         RestoreWindowPlace();
@@ -163,8 +163,6 @@ internal sealed partial class MainWindow : Form
         };
     }
 
-    private int ToPixels(float value) => (int)Math.Round(value * _uiScale);
-
     private void LayoutInputs()
     {
         LayoutReceiverKey();
@@ -214,7 +212,7 @@ internal sealed partial class MainWindow : Form
                 15
             );
         else
-            PlaceField(_inputBox, ClientSize.Width / _uiScale - 454, 12, 226, 35, 15);
+            PlaceField(_inputBox, ClientSize.Width / _canvas.Scale - 454, 12, 226, 35, 15);
     }
 
     private void ApplyInterfaceSize()
@@ -226,12 +224,12 @@ internal sealed partial class MainWindow : Form
             var work = Screen.PrimaryScreen.WorkingArea;
             scale = Math.Min(scale, Math.Min(work.Width / 910f, work.Height / 650f));
         }
-        if (scale == _uiScale && MinimumSize.Width > 0)
+        if (scale == _canvas.Scale && MinimumSize.Width > 0)
             return;
-        _uiScale = scale;
+        _canvas.Scale = scale;
         if (_isMiniPlayer)
             ToggleMiniPlayer();
-        MinimumSize = new Size(ToPixels(880), ToPixels(610));
+        MinimumSize = new Size(_canvas.ToPixels(880), _canvas.ToPixels(610));
         LayoutInputs();
     }
 
@@ -300,7 +298,7 @@ internal sealed partial class MainWindow : Form
             Animate(160);
         if (_isPlaying && WindowState != FormWindowState.Minimized)
         {
-            int height = ToPixels(PlayerHeight + 8);
+            int height = _canvas.ToPixels(PlayerHeight + 8);
             Invalidate(new Rectangle(0, ClientSize.Height - height, ClientSize.Width, height));
         }
     }

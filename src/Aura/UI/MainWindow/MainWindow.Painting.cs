@@ -4,8 +4,6 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private const TextRenderingHint TextHint = TextRenderingHint.AntiAlias;
-
     private bool _isPainting;
     private bool _showingFallbackFrame;
     private int _paintRecoveries;
@@ -82,7 +80,7 @@ internal sealed partial class MainWindow
                     e.Graphics,
                     "Aura   ·   " + Translate("Press Esc to go Home"),
                     SystemFonts.MessageBoxFont,
-                    new Point(ToPixels(24), ToPixels(24)),
+                    new Point(_canvas.ToPixels(24), _canvas.ToPixels(24)),
                     ToColor(InkColor)
                 );
                 _hitAreas.Add(
@@ -90,8 +88,8 @@ internal sealed partial class MainWindow
                         new RectangleF(
                             0,
                             0,
-                            ClientSize.Width / _uiScale,
-                            ClientSize.Height / _uiScale
+                            ClientSize.Width / _canvas.Scale,
+                            ClientSize.Height / _canvas.Scale
                         ),
                         NavigateBack
                     )
@@ -101,7 +99,7 @@ internal sealed partial class MainWindow
         finally
         {
             e.Graphics.Restore(state);
-            _graphics = null;
+            _canvas.Graphics = null;
             _isPainting = false;
         }
     }
@@ -157,21 +155,17 @@ internal sealed partial class MainWindow
     {
         BeginTitleFrame();
         _visibleCovers.Clear();
-        _graphics = graphics;
         _tooltipText = "";
         _hitAreas.Clear();
         _menuTargets.Clear();
         _sliders.Clear();
-        _windowWidth = ClientSize.Width / _uiScale;
-        _windowHeight = ClientSize.Height / _uiScale;
+        _windowWidth = ClientSize.Width / _canvas.Scale;
+        _windowHeight = ClientSize.Height / _canvas.Scale;
         _contentRight = _windowWidth - PageMargin;
         _contentWidth = _contentRight - _contentLeft;
         _playerTop = _windowHeight - PlayerHeight;
-        _graphics.ScaleTransform(_uiScale, _uiScale);
-        _graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        _graphics.TextRenderingHint = TextHint;
-        _graphics.InterpolationMode = InterpolationMode.HighQualityBilinear;
-        _graphics.Clear(ToColor(BackgroundColor));
+        _canvas.Begin(graphics);
+        _canvas.Graphics.Clear(ToColor(BackgroundColor));
         _scrollLimit = 0;
         if (_isMiniPlayer)
             DrawMiniPlayer();
@@ -202,6 +196,6 @@ internal sealed partial class MainWindow
         DrawKeyboardFocus();
         DrawTooltip();
         EndTitleFrame();
-        _graphics.ResetTransform();
+        _canvas.Graphics.ResetTransform();
     }
 }

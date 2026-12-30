@@ -63,7 +63,7 @@ internal sealed partial class MainWindow
     }
 
     private float StreamFieldWidth =>
-        Math.Min(ClientSize.Width / _uiScale - 2 * PageMargin - 130, 480);
+        Math.Min(ClientSize.Width / _canvas.Scale - 2 * PageMargin - 130, 480);
 
     private void ClearStreamKeyField()
     {
@@ -109,7 +109,7 @@ internal sealed partial class MainWindow
     private void DrawStreamCountsPage()
     {
         DrawPageTitle(Translate("Play counts"));
-        DrawParagraph(
+        _canvas.DrawParagraph(
             Translate(
                 "Shows the global total of each song on the artist page. It needs a Spotontrack API plan, separate from Spotify Premium, and each visible song can use up your quota."
             ),
@@ -122,13 +122,13 @@ internal sealed partial class MainWindow
         if (StreamCountsEnabled)
         {
             string saved = Translate("Key stored and encrypted on this PC");
-            DrawLabel(saved, _contentLeft, 240, width, 30, 16, InkColor, 1);
+            _canvas.DrawLabel(saved, _contentLeft, 240, width, 30, 16, InkColor, 1);
             string delete = Translate("Delete key");
             DrawButton(delete, _contentLeft, 286, 150, ForgetStreamKey, false);
             return;
         }
         string label = Translate("Spotontrack API key");
-        DrawLabel(label, _contentLeft, 244, width, 26, 14, MutedColor);
+        _canvas.DrawLabel(label, _contentLeft, 244, width, 26, 14, MutedColor);
         float field = StreamFieldWidth;
         DrawField(_streamKeyBox, _contentLeft, 278, field, 44);
         DrawButton(

@@ -30,7 +30,7 @@ internal sealed partial class MainWindow
         if (_page != Page.Playlists)
             return;
         string label = Translate("New playlist");
-        float width = MeasureText(label, 14, 1) + 32;
+        float width = _canvas.MeasureText(label, 14, 1) + 32;
         DrawButton(
             label,
             _contentRight - 50 - width,
@@ -82,11 +82,21 @@ internal sealed partial class MainWindow
             AddHitArea(buttonX, buttonY, button, button, () =>
                 RunAndReport(() => PlayWholeListAsync(item, page))
             );
-            DrawRoundPlayButton(buttonX, buttonY, button);
+            _canvas.DrawRoundPlayButton(buttonX, buttonY, button);
         }
         int alignment = isArtist ? 1 : 0;
-        DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1, alignment);
-        DrawLabel(GetItemDetail(item), x, y + size + 28, size, 19, 13, MutedColor, 0, alignment);
+        _canvas.DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1, alignment);
+        _canvas.DrawLabel(
+            GetItemDetail(item),
+            x,
+            y + size + 28,
+            size,
+            19,
+            13,
+            MutedColor,
+            0,
+            alignment
+        );
     }
 
     private Page GetItemPage() =>

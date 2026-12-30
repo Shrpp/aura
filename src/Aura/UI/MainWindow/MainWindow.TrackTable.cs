@@ -20,7 +20,7 @@ internal sealed partial class MainWindow
     {
         float numberWidth = showsNumbers ? RowNumberWidth : 0;
         if (showsNumbers)
-            DrawRule(x, y - 1, width);
+            _canvas.DrawRule(x, y - 1, width);
         int first = Math.Max(0, (int)((TopBarHeight - y) / ScrollStep));
         int last = Math.Min(tracks.Count, (int)MathF.Ceiling((_playerTop - y) / ScrollStep));
         bool isDragging = _draggedListRow >= first && _draggedListRow < last;
@@ -34,7 +34,7 @@ internal sealed partial class MainWindow
             if (step == last)
             {
                 rowY = GetDraggedRowTop(rowY);
-                FillRoundedRect(
+                _canvas.FillRoundedRect(
                     x - RowOverhang,
                     rowY,
                     width + 2 * RowOverhang,
@@ -47,7 +47,7 @@ internal sealed partial class MainWindow
             if (isSelected)
             {
                 DrawRowHighlight(x, rowY, width, ScrollStep, .13f);
-                DrawIcon(Icons.CheckMark, x + 9, rowY + ScrollStep / 2, 13, AccentColor);
+                _canvas.DrawIcon(Icons.CheckMark, x + 9, rowY + ScrollStep / 2, 13, AccentColor);
             }
             else if (showsNumbers && ShowsDragHandle(i, rowY))
             {
@@ -60,7 +60,7 @@ internal sealed partial class MainWindow
                     SetTooltip(Translate("Drag to move"), x + 9, rowY + ScrollStep / 2);
             }
             else if (showsNumbers)
-                DrawLabel((i + 1).ToString(), x + 2, rowY, 38, ScrollStep, 13, MutedColor);
+                _canvas.DrawLabel((i + 1).ToString(), x + 2, rowY, 38, ScrollStep, 13, MutedColor);
             DrawTrackRow(
                 tracks[i],
                 i,
@@ -122,17 +122,24 @@ internal sealed partial class MainWindow
                 DrawPlayOverlay(x, y + 7, 42);
             else if (isCurrent)
             {
-                FillShape(x, y + 7, 42, 42, Color.FromArgb(150, Color.Black), GetCoverRadius(42));
+                _canvas.FillShape(
+                    x,
+                    y + 7,
+                    42,
+                    42,
+                    Color.FromArgb(150, Color.Black),
+                    GetCoverRadius(42)
+                );
                 DrawEqualizer(x + 16, y + 34, isOnCover: true);
             }
             textX = x + 58;
         }
         else if (isHovered)
-            DrawPlayPauseIcon(x + 8, y + ScrollStep / 2, false, InkColor, .72f);
+            _canvas.DrawPlayPauseIcon(x + 8, y + ScrollStep / 2, false, InkColor, .72f);
         else if (isCurrent)
             DrawEqualizer(x + 2, y + ScrollStep / 2 + 6);
         else if (!_selectedIds.Contains(track.Id))
-            DrawLabel((index + 1).ToString(), x + 2, y, 38, ScrollStep, 14, MutedColor);
+            _canvas.DrawLabel((index + 1).ToString(), x + 2, y, 38, ScrollStep, 14, MutedColor);
 
         float textRight = right - durationWidth - actionsWidth - (showsStreams ? 140 : 0);
         float albumX = x + width * AlbumColumnStart;
@@ -159,7 +166,7 @@ internal sealed partial class MainWindow
                 ScrollStep
             );
         if (showsAdded)
-            DrawLabel(
+            _canvas.DrawLabel(
                 FormatAdded(track.Added, DateTime.Today),
                 GetAddedColumnX(right),
                 y,
@@ -169,7 +176,17 @@ internal sealed partial class MainWindow
                 MutedColor
             );
         if (showsStreams)
-            DrawLabel(GetStreamLabel(track), textRight, y, 130, ScrollStep, 14, MutedColor, 0, 2);
+            _canvas.DrawLabel(
+                GetStreamLabel(track),
+                textRight,
+                y,
+                130,
+                ScrollStep,
+                14,
+                MutedColor,
+                0,
+                2
+            );
 
         bool isLiked = FindSavedEdition(track) != null;
         if (isLiked || isHovered || _savingLikes.Contains(track.Id))
@@ -182,7 +199,7 @@ internal sealed partial class MainWindow
                 () => RunAndReport(() => AddToQueueAsync(track)),
                 15
             );
-        DrawLabel(
+        _canvas.DrawLabel(
             track.Duration == 0 ? "" : FormatClock(track.Duration),
             right - durationWidth,
             y,
@@ -199,12 +216,23 @@ internal sealed partial class MainWindow
     {
         bool isHovered =
             IsValidId(track.AlbumId)
-            && AddHitArea(x, y, Math.Min(width, MeasureText(track.Album, 14) + 6), height, () =>
-                Navigate(Page.Album, new(track.AlbumId, track.Album, track.Cover, track.Artist))
+            && AddHitArea(
+                x,
+                y,
+                Math.Min(width, _canvas.MeasureText(track.Album, 14) + 6),
+                height,
+                () =>
+                    Navigate(Page.Album, new(track.AlbumId, track.Album, track.Cover, track.Artist))
             );
-        DrawLabel(track.Album, x, y, width, height, 14, isHovered ? InkColor : MutedColor);
+        _canvas.DrawLabel(track.Album, x, y, width, height, 14, isHovered ? InkColor : MutedColor);
         if (isHovered)
-            FillGlass(x, y + height / 2 + 9, Math.Min(width, MeasureText(track.Album, 14)), 1, .8f);
+            _canvas.FillGlass(
+                x,
+                y + height / 2 + 9,
+                Math.Min(width, _canvas.MeasureText(track.Album, 14)),
+                1,
+                .8f
+            );
     }
 
     private static string GetQueueCommand(Song track) =>

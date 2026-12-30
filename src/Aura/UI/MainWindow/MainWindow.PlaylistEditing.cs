@@ -202,8 +202,8 @@ internal sealed partial class MainWindow
     {
         get
         {
-            float panelX = ClientSize.Width / _uiScale - OverlayWidth - FloatingMargin;
-            float panelBottom = ClientSize.Height / _uiScale - PlayerHeight - FloatingMargin;
+            float panelX = ClientSize.Width / _canvas.Scale - OverlayWidth - FloatingMargin;
+            float panelBottom = ClientSize.Height / _canvas.Scale - PlayerHeight - FloatingMargin;
             float panelY = panelBottom - NewPlaylistHeight;
             return new(panelX + 24, panelY + 70, OverlayWidth - 48, 44);
         }
@@ -235,13 +235,13 @@ internal sealed partial class MainWindow
 
     private void DrawNewPlaylistOverlay(float x, float y)
     {
-        DrawLabel(Translate("New playlist"), x + 24, y + 16, 380, 36, 21, InkColor, 1);
+        _canvas.DrawLabel(Translate("New playlist"), x + 24, y + 16, 380, 36, 21, InkColor, 1);
         var field = NewPlaylistField;
         DrawField(_inputBox, field.X, field.Y, field.Width, field.Height);
         DrawButton(Translate("Create"), x + 24, y + 134, 120, () =>
             RunAndReport(CreatePlaylistAsync)
         );
-        DrawLabel(
+        _canvas.DrawLabel(
             _newPlaylistTracks.Count switch
             {
                 0 => Translate("It will be private"),

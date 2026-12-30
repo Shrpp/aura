@@ -10,15 +10,14 @@ internal sealed partial class MainWindow
         window.FillWithDemoMusic();
         foreach (float scale in new[] { 1f, 1.25f })
         {
-            window._uiScale = scale;
-            window._textRasters.Clear();
-            window._coverRasters.Clear();
+            window._canvas.Scale = scale;
+            window._canvas.Release();
             using var fresh = DrawToBitmap(window);
             DrawToBitmap(window).Dispose();
             using var kept = DrawToBitmap(window);
             check(
-                window._textRasters.Bytes > 0
-                    && window._coverRasters.Bytes > 0
+                window._canvas.KeptBytes.Texts > 0
+                    && window._canvas.KeptBytes.Pictures > 0
                     && GetMeanDifference(fresh, kept) < .35,
                 $"kept texts and covers look the same at {scale * 100:0} %"
             );
@@ -58,7 +57,7 @@ internal sealed partial class MainWindow
         check(
             !window._covers.ContainsKey("unused")
                 && window._covers.ContainsKey(window._currentTrack.Cover)
-                && window._textRasters.Bytes == 0,
+                && window._canvas.KeptBytes.Texts == 0,
             "minimizing releases what is not on screen"
         );
         DrawToBitmap(window).Dispose();

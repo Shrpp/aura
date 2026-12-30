@@ -120,7 +120,7 @@ internal sealed partial class MainWindow
             "texts and accents have enough contrast on the light background"
         );
         IsLight = false;
-        var pieces = SplitEmoji("Hello 🌊 sea").ToArray();
+        var pieces = Canvas.SplitEmoji("Hello 🌊 sea").ToArray();
         check(
             string.Concat(pieces.Select(piece => piece.Text)) == "Hello 🌊 sea"
                 && pieces.Count(piece => piece.IsEmoji) == 1,
@@ -415,7 +415,7 @@ internal sealed partial class MainWindow
         window._settingsSection = SettingsSection.Appearance;
         window.ChangeSetting(() => window._settings.InterfacePercent = 125);
         check(
-            Math.Abs(window._uiScale - 1.25f) < .001 && window.MinimumSize.Width == 1100,
+            Math.Abs(window._canvas.Scale - 1.25f) < .001 && window.MinimumSize.Width == 1100,
             "the interface size changes at once"
         );
         window.ChangeSetting(() => window._settings.InterfacePercent = 100);
@@ -792,7 +792,7 @@ internal sealed partial class MainWindow
         window._tracks.AddRange(window._demoSongs);
         window._currentItem = window._playlists[0];
         window.ClientSize = new(1755, 1137);
-        window._uiScale = 1.5f;
+        window._canvas.Scale = 1.5f;
         using var image = new Bitmap(1755, 1137, PixelFormat.Format32bppPArgb);
         using var graphics = Graphics.FromImage(image);
         foreach (var page in new[] { Page.Home, Page.Playlist, Page.NowPlaying, Page.Settings })

@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 using System.Numerics;
 
 namespace Aura;
@@ -7,7 +6,7 @@ namespace Aura;
 /// Draws text from the outline of its letters. GDI+ places its own letters on whole pixels, which
 /// leaves some strokes bright and others dim. Outlines keep every stroke even.
 /// </summary>
-internal sealed partial class MainWindow
+internal sealed partial class Canvas
 {
     private const int TextOutlineLimit = 150;
     private const long TextRasterBytes = 2_000_000;
@@ -34,8 +33,8 @@ internal sealed partial class MainWindow
     );
 
     /// <param name="area">Without a size, the text starts at its corner and is not trimmed.</param>
-    /// <param name="format">Kept as a key, so it must live as long as the window.</param>
-    private void DrawText(
+    /// <param name="format">Kept as a key, so it must live as long as the canvas.</param>
+    internal void DrawText(
         string text,
         Font font,
         SolidBrush brush,
@@ -43,7 +42,7 @@ internal sealed partial class MainWindow
         StringFormat format
     )
     {
-        var transform = _graphics.TransformElements;
+        var transform = Graphics.TransformElements;
         float scale = transform.M11;
         float left = area.X * scale + transform.M31;
         float top = area.Y * scale + transform.M32;
@@ -70,24 +69,11 @@ internal sealed partial class MainWindow
             return;
         }
         FillOutline(
-            _graphics,
+            Graphics,
             GetOutline(outlineKey),
             brush,
             Matrix3x2.CreateScale(scale) * Matrix3x2.CreateTranslation(left, top)
         );
-    }
-
-    /// <summary>Copies a picture to exact pixels, without scaling it.</summary>
-    private void DrawPixels(Raster raster, int x, int y)
-    {
-        var bitmap = raster.Bitmap;
-        var transform = _graphics.TransformElements;
-        var interpolation = _graphics.InterpolationMode;
-        _graphics.ResetTransform();
-        _graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-        _graphics.DrawImage(bitmap, x + raster.X, y + raster.Y, bitmap.Width, bitmap.Height);
-        _graphics.InterpolationMode = interpolation;
-        _graphics.TransformElements = transform;
     }
 
     /// <summary>Null when the text has nothing to draw, such as a space.</summary>
