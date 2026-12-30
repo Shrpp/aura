@@ -139,7 +139,7 @@ internal static class SpanishTexts
         ["Install it with one click"] = "Instálalo con un clic",
         ["Aura takes Soloist from Spotify and checks its signature. It's about 10 MB."] =
             "Aura lo baja de Spotify y comprueba su firma. Son unos 10 MB.",
-        ["Downloading… {0}%"] = "Descargando… {0} %",
+        ["Downloading…"] = "Descargando…",
         ["Or do it from Spotify's page"] = "O hazlo desde la página de Spotify",
         ["Waiting for the download…"] = "Esperando la descarga…",
         ["Choose x86_64 Windows and return. Aura finds it in Downloads."] =

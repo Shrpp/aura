@@ -65,7 +65,8 @@ internal sealed partial class MainWindow
         _isInstallingReceiver = true;
         // After a failure, the next attempt is the user's choice.
         _awaitsSoloist = false;
-        _soloistProgress = 0;
+        // A file that is already here has nothing left to download.
+        _soloistProgress = file == null ? 0 : 1;
         Invalidate();
         var progress = new Progress<float>(part =>
         {
@@ -147,10 +148,7 @@ internal sealed partial class MainWindow
         );
         if (_isInstallingReceiver)
         {
-            string progress = _soloistProgress is > 0 and < 1
-                ? string.Format(Translate("Downloading… {0}%"), (int)(_soloistProgress * 100))
-                : Translate("Installing…");
-            DrawReceiverButton(progress, _contentLeft, () => { }, false);
+            DrawSoloistProgress(268);
             return;
         }
         string file = _soloistDownload;
@@ -174,6 +172,28 @@ internal sealed partial class MainWindow
             _contentLeft + MeasureText(page, 13, 1) + 24,
             416,
             ChooseSoloist
+        );
+    }
+
+    /// <summary>A bar in the colours of Aura, like the one of the setup.</summary>
+    private void DrawSoloistProgress(float y)
+    {
+        const float height = 6;
+        float width = Math.Min(_contentWidth, 440);
+        FillRoundedRect(_contentLeft, y, width, height, FieldColor, height / 2);
+        // A bar narrower than its own height would not be round.
+        float done = Math.Max(height, width * _soloistProgress);
+        using var bar = CreateRoundedRect(_contentLeft, y, done, height, height / 2);
+        using var brush = CreateHaloBrush(new(_contentLeft, y, width, height));
+        _graphics.FillPath(brush, bar);
+        DrawLabel(
+            _soloistProgress < 1 ? Translate("Downloading…") : Translate("Installing…"),
+            _contentLeft,
+            y + 16,
+            width,
+            24,
+            14,
+            MutedColor
         );
     }
 
