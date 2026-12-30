@@ -150,6 +150,7 @@ internal sealed partial class MainWindow
         );
         TestLyricsStart(check, dir);
         TestPalette(check, dir);
+        TestSearchBoxAndKeys(check, dir);
         TestFullScreen(check, dir);
         window.ScrollRows(-2);
         check(!window._followLyrics && window._lyricsTimer.Enabled, "temporary manual scroll");

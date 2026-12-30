@@ -281,8 +281,6 @@ internal static class ItalianTexts
         ["{0} s later"] = "{0} s dopo",
         ["{0} s earlier"] = "{0} s prima",
         ["Shortcuts across Windows"] = "Scorciatoie in tutto Windows",
-        ["Ctrl Alt A shows or hides Aura. Ctrl Alt L saves to Liked Songs"] =
-            "Ctrl Alt A mostra o nasconde Aura. Ctrl Alt L salva in Brani che ti piacciono",
         ["Play or pause"] = "Riproduci o pausa",
         ["Space"] = "Spazio",
         ["Previous or next"] = "Precedente o successivo",
@@ -737,5 +735,17 @@ internal static class ItalianTexts
         ["Search Spotify for “{0}”"] = "Cerca “{0}” su Spotify",
         ["Use the light theme"] = "Usa il tema chiaro",
         ["Use the dark theme"] = "Usa il tema scuro",
+        ["Search Spotify"] = "Cerca su Spotify",
+        ["Search, or jump to a playlist or setting"] =
+            "Cerca, o vai a una playlist o un’impostazione",
+        ["Getting around"] = "Muoversi in Aura",
+        ["Select the whole list"] = "Seleziona tutta la lista",
+        ["With another app in front"] = "Con un’altra app in primo piano",
+        ["They work even when you can't see Aura"] = "Funzionano anche se non vedi Aura",
+        ["Show or hide Aura"] = "Mostra o nascondi Aura",
+        ["Save the song to Liked Songs"] = "Salva il brano in Brani che ti piacciono",
+        ["Try it"] = "Prova",
+        ["Jump to a song, a playlist or a setting from any page."] =
+            "Vai a un brano, una playlist o un’impostazione da qualsiasi pagina.",
     };
 }

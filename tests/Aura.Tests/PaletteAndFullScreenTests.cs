@@ -38,6 +38,7 @@ internal sealed partial class MainWindow
             "Ctrl K opens the palette over the page, with actions ready"
         );
         SaveReportSnapshot(window, dir, "palette-empty", new(1170, 758));
+        check(GetSelected() == "Search Spotify", "Enter on an empty palette opens the search page");
         int requests = server.RequestCount;
         window._inputBox.Text = "a";
         SaveReportSnapshot(window, dir, "palette-results", new(1170, 758));
@@ -111,6 +112,40 @@ internal sealed partial class MainWindow
         Press(Keys.Control | Keys.K);
         window._inputBox.Text = "s";
         SaveReportSnapshot(window, dir, "palette-light-de", new(880, 610));
+        SetLanguage("en");
+        window.ChangeSetting(() => window._settings.Theme = Theme.Dark);
+    }
+
+    private static void TestSearchBoxAndKeys(Action<bool, string> check, string dir)
+    {
+        using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
+        window.FillWithDemoMusic();
+        window._animationsEnabled = false;
+        SaveReportSnapshot(window, dir, "search-box", new(1170, 758));
+        SaveReportSnapshot(window, dir, "search-box-compact", new(880, 610));
+        var box = window._hitAreas[window.FindHitArea(new(330, 30))];
+        window.ExecuteAndReport(box.Action);
+        check(
+            window._overlay == Overlay.Palette,
+            "the search box opens the same palette as its keys"
+        );
+        window.CloseOverlay();
+        window._currentItem = window._playlists[0];
+        window._page = Page.Playlist;
+        window._tracks.AddRange(Enumerable.Repeat(window._demoSongs, 6).SelectMany(songs => songs));
+        window._scroll = 8;
+        window.SnapScroll();
+        SaveReportSnapshot(window, dir, "search-box-list-compact", new(880, 610));
+        window._scroll = 0;
+        window._page = Page.Settings;
+        window.OpenSettings(SettingsSection.Keyboard);
+        window._settings.UsesGlobalShortcuts = true;
+        SaveReportSnapshot(window, dir, "keyboard", new(1170, 1100));
+        SetLanguage("fr");
+        SaveReportSnapshot(window, dir, "keyboard-fr-compact", new(880, 610));
+        window.ChangeSetting(() => window._settings.Theme = Theme.Light);
+        SetLanguage("es");
+        SaveReportSnapshot(window, dir, "keyboard-light-es", new(1170, 758));
         SetLanguage("en");
         window.ChangeSetting(() => window._settings.Theme = Theme.Dark);
     }

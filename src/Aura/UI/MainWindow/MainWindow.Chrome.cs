@@ -40,7 +40,7 @@ internal sealed partial class MainWindow
         float settingsX = DrawSettingsButton(_windowWidth - 138);
         float outputX = settingsX - 24 - DrawOutput(settingsX - 24, 30, 170);
         outputX -= DrawUpdateButton(outputX - 20);
-        x = DrawSearchBar(x, outputX - 30);
+        x = DrawSearchBar(x + 8, outputX - 30);
         DrawStickyTitle(x + 10, outputX - 30);
         DrawWindowButtons();
     }

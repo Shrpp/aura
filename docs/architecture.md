@@ -70,7 +70,7 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Text drawing | `Text.cs` |
 | Language, and one table of texts for each | `src/Aura/UI/Language.cs`, `src/Aura/UI/*Texts.cs` |
 | Problem reports | `Report.cs`, `src/Aura/Infrastructure/ProblemReport.cs` |
-| Quick palette | `Palette.cs` |
+| Quick palette and drawn keys | `Palette.cs`, `Keycaps.cs` |
 | Full screen | `FullScreen.cs`, `NowPlaying.cs` |
 | Renewal of Soloist | `SoloistRenewal.cs`, `src/Aura/Spotify/SoloistReceiver.Install.cs` |
 | Buttons in the taskbar preview | `src/Aura/Infrastructure/TaskbarButtons.cs`, `MediaKeys.cs` |

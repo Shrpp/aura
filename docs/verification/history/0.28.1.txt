@@ -34,6 +34,7 @@ OK   soloist-waiting
 OK   soloist-linked
 OK   the private field is cleared on leaving
 OK   home-again
+OK   the search box opens the palette
 OK   navigate to search
 OK   search-empty
 OK   home-compact
@@ -157,6 +158,7 @@ OK   the lyrics move once the line reaches its usual height
 OK   the wheel moves the lyrics at once from the start
 OK   the palette ranks names by how they match
 OK   Ctrl K opens the palette over the page, with actions ready
+OK   Enter on an empty palette opens the search page
 OK   the results fit in the smallest window and ask Spotify nothing
 OK   the arrows go around the palette
 OK   the palette finds a setting by its name
@@ -166,6 +168,7 @@ OK   without matches the search of Spotify is first
 OK   Ctrl K again takes the text to the search page
 OK   Esc closes the palette and the page keeps its own text
 OK   the palette finds one song among ten thousand
+OK   the search box opens the same palette as its keys
 OK   F11 shows the lyrics on the whole screen
 OK   the controls leave when the pointer rests
 OK   a panel brings the controls back

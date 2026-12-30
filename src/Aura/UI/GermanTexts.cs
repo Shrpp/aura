@@ -283,8 +283,6 @@ internal static class GermanTexts
         ["{0} s later"] = "{0} s später",
         ["{0} s earlier"] = "{0} s früher",
         ["Shortcuts across Windows"] = "Tastenkürzel in ganz Windows",
-        ["Ctrl Alt A shows or hides Aura. Ctrl Alt L saves to Liked Songs"] =
-            "Ctrl Alt A zeigt oder verbirgt Aura. Ctrl Alt L speichert in Lieblingssongs",
         ["Play or pause"] = "Abspielen oder Pause",
         ["Space"] = "Leertaste",
         ["Previous or next"] = "Zurück oder weiter",
@@ -747,5 +745,18 @@ internal static class GermanTexts
         ["Search Spotify for “{0}”"] = "“{0}” auf Spotify suchen",
         ["Use the light theme"] = "Helles Design verwenden",
         ["Use the dark theme"] = "Dunkles Design verwenden",
+        ["Search Spotify"] = "Auf Spotify suchen",
+        ["Search, or jump to a playlist or setting"] =
+            "Suchen oder zu Playlist oder Einstellung springen",
+        ["Getting around"] = "In Aura bewegen",
+        ["Select the whole list"] = "Ganze Liste auswählen",
+        ["With another app in front"] = "Mit einer anderen App im Vordergrund",
+        ["They work even when you can't see Aura"] =
+            "Sie gelten auch, wenn Aura nicht zu sehen ist",
+        ["Show or hide Aura"] = "Aura zeigen oder verbergen",
+        ["Save the song to Liked Songs"] = "Song in Lieblingssongs speichern",
+        ["Try it"] = "Ausprobieren",
+        ["Jump to a song, a playlist or a setting from any page."] =
+            "Springe von jeder Seite zu Song, Playlist oder Einstellung.",
     };
 }

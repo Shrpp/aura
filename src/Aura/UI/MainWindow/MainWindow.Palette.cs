@@ -24,7 +24,8 @@ internal sealed partial class MainWindow
         string Detail,
         string Icon,
         Action Run,
-        string Cover = null
+        string Cover = null,
+        string Keys = ""
     );
 
     /// <summary>Songs on this PC. They are only in memory while the palette is open.</summary>
@@ -113,43 +114,73 @@ internal sealed partial class MainWindow
         FindInPalette();
     }
 
+    private static PaletteEntry CreateCommand(string name, string keys, string icon, Action run) =>
+        new(name, "", icon, run, Keys: keys);
+
     private IEnumerable<PaletteEntry> GetPaletteCommands()
     {
-        yield return new(Translate("Full screen"), "F11", Icons.FullScreen, ToggleFullScreen);
-        yield return new(Translate("Lyrics"), "Ctrl L", Icons.Microphone, () =>
+        yield return CreateCommand(Translate("Search Spotify"), SearchKeys, Icons.Search, () =>
+            Navigate(Page.Search)
+        );
+        yield return CreateCommand(
+            Translate("Full screen"),
+            "F11",
+            Icons.FullScreen,
+            ToggleFullScreen
+        );
+        yield return CreateCommand(Translate("Lyrics"), "Ctrl L", Icons.Microphone, () =>
             Navigate(Page.NowPlaying)
         );
-        yield return new(Translate("Aura DJ"), "", Icons.Album, () => ToggleOverlay(Overlay.Dj));
-        yield return new(Translate("Queue"), "Ctrl Q", Icons.Queue, () =>
+        yield return CreateCommand(Translate("Aura DJ"), "", Icons.Album, () =>
+            ToggleOverlay(Overlay.Dj)
+        );
+        yield return CreateCommand(Translate("Queue"), "Ctrl Q", Icons.Queue, () =>
             ToggleOverlay(Overlay.Queue)
         );
-        yield return new(Translate("Shuffle queue"), "", Icons.Shuffle, () =>
+        yield return CreateCommand(Translate("Shuffle queue"), "", Icons.Shuffle, () =>
             RunAndReport(ShuffleQueueAsync)
         );
-        yield return new(Translate("Mini player"), "Ctrl M", Icons.MiniPlayer, ToggleMiniPlayer);
-        yield return new(Translate("Go to the current song"), "Ctrl J", Icons.Locate, () =>
-            RunAndReport(GoToCurrentTrackAsync)
+        yield return CreateCommand(
+            Translate("Mini player"),
+            "Ctrl M",
+            Icons.MiniPlayer,
+            ToggleMiniPlayer
         );
-        yield return new(
+        yield return CreateCommand(
+            Translate("Go to the current song"),
+            "Ctrl J",
+            Icons.Locate,
+            () => RunAndReport(GoToCurrentTrackAsync)
+        );
+        yield return CreateCommand(
             IsLight ? Translate("Use the dark theme") : Translate("Use the light theme"),
             "",
             Icons.Contrast,
             () => ChangeSetting(() => _settings.Theme = IsLight ? Theme.Dark : Theme.Light)
         );
-        yield return new(
+        yield return CreateCommand(
             Translate("Play or pause"),
             Translate("Space"),
             _isPlaying ? Icons.Pause : Icons.Play,
             () => RunAndReport(TogglePlaybackAsync)
         );
-        yield return new(Translate("New playlist"), "", Icons.Add, () => OpenNewPlaylist());
-        yield return new(Translate("Home"), "", Icons.Home, () => Navigate(Page.Home));
-        yield return new(Translate("Collection"), "", Icons.Library, () =>
+        yield return CreateCommand(Translate("New playlist"), "", Icons.Add, () =>
+            OpenNewPlaylist()
+        );
+        yield return CreateCommand(Translate("Home"), "", Icons.Home, () => Navigate(Page.Home));
+        yield return CreateCommand(Translate("Collection"), "", Icons.Library, () =>
             Navigate(Page.Playlists)
         );
-        yield return new(Translate("Devices"), "", Icons.Devices, () => Navigate(Page.Devices));
-        yield return new(Translate("Audio on this PC"), "", Icons.Computer, OpenLocalAudio);
-        yield return new(Translate("Report a problem"), "", Icons.Warning, () =>
+        yield return CreateCommand(Translate("Devices"), "", Icons.Devices, () =>
+            Navigate(Page.Devices)
+        );
+        yield return CreateCommand(
+            Translate("Audio on this PC"),
+            "",
+            Icons.Computer,
+            OpenLocalAudio
+        );
+        yield return CreateCommand(Translate("Report a problem"), "", Icons.Warning, () =>
             Navigate(Page.Report)
         );
     }
@@ -279,7 +310,8 @@ internal sealed partial class MainWindow
                         string.Format(Translate("Search Spotify for “{0}”"), text),
                         "",
                         Icons.Search,
-                        () => SearchSpotify(text)
+                        () => SearchSpotify(text),
+                        Keys: SearchKeys
                     )
                 )
                 .ToList();
@@ -400,9 +432,17 @@ internal sealed partial class MainWindow
             DrawGear(_graphics, iconX, middle, 18, ToColor(iconColor), 0);
         else
             DrawIcon(entry.Icon, iconX, middle, 17, iconColor);
-        float detailWidth = Math.Min(width * .36f, MeasureText(entry.Detail, 13) + 4);
+        float detailWidth =
+            entry.Keys != ""
+                ? MeasureKeys(entry.Keys)
+                : Math.Min(width * .36f, MeasureText(entry.Detail, 13) + 4);
         float nameWidth = width - PaletteTextLeft - detailWidth - 28;
         DrawLabel(entry.Name, x + PaletteTextLeft, y, nameWidth, PaletteRowHeight, 15, InkColor, 1);
+        if (entry.Keys != "")
+        {
+            DrawKeys(entry.Keys, x + width - 14, middle);
+            return;
+        }
         DrawLabel(
             entry.Detail,
             x + width - detailWidth - 14,
