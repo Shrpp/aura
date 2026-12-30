@@ -203,6 +203,7 @@ Spotify can stop answering one kind of request from Aura for a while. A notice s
 | Alt + ← or the mouse side button | Go back to the previous page |
 | Right-click | Options of a song, playlist, album or artist |
 | Media keys | Pause, previous or next, also with Aura in the background |
+| Aura in the taskbar | Hover over its icon to see previous, pause and next under the preview |
 | Ctrl + Alt + A | Show or hide Aura, if you turn on global shortcuts |
 | Ctrl + Alt + L | Save to Liked Songs, if you turn on global shortcuts |
 | Tab, Shift + Tab and Enter | Move through controls and activate them |

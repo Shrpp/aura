@@ -9,6 +9,11 @@ internal sealed partial class MainWindow
     private MediaCommand _lastMediaCommand;
     private long _lastMediaCommandAt;
 
+    private readonly TaskbarButtons _taskbarButtons = new();
+
+    private void ShowTaskbarButtons() =>
+        _taskbarButtons.Show(_isPlaying, _spotify.Connected && _currentTrack != null);
+
     private void InitializeMediaControls() =>
         _mediaControls = WindowsMediaControls.TryCreate(Handle, command =>
         {

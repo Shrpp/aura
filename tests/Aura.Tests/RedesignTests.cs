@@ -38,6 +38,7 @@ internal sealed partial class MainWindow
         SaveSnapshots(dir, check, Theme.Dark);
         SaveSnapshots(dir, check, Theme.Light);
         TestTheme(check);
+        TestTaskbar(check);
     }
 
     private static void TestLyricsLookup(Action<bool, string> check)
@@ -302,6 +303,34 @@ internal sealed partial class MainWindow
         window.HideToast();
         Set(before.Item1, before.Item2, before.Item3, before.Item4);
     }
+
+    private static void TestTaskbar(Action<bool, string> check)
+    {
+        static Message Press(int button, int notice = 0x1800) =>
+            Message.Create(IntPtr.Zero, 0x111, (notice << 16) | button, IntPtr.Zero);
+        check(
+            TaskbarButtons.GetCommand(Press(0)) == MediaCommand.Previous
+                && TaskbarButtons.GetCommand(Press(1)) == MediaCommand.Toggle
+                && TaskbarButtons.GetCommand(Press(2)) == MediaCommand.Next
+                && TaskbarButtons.GetCommand(Press(3)) == null
+                && TaskbarButtons.GetCommand(Press(1, 0)) == null,
+            "each button of the taskbar gives its own command"
+        );
+        using var window = new MainWindow(true);
+        using var menu = window.CreateMenu();
+        menu.Items.Add("One");
+        menu.CreateControl();
+        const int extendedStyle = -20;
+        check(
+            (GetWindowLong(menu.Handle, extendedStyle) & 0x80) != 0,
+            "a menu never gets its own place in the taskbar"
+        );
+        window.ShowMenuAt(new(10, 10), [new("One", () => { })]);
+        check(window._menu == null, "a menu that arrives late does not open over other programs");
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr window, int index);
 
     private static void TestTheme(Action<bool, string> check)
     {

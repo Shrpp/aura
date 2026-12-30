@@ -34,12 +34,12 @@ internal static class Palette
     internal static Color GetClearInk(float opacity) =>
         Color.FromArgb((int)(255 * Math.Clamp(opacity, 0, 1)), ToColor(InkColor));
 
-    /// <summary>Windows keeps its own choice of look for the programs.</summary>
-    internal static bool IsWindowsLight()
+    /// <summary>Windows keeps one choice of look for the programs and another for its taskbar.</summary>
+    internal static bool IsWindowsLight(bool isTaskbar = false)
     {
         using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
             @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
         );
-        return key?.GetValue("AppsUseLightTheme") is 1;
+        return key?.GetValue(isTaskbar ? "SystemUsesLightTheme" : "AppsUseLightTheme") is 1;
     }
 }

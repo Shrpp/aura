@@ -69,6 +69,7 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Magnifier that becomes the search box | `SearchBar.cs` |
 | Text drawing | `Text.cs` |
 | Language, and one table of texts for each | `src/Aura/UI/Language.cs`, `src/Aura/UI/*Texts.cs` |
+| Buttons in the taskbar preview | `src/Aura/Infrastructure/TaskbarButtons.cs`, `MediaKeys.cs` |
 | Dark and light theme | `src/Aura/UI/Palette.cs`, `Theme.cs`, `src/Aura/UI/CoverLight.cs` |
 | Picture of the account | `AccountPhoto.cs` |
 | Spotify limits and retries | `Limits.cs`, `src/Aura/Spotify/SpotifyClient.cs` |

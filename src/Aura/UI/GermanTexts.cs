@@ -715,5 +715,6 @@ internal static class GermanTexts
             "Shows the global total of each song on the artist page. It needs a Spotontrack API plan, separate from Spotify Premium, and each visible song can use up your quota."
         ] =
             "Zeigt auf der Künstlerseite die weltweiten Wiedergaben jedes Songs. Dafür brauchst du einen API-Tarif von Spotontrack, unabhängig von Spotify Premium, und jeder sichtbare Song kann dein Kontingent verbrauchen.",
+        ["Previous"] = "Zurück",
     };
 }

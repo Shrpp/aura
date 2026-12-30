@@ -39,6 +39,7 @@ internal sealed partial class MainWindow
         if (target == null)
             return false;
         _menuPlace = point;
+        Activate();
         ShowMenuAt(point, GetMenuActions(target), GetMenuHeader(target));
         return true;
     }
@@ -46,10 +47,28 @@ internal sealed partial class MainWindow
     private void ShowMenuAt(PointF point, List<MenuEntry> entries, MenuHeader header = null)
     {
         _menu?.Dispose();
+        _menu = null;
+        // Some menus wait for Spotify. Windows only closes by itself a menu that opened in the
+        // active window, so one that arrives late would stay over the other programs.
+        if (GetForegroundWindow() != Handle)
+            return;
         _menu = CreateMenu();
         FillMenu(_menu, entries, header);
         _menu.Show(this, new Point(ToPixels(point.X), ToPixels(point.Y)));
     }
+
+    /// <summary>Closes the menu when the user is already in another program.</summary>
+    private void CloseForgottenMenu()
+    {
+        if (_menu is not { IsDisposed: false, Visible: true })
+            return;
+        IntPtr active = GetForegroundWindow();
+        if (active != Handle && active != _menu.Handle)
+            _menu.Close();
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     private static MenuHeader GetMenuHeader(MenuTarget target) =>
         target.Track != null

@@ -249,6 +249,9 @@ OK   the guide follows what is already done and ends by itself
 OK   leaving the guide halfway says where to finish, and does not insist
 OK   the theme changes without restarting
 OK   the picture of the account is optional
+OK   each button of the taskbar gives its own command
+OK   a menu never gets its own place in the taskbar
+OK   a menu that arrives late does not open over other programs
 OK   pause shows before Spotify answers
 OK   a rejected pause goes back to playing
 OK   volume shows before Spotify answers

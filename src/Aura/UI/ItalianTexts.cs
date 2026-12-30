@@ -704,5 +704,6 @@ internal static class ItalianTexts
             "Shows the global total of each song on the artist page. It needs a Spotontrack API plan, separate from Spotify Premium, and each visible song can use up your quota."
         ] =
             "Mostra il totale globale di ogni brano nella pagina dell'artista. Serve un piano API di Spotontrack, separato da Spotify Premium, e ogni brano visibile può consumare la tua quota.",
+        ["Previous"] = "Precedente",
     };
 }

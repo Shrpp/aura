@@ -188,6 +188,14 @@ internal sealed partial class MainWindow
                 return;
             }
         }
+        if (_taskbarButtons.IsReadyMessage(m))
+            ShowTaskbarButtons();
+        if (TaskbarButtons.GetCommand(m) is MediaCommand pressed)
+        {
+            RunMediaCommand(pressed);
+            ShowTaskbarButtons();
+            return;
+        }
         if (m.Msg == HotKeyMessage)
         {
             RunShortcut((int)m.WParam);

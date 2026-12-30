@@ -114,6 +114,8 @@ internal sealed partial class MainWindow : Form
                 }
                 OfferWelcome();
             };
+        // The window that gets the attention is known once this event ends.
+        Deactivate += (s, e) => BeginInvoke(CloseForgottenMenu);
         FormClosing += (s, e) =>
         {
             SaveSession(true);
@@ -137,6 +139,7 @@ internal sealed partial class MainWindow : Form
             _clockTimer.Stop();
             _fadeTimer.Dispose();
             _mediaControls?.Dispose();
+            _taskbarButtons.Dispose();
             _tooltipTimer.Dispose();
             _menu?.Dispose();
             DisposeTray();
@@ -252,6 +255,8 @@ internal sealed partial class MainWindow : Form
         RefreshGuide();
         CheckSleepTimer();
         CheckPendingQueue();
+        CloseForgottenMenu();
+        ShowTaskbarButtons();
         CheckFade();
         CheckSound(now);
         CheckForUpdate(now);

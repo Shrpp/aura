@@ -706,5 +706,6 @@ internal static class SpanishTexts
         ["Dark"] = "Oscuro",
         ["Light"] = "Claro",
         ["Sound settings"] = "Ajustes de sonido",
+        ["Previous"] = "Anterior",
     };
 }
