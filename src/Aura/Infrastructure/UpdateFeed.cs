@@ -9,11 +9,12 @@ namespace Aura;
 internal sealed class UpdateFeed(HttpMessageHandler handler, string address, string publicKey)
 {
     /// <summary>
-    /// Folder with the last version. While it is empty, Aura asks nobody. scripts/release.ps1
-    /// explains how to fill in both values.
+    /// Folder with the last version. Changing either value leaves the installed copies without
+    /// updates, because they only know these.
     /// </summary>
-    private const string Address = "";
-    private const string PublicKey = "";
+    private const string Address = "https://github.com/Shrpp/aura/releases/latest/download/";
+    private const string PublicKey =
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEce0OAVPY/9oibgOXP6EZ+QKVJjcciPvYBsfLwEBIBHVkDlMumXLZNFqSH6xduy+wEDisjDiA6NTZvlWAD6bJqQ==";
 
     private const string DescriptionName = "aura.json";
     private const string PackageName = "Aura.zip";

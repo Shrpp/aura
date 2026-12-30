@@ -6,13 +6,18 @@ You only need to do this once.
 
 - 64-bit Windows 10 or 11.
 - A Spotify **Premium** account.
-- [.NET Desktop Runtime 10](https://dotnet.microsoft.com/download/dotnet/10.0) for Windows x64. Choose **Desktop Runtime**, not the SDK.
 
-## 1. Copy Aura
+## 1. Install Aura
 
-1. Unzip Aura into a folder of your own, for example `%LOCALAPPDATA%\Programs\Aura`. Avoid `Program Files`, where Aura could not update itself.
-2. Keep all the files together and open **Aura.exe**.
-3. Windows may warn that it does not know the app, because it has no paid certificate. Continue only if its author gave it to you.
+1. Download [AuraSetup.exe](https://github.com/Shrpp/aura/releases/latest/download/AuraSetup.exe) and open it.
+2. Windows may show **Windows protected your PC**, because Aura has no paid certificate. If you downloaded it from the link above, choose **More info** and then **Run anyway**.
+3. Press **Install** and then **Open Aura**.
+
+The setup includes .NET 10 and needs no administrator rights. Everything goes in `%LOCALAPPDATA%\Programs\Aura`, with a shortcut on the desktop and another in the Start menu.
+
+Aura checks for new versions by itself. When there is one, **Update** appears in the top bar.
+
+To remove it, open **Installed apps** in the Windows settings and choose **Aura → Uninstall**. You decide whether your session and settings are deleted too.
 
 ## 2. Connect your account
 
@@ -49,7 +54,7 @@ Spotify makes each version of Soloist **expire 90 days after it was built**. Aur
 
 | Problem | What to do |
 | --- | --- |
-| Aura does not open | Install .NET **Desktop** Runtime 10 x64. |
+| Aura does not open | Open `AuraSetup.exe` again and press **Install**. Your session and settings are kept. |
 | Aura PC does not appear on the phone | Check that both use the same network and account, and that Windows allows access on your private network. |
 | Soloist closes | It may have expired, or the key is not valid. Renew it or use **Change key**. |
 | “Spotify has limited…” | Wait until the time shown in the notice. Everything else keeps working. |

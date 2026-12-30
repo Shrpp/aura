@@ -24,6 +24,7 @@ Encryption uses DPAPI, the Windows protection tied to your user. It does not pro
 
 - **Spotify.** Your searches, playback commands and the changes you make to your library. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
 - **LRCLIB.** Title, artist, album and length of the song, only while the lyrics view is open. You can turn it off in **Settings → Lyrics**.
+- **GitHub.** Aura asks for the number of the latest version when it opens and every six hours, and downloads it if you press **Update**. It sends no data about you or your music. GitHub applies [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - **Spotontrack.** The ISRC code of the songs, only if you add your key.
 
 As with any connection, these services see your IP address.
@@ -33,6 +34,8 @@ As with any connection, these services see your IP address.
 Aura's first window explains each Spotify permission before asking for it. Aura never sees your password: you type it on Spotify's page.
 
 ## How to delete everything
+
+If you installed Aura with its setup, uninstall it from Windows and choose **Also delete my session and my settings**. Then do step 3. Otherwise:
 
 1. In Aura, choose **Settings → Account → Sign out**.
 2. Close Aura completely and delete `%LOCALAPPDATA%\AuraMusic`.

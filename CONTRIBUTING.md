@@ -13,6 +13,8 @@ First close any copy of Aura running from `dist`. Do not open two copies at once
 
 To try a change without closing Aura, run `.\scripts\publish-update.ps1`. It leaves the version in `dist/Aura-update`, and Aura shows **Update** in the top bar.
 
+`.\scripts\setup.ps1 -Output artifacts\setup\out` creates `AuraSetup.exe` from `dist/Aura-update`. Only the maintainer can sign and publish versions, with `scripts/release.ps1`.
+
 ## Tests
 
 They use simulated replies and a temporary profile. They never open your account or play music. Each run leaves a report and screenshots in `artifacts/test-results`, and lists every check that failed.

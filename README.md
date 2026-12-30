@@ -6,6 +6,12 @@
 
 Aura controls your Spotify from a simple window that takes its colour from each cover. It plays on your PC or on any of your devices. The compiled app takes about 2.5 MB and speaks English and Spanish.
 
+## Download
+
+**[Download AuraSetup.exe](https://github.com/Shrpp/aura/releases/latest/download/AuraSetup.exe)**, open it and press **Install**. It needs no administrator rights, and Aura tells you when there is a new version.
+
+Windows may warn that it does not know the app, because it has no paid certificate. The [installation guide](docs/install.md) explains that step and how to connect your Spotify.
+
 ## What it does
 
 - **Its own DJ.** It mixes your music with discoveries, and learns from what you skip and what you hear to the end.
@@ -37,11 +43,10 @@ Other optimisations are on the C# side. Texts and covers are drawn once and reus
 
 - 64-bit Windows 10 or 11
 - Spotify Premium
-- [.NET Desktop Runtime 10](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Your own Spotify Client ID, which is free
 - [Soloist](https://developer.spotify.com/personal/documentation/soloist), if you want to hear the music on that PC
 
-There is no public download yet. [Build Aura from its source](CONTRIBUTING.md) and then follow the [installation guide](docs/install.md).
+The setup brings .NET 10, so there is nothing else to install for Aura to open. With it, Aura takes about 180 MB on the disk.
 
 ## Documentation
 
