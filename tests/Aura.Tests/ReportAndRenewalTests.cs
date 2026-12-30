@@ -37,8 +37,31 @@ internal sealed partial class MainWindow
         SaveReportSnapshot(window, dir, "soloist-renewal-compact", new(880, 610));
     }
 
+    private static void SaveVersionCards(string dir)
+    {
+        using var window = new MainWindow(true);
+        window.Navigate(Page.Settings);
+        window.OpenSettings(SettingsSection.Data);
+        window._updateCheckedAt = new DateTime(2026, 12, 30, 16, 55, 0);
+        SaveReportSnapshot(window, dir, "version-latest", new(1170, 758));
+        SetLanguage("fr");
+        SaveReportSnapshot(window, dir, "version-latest-fr-compact", new(880, 610));
+        window._newVersion = new(0, 28, 0, 0);
+        SaveReportSnapshot(window, dir, "version-ready-fr-compact", new(880, 610));
+        SetLanguage("en");
+        SaveReportSnapshot(window, dir, "version-ready", new(1170, 758));
+        window._newVersion = null;
+        window._isLookingForUpdate = true;
+        SaveReportSnapshot(window, dir, "version-looking", new(1170, 758));
+        window._isLookingForUpdate = false;
+        window.ChangeSetting(() => window._settings.Theme = Theme.Light);
+        SaveReportSnapshot(window, dir, "version-latest-light", new(1170, 758));
+        window.ChangeSetting(() => window._settings.Theme = Theme.Dark);
+    }
+
     private static void TestReport(Action<bool, string> check, string dir)
     {
+        SaveVersionCards(dir);
         static Exception Fail(Exception error)
         {
             try

@@ -121,17 +121,99 @@ internal sealed partial class MainWindow
             _newVersion.ToString(3)
         );
 
-    private void DrawVersionSetting(float x, float width) =>
-        DrawActionSetting(
-            x,
-            width,
-            "Aura " + Application.ProductVersion.Split('+')[0],
-            DescribeUpdate(),
-            _newVersion != null ? Translate("Update")
-                : _isLookingForUpdate ? ""
-                : Translate("Check"),
-            _newVersion != null ? InstallUpdate : () => RunAndReport(LookForUpdateAsync)
+    /// <summary>
+    /// The version of Aura with its mark. It takes the colours of the mark when a new one waits.
+    /// </summary>
+    private void DrawVersionCard(float x, float width)
+    {
+        const float height = 128;
+        const float markSize = 76;
+        const float buttonHeight = 44;
+        bool isReady = _newVersion != null;
+        bool isLatest = !isReady && !_isLookingForUpdate && !_hasUpdateFailed;
+        var area = new RectangleF(
+            x - SettingCardPadding,
+            _settingY + 3,
+            width + 2 * SettingCardPadding,
+            height
         );
+        using (var card = CreateRoundedRect(area.X, area.Y, area.Width, area.Height, 16))
+        using (var halo = CreateHaloBrush(area))
+        {
+            if (isReady)
+                _graphics.FillPath(halo, card);
+            else
+                FillGlass(area.X, area.Y, area.Width, area.Height, .055f, 16);
+        }
+        if (!isReady)
+        {
+            using var edge = CreateRoundedRect(
+                area.X + 1,
+                area.Y + 1,
+                area.Width - 2,
+                area.Height - 2,
+                15
+            );
+            using var halo = CreateHaloBrush(area);
+            using var pen = new Pen(halo, 2);
+            _graphics.DrawPath(pen, edge);
+        }
+        float middle = area.Y + height / 2;
+        DrawVersionMark(x + 6, middle - markSize / 2, markSize, isReady);
+
+        string action = isReady ? Translate("Update") : Translate("Check");
+        float buttonWidth = MeasureText(action, 14, 1) + 44;
+        if (!_isLookingForUpdate)
+            DrawButton(
+                action,
+                x + width - buttonWidth,
+                middle - buttonHeight / 2,
+                buttonWidth,
+                isReady ? InstallUpdate : () => RunAndReport(LookForUpdateAsync),
+                height: buttonHeight
+            );
+
+        float left = x + markSize + 26;
+        float room = x + width - buttonWidth - 16 - left;
+        int ink = isReady ? 0x000000 : InkColor;
+        string name = "Aura " + Application.ProductVersion.Split('+')[0];
+        DrawLabel(name, left, middle - 36, room, 38, 28, ink, 2);
+        float textLeft = left;
+        if (isLatest && _updateCheckedAt != null)
+        {
+            DrawIcon(Icons.CheckMark, left + 7, middle + 18, 14, ReadyColor);
+            textLeft += 23;
+        }
+        DrawParagraph(
+            DescribeUpdate(),
+            textLeft,
+            middle + 8,
+            room - (textLeft - left),
+            14,
+            isReady ? ink : MutedColor,
+            isReady ? 1 : 0
+        );
+        _settingY += height + 14;
+    }
+
+    /// <summary>It beats while Aura looks for a new version.</summary>
+    private void DrawVersionMark(float x, float y, float size, bool isOnColor)
+    {
+        if (isOnColor)
+        {
+            DrawLogo(_graphics, x + 4, y + 4, size - 8, Color.Black);
+            return;
+        }
+        // The mark has a white part, which would be lost on the light theme.
+        FillRoundedRect(x, y, size, size, 0x000000, 14);
+        float inset = size * .22f;
+        if (_isLookingForUpdate && _animationsEnabled)
+        {
+            inset -= size * .05f * MathF.Sin(NowMs % 900 / 900f * MathF.Tau);
+            Animate(60);
+        }
+        DrawLogo(_graphics, x + inset, y + inset, size - 2 * inset);
+    }
 
     /// <summary>After an update, the music goes on as soon as Aura PC is ready.</summary>
     private void PlayOnStart(long now)

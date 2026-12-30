@@ -505,6 +505,7 @@ internal sealed partial class MainWindow
 
     private void DrawDataSettings(float x, float width)
     {
+        DrawVersionCard(x, width);
         DrawActionSetting(
             x,
             width,
@@ -547,7 +548,6 @@ internal sealed partial class MainWindow
             Translate("Report"),
             OpenReport
         );
-        DrawVersionSetting(x, width);
     }
 
     private void ChangeWindowsStartup(bool enabled)
