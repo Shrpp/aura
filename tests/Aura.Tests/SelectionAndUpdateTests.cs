@@ -261,7 +261,8 @@ internal sealed partial class MainWindow
             Look();
             check(
                 window.DescribeUpdate().StartsWith("Couldn't look")
-                    && window._updateCheckedAt == null,
+                    && window._updateCheckedAt == null
+                    && window._upToDateAt == 0,
                 "a false version counts as a failed check"
             );
             Describe("0.0.0.1", author);
@@ -269,6 +270,7 @@ internal sealed partial class MainWindow
             check(
                 window.DescribeUpdate().StartsWith("You have the latest")
                     && window._newVersion == null
+                    && window._upToDateAt != 0
                     && window._nextFeedCheckAt > NowMs + 60 * 60 * 1000,
                 "the settings say that the version is the latest"
             );

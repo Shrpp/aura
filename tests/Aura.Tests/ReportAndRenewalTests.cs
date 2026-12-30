@@ -54,6 +54,9 @@ internal sealed partial class MainWindow
         window._isLookingForUpdate = true;
         SaveReportSnapshot(window, dir, "version-looking", new(1170, 758));
         window._isLookingForUpdate = false;
+        window._upToDateAt = NowMs - 400;
+        SaveReportSnapshot(window, dir, "version-check", new(1170, 758));
+        window._upToDateAt = 0;
         window.ChangeSetting(() => window._settings.Theme = Theme.Light);
         SaveReportSnapshot(window, dir, "version-latest-light", new(1170, 758));
         window.ChangeSetting(() => window._settings.Theme = Theme.Dark);

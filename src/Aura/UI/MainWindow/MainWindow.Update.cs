@@ -13,7 +13,13 @@ internal sealed partial class MainWindow
     private const int FeedRetryMs = 30 * 60 * 1000;
 
     private UpdateFeed _updateFeed = UpdateFeed.Create();
+
+    /// <summary>A shorter turn of the spinner would look like a flicker.</summary>
+    private const int MinSpinnerMs = 700;
+    private const int UpToDateMs = 2000;
+
     private bool _isLookingForUpdate;
+    private long _upToDateAt;
     private bool _hasUpdateFailed;
     private DateTime? _updateCheckedAt;
     private Version _downloadingVersion;
@@ -50,16 +56,19 @@ internal sealed partial class MainWindow
             return;
         _isLookingForUpdate = true;
         _hasUpdateFailed = false;
+        _upToDateAt = 0;
+        var spinner = _isTestMode ? Task.CompletedTask : Task.Delay(MinSpinnerMs);
         Invalidate();
         try
         {
             var release = await _updateFeed.FindNewAsync(AppUpdate.Current);
             _hasUpdateFailed = !_updateFeed.HasAnswered;
-            if (IsDisposed || release == null || release.Version <= AppUpdate.FindNew())
-                return;
-            _downloadingVersion = release.Version;
-            Invalidate();
-            await _updateFeed.DownloadAsync(release, AppUpdate.UpdateFolder);
+            if (!IsDisposed && release != null && !(release.Version <= AppUpdate.FindNew()))
+            {
+                _downloadingVersion = release.Version;
+                Invalidate();
+                await _updateFeed.DownloadAsync(release, AppUpdate.UpdateFolder);
+            }
         }
         catch (Exception ex)
             when (ex
@@ -74,14 +83,24 @@ internal sealed partial class MainWindow
         }
         finally
         {
+            await spinner;
             _isLookingForUpdate = false;
             _downloadingVersion = null;
             _nextFeedCheckAt = NowMs + (_hasUpdateFailed ? FeedRetryMs : FeedCheckMs);
             if (!_hasUpdateFailed)
                 _updateCheckedAt = DateTime.Now;
         }
-        if (!IsDisposed)
-            FindReadyVersion();
+        if (IsDisposed)
+            return;
+        FindReadyVersion();
+        if (_hasUpdateFailed || _newVersion != null)
+            return;
+        _upToDateAt = NowMs;
+        Animate(260);
+        Invalidate();
+        // The button goes back to its text, also without animations.
+        if (!_isTestMode)
+            await Task.Delay(UpToDateMs);
     }
 
     private void InstallUpdate()
@@ -163,11 +182,29 @@ internal sealed partial class MainWindow
 
         string action = isReady ? Translate("Update") : Translate("Check");
         float buttonWidth = MeasureText(action, 14, 1) + 44;
-        if (!_isLookingForUpdate)
+        float buttonX = x + width - buttonWidth;
+        float buttonY = middle - buttonHeight / 2;
+        bool isUpToDate = _upToDateAt != 0 && NowMs - _upToDateAt < UpToDateMs;
+        if (!isReady && (_isLookingForUpdate || isUpToDate))
+        {
+            FillGlass(buttonX, buttonY, buttonWidth, buttonHeight, .13f, ControlRadius);
+            float center = buttonX + buttonWidth / 2;
+            if (_isLookingForUpdate)
+                DrawSpinner(center, middle, 18);
+            else
+                DrawIcon(
+                    Icons.CheckMark,
+                    center,
+                    middle,
+                    8 + 10 * GetAnimationProgress(_upToDateAt, 240),
+                    ReadyColor
+                );
+        }
+        else
             DrawButton(
                 action,
-                x + width - buttonWidth,
-                middle - buttonHeight / 2,
+                buttonX,
+                buttonY,
                 buttonWidth,
                 isReady ? InstallUpdate : () => RunAndReport(LookForUpdateAsync),
                 height: buttonHeight
@@ -196,7 +233,22 @@ internal sealed partial class MainWindow
         _settingY += height + 14;
     }
 
-    /// <summary>It beats while Aura looks for a new version.</summary>
+    private void DrawSpinner(float centerX, float centerY, float size)
+    {
+        var area = new RectangleF(centerX - size / 2, centerY - size / 2, size, size);
+        using var track = new Pen(GetClearInk(.18f), 2.6f);
+        _graphics.DrawEllipse(track, area);
+        using var arc = new Pen(ToColor(InkColor), 2.6f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+        };
+        // Without animations it stays still, and the text says what is happening.
+        float turn = _animationsEnabled ? NowMs % 900 * .4f : 0;
+        _graphics.DrawArc(arc, area, turn - 90, 100);
+        Animate(60);
+    }
+
     private void DrawVersionMark(float x, float y, float size, bool isOnColor)
     {
         if (isOnColor)
@@ -207,11 +259,6 @@ internal sealed partial class MainWindow
         // The mark has a white part, which would be lost on the light theme.
         FillRoundedRect(x, y, size, size, 0x000000, 14);
         float inset = size * .22f;
-        if (_isLookingForUpdate && _animationsEnabled)
-        {
-            inset -= size * .05f * MathF.Sin(NowMs % 900 / 900f * MathF.Tau);
-            Animate(60);
-        }
         DrawLogo(_graphics, x + inset, y + inset, size - 2 * inset);
     }
 
