@@ -281,8 +281,6 @@ internal sealed partial class MainWindow
         Check(_receiverKeyBox.Text == "", "the private field is cleared on leaving");
         Snapshot("home-again");
         ClickAt(316, 30);
-        Check(_overlay == Overlay.Palette, "the search box opens the palette");
-        RunPaletteRow(0);
         Check(_page == Page.Search, "navigate to search");
         Snapshot("search-empty");
         Navigate(Page.Home);

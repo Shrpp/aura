@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
     private void DrawField(TextBox field, float x, float y, float width, float height)
     {
         FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
-        DrawOutline(x, y, width, height, field.Focused ? .75f : .32f, ControlRadius);
+        DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
     }
 
     /// <summary>Places a text box inside the frame that DrawField paints.</summary>

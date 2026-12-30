@@ -738,7 +738,6 @@ internal static class SpanishTexts
         ["Use the light theme"] = "Usar el tema claro",
         ["Use the dark theme"] = "Usar el tema oscuro",
         ["Search Spotify"] = "Buscar en Spotify",
-        ["Search, or jump to a playlist or setting"] = "Busca, o salta a una playlist o un ajuste",
         ["Getting around"] = "Moverte por Aura",
         ["Select the whole list"] = "Seleccionar toda la lista",
         ["With another app in front"] = "Con otro programa delante",

@@ -29,7 +29,7 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 ### Search
 
-**Search** opens from the search box in the top bar. Click it and press Enter, or press Ctrl + K twice. The box grows and you can type at once. It gathers songs, artists and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see your last eight searches. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
+**Search** opens from the search box in the top bar. Click it and type. The keys drawn on it, Ctrl + K, open the [quick palette](#quick-palette) instead. It gathers songs, artists and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see your last eight searches. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
 
 ### The audio output
 
@@ -197,7 +197,7 @@ Spotify can stop answering one kind of request from Aura for a while. A notice s
 
 ### Quick palette
 
-Press **Ctrl + K** anywhere, or click the search box of the top bar, and type. Aura finds actions, your playlists, albums and artists, songs and settings by name, without minding accents. Move with the arrows and press Enter, or click. It only looks at what is already on this PC, so typing here asks Spotify for no results. The songs are those of Liked Songs once that list has loaded whole, the ones the DJ mixes, and the ones on the page and in the queue. Albums and artists appear after you open them in **Collection**.
+Press **Ctrl + K** anywhere and type. Aura finds actions, your playlists, albums and artists, songs and settings by name, without minding accents. Move with the arrows and press Enter, or click. It only looks at what is already on this PC, so typing here asks Spotify for no results. The songs are those of Liked Songs once that list has loaded whole, the ones the DJ mixes, and the ones on the page and in the queue. Albums and artists appear after you open them in **Collection**.
 
 The last row searches for the same text in Spotify. Pressing **Ctrl + K** again does that too.
 

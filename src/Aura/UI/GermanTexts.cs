@@ -746,8 +746,6 @@ internal static class GermanTexts
         ["Use the light theme"] = "Helles Design verwenden",
         ["Use the dark theme"] = "Dunkles Design verwenden",
         ["Search Spotify"] = "Auf Spotify suchen",
-        ["Search, or jump to a playlist or setting"] =
-            "Suchen oder zu Playlist oder Einstellung springen",
         ["Getting around"] = "In Aura bewegen",
         ["Select the whole list"] = "Ganze Liste auswählen",
         ["With another app in front"] = "Mit einer anderen App im Vordergrund",

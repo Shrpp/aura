@@ -34,7 +34,6 @@ OK   soloist-waiting
 OK   soloist-linked
 OK   the private field is cleared on leaving
 OK   home-again
-OK   the search box opens the palette
 OK   navigate to search
 OK   search-empty
 OK   home-compact
@@ -168,7 +167,7 @@ OK   without matches the search of Spotify is first
 OK   Ctrl K again takes the text to the search page
 OK   Esc closes the palette and the page keeps its own text
 OK   the palette finds one song among ten thousand
-OK   the search box opens the same palette as its keys
+OK   a click on the search box lets the user type at once
 OK   F11 shows the lyrics on the whole screen
 OK   the controls leave when the pointer rests
 OK   a panel brings the controls back

@@ -1,8 +1,8 @@
 namespace Aura;
 
 /// <summary>
-/// The search box of the top bar. It shows the shortcut of the palette, which also opens with a
-/// click. On the search page it grows into the text field of that page.
+/// The search box of the top bar. A click opens the search page, where it grows into the text
+/// field. It also shows the keys of the palette, so that people learn them.
 /// </summary>
 internal sealed partial class MainWindow
 {
@@ -12,6 +12,8 @@ internal sealed partial class MainWindow
     private const float SearchBoxWidth = 280;
     private const string SearchKeys = "Ctrl K";
     private const float SearchKeySize = 21;
+    private const float SearchKeysMargin = 9;
+    private const float SearchBarMiddle = SearchBarTop + SearchBarHeight / 2;
 
     /// <summary>What the title of a list needs next to the box.</summary>
     private const float StickyTitleRoom = 200;
@@ -61,7 +63,7 @@ internal sealed partial class MainWindow
             if (_page == Page.Search)
                 _inputBox.Focus();
             else
-                OpenPalette();
+                Navigate(Page.Search);
         });
         float hover = GetHoverAmount(isHovered);
         if (openness > 0)
@@ -93,7 +95,7 @@ internal sealed partial class MainWindow
             BlendRgb(MutedColor, InkColor, Math.Max(hover, openness))
         );
         if (isHovered && !isOpen)
-            SetTooltip(Translate("Search, or jump to a playlist or setting"), left + width / 2, 30);
+            SetTooltip(Translate("Search"), left + width / 2, 30);
         float textX = x + SearchIconSize + 12;
         if (isOpen)
             DrawSearchBarContent(textX, left + width);
@@ -104,11 +106,10 @@ internal sealed partial class MainWindow
 
     private void DrawSearchBoxHint(float textX, float right, float hover)
     {
-        const float keysMargin = 9;
-        float keysLeft = right - keysMargin - MeasureKeys(SearchKeys, SearchKeySize);
+        float keysLeft = right - SearchKeysMargin - MeasureKeys(SearchKeys, SearchKeySize);
         if (keysLeft < textX - 6)
             return;
-        DrawKeys(SearchKeys, right - keysMargin, SearchBarTop + SearchBarHeight / 2, SearchKeySize);
+        DrawKeys(SearchKeys, right - SearchKeysMargin, SearchBarMiddle, SearchKeySize);
         string word = Translate("Search");
         float room = keysLeft - 8 - textX;
         if (MeasureText(word, 15) <= room)
@@ -126,7 +127,11 @@ internal sealed partial class MainWindow
     private void DrawSearchBarContent(float textX, float right)
     {
         const float clearWidth = 34;
-        float textWidth = Math.Max(1, right - clearWidth - textX);
+        float endWidth =
+            _searchText == ""
+                ? MeasureKeys(SearchKeys, SearchKeySize) + 2 * SearchKeysMargin
+                : clearWidth;
+        float textWidth = Math.Max(1, right - endWidth - textX);
         var area = new RectangleF(textX, SearchBarTop, textWidth, SearchBarHeight - 1);
         if (area != _searchTextArea)
         {
@@ -136,7 +141,10 @@ internal sealed partial class MainWindow
                 BeginInvoke(LayoutInputs);
         }
         if (_searchText == "")
+        {
+            DrawKeys(SearchKeys, right - SearchKeysMargin, SearchBarMiddle, SearchKeySize);
             return;
+        }
         // Panels hide the real text box, and the pictures of the tests do not include it.
         if (!_inputBox.Visible || _isTestMode)
             DrawLabel(_searchText, textX, SearchBarTop, textWidth, SearchBarHeight, 15);

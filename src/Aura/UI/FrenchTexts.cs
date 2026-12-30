@@ -744,8 +744,6 @@ internal static class FrenchTexts
         ["Use the light theme"] = "Utiliser le thème clair",
         ["Use the dark theme"] = "Utiliser le thème sombre",
         ["Search Spotify"] = "Rechercher sur Spotify",
-        ["Search, or jump to a playlist or setting"] =
-            "Rechercher, ou aller à une playlist ou un réglage",
         ["Getting around"] = "Se déplacer dans Aura",
         ["Select the whole list"] = "Sélectionner toute la liste",
         ["With another app in front"] = "Avec une autre app au premier plan",

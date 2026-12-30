@@ -126,10 +126,10 @@ internal sealed partial class MainWindow
         var box = window._hitAreas[window.FindHitArea(new(330, 30))];
         window.ExecuteAndReport(box.Action);
         check(
-            window._overlay == Overlay.Palette,
-            "the search box opens the same palette as its keys"
+            window._page == Page.Search && window._overlay == Overlay.None,
+            "a click on the search box lets the user type at once"
         );
-        window.CloseOverlay();
+        SaveReportSnapshot(window, dir, "search-box-open", new(1170, 758));
         window._currentItem = window._playlists[0];
         window._page = Page.Playlist;
         window._tracks.AddRange(Enumerable.Repeat(window._demoSongs, 6).SelectMany(songs => songs));
