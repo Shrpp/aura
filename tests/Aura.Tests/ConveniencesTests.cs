@@ -179,7 +179,7 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         window.Output.PrefersLocalOutput = false;
         window.Player.Volume = 50;
-        window.VolumeArea = new(0, 0, 100, 40);
+        window.PlayerBar.VolumeArea = new(0, 0, 100, 40);
         for (int i = 0; i < 4; i++)
             window.OnMouseWheel(new(MouseButtons.None, 0, 10, 10, 120));
         check(

@@ -16,7 +16,9 @@ internal sealed partial class MainWindow
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(IntPtr window, int id);
 
-    /// <summary>Another app may already own a combination, so Aura says when it cannot use it.</summary>
+    /// <summary>
+    /// Another app may already own a combination, so Aura says when it cannot use it.
+    /// </summary>
     private void ApplyGlobalShortcuts()
     {
         if (IsTestMode || !IsHandleCreated || _hasGlobalShortcuts == Settings.UsesGlobalShortcuts)

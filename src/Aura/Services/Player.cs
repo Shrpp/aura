@@ -1,6 +1,9 @@
 namespace Aura;
 
-/// <summary>What plays and what follows. It sends the orders of the user to Spotify or Soloist, and keeps the state that the screens show.</summary>
+/// <summary>
+/// What plays and what follows. It sends the orders of the user to Spotify or Soloist, and
+/// keeps the state that the screens show.
+/// </summary>
 internal sealed partial class Player(IAppHost host) : AppService(host)
 {
     // Time Spotify needs to apply an order on Aura PC. Used to continue a track where it will be
@@ -524,7 +527,9 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
         return await Spotify.SendAsync("me/player");
     }
 
-    /// <summary>Soloist does not tell the recording code, which the heart and the taste use.</summary>
+    /// <summary>
+    /// Soloist does not tell the recording code, which the heart and the taste use.
+    /// </summary>
     private Song KeepDetails(Song incoming)
     {
         if (incoming == null || incoming.Isrc != "")

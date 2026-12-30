@@ -38,7 +38,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             Window.DrawSignInPrompt();
             return;
         }
-        if (Window.IsPlaylistBlocked && !IsSpotifyList && Window.Tracks.Count == 0)
+        if (IsBlocked && !IsSpotifyList && Window.Tracks.Count == 0)
         {
             DrawBlockedPlaylist();
             return;
@@ -264,4 +264,6 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         else
             await Player.PlaySourceAsync(playback, index);
     }
+
+    internal bool IsBlocked { get; set; }
 }

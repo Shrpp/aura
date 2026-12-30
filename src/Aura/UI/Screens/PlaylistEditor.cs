@@ -1,6 +1,8 @@
 namespace Aura;
 
-/// <summary>Adds songs to the playlists of the user, removes them and creates new playlists.</summary>
+/// <summary>
+/// Adds songs to the playlists of the user, removes them and creates new playlists.
+/// </summary>
 internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(window)
 {
     internal const float NewPlaylistHeight = 196;
@@ -21,7 +23,9 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
         Window.ReadAccountPicture(account);
     }
 
-    /// <summary>True when the playlist in this page belongs to the user or to a group of theirs.</summary>
+    /// <summary>
+    /// True when the playlist in this page belongs to the user or to a group of theirs.
+    /// </summary>
     internal bool IsEditablePlaylistPage =>
         Window.Page == Page.Playlist
         && Library.Playlists.Items.Find(item => item.Id == Window.CurrentItem?.Id)

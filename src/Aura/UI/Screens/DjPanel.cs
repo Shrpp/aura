@@ -1,6 +1,8 @@
 namespace Aura;
 
-/// <summary>The panel that starts the DJ: how much to discover and which song comes first.</summary>
+/// <summary>
+/// The panel that starts the DJ: how much to discover and which song comes first.
+/// </summary>
 internal sealed partial class DjPanel(MainWindow window) : AppScreen(window)
 {
     private const float PanelMargin = 28;

@@ -30,7 +30,9 @@ internal sealed partial class MainWindow
         Motion.Animate(50);
     }
 
-    /// <summary>Jumps to the saved position without the movement, for example when returning.</summary>
+    /// <summary>
+    /// Jumps to the saved position without the movement, for example when returning.
+    /// </summary>
     internal void SnapScroll() => _scrollGeneration = -1;
 
     /// <summary>

@@ -195,7 +195,7 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             fraction => RunAndReport(() => Player.SetVolumeAsync((int)Math.Round(fraction * 100))),
             preview: fraction => Player.FollowVolume((int)Math.Round(fraction * 100))
         );
-        Window.VolumeArea = new(right - volumeWidth - 44, middle - 20, volumeWidth + 60, 40);
+        VolumeArea = new(right - volumeWidth - 44, middle - 20, volumeWidth + 60, 40);
         float x = right - volumeWidth - 26;
         Widgets.DrawIconButton(
             Player.Volume == 0 ? Icons.Muted : Icons.Volume,
@@ -244,4 +244,6 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
                 2
             );
     }
+
+    internal RectangleF VolumeArea { get; set; }
 }

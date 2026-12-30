@@ -1,6 +1,8 @@
 namespace Aura;
 
-/// <summary>Spotify makes each Soloist expire. Aura offers the next one before the music stops.</summary>
+/// <summary>
+/// Spotify makes each Soloist expire. Aura offers the next one before the music stops.
+/// </summary>
 internal sealed partial class SoloistScreen
 {
     private const int RenewalNoticeDays = 10;

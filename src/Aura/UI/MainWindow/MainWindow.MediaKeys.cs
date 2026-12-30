@@ -21,7 +21,9 @@ internal sealed partial class MainWindow
                 BeginInvoke(() => RunMediaCommand(command));
         });
 
-    /// <summary>Translates a key that Windows sends to the active window. Null if not ours.</summary>
+    /// <summary>
+    /// Translates a key that Windows sends to the active window. Null if not ours.
+    /// </summary>
     private static MediaCommand? GetMediaCommand(int appCommand) =>
         appCommand switch
         {

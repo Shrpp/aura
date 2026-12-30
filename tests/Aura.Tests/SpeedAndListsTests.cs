@@ -148,7 +148,7 @@ internal sealed partial class MainWindow
         var chart = SpotifyLists.Featured[0];
         window.Navigate(Page.Playlist, chart);
         check(
-            window.IsPlaylistBlocked && server.Requests.Count == 0,
+            window.TrackListScreen.IsBlocked && server.Requests.Count == 0,
             "tracks that Spotify does not share are not requested"
         );
         window.RunAndReport(() => window.TrackListScreen.PlayWholeListAsync(chart, Page.Playlist));

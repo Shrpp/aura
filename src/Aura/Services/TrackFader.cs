@@ -1,11 +1,15 @@
 namespace Aura;
 
-/// <summary>The soft change between songs. It only works in Aura PC, where Soloist sounds.</summary>
+/// <summary>
+/// The soft change between songs. It only works in Aura PC, where Soloist sounds.
+/// </summary>
 internal sealed partial class TrackFader(IAppHost host, Player player) : AppService(host)
 {
     private const int StepMs = 40;
 
-    /// <summary>The main clock ticks once per second, so the fade gets ready before its time.</summary>
+    /// <summary>
+    /// The main clock ticks once per second, so the fade gets ready before its time.
+    /// </summary>
     private const int LeadMs = 2500;
     internal System.Windows.Forms.Timer Timer { get; } = new() { Interval = StepMs };
     private readonly TrackFade _fade = new();

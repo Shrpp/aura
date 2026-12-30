@@ -101,7 +101,9 @@ internal sealed class Library
         Changed?.Invoke();
     }
 
-    /// <summary>Follows an artist or saves an album, or undoes it. Both are the same request.</summary>
+    /// <summary>
+    /// Follows an artist or saves an album, or undoes it. Both are the same request.
+    /// </summary>
     internal async Task SetSavedAsync(string uri, MediaItem item, bool isArtist, bool save)
     {
         IsSaving = true;

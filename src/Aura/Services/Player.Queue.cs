@@ -156,7 +156,9 @@ internal sealed partial class Player
 
     internal bool IsRecommended(Song track) => _recommendedIds.Contains(track.Id);
 
-    /// <summary>Where the recommended tail of the queue starts, or the queue length if none.</summary>
+    /// <summary>
+    /// Where the recommended tail of the queue starts, or the queue length if none.
+    /// </summary>
     internal int FindRecommendedStart()
     {
         int start = Upcoming.Count;
@@ -377,7 +379,9 @@ internal sealed partial class Player
         }
     }
 
-    /// <summary>Spotify can name with another identifier the same track that Soloist plays.</summary>
+    /// <summary>
+    /// Spotify can name with another identifier the same track that Soloist plays.
+    /// </summary>
     private static bool IsSameTrack(Song first, Song second) =>
         first.Id == second.Id
         || first.Original == second.Id

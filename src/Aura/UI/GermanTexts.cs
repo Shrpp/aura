@@ -33,6 +33,7 @@ internal static class GermanTexts
         ["Queue"] = "Warteschlange",
         ["Now playing"] = "Aktuelle Wiedergabe",
         ["Devices"] = "Geräte",
+        ["Active"] = "Aktiv",
         ["Audio on this PC"] = "Audio auf diesem PC",
         ["Switching…"] = "Wechsle…",
         ["Nothing playing"] = "Keine Wiedergabe",

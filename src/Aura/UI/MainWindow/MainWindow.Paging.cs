@@ -23,7 +23,7 @@ internal sealed partial class MainWindow
         }
         if (TrackListScreen.IsSpotifyList)
         {
-            IsPlaylistBlocked = true;
+            TrackListScreen.IsBlocked = true;
             return;
         }
         int id = PageGeneration;
@@ -40,7 +40,7 @@ internal sealed partial class MainWindow
         }
         catch (PlaylistAccessException) when (id == PageGeneration && Page == Page.Playlist)
         {
-            IsPlaylistBlocked = true;
+            TrackListScreen.IsBlocked = true;
             HasMoreTracks = false;
         }
         catch (Exception) when (id != PageGeneration) { }

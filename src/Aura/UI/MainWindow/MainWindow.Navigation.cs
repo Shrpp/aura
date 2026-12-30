@@ -55,7 +55,7 @@ internal sealed partial class MainWindow
             SearchScreen.CancelPending();
             SearchScreen.SaveState();
         }
-        IsPlaylistBlocked = false;
+        TrackListScreen.IsBlocked = false;
         TrackListScreen.Remember();
         TrackListScreen.IsFilteringList = false;
         TrackListScreen.ListView = TrackListScreen.DefaultListView;

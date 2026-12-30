@@ -38,4 +38,18 @@ internal sealed partial class MainWindow
         ApplyGlobalShortcuts();
         Invalidate();
     }
+
+    /// <summary>The steps are done in other windows, so look again when the user returns.</summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (
+            IsTestMode
+            || Page != Page.Settings
+            || SettingsScreen.Section != SettingsScreen.SettingsSection.Equalizer
+        )
+            return;
+        SettingsScreen.ApplyEqualizer();
+        Invalidate();
+    }
 }

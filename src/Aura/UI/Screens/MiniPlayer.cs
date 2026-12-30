@@ -61,7 +61,7 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
     {
         Canvas.FillRoundedRect(0, 0, Window.WindowWidth, Window.WindowHeight, BackgroundColor);
         // The whole mini player changes the volume with the wheel.
-        Window.VolumeArea = new(0, 0, Window.WindowWidth, Window.WindowHeight);
+        Window.PlayerBar.VolumeArea = new(0, 0, Window.WindowWidth, Window.WindowHeight);
         DrawCover(Player.CurrentTrack?.Cover, 10, 10, Window.WindowHeight - 20);
         // The controls always exist, so that the keyboard can reach them under the lyrics.
         DrawMiniControls();

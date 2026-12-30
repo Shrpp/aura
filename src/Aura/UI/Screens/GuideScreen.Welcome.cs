@@ -12,7 +12,9 @@ internal sealed partial class GuideScreen
     /// <summary>In the smallest window, the rows give up room for the buttons.</summary>
     private float WelcomeRowHeight => Window.WindowHeight < 660 ? 48 : 58;
 
-    /// <summary>What Aura asks Spotify for, in plain words, with the scopes behind each one.</summary>
+    /// <summary>
+    /// What Aura asks Spotify for, in plain words, with the scopes behind each one.
+    /// </summary>
     private static (string Name, string Reason, string[] Scopes)[] Permissions =>
         [
             (

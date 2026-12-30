@@ -6,7 +6,9 @@ namespace Aura;
 /// </summary>
 internal sealed partial class Player
 {
-    /// <summary>The main clock ticks once per second, so the change gets ready before its time.</summary>
+    /// <summary>
+    /// The main clock ticks once per second, so the change gets ready before its time.
+    /// </summary>
     private const int PendingQueueLeadMs = 2000;
     internal List<Song> PendingShuffle { get; set; }
     private int _addedToPendingQueue;

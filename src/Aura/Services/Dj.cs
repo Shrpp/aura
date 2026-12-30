@@ -1,6 +1,9 @@
 namespace Aura;
 
-/// <summary>Chooses what to play from the music of the user and what Spotify recommends, and goes on while it sounds.</summary>
+/// <summary>
+/// Chooses what to play from the music of the user and what Spotify recommends, and goes on
+/// while it sounds.
+/// </summary>
 internal sealed partial class Dj(IAppHost host, Player player) : AppService(host)
 {
     private const int TracksBeforeExtending = 4;

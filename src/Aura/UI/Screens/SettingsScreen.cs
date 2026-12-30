@@ -55,7 +55,9 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
         Invalidate();
     }
 
-    /// <summary>Reads files and the registry here because painting must never wait for them.</summary>
+    /// <summary>
+    /// Reads files and the registry here because painting must never wait for them.
+    /// </summary>
     private void ReadSettingsState()
     {
         Window.SoloistScreen.ReadReceiverState();
@@ -346,7 +348,9 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
         );
     }
 
-    /// <summary>Says it in words, because a sign alone does not tell which way the lyrics move.</summary>
+    /// <summary>
+    /// Says it in words, because a sign alone does not tell which way the lyrics move.
+    /// </summary>
     internal string GetLyricsOffsetText()
     {
         int offset = Settings.LyricsOffsetMs;

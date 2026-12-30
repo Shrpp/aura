@@ -130,7 +130,9 @@ internal sealed partial class Player
         SaveSession(true);
     }
 
-    /// <summary>The wheel sends many small changes, so Spotify only receives the last one.</summary>
+    /// <summary>
+    /// The wheel sends many small changes, so Spotify only receives the last one.
+    /// </summary>
     internal async Task ChangeVolumeAsync(int change)
     {
         if (!Spotify.Connected)
@@ -157,7 +159,9 @@ internal sealed partial class Player
             VolumeFollower = FollowVolumeAsync();
     }
 
-    /// <summary>One order at a time. The values in between are skipped if Soloist is slower.</summary>
+    /// <summary>
+    /// One order at a time. The values in between are skipped if Soloist is slower.
+    /// </summary>
     private async Task FollowVolumeAsync()
     {
         try

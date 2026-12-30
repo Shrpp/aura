@@ -49,7 +49,9 @@ internal sealed partial class MainWindow
             Navigate(Page.Album, item with { Info = GetArtistNames(result) });
     }
 
-    /// <summary>Personal playlists made by Spotify have no public details, but they still play.</summary>
+    /// <summary>
+    /// Personal playlists made by Spotify have no public details, but they still play.
+    /// </summary>
     private async Task<MediaItem> ReadPlaylistAsync(string id)
     {
         try

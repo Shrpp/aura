@@ -197,7 +197,7 @@ internal sealed partial class MainWindow
         check(
             !window._showsControls
                 && window.Widgets.HitAreas.Count < withControls
-                && window.VolumeArea == default,
+                && window.PlayerBar.VolumeArea == default,
             "the controls leave when the pointer rests"
         );
         Press(Keys.Control | Keys.Q);

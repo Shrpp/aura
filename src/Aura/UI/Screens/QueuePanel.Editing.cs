@@ -76,7 +76,9 @@ internal sealed partial class QueuePanel
             RunAndReport(() => Player.ReadQueueAsync(false));
     }
 
-    /// <summary>The handle to move a song and the cross to remove it, over the row in use.</summary>
+    /// <summary>
+    /// The handle to move a song and the cross to remove it, over the row in use.
+    /// </summary>
     private void DrawRowTools(int index, float right, float top)
     {
         float middle = top + MainWindow.ScrollStep / 2;

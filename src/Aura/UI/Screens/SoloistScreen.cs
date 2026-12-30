@@ -12,7 +12,7 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
             MaxLength = 4097,
             UseSystemPasswordChar = true,
             Visible = false,
-            AccessibleName = "Clave personal de Spotify Soloist",
+            AccessibleName = "Soloist key",
         };
     internal bool IsEditingReceiverKey { get; set; }
     internal bool IsConfiguringReceiver { get; set; }

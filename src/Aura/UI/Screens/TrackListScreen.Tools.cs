@@ -223,7 +223,9 @@ internal sealed partial class TrackListScreen
         Canvas.DrawLabel(state, x + 8, y, 260, 34, 13, MutedColor);
     }
 
-    /// <summary>A button that opens its values, or the chosen value with a cross to remove it.</summary>
+    /// <summary>
+    /// A button that opens its values, or the chosen value with a cross to remove it.
+    /// </summary>
     private float DrawFilterChip(
         string name,
         string value,

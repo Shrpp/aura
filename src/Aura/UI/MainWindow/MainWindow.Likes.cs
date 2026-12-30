@@ -26,7 +26,9 @@ internal sealed partial class MainWindow
             ? track.Id
             : LikedSongs.FindSavedEdition(track);
 
-    /// <summary>Signs in again so that Spotify can grant permissions added in newer versions.</summary>
+    /// <summary>
+    /// Signs in again so that Spotify can grant permissions added in newer versions.
+    /// </summary>
     private async Task RequestPermissionAsync(string prompt)
     {
         _likeLogin = new(TimeSpan.FromMinutes(4));

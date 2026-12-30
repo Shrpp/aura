@@ -281,7 +281,9 @@ internal sealed partial class QueuePanel(MainWindow window) : AppScreen(window)
             );
     }
 
-    /// <summary>The queue has another order. After an edit, the user stays where they were.</summary>
+    /// <summary>
+    /// The queue has another order. After an edit, the user stays where they were.
+    /// </summary>
     internal void ShowFromTop()
     {
         ShowingSourceList = false;

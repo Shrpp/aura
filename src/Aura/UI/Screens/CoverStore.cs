@@ -99,7 +99,9 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
         }
     }
 
-    /// <summary>Spotify serves album covers and artist photos in several sizes under related names.</summary>
+    /// <summary>
+    /// Spotify serves album covers and artist photos in several sizes under related names.
+    /// </summary>
     internal static string GetLargeCover(string url) =>
         url.Replace("/ab67616d00001e02", "/ab67616d0000b273")
             .Replace("/ab67616d00004851", "/ab67616d0000b273")

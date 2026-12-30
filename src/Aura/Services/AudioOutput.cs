@@ -1,6 +1,8 @@
 namespace Aura;
 
-/// <summary>The device where the music sounds: the ones Spotify offers, and Soloist on this PC.</summary>
+/// <summary>
+/// The device where the music sounds: the ones Spotify offers, and Soloist on this PC.
+/// </summary>
 internal sealed partial class AudioOutput(IAppHost host) : AppService(host)
 {
     private Task _scan;
@@ -145,7 +147,12 @@ internal sealed partial class AudioOutput(IAppHost host) : AppService(host)
                 if (active)
                     ActiveDeviceId = id;
                 Devices.Add(
-                    new(id, name, "", GetText(device, "type") + (active ? "    ·    Activo" : ""))
+                    new(
+                        id,
+                        name,
+                        "",
+                        GetText(device, "type") + (active ? "    ·    " + Translate("Active") : "")
+                    )
                 );
             }
             ReceiverDeviceId = IsReceiverRunning ? SoloistReceiver.FindDeviceId(Devices) : "";

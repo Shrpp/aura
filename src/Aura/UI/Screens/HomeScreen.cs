@@ -1,6 +1,8 @@
 namespace Aura;
 
-/// <summary>The first page: a mix for now, shortcuts, new releases and the lists of Spotify.</summary>
+/// <summary>
+/// The first page: a mix for now, shortcuts, new releases and the lists of Spotify.
+/// </summary>
 internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
 {
     internal const float SectionGap = 44;

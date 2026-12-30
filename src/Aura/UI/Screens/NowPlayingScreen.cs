@@ -23,7 +23,9 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
     private long _lyricFrameAt;
     private bool _snapsLyrics = true;
 
-    /// <summary>A piece of a lyric line, already placed. Times are zero without word timings.</summary>
+    /// <summary>
+    /// A piece of a lyric line, already placed. Times are zero without word timings.
+    /// </summary>
     private readonly record struct LyricPiece(
         string Text,
         float X,
@@ -35,7 +37,9 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
 
     private sealed record LyricRow(LyricPiece[] Pieces, float Top, float Height);
 
-    /// <summary>Places every word once. It only changes with the lyrics or the window size.</summary>
+    /// <summary>
+    /// Places every word once. It only changes with the lyrics or the window size.
+    /// </summary>
     private void LayoutLyrics(float width, float size)
     {
         if (_lyricLayout == (SongLyrics.Current, width, size))

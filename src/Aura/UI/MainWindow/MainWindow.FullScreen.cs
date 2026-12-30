@@ -148,7 +148,7 @@ internal sealed partial class MainWindow
         if (shown <= 0)
         {
             // The wheel must not change the volume where the player was.
-            VolumeArea = default;
+            PlayerBar.VolumeArea = default;
             AnimateTrackChange();
             return;
         }

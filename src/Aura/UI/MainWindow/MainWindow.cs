@@ -64,7 +64,6 @@ internal sealed partial class MainWindow : Form
         Library = new(Spotify);
         Library.Changed += Invalidate;
         GenreReader = new(Spotify, !IsTestMode);
-        // [pieces]
         DjPanel = new(this);
         QueuePanel = new(this);
         Player = new(this);

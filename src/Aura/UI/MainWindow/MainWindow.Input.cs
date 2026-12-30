@@ -292,7 +292,7 @@ internal sealed partial class MainWindow
     {
         const int deltaPerRow = 40;
         if (
-            VolumeArea.Contains(e.X / Canvas.Scale, e.Y / Canvas.Scale)
+            PlayerBar.VolumeArea.Contains(e.X / Canvas.Scale, e.Y / Canvas.Scale)
             && OpenOverlay != Overlay.Welcome
         )
         {
@@ -396,4 +396,13 @@ internal sealed partial class MainWindow
         }
         return true;
     }
+
+    /// <summary>
+    /// The keys that control the music or move the page belong to the text meanwhile.
+    /// </summary>
+    private bool IsTyping =>
+        InputBox.Focused
+        || SoloistScreen.ReceiverKeyBox.Focused
+        || StreamCountsScreen.KeyBox.Focused
+        || ReportScreen.Box.Focused;
 }

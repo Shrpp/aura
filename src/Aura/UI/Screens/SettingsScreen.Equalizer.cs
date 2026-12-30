@@ -20,7 +20,9 @@ internal sealed partial class SettingsScreen
             (Translate("Night"), [-6, -4, -2, 0, 1, 2, 2, 1, 0, -2]),
         ];
 
-    /// <summary>The saved gains, or a flat line if the file was edited by hand and is wrong.</summary>
+    /// <summary>
+    /// The saved gains, or a flat line if the file was edited by hand and is wrong.
+    /// </summary>
     internal int[] EqualizerGains
     {
         get

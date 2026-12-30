@@ -570,9 +570,9 @@ internal sealed partial class MainWindow
         window.ScrollTarget = 0;
         window.Page = Page.Playlist;
         window.CurrentItem = window.HomeScreen.Localize(SpotifyLists.Featured[0]);
-        window.IsPlaylistBlocked = true;
+        window.TrackListScreen.IsBlocked = true;
         Save("demo-spotify-list");
-        window.IsPlaylistBlocked = false;
+        window.TrackListScreen.IsBlocked = false;
         window.Page = Page.Playlists;
         window.ScrollTarget = 0;
         window.SnapScroll();

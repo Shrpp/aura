@@ -1,12 +1,16 @@
 namespace Aura;
 
-/// <summary>Installs Soloist from Spotify's server, or from a file that the user already has.</summary>
+/// <summary>
+/// Installs Soloist from Spotify's server, or from a file that the user already has.
+/// </summary>
 internal sealed partial class SoloistScreen
 {
     internal bool IsInstallingReceiver { get; set; }
     private bool _isLookingForSoloist;
 
-    /// <summary>The user went to the page, so the file is installed as soon as it arrives.</summary>
+    /// <summary>
+    /// The user went to the page, so the file is installed as soon as it arrives.
+    /// </summary>
     private bool _awaitsSoloist;
     private string _soloistDownload;
     internal float SoloistProgress { get; set; }
@@ -148,7 +152,9 @@ internal sealed partial class SoloistScreen
             RunAndReport(() => InstallSoloistAsync(dialog.FileName));
     }
 
-    /// <summary>The page of the settings and the guide of the first day share these controls.</summary>
+    /// <summary>
+    /// The page of the settings and the guide of the first day share these controls.
+    /// </summary>
     internal void DrawSoloistInstallation(float x, float y, float width)
     {
         if (IsInstallingReceiver)

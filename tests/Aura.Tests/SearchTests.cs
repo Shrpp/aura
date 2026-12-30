@@ -71,7 +71,7 @@ internal sealed partial class MainWindow
         );
         window.ScrollTarget = 1;
         window.Navigate(Page.Playlist, window.SearchScreen.FoundPlaylists[0]);
-        check(window.IsPlaylistBlocked, "fallback for playlists Spotify does not share");
+        check(window.TrackListScreen.IsBlocked, "fallback for playlists Spotify does not share");
         window.NavigateBack();
         check(
             window.Page == Page.Search
