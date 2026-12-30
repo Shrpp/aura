@@ -42,6 +42,8 @@ internal sealed partial class MainWindow
         window._motion.IsEnabled = true;
         window.ShowToast("Two");
         window._toastShownAt = NowMs - 1000;
+        // The first drawing takes longer, and the notice only needs a moment to leave.
+        Save();
         window.HideToast();
         window._toastLeftAt = NowMs - 60;
         long leftAt = window._toastLeftAt;

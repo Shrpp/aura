@@ -420,10 +420,11 @@ internal sealed partial class MainWindow
         );
         window.ChangeSetting(() => window._settings.InterfacePercent = 100);
         window.ChangeSetting(() => window._settings.Language = "en");
-        bool isEnglish = Translate("Settings") == "Settings";
+        window.SetPlaybackState(new("spotify:track:a", "A", "Artist", 60000), 0, true);
+        bool isEnglish = Translate("Settings") == "Settings" && window.Text == "Aura · Now playing";
         window.ChangeSetting(() => window._settings.Language = "es");
         check(
-            isEnglish && Translate("Settings") == "Ajustes",
+            isEnglish && Translate("Settings") == "Ajustes" && window.Text == "Aura · Sonando",
             "the language changes without restarting"
         );
         window.ChangeSetting(() => window._settings.Language = "en");

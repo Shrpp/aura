@@ -84,10 +84,13 @@ internal sealed partial class MainWindow
         _isPlaying = running;
         if (changed)
             RefreshLyrics();
-        if (!_isTestMode)
-            Text = running && value != null ? "Aura · Reproduciendo" : "Aura";
+        ShowPlaybackInTitle();
         Invalidate();
     }
+
+    /// <summary>The taskbar and Alt Tab show the title of the window.</summary>
+    private void ShowPlaybackInTitle() =>
+        Text = _isPlaying && _currentTrack != null ? $"Aura · {Translate("Now playing")}" : "Aura";
 
     private Song PredictTrack(string action, Song selected)
     {

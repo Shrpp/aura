@@ -70,6 +70,7 @@ internal sealed partial class MainWindow
     private void ApplySettings()
     {
         SetLanguage(_settings.Language);
+        ShowPlaybackInTitle();
         ApplyTheme();
         ReadMotionPreference();
         ApplyInterfaceSize();
