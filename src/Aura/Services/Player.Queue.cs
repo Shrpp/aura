@@ -24,6 +24,7 @@ internal sealed partial class Player
         _shuffleTicket++;
         IsShuffling = false;
         IsQueueEdited = false;
+        _queueChanges.Clear();
     }
 
     internal async Task PlaySourceAsync(PlaybackSource source, int index)
@@ -302,6 +303,7 @@ internal sealed partial class Player
         var previous = Upcoming.ToList();
         IsShuffling = true;
         IsQueueEdited = false;
+        _queueChanges.Clear();
         Invalidate();
         try
         {

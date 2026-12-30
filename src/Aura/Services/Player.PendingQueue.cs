@@ -36,6 +36,7 @@ internal sealed partial class Player
     {
         if (!HasPendingQueue)
             return false;
+        RememberQueue(Upcoming);
         List<Song> order = [.. PendingShuffle];
         order.InsertRange(Math.Min(_addedToPendingQueue, order.Count), tracks);
         _addedToPendingQueue += tracks.Count;

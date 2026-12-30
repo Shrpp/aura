@@ -92,6 +92,20 @@ internal sealed partial class AudioOutput(IAppHost host) : AppService(host)
         return ReceiverDeviceId;
     }
 
+    private static string GetKindName(string type) =>
+        type.ToLowerInvariant() switch
+        {
+            "computer" or "chromebook" => Translate("Computer"),
+            "smartphone" => Translate("Phone"),
+            "tablet" => Translate("Tablet"),
+            "speaker" or "avr" or "audiodongle" or "castaudio" => Translate("Speaker"),
+            "tv" or "stb" or "castvideo" => Translate("TV"),
+            "gameconsole" => Translate("Game console"),
+            "automobile" or "carthing" => Translate("Car"),
+            "smartwatch" => Translate("Watch"),
+            _ => Translate("Other device"),
+        };
+
     internal Task RefreshAsync()
     {
         if (_scan != null && !_scan.IsCompleted)
@@ -151,7 +165,8 @@ internal sealed partial class AudioOutput(IAppHost host) : AppService(host)
                         id,
                         name,
                         "",
-                        GetText(device, "type") + (active ? "    ·    " + Translate("Active") : "")
+                        GetKindName(GetText(device, "type"))
+                            + (active ? "    ·    " + Translate("Active") : "")
                     )
                 );
             }

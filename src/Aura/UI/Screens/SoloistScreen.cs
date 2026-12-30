@@ -144,6 +144,8 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
             Window.GuideScreen.OpenWelcome();
             return;
         }
+        Receiver.InitialVolume = Settings.ReceiverVolume;
+        Player.ShowReceiverVolume();
         Receiver.Start();
         ReadReceiverState();
         Output.PrefersLocalOutput = true;

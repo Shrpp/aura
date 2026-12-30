@@ -364,6 +364,9 @@ internal sealed partial class MainWindow
             case Keys.Control | Keys.A when TrackListScreen.CanFilterList && !InputBox.Focused:
                 TrackListScreen.SelectAllShown();
                 break;
+            case Keys.Control | Keys.Z when !IsTyping:
+                QueuePanel.Undo();
+                break;
             case Keys.Control | Keys.J:
                 RunAndReport(TrackListScreen.GoToCurrentTrackAsync);
                 break;

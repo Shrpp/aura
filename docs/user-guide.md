@@ -39,7 +39,7 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 ### Progress and volume
 
-Drag the progress to see a preview. Aura jumps to that point when you release. On Aura PC the volume changes while you drag it. On other devices it changes when you release, to save Spotify requests. Hover over the icons to see their names. Pages fade as they change, covers appear gradually and the Now playing cover shrinks a little when paused. When you drag a song, its row follows the pointer and the others make room. Transitions stop when idle and respect the Windows animation effects.
+Drag the progress to see a preview. Aura jumps to that point when you release. On Aura PC the volume changes while you drag it. On other devices it changes when you release, to save Spotify requests. Aura remembers the last volume of Aura PC and starts with it. Hover over the icons to see their names. Pages fade as they change, covers appear gradually and the Now playing cover shrinks a little when paused. When you drag a song, its row follows the pointer and the others make room. Transitions stop when idle and respect the Windows animation effects.
 
 ## Your music
 
@@ -105,7 +105,7 @@ When you choose a song in Search or on an artist's page, Spotify continues with 
 
 ### Changing the queue
 
-Hover over a song. Drag the three lines to move it or press the X to remove it. Right-click offers **Play next** and **Remove from queue**. Spotify does not allow editing the queue, so Aura sends it a complete new one when the song ends, without cutting it. The changed queue has at most 78 songs. The saved playlist does not change.
+Hover over a song. Drag the three lines to move it or press the X to remove it. Right-click offers **Play next** and **Remove from queue**. Spotify does not allow editing the queue, so Aura sends it a complete new one when the song ends, without cutting it. **Undo** in the notice or **Ctrl + Z** takes back the last changes, one by one, until the song ends or you shuffle or play something else. The changed queue has at most 78 songs. The saved playlist does not change.
 
 ### Saving the mix or the queue
 
@@ -210,6 +210,7 @@ The last row searches for the same text in Spotify. Pressing **Ctrl + K** again 
 | Ctrl + K | Quick palette. Press it again to search Spotify |
 | F11 | Full screen |
 | Ctrl + Q | Show or hide the queue |
+| Ctrl + Z | Undo the last change to the queue |
 | Ctrl + L | Now playing |
 | Ctrl + A | Select the whole list |
 | Ctrl + J | Go to the playing song in its list |

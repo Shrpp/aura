@@ -203,8 +203,23 @@ internal sealed partial class Player
             Volume = previous;
             throw;
         }
-        if (percent > 0)
-            LastVolume = percent;
+        RememberVolume(Output.Name == SoloistReceiver.DeviceName);
+    }
+
+    /// <summary>The slider is right before Soloist says its volume.</summary>
+    internal void ShowReceiverVolume()
+    {
+        Volume = Math.Clamp(Settings.ReceiverVolume, 0, 100);
+        RememberVolume(false);
+    }
+
+    private void RememberVolume(bool isReceiver)
+    {
+        if (Volume > 0)
+            LastVolume = Volume;
+        // The settings reach the disk when the window closes.
+        if (isReceiver)
+            Settings.ReceiverVolume = Volume;
     }
 
     internal async Task CycleRepeatModeAsync()
