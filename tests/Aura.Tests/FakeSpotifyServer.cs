@@ -5,12 +5,14 @@ internal sealed partial class MainWindow
     private sealed class FakeSpotifyServer : HttpMessageHandler
     {
         public bool Played;
+        public int RequestCount;
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
         {
+            RequestCount++;
             if (
                 request.Headers.Authorization?.Parameter != "aura-offline-test"
                 || request.RequestUri.Host != "api.spotify.com"

@@ -29,7 +29,7 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 ### Search
 
-**Search** opens with the magnifier in the top bar or with Ctrl K. The magnifier grows and you can type at once. It gathers songs, artists and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see your last eight searches. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
+**Search** opens from the search box in the top bar. Click it and type. The keys drawn on it, Ctrl + K, open the [quick palette](#quick-palette) instead. It gathers songs, artists and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see your last eight searches. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
 
 ### The audio output
 
@@ -131,6 +131,8 @@ Then turn on **Use equalizer**, choose a preset or drag the ten points. If music
 
 **Now playing** brings the cover and the lyrics together. Press the title, the microphone or Ctrl + L. If there are timings, Aura highlights the current line and, when available, the words as they are sung. Press a line to jump to that moment. If you scroll, Aura returns to the current line after three seconds. If there is only text, you can read it at your own pace.
 
+**Full screen** shows only the cover and the lyrics, larger, for a television or a second monitor. Press **F11** or the button at the top right of Now playing. It opens on the screen where the window is. The player and the pointer leave after a moment and return when you move the mouse. The screen stays on while music plays. Esc returns to the page where you were.
+
 While this view is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length. You can turn it off or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
 
 ### Credits
@@ -193,11 +195,18 @@ With the Aura PC output, Aura asks Soloist what is playing and sends it pauses, 
 
 Spotify can stop answering one kind of request from Aura for a while. A notice shows until when, and the rest keeps working. If it affects the player, you can play, pause, change song and adjust the volume on Aura PC. A song chosen from a list will be followed by recommendations.
 
+### Quick palette
+
+Press **Ctrl + K** anywhere and type. Aura finds actions, your playlists, albums and artists, songs and settings by name, without minding accents. Move with the arrows and press Enter, or click. It only looks at what is already on this PC, so typing here asks Spotify for no results. The songs are those of Liked Songs once that list has loaded whole, the ones the DJ mixes, and the ones on the page and in the queue. Albums and artists appear after you open them in **Collection**.
+
+The last row searches for the same text in Spotify. Pressing **Ctrl + K** again does that too.
+
 ## Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl + K | Search Spotify |
+| Ctrl + K | Quick palette. Press it again to search Spotify |
+| F11 | Full screen |
 | Ctrl + Q | Show or hide the queue |
 | Ctrl + L | Now playing |
 | Ctrl + A | Select the whole list |
@@ -213,7 +222,7 @@ Spotify can stop answering one kind of request from Aura for a while. A notice s
 | Ctrl + Alt + A | Show or hide Aura, if you turn on global shortcuts |
 | Ctrl + Alt + L | Save to Liked Songs, if you turn on global shortcuts |
 | Tab, Shift + Tab and Enter | Move through controls and activate them |
-| Esc | Go back to the previous page or expand the mini player |
+| Esc | Go back to the previous page, expand the mini player or leave full screen |
 
 ## More information
 

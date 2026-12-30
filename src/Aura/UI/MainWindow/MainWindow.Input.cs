@@ -163,7 +163,12 @@ internal sealed partial class MainWindow
             ReadMotionPreference();
             ApplyTheme();
         }
-        if (m.Msg == 0x84 && !_isMiniPlayer && WindowState == FormWindowState.Normal)
+        if (
+            m.Msg == 0x84
+            && !_isMiniPlayer
+            && !_isFullScreen
+            && WindowState == FormWindowState.Normal
+        )
         {
             Point point = PointToClient(
                 new Point(
@@ -225,6 +230,8 @@ internal sealed partial class MainWindow
             _focusedHitArea = -1;
             Invalidate();
         }
+        if (IgnoresPointer())
+            return;
         var old = FindHitArea(_pointer);
         _pointer = new(e.X / _uiScale, e.Y / _uiScale);
         var hit = FindHitArea(_pointer);
@@ -295,7 +302,7 @@ internal sealed partial class MainWindow
                 CloseOverlay();
             return;
         }
-        if (_pointer.Y < TopBarHeight || _isMiniPlayer)
+        if (!_isFullScreen && (_pointer.Y < TopBarHeight || _isMiniPlayer))
         {
             if (e.Clicks == 2)
             {
@@ -345,7 +352,9 @@ internal sealed partial class MainWindow
 
     protected override bool ProcessCmdKey(ref Message msg, Keys key)
     {
-        if (HandleFocusKeys(key))
+        if (_isFullScreen && (key & Keys.KeyCode) == Keys.Tab)
+            ShowControls();
+        if (HandlePaletteKey(key) || HandleFocusKeys(key))
             return true;
         switch (key)
         {
@@ -365,13 +374,17 @@ internal sealed partial class MainWindow
                     ToggleListFilter();
                 else if (_isMiniPlayer)
                     ToggleMiniPlayer();
+                else if (_isFullScreen)
+                    ToggleFullScreen();
                 else
                     NavigateBack();
                 break;
             case Keys.Control | Keys.K:
-                Navigate(Page.Search);
+                OpenPalette();
                 break;
-
+            case Keys.F11:
+                ToggleFullScreen();
+                break;
             case Keys.Control | Keys.L:
                 ToggleNowPlaying();
                 break;

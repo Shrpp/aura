@@ -282,8 +282,6 @@ internal static class PortugueseTexts
         ["{0} s later"] = "{0} s depois",
         ["{0} s earlier"] = "{0} s antes",
         ["Shortcuts across Windows"] = "Atalhos em todo o Windows",
-        ["Ctrl Alt A shows or hides Aura. Ctrl Alt L saves to Liked Songs"] =
-            "Ctrl Alt A mostra ou oculta o Aura. Ctrl Alt L salva em Músicas Curtidas",
         ["Play or pause"] = "Tocar ou pausar",
         ["Space"] = "Espaço",
         ["Previous or next"] = "Anterior ou próxima",
@@ -733,5 +731,23 @@ internal static class PortugueseTexts
         ["Open the email"] = "Abrir o e-mail",
         ["Your email app opens with this written. You only have to send it."] =
             "Seu app de e-mail abre com isto escrito. É só enviar.",
+        ["Quick palette"] = "Paleta rápida",
+        ["Full screen"] = "Tela cheia",
+        ["Full screen   ·   F11"] = "Tela cheia   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Sair da tela cheia   ·   Esc",
+        ["Song, playlist or setting"] = "Música, playlist ou configuração",
+        ["Search Spotify for “{0}”"] = "Buscar “{0}” no Spotify",
+        ["Use the light theme"] = "Usar o tema claro",
+        ["Use the dark theme"] = "Usar o tema escuro",
+        ["Search Spotify"] = "Buscar no Spotify",
+        ["Getting around"] = "Navegar pelo Aura",
+        ["Select the whole list"] = "Selecionar a lista toda",
+        ["With another app in front"] = "Com outro app na frente",
+        ["They work even when you can't see Aura"] = "Funcionam mesmo sem ver o Aura",
+        ["Show or hide Aura"] = "Mostrar ou ocultar o Aura",
+        ["Save the song to Liked Songs"] = "Salvar a música em Músicas Curtidas",
+        ["Try it"] = "Experimentar",
+        ["Jump to a song, a playlist or a setting from any page."] =
+            "Vá a uma música, playlist ou configuração de qualquer página.",
     };
 }

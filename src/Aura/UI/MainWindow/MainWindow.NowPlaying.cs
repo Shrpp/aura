@@ -11,6 +11,11 @@ internal sealed partial class MainWindow
     private const int PauseMs = 320;
     private const float PausedCoverInset = .06f;
 
+    private const float UsualLargestCover = 440;
+
+    /// <summary>Height of the title and the artist below a cover of the usual size.</summary>
+    private const float TrackTextHeight = 96;
+
     private bool _drawnAsPlaying;
     private long _playingChangedAt;
 
@@ -84,16 +89,34 @@ internal sealed partial class MainWindow
             return;
         }
         float height = _playerTop - TopBarHeight;
-        float coverSize = Math.Clamp(Math.Min(_contentWidth * .37f, height - 150), 220, 440);
+        // The title and the artist grow with a large cover, and need room below it.
+        float tallest =
+            height - 150 <= UsualLargestCover
+                ? height - 150
+                : (height - 54) / (1 + TrackTextHeight / UsualLargestCover);
+        float coverSize = Math.Clamp(
+            Math.Min(_contentWidth * .37f, tallest),
+            220,
+            _isFullScreen ? 1200 : UsualLargestCover
+        );
+        float growth = Math.Max(1, coverSize / UsualLargestCover);
         float coverX = _contentLeft + 12;
-        float coverY = TopBarHeight + (height - coverSize - 96) / 2;
-        DrawNowPlayingTrack(coverX, coverY, coverSize);
+        float coverY = TopBarHeight + (height - coverSize - TrackTextHeight * growth) / 2;
+        DrawNowPlayingTrack(coverX, coverY, coverSize, growth);
         float x = coverX + coverSize + Math.Clamp(_contentWidth * .05f, 30, 70);
         float width = _contentRight - x;
         if (_lyrics.Lines.Length == 0)
             DrawMissingLyrics(x, TopBarHeight + height / 2 - 70, width);
         else
             DrawLyrics(x, width, height, coverY - TopBarHeight);
+        if (!_isFullScreen)
+            DrawIconButton(
+                Icons.FullScreen,
+                _contentRight - 8,
+                TopBarHeight + 18,
+                ToggleFullScreen,
+                16
+            );
     }
 
     /// <summary>The cover steps back in pause and returns with the music.</summary>
@@ -109,7 +132,7 @@ internal sealed partial class MainWindow
         return _isPlaying ? 1 - progress : progress;
     }
 
-    private void DrawNowPlayingTrack(float x, float y, float size)
+    private void DrawNowPlayingTrack(float x, float y, float size, float growth)
     {
         string link = "https://open.spotify.com/track/" + _currentTrack.Id.Split(':').Last();
         if (AddHitArea(x, y, size, size, () => OpenUrl(link)))
@@ -121,19 +144,29 @@ internal sealed partial class MainWindow
             MarqueeSlot.NowPlaying,
             _currentTrack,
             x,
-            y + size + 16,
-            size - 44,
-            38,
-            28,
+            y + size + 16 * growth,
+            size - 44 * growth,
+            38 * growth,
+            28 * growth,
             InkColor,
             2
         );
         string credits = Translate("Credits");
         float creditsWidth = MeasureText(credits, 13, 1);
-        DrawArtistLink(_currentTrack, x, y + size + 55, size - creditsWidth - 24, 24, 16);
+        float artistY = y + size + 55 * growth;
+        DrawArtistLink(
+            _currentTrack,
+            x,
+            artistY,
+            size - creditsWidth - 24,
+            24 * growth,
+            16 * growth
+        );
         var track = _currentTrack;
-        DrawTextLink(credits, x + size - creditsWidth, y + size + 55, () => OpenCredits(track));
-        DrawHeart(_currentTrack, x + size - 12, y + size + 36);
+        DrawTextLink(credits, x + size - creditsWidth, artistY + 12 * (growth - 1), () =>
+            OpenCredits(track)
+        );
+        DrawHeart(_currentTrack, x + size - 12, y + size + 36 * growth);
     }
 
     private void DrawMissingLyrics(float x, float y, float width)
@@ -188,7 +221,7 @@ internal sealed partial class MainWindow
     /// </param>
     private void DrawLyrics(float x, float width, float height, float start)
     {
-        float size = Math.Clamp(width * .062f, 22, 40);
+        float size = Math.Clamp(width * .062f, 22, _isFullScreen ? 80 : 40);
         LayoutLyrics(width, size);
         // The letters go above their line, so this brings them level with the edge of the cover.
         start += size * .4f;

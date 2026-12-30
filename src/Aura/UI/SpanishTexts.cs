@@ -285,8 +285,6 @@ internal static class SpanishTexts
         ["{0} s later"] = "{0} s más tarde",
         ["{0} s earlier"] = "{0} s antes",
         ["Shortcuts across Windows"] = "Atajos en todo Windows",
-        ["Ctrl Alt A shows or hides Aura. Ctrl Alt L saves to Liked Songs"] =
-            "Ctrl Alt A muestra u oculta Aura. Ctrl Alt L guarda en Me gusta",
         ["Play or pause"] = "Reproducir o pausar",
         ["Space"] = "Espacio",
         ["Previous or next"] = "Anterior o siguiente",
@@ -731,5 +729,23 @@ internal static class SpanishTexts
         ["Open the email"] = "Abrir el correo",
         ["Your email app opens with this written. You only have to send it."] =
             "Se abre tu programa de correo con esto escrito. Solo tienes que enviarlo.",
+        ["Quick palette"] = "Paleta rápida",
+        ["Full screen"] = "Pantalla completa",
+        ["Full screen   ·   F11"] = "Pantalla completa   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Salir de pantalla completa   ·   Esc",
+        ["Song, playlist or setting"] = "Canción, playlist o ajuste",
+        ["Search Spotify for “{0}”"] = "Buscar “{0}” en Spotify",
+        ["Use the light theme"] = "Usar el tema claro",
+        ["Use the dark theme"] = "Usar el tema oscuro",
+        ["Search Spotify"] = "Buscar en Spotify",
+        ["Getting around"] = "Moverte por Aura",
+        ["Select the whole list"] = "Seleccionar toda la lista",
+        ["With another app in front"] = "Con otro programa delante",
+        ["They work even when you can't see Aura"] = "Funcionan aunque no veas Aura",
+        ["Show or hide Aura"] = "Mostrar u ocultar Aura",
+        ["Save the song to Liked Songs"] = "Guardar la canción en Me gusta",
+        ["Try it"] = "Probar",
+        ["Jump to a song, a playlist or a setting from any page."] =
+            "Salta a una canción, una playlist o un ajuste desde cualquier página.",
     };
 }

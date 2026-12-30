@@ -34,11 +34,13 @@ internal sealed partial class MainWindow
         if (_isTestMode)
             return;
         var bounds =
-            _isMiniPlayer ? _restoredBounds
+            _isMiniPlayer || _isFullScreen ? _restoredBounds
             : WindowState == FormWindowState.Normal ? Bounds
             : RestoreBounds;
         _settings.WindowBounds = [bounds.X, bounds.Y, bounds.Width, bounds.Height];
-        _settings.IsMaximized = WindowState == FormWindowState.Maximized;
+        _settings.IsMaximized = _isFullScreen
+            ? _wasMaximized
+            : WindowState == FormWindowState.Maximized;
         try
         {
             _settings.Save(AppSettings.DefaultFile);

@@ -376,49 +376,6 @@ internal sealed partial class MainWindow
         );
     }
 
-    private void DrawKeyboardSettings(float x, float width)
-    {
-        const float rowHeight = 44;
-        const float keysWidth = 180;
-        DrawSwitchSetting(
-            x,
-            width,
-            Translate("Shortcuts across Windows"),
-            Translate("Ctrl Alt A shows or hides Aura. Ctrl Alt L saves to Liked Songs"),
-            _settings.UsesGlobalShortcuts,
-            value => _settings.UsesGlobalShortcuts = value
-        );
-        (string Action, string Combination)[] shortcuts =
-        [
-            (Translate("Play or pause"), Translate("Space")),
-            (Translate("Previous or next"), "Ctrl ←  /  Ctrl →"),
-            (Translate("Search"), "Ctrl K"),
-            (Translate("Queue"), "Ctrl Q"),
-            (Translate("Lyrics"), "Ctrl L"),
-            (Translate("Go to the current song"), "Ctrl J"),
-            (Translate("Mini player"), "Ctrl M"),
-            (Translate("Volume"), "Ctrl ↑  /  Ctrl ↓"),
-            (Translate("Back or close"), "Esc  /  Alt ←"),
-        ];
-        foreach (var (action, combination) in shortcuts)
-        {
-            DrawSettingCard(x, width, rowHeight);
-            DrawLabel(action, x, _settingY, width - keysWidth, rowHeight, 15, InkColor);
-            DrawLabel(
-                combination,
-                x + width - keysWidth,
-                _settingY,
-                keysWidth,
-                rowHeight,
-                14,
-                MutedColor,
-                0,
-                2
-            );
-            _settingY += rowHeight;
-        }
-    }
-
     private void DrawServiceSettings(float x, float width)
     {
         string clientId = _spotify.ClientId;
