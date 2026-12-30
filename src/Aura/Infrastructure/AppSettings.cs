@@ -13,6 +13,7 @@ internal sealed class AppSettings
     public bool UsesAnimations { get; set; } = true;
     public int InterfacePercent { get; set; } = 100;
     public bool AcceptsOtherLyricVersions { get; set; } = true;
+    public bool ShowsMiniLyrics { get; set; } = true;
     public int LyricsOffsetMs { get; set; }
     public bool ContinuesWithRecommendations { get; set; } = true;
     public bool UsesCollectionGrid { get; set; } = true;

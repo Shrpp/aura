@@ -149,6 +149,7 @@ internal sealed partial class MainWindow
             "follow the current line when lyrics open"
         );
         TestLyricsStart(check, dir);
+        TestMiniLyrics(check, dir);
         TestPalette(check, dir);
         TestSearchBoxAndKeys(check, dir);
         TestFullScreen(check, dir);

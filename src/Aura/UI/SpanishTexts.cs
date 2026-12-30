@@ -747,5 +747,8 @@ internal static class SpanishTexts
         ["Try it"] = "Probar",
         ["Jump to a song, a playlist or a setting from any page."] =
             "Salta a una canción, una playlist o un ajuste desde cualquier página.",
+        ["Lyrics in the mini player"] = "Letra en el minirreproductor",
+        ["Shows the line that is sung until the pointer comes in"] =
+            "Muestra la línea que suena hasta que acercas el ratón",
     };
 }

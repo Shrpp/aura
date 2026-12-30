@@ -14,13 +14,17 @@ internal sealed partial class MainWindow
     private Lyrics _lyrics = new();
     private bool _followLyrics = true;
 
+    /// <summary>Aura only asks for the lyrics while there is a place that shows them.</summary>
+    private bool ShowsLyrics =>
+        _isMiniPlayer ? _settings.ShowsMiniLyrics : _page == Page.NowPlaying;
+
     private void InitializeLyrics()
     {
         _lyricsTimer.Tick += (s, e) =>
         {
             _lyricsTimer.Stop();
             _nextLyricsFrameAt = 0;
-            if (IsDisposed || _page != Page.NowPlaying || _isMiniPlayer)
+            if (IsDisposed || !ShowsLyrics)
                 return;
             if (!_followLyrics && NowMs >= _resumeFollowAt)
                 ResumeLyricsFollow();
@@ -87,7 +91,7 @@ internal sealed partial class MainWindow
 
     private void UpdateLyricsPage()
     {
-        if (_page != Page.NowPlaying)
+        if (!ShowsLyrics)
         {
             ScheduleLyricsFrame(0);
             if (_isLoadingLyrics)
@@ -111,7 +115,7 @@ internal sealed partial class MainWindow
         if (
             _currentTrack == null
             || _isTestMode
-            || _page != Page.NowPlaying
+            || !ShowsLyrics
             || _pendingChange != null
             || _isLoadingLyrics
         )

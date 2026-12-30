@@ -133,7 +133,9 @@ Then turn on **Use equalizer**, choose a preset or drag the ten points. If music
 
 **Full screen** shows only the cover and the lyrics, larger, for a television or a second monitor. Press **F11** or the button at the top right of Now playing. It opens on the screen where the window is. The player and the pointer leave after a moment and return when you move the mouse. The screen stays on while music plays. Esc returns to the page where you were.
 
-While this view is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length. You can turn it off or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
+The **mini player** (Ctrl + M) shows the line that is sung while a song with timings plays. Move the pointer over it to see the controls. In pause, or without timed lyrics, the controls stay. You can turn it off in **Settings → Lyrics**.
+
+While this view or the mini player is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length. You can turn off other editions or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
 
 ### Credits
 

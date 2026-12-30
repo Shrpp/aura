@@ -330,7 +330,7 @@ internal sealed partial class MainWindow
                     {
                         RunAndReport(ReadTrackDetailsAsync);
                     }
-                    if (_page == Page.NowPlaying && current != null)
+                    if (ShowsLyrics && current != null)
                         UpdateLyricsPage();
                     if (!_isTestMode && IsDjEnding())
                         RunAndReport(ExtendDjAsync);
