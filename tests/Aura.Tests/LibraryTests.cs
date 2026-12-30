@@ -91,7 +91,7 @@ internal sealed partial class MainWindow
             Isrc: "AA1112223333"
         );
         window._currentTrack = edition;
-        window.LoadLikesAsync([edition]).GetAwaiter().GetResult();
+        window._likedSongs.LoadAsync([edition]).GetAwaiter().GetResult();
         check(
             window.FindSavedEdition(edition) == "spotify:track:album",
             "heart from another edition of the same recording"

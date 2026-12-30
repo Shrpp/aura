@@ -17,7 +17,7 @@ internal sealed partial class MainWindow
     {
         if (_ownUserId != "")
             return;
-        var account = await TryReadAsync("me");
+        var account = await _spotify.TrySendAsync("me");
         _ownUserId = GetText(account, "id");
         ReadAccountPicture(account);
     }
@@ -25,7 +25,7 @@ internal sealed partial class MainWindow
     /// <summary>True when the playlist in this page belongs to the user or to a group of theirs.</summary>
     private bool IsEditablePlaylistPage =>
         _page == Page.Playlist
-        && _playlists.Find(item => item.Id == _currentItem?.Id) is MediaItem known
+        && _library.Playlists.Items.Find(item => item.Id == _currentItem?.Id) is MediaItem known
         && CanEdit(known);
 
     /// <returns>False after asking for the permission, so that the user can try again.</returns>
@@ -51,7 +51,9 @@ internal sealed partial class MainWindow
                 new(Translate("New playlist…"), () => OpenNewPlaylist(tracks), Icons.Add),
                 MenuEntry.Separator,
             ];
-            foreach (var playlist in _playlists.Where(CanEdit).Take(MaxPlaylistChoices))
+            foreach (
+                var playlist in _library.Playlists.Items.Where(CanEdit).Take(MaxPlaylistChoices)
+            )
                 choices.Add(
                     new(
                         playlist.Name,
@@ -189,11 +191,11 @@ internal sealed partial class MainWindow
     private void ForgetPlaylistTracks(MediaItem playlist, int change)
     {
         _trackLists.Remove(GetListKey(Page.Playlist, playlist));
-        int index = _playlists.FindIndex(item => item.Id == playlist.Id);
+        int index = _library.Playlists.Items.FindIndex(item => item.Id == playlist.Id);
         if (index >= 0)
-            _playlists[index] = _playlists[index] with
+            _library.Playlists.Items[index] = _library.Playlists.Items[index] with
             {
-                Count = Math.Max(0, _playlists[index].Count + change),
+                Count = Math.Max(0, _library.Playlists.Items[index].Count + change),
             };
         Invalidate();
     }
@@ -284,9 +286,7 @@ internal sealed partial class MainWindow
             Info: GetText(answer["owner"], "display_name"),
             OwnerId: GetText(answer["owner"], "id")
         );
-        _playlists.Insert(0, playlist);
-        _playlistOffset++;
-        _playlistTotal++;
+        _library.Playlists.Insert(playlist);
         if (tracks.Count > 0)
             await AddToPlaylistAsync(playlist, tracks);
         else

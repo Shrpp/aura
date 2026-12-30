@@ -310,7 +310,7 @@ internal sealed partial class MainWindow
                     && _shuffledTrackId == ""
                 )
                 {
-                    MediaItem found = _playlists.FirstOrDefault(item =>
+                    MediaItem found = _library.Playlists.Items.FirstOrDefault(item =>
                         "spotify:playlist:" + item.Id == context
                     );
                     _playbackSource = found == null ? null : new(found.Name, context, []);
@@ -338,13 +338,8 @@ internal sealed partial class MainWindow
                     if (!_isTestMode && IsDjEnding())
                         RunAndReport(ExtendDjAsync);
                 }
-                else if (
-                    !_isTestMode
-                    && current != null
-                    && !IsLikeFresh(current)
-                    && !_editionChecks.Contains(current.Id)
-                )
-                    RunAndReport(() => RefreshCurrentLikeAsync(current));
+                else if (!_isTestMode && current != null && _likedSongs.NeedsCheck(current))
+                    RunAndReport(() => _likedSongs.RefreshAsync(current, _upcoming));
                 int interval = GetPollInterval();
                 if (_isPlaying && current.Duration > 0)
                 {
@@ -512,7 +507,7 @@ internal sealed partial class MainWindow
     {
         await ReadQueueAsync(false);
         if (_currentTrack != null && !IsDisposed)
-            await RefreshCurrentLikeAsync(_currentTrack);
+            await _likedSongs.RefreshAsync(_currentTrack, _upcoming);
     }
 
     private int GetPollInterval() =>

@@ -555,7 +555,7 @@ internal sealed partial class MainWindow
         Save("demo-collection");
         Save("demo-collection-compact", 880, 610);
         window._page = Page.Playlist;
-        window._currentItem = window._playlists[1];
+        window._currentItem = window._library.Playlists.Items[1];
         window._scroll = 0;
         window._tracks.Clear();
         window._tracks.AddRange(window._demoSongs);
@@ -574,14 +574,14 @@ internal sealed partial class MainWindow
         window.HideToast();
         var song = new MenuTarget(window._tracks[3]);
         SaveMenu("demo-menu-song", window.GetMenuActions(song), GetMenuHeader(song));
-        var playlist = new MenuTarget(null, window._playlists[0], Page.Playlist);
+        var playlist = new MenuTarget(null, window._library.Playlists.Items[0], Page.Playlist);
         SaveMenu("demo-menu-playlist", window.GetMenuActions(playlist), GetMenuHeader(playlist));
         SaveMenu(
             "demo-menu-add",
             [
                 new(Translate("New playlist…"), () => { }, Icons.Add),
                 MenuEntry.Separator,
-                .. window._playlists.Select(item => new MenuEntry(
+                .. window._library.Playlists.Items.Select(item => new MenuEntry(
                     item.Name,
                     () => { },
                     Icons.MusicNote,
@@ -661,8 +661,11 @@ internal sealed partial class MainWindow
             window.SnapScroll();
         }
         window._ownUserId = "me";
-        window._playlists[1] = window._playlists[1] with { OwnerId = "me" };
-        window._currentItem = window._playlists[1];
+        window._library.Playlists.Items[1] = window._library.Playlists.Items[1] with
+        {
+            OwnerId = "me",
+        };
+        window._currentItem = window._library.Playlists.Items[1];
         window._trackOffset = window._tracks.Count;
         window._newVersion = new(0, 19, 0);
         MoveTo(2);
@@ -682,7 +685,7 @@ internal sealed partial class MainWindow
         save("demo-liked-filtered-compact", true);
         window._listView = DefaultListView;
         window._page = Page.Album;
-        window._savedItems["spotify:album:item1"] = true;
+        window._library.Saved["spotify:album:item1"] = true;
         save("demo-album", false);
         window._page = Page.FollowedArtists;
         save("demo-followed", false);
@@ -742,8 +745,8 @@ internal sealed partial class MainWindow
                 Year = 1990 + 7 * (i % 5),
                 Added = DateTime.UtcNow.AddDays(-i * i).ToString("s") + "Z",
             };
-        _playlists.AddRange(Enumerable.Range(0, 8).Select(CreateItem));
-        _followedArtists.AddRange(
+        _library.Playlists.Items.AddRange(Enumerable.Range(0, 8).Select(CreateItem));
+        _library.Artists.Items.AddRange(
             Enumerable
                 .Range(0, 5)
                 .Select(i => new MediaItem("artist" + i, artists[i], DemoCovers.GetUrl(i)))
@@ -756,9 +759,9 @@ internal sealed partial class MainWindow
                 .Select(i => new Release(CreateItem(i), DateTime.Today.AddDays(3 - 3 * i)))
         );
         _dailyMix = Enumerable.Range(2, 6).Select(CreateSong).ToList();
-        _likedTotal = 1284;
+        _likedSongs.Total = 1284;
         _currentTrack = CreateSong(3);
-        _likes[_currentTrack.Id] = true;
+        _likedSongs.Remember(_currentTrack, true);
         _outputName = SoloistReceiver.DeviceName;
         _isPlaying = true;
         _positionMs = 61000;
@@ -791,7 +794,7 @@ internal sealed partial class MainWindow
         window.FillWithDemoMusic();
         window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         window._tracks.AddRange(window._demoSongs);
-        window._currentItem = window._playlists[0];
+        window._currentItem = window._library.Playlists.Items[0];
         window.ClientSize = new(1755, 1137);
         window._canvas.Scale = 1.5f;
         using var image = new Bitmap(1755, 1137, PixelFormat.Format32bppPArgb);

@@ -62,7 +62,7 @@ internal sealed partial class MainWindow
                 && window._paletteSongs.Count == 0,
             "a setting opens its section and the palette forgets the songs"
         );
-        var playlist = window._playlists[0];
+        var playlist = window._library.Playlists.Items[0];
         Press(Keys.Control | Keys.K);
         window._inputBox.Text = playlist.Name;
         window.RunPaletteRow(window._paletteIndex);
@@ -130,7 +130,7 @@ internal sealed partial class MainWindow
             "a click on the search box lets the user type at once"
         );
         SaveReportSnapshot(window, dir, "search-box-open", new(1170, 758));
-        window._currentItem = window._playlists[0];
+        window._currentItem = window._library.Playlists.Items[0];
         window._page = Page.Playlist;
         window._tracks.AddRange(Enumerable.Repeat(window._demoSongs, 6).SelectMany(songs => songs));
         window._scroll = 8;

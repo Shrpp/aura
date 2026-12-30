@@ -65,7 +65,7 @@ internal sealed partial class MainWindow
             return;
         _checkpoint = SavedPlayback.Load(_spotify.ClientId, SavedPlayback.DefaultFile);
         if (ShowSession())
-            RunAndReport(() => LoadLikesAsync([_currentTrack]));
+            RunAndReport(() => _likedSongs.LoadAsync([_currentTrack]));
     }
 
     private bool ShowSession()

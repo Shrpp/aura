@@ -98,7 +98,7 @@ internal sealed partial class MainWindow
                     && window._scroll == posBefore
                     && !window.HasNextPage
                     && (
-                        target == Page.Playlists ? window._playlists.Count
+                        target == Page.Playlists ? window._library.Playlists.Items.Count
                         : target == Page.Artist ? window._releases.Count
                         : window._tracks.Count
                     ) == 20,

@@ -50,7 +50,7 @@ internal sealed partial class MainWindow
         foreach (var group in music.Groups.Where(group => group.IsLiked || !likedOnly))
             mixer.AddKnown(group.Tracks, group.Affinity, group.Playlist);
         _djPoolSize = mixer.Count;
-        _likedTotal = music.LikedTotal;
+        _likedSongs.Total = music.LikedTotal;
         Invalidate();
         return mixer;
     }
@@ -97,7 +97,7 @@ internal sealed partial class MainWindow
             groups.Add(new(tracks, affinity, playlist, isLiked));
             if (isLiked)
                 foreach (var track in tracks)
-                    RememberLike(track, true);
+                    _likedSongs.Remember(track, true);
         }
 
         var firstLikedPage = _spotify.SendAsync(likedPath + 0);
@@ -107,13 +107,15 @@ internal sealed partial class MainWindow
                 ? []
                 : [("short_term", 2.6), ("medium_term", 2), ("long_term", 1.5)];
         var topPages = topRanges
-            .Select(top => TryReadAsync("me/top/tracks?limit=50&time_range=" + top.Range))
+            .Select(top => _spotify.TrySendAsync("me/top/tracks?limit=50&time_range=" + top.Range))
             .ToArray();
         var playlists = likedOnly
             ? []
-            : _playlists.OrderBy(_ => Random.Shared.Next()).Take(3).ToArray();
+            : _library.Playlists.Items.OrderBy(_ => Random.Shared.Next()).Take(3).ToArray();
         var playlistPages = playlists
-            .Select(item => TryReadAsync("playlists/" + item.Id + "/items?limit=50&offset=0"))
+            .Select(item =>
+                _spotify.TrySendAsync("playlists/" + item.Id + "/items?limit=50&offset=0")
+            )
             .ToArray();
         await Task.WhenAll([firstLikedPage, .. topPages, .. playlistPages]);
         if (!isCurrent())
@@ -127,14 +129,14 @@ internal sealed partial class MainWindow
             Add(playlistPages[i].Result, 1, playlists[i].Id);
 
         // Sample older pages without repeating any.
-        int total = GetNumber(firstLikedPage.Result, "total", _likedTotal);
+        int total = GetNumber(firstLikedPage.Result, "total", _likedSongs.Total);
         int pageCount = (total + pageSize - 1) / pageSize;
         var olderPages = await Task.WhenAll(
             Enumerable
                 .Range(1, Math.Clamp(pageCount - 1, 0, 2000))
                 .OrderBy(_ => Random.Shared.Next())
                 .Take(likedOnly ? 5 : 3)
-                .Select(page => TryReadAsync(likedPath + page * pageSize))
+                .Select(page => _spotify.TrySendAsync(likedPath + page * pageSize))
         );
         if (!isCurrent())
             return default;

@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
         var window = new MainWindow(true, testApi: new SpotifyClient(server));
         var mine = new MediaItem("mine", "Mia", Count: ids.Length, OwnerId: "me");
         window._ownUserId = "me";
-        window._playlists.Add(mine);
+        window._library.Playlists.Items.Add(mine);
         window._page = Page.Playlist;
         window._currentItem = mine;
         window._tracks.AddRange(ids.Select(id => CreateListSong(id.ToString(), "T" + id)));
@@ -132,17 +132,20 @@ internal sealed partial class MainWindow
     {
         var server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._likedEditions = GetEditions([CreateListSong("a", "One") with { Isrc = "ONE" }]);
+        window._likedSongs.Editions = LikedSongs.GetEditions([
+            CreateListSong("a", "One") with
+            {
+                Isrc = "ONE",
+            },
+        ]);
         var unknown = CreateListSong("b", "Two") with { Isrc = "TWO" };
-        window.CheckOtherEditionsAsync(unknown, window._spotify.SessionEpoch, 0).Wait();
+        window._likedSongs.CheckOtherEditionsAsync(unknown).Wait();
         check(
             server.Requests.Count == 0 && window.FindSavedEdition(unknown) == null,
             "a song that is not in the saved Liked needs no search"
         );
         var edition = CreateListSong("c", "One") with { Isrc = "ONE" };
-        window.RunAndReport(() =>
-            window.CheckOtherEditionsAsync(edition, window._spotify.SessionEpoch, 0)
-        );
+        window.RunAndReport(() => window._likedSongs.CheckOtherEditionsAsync(edition));
         server.Reply("[true]");
         check(
             Eventually(() => window.FindSavedEdition(edition) == "spotify:track:a")

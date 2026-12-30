@@ -222,7 +222,7 @@ internal sealed partial class MainWindow
                         .ToArray();
                     _tracks.AddRange(batch);
                     if (!_isTestMode && batch.Length > 0)
-                        RunAndReport(() => LoadLikesAsync(batch));
+                        RunAndReport(() => _likedSongs.LoadAsync(batch));
                 }
                 else
                     AddSearchMatches(

@@ -32,15 +32,14 @@ internal sealed partial class MainWindow
         _newReleases.Clear();
         ServiceSecret.Delete(ReleasesFile);
         ServiceSecret.Delete(SavedMusicFile);
-        ForgetSavedLiked();
+        _likedSongs.ForgetSaved();
         ForgetSavedCharts();
-        ServiceSecret.Delete(GenresFile);
-        _genres = null;
+        _genreReader.Forget();
         _dailyMix = [];
         _dailyMixer = null;
         _hasRecentHistory = false;
         _homeLoadedAt = 0;
-        _likedTotal = 0;
+        _likedSongs.Total = 0;
         _trackLists.Clear();
         _history.Clear();
     }
@@ -88,13 +87,13 @@ internal sealed partial class MainWindow
     private async Task LoadRecentAsync(Func<bool> isCurrent)
     {
         JsonNode history = _spotify.CanReadRecent
-            ? await TryReadAsync("me/player/recently-played?limit=50")
+            ? await _spotify.TrySendAsync("me/player/recently-played?limit=50")
             : null;
         var items = ParseRecentItems(history, KnownPlaylists);
         bool hasHistory = items.Count >= RecentItemCount;
         if (!hasHistory && _spotify.CanReadTop)
             items = ParseTopAlbums(
-                await TryReadAsync("me/top/tracks?limit=50&time_range=short_term")
+                await _spotify.TrySendAsync("me/top/tracks?limit=50&time_range=short_term")
             );
         if (!isCurrent())
             return;
@@ -105,7 +104,10 @@ internal sealed partial class MainWindow
     }
 
     private IReadOnlyList<MediaItem> KnownPlaylists =>
-        [.. _playlists, .. SpotifyLists.Featured.Concat(SpotifyLists.Countries).Select(Localize)];
+        [
+            .. _library.Playlists.Items,
+            .. SpotifyLists.Featured.Concat(SpotifyLists.Countries).Select(Localize),
+        ];
 
     private static MediaItem GetAlbumItem(Song track) =>
         new(track.AlbumId, track.Album, track.Cover, track.PrimaryArtist);
@@ -227,7 +229,7 @@ internal sealed partial class MainWindow
         {
             if (!isCurrent())
                 return;
-            var page = await TryReadAsync(
+            var page = await _spotify.TrySendAsync(
                 ArtistAlbumsKind.Replace("*", id) + "?limit=5&include_groups=album,single"
             );
             hasAnswer |= page != null;
@@ -260,9 +262,9 @@ internal sealed partial class MainWindow
                     .Where(IsValidId)
             );
         if (_spotify.CanReadTop)
-            Add(await TryReadAsync("me/top/artists?limit=8&time_range=short_term"));
+            Add(await _spotify.TrySendAsync("me/top/artists?limit=8&time_range=short_term"));
         if (_spotify.CanReadFollowed)
-            Add((await TryReadAsync("me/following?type=artist&limit=20"))?["artists"]);
+            Add((await _spotify.TrySendAsync("me/following?type=artist&limit=20"))?["artists"]);
         return ids.Distinct().ToList();
     }
 

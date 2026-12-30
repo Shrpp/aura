@@ -10,6 +10,7 @@ internal sealed partial class MainWindow
     private const int MaxFilterChoices = 30;
 
     // Spotify limits Aura when it asks for many pages in a row.
+    private readonly GenreReader _genreReader;
     private const int WholeListPauseMs = 350;
 
     private static readonly ListView DefaultListView = new();
@@ -34,7 +35,7 @@ internal sealed partial class MainWindow
             var state = (_listView, _pageGeneration, _tracks.Count, _tracks.FirstOrDefault()?.Id);
             if (!state.Equals(_shownTracksState))
             {
-                _shownTracks = _listView.Apply(_tracks, FindGenres);
+                _shownTracks = _listView.Apply(_tracks, _genreReader.Find);
                 _shownTracksState = state;
             }
             return _shownTracks;
@@ -145,13 +146,28 @@ internal sealed partial class MainWindow
             .OrderByDescending(choice => choice.View.Decade)
             .ToList();
 
+    private List<(string Text, ListView View)> GetGenreChoices() =>
+        CountChoices(
+            _tracks.SelectMany(track => _genreReader.Find(track.ArtistId)),
+            genre => char.ToUpper(genre[0], CurrentCulture) + genre[1..],
+            genre => _listView with { Genre = genre }
+        );
+
+    private async Task LoadGenresAsync()
+    {
+        bool wasUnavailable = _genreReader.IsUnavailable;
+        await _genreReader.LoadAsync(_tracks.Select(track => track.ArtistId));
+        if (_genreReader.IsUnavailable && !wasUnavailable && !IsDisposed)
+            ShowToast(Translate("Spotify no longer shares genres with personal apps."), 7);
+    }
+
     private static string FormatDecade(int decade) =>
         string.Format(Translate("{0}s"), decade < 2000 ? decade % 100 : decade);
 
     private void DrawFilterRow(float y)
     {
         float x = _contentLeft;
-        if (!_genresUnavailable)
+        if (!_genreReader.IsUnavailable)
             x = DrawFilterChip(
                 Translate("Genre"),
                 _listView.Genre,

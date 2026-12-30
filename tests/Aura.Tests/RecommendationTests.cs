@@ -305,7 +305,7 @@ internal sealed partial class MainWindow
             testReceiver: new SoloistReceiver(root)
         );
         window._receiverRunning = window._prefersLocalOutput = true;
-        window._playlists.Add(new("list", "My list"));
+        window._library.Playlists.Items.Add(new("list", "My list"));
         window._currentTrack = new("spotify:track:one", "Tide", "Moon", 200000, Isrc: "CODE1");
         window._upcoming.Add(new("spotify:track:two", "Tide", "Moon", 200000, Isrc: "CODE2"));
         window._queueOwnerId = window._currentTrack.Id;

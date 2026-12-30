@@ -319,7 +319,7 @@ internal sealed partial class MainWindow
         );
         Snapshot("lyrics");
         Snapshot("lyrics-compact", 880, 610);
-        _playlists.AddRange(
+        _library.Playlists.Items.AddRange(
             new[]
             {
                 new MediaItem("one", "Quiet mornings", DemoCovers.GetUrl(0), "Moon", 84),
@@ -328,7 +328,7 @@ internal sealed partial class MainWindow
             }
         );
         _upcoming.RemoveAt(0);
-        _likes[_currentTrack.Id] = true;
+        _likedSongs.Remember(_currentTrack, true);
         Navigate(Page.Home);
         Snapshot("library");
         Snapshot("library-compact", 880, 610);
@@ -423,7 +423,7 @@ internal sealed partial class MainWindow
             );
             _tracks.Add(track);
             if (i % 3 == 1)
-                RememberLike(track, true);
+                _likedSongs.Remember(track, true);
             _releases.Add(
                 new(
                     "album" + i,

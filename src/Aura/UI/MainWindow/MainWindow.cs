@@ -4,8 +4,8 @@ internal sealed partial class MainWindow : Form
 {
     private readonly SpotifyClient _spotify;
     private readonly List<Song> _tracks = [];
+    private readonly Library _library;
     private readonly List<Song> _upcoming = [];
-    private readonly List<MediaItem> _playlists = [];
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
     private readonly TextBox _inputBox = new()
     {
@@ -30,6 +30,10 @@ internal sealed partial class MainWindow : Form
         _isTestMode = verify;
         _motion = new(() => CanAnimate, () => ShouldShowLoader, DrawFrame);
         _widgets = new(_canvas, _motion, () => AccentColor, DescribeIcon);
+        _likedSongs = CreateLikedSongs();
+        _library = new(_spotify);
+        _library.Changed += Invalidate;
+        _genreReader = new(_spotify, !_isTestMode);
         // [pieces]
         if (playsOnStart)
             _playOnStartUntil = NowMs + MaxPlayOnStartMs;
@@ -141,6 +145,7 @@ internal sealed partial class MainWindow : Form
             _lyricsTimer.Dispose();
             DisableStreamCounts();
             _streamTimer.Dispose();
+            _likedSongs.Dispose();
             _likeLogin?.Cancel();
             _loginRequest?.Cancel();
             _songLyrics.Dispose();

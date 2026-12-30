@@ -54,7 +54,7 @@ internal sealed partial class MainWindow
         RememberTrackList();
         _isFilteringList = false;
         _listView = DefaultListView;
-        ReadSavedGenres();
+        _genreReader.ReadSaved();
         _trackTotal = item?.Count ?? 0;
         if (target != Page.StreamCounts)
             ClearStreamKeyField();
@@ -131,11 +131,9 @@ internal sealed partial class MainWindow
             if (_page is Page.Liked or Page.Playlist or Page.Album)
                 RunAndReport(isRemembered ? RefreshTrackListAsync : LoadTrackPageAsync);
             // Going back shows what was there. Only a new visit asks Spotify again.
-            if (visit != null && _page == Page.Playlists && _playlists.Count > 0) { }
-            else if (_page == Page.Playlists && !_isLoadingPlaylists)
-                RunAndReport(ReloadPlaylistsAsync);
-            else if (_page is Page.SavedAlbums or Page.FollowedArtists)
-                RunAndReport(ReloadCollectionAsync);
+            if (visit != null && _page == Page.Playlists && _library.Playlists.Items.Count > 0) { }
+            else if (PageItems != null && (_page != Page.Playlists || !PageItems.IsLoading))
+                RunAndReport(ReloadPageItemsAsync);
             if (_page == Page.Home)
                 RefreshHome();
             if (_page == Page.Devices)
@@ -144,7 +142,7 @@ internal sealed partial class MainWindow
                 RunAndReport(RefreshQueueAsync);
         }
         if (_spotify.Connected && !_isTestMode && PageItemUri != "")
-            RunAndReport(CheckPageItemAsync);
+            RunAndReport(() => _library.CheckSavedAsync(PageItemUri));
         if (visit != null && _page is not (Page.Artist or Page.Search))
             _scroll = visit.Scroll;
         Invalidate();

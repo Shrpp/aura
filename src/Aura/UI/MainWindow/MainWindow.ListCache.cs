@@ -88,13 +88,14 @@ internal sealed partial class MainWindow
         int total = GetNumber(result, "total", _trackTotal);
         if (
             _page == Page.Liked
-            && MergeFirstPage(_tracks, _trackTotal, firstPage, total) is List<Song> merged
+            && LikedSongs.MergeFirstPage(_tracks, _trackTotal, firstPage, total)
+                is List<Song> merged
         )
         {
             foreach (var track in firstPage)
-                RememberLike(track, true);
+                _likedSongs.Remember(track, true);
             _trackOffset += total - _trackTotal;
-            _trackTotal = _likedTotal = total;
+            _trackTotal = _likedSongs.Total = total;
             _tracks.Clear();
             _tracks.AddRange(merged);
             SaveLiked();
@@ -105,5 +106,29 @@ internal sealed partial class MainWindow
         _trackOffset = 0;
         AddTrackPage(result);
         Invalidate();
+    }
+
+    private bool RestoreSavedLiked()
+    {
+        if (_page != Page.Liked)
+            return false;
+        var saved = _likedSongs.ReadSaved();
+        if (saved?.Tracks is not { Count: > 0 })
+            return false;
+        _tracks.Clear();
+        _tracks.AddRange(saved.Tracks);
+        _trackOffset = _tracks.Count;
+        _trackTotal = _likedSongs.Total = saved.Total;
+        _hasMoreTracks = false;
+        // Old enough for the first page to be checked now.
+        _tracksReadAt = NowMs - TrackListFreshMs;
+        return true;
+    }
+
+    /// <summary>Saves the list once it is complete.</summary>
+    private void SaveLiked()
+    {
+        if (_page == Page.Liked && !_hasMoreTracks && _tracks.Count > 0)
+            _likedSongs.Save(_trackTotal, _tracks.ToList());
     }
 }

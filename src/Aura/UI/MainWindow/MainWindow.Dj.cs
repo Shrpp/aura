@@ -213,7 +213,9 @@ internal sealed partial class MainWindow
     {
         var artists = mixer.PickArtists(3);
         var results = await Task.WhenAll(
-            artists.Select(artist => TryReadAsync(BuildArtistTracksPath(artist.PrimaryArtist)))
+            artists.Select(artist =>
+                _spotify.TrySendAsync(BuildArtistTracksPath(artist.PrimaryArtist))
+            )
         );
         for (int i = 0; i < artists.Count; i++)
             mixer.AddRecommended(
@@ -340,18 +342,6 @@ internal sealed partial class MainWindow
         finally
         {
             _isExtendingDj = false;
-        }
-    }
-
-    private async Task<JsonNode> TryReadAsync(string path)
-    {
-        try
-        {
-            return await _spotify.SendAsync(path);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
-        {
-            return null;
         }
     }
 

@@ -144,7 +144,7 @@ internal sealed partial class MainWindow
             window.ProgressMs == 62450 && window._upcoming.Count == 5,
             "a remote pause at zero keeps the saved position"
         );
-        window._playlists.AddRange([
+        window._library.Playlists.Items.AddRange([
             new("one", "Quiet mornings"),
             new("two", "April songs"),
             new("three", "Night in the city"),

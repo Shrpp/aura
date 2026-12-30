@@ -62,13 +62,8 @@ internal sealed partial class MainWindow
             RunAndReport(LoadAlbumsAsync);
         else if (_page == Page.Search && _searchOffsets.All(offset => offset == 0))
             RunAndReport(() => FetchSearchAsync(true));
-        else if (_page == Page.Playlists && _playlists.Count == 0)
-            RunAndReport(ReloadPlaylistsAsync);
-        else if (
-            _page == Page.SavedAlbums && _savedAlbums.Count == 0
-            || _page == Page.FollowedArtists && _followedArtists.Count == 0
-        )
-            RunAndReport(ReloadCollectionAsync);
+        else if (PageItems?.Items.Count == 0)
+            RunAndReport(ReloadPageItemsAsync);
         else if (CanFilterList && _tracks.Count == 0)
             RunAndReport(LoadTrackPageAsync);
         else

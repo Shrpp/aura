@@ -84,7 +84,10 @@ internal sealed partial class MainWindow
         var track = T("a");
         window.SetPlaybackState(track, 23000, false);
         window.ToggleLikeAsync(track).GetAwaiter().GetResult();
-        check(mock.Saved && window._likes[track.Id], "save the selected track");
+        check(
+            mock.Saved && (window._likedSongs.FindSavedEdition(track) != null),
+            "save the selected track"
+        );
         window._page = Page.Liked;
         window._tracks.Add(track);
         window._trackOffset = 1;
@@ -96,16 +99,16 @@ internal sealed partial class MainWindow
         catch (InvalidOperationException) { }
         check(
             mock.Saved
-                && window._likes[track.Id]
+                && (window._likedSongs.FindSavedEdition(track) != null)
                 && window._tracks.Count == 1
-                && window._savingLikes.Count == 0,
+                && !window._likedSongs.IsSaving(track),
             "keep the heart if Spotify rejects the change"
         );
         mock.Fail = false;
         window.ToggleLikeAsync(track).GetAwaiter().GetResult();
         check(
             !mock.Saved
-                && !window._likes[track.Id]
+                && !(window._likedSongs.FindSavedEdition(track) != null)
                 && window._tracks.Count == 0
                 && window._trackOffset == 0,
             "remove from Liked and adjust paging"
@@ -209,7 +212,7 @@ internal sealed partial class MainWindow
             mock.Sent["uris"][0].ToString() == chosen.Id && mock.Sent["context_uri"] == null,
             "playing from the queue ignores the playlist open behind it"
         );
-        window._playlists.Add(new("one", "One"));
+        window._library.Playlists.Items.Add(new("one", "One"));
         window.ToggleOverlay(Overlay.Dj);
         window.StartDjAsync(false).GetAwaiter().GetResult();
         check(

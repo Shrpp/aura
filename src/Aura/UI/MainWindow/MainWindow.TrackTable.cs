@@ -189,7 +189,7 @@ internal sealed partial class MainWindow
             );
 
         bool isLiked = FindSavedEdition(track) != null;
-        if (isLiked || isHovered || _savingLikes.Contains(track.Id))
+        if (isLiked || isHovered || _likedSongs.IsSaving(track))
             DrawHeart(track, right - durationWidth - 54, y + ScrollStep / 2);
         if (isHovered)
             _widgets.DrawIconButton(

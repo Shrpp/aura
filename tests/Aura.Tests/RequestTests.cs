@@ -121,7 +121,11 @@ internal sealed partial class MainWindow
         var server = new CountingServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         window.ResetHome();
-        window._playlists.AddRange([new("p1", "One"), new("p2", "Two"), new("p3", "Three")]);
+        window._library.Playlists.Items.AddRange([
+            new("p1", "One"),
+            new("p2", "Two"),
+            new("p3", "Three"),
+        ]);
 
         Pump(window.PrepareDailyMixAsync(() => true));
         int firstTime = server.Paths.Count;
@@ -132,7 +136,7 @@ internal sealed partial class MainWindow
             firstTime == 10
                 && server.Paths.Count == 0
                 && window._djPoolSize == songs
-                && window._likedTotal == 400
+                && window._likedSongs.Total == 400
                 && window._dailyMix.Count == DjMixer.SessionLength,
             "opening Aura again the same day asks nothing for the DJ"
         );
@@ -161,11 +165,11 @@ internal sealed partial class MainWindow
             .ToList();
         fresh._currentTrack = queue[0];
         fresh._upcoming.AddRange(queue.Skip(1));
-        Pump(fresh.RefreshCurrentLikeAsync(queue[0]));
-        Pump(fresh.RefreshCurrentLikeAsync(queue[0]));
+        Pump(fresh._likedSongs.RefreshAsync(queue[0], fresh._upcoming));
+        Pump(fresh._likedSongs.RefreshAsync(queue[0], fresh._upcoming));
         fresh._currentTrack = queue[1];
-        Pump(fresh.RefreshCurrentLikeAsync(queue[1]));
-        Pump(fresh.RefreshCurrentLikeAsync(queue[1]));
+        Pump(fresh._likedSongs.RefreshAsync(queue[1], fresh._upcoming));
+        Pump(fresh._likedSongs.RefreshAsync(queue[1], fresh._upcoming));
         check(
             server.Paths.Count(path => path.Contains("/contains")) == 1
                 && server.Paths.Count(path => path.Contains("/search")) == 2,

@@ -210,7 +210,7 @@ internal sealed partial class MainWindow
         if (_page == Page.Playlist && _currentItem.Id == item.Id)
         {
             RestoreTrackList();
-            RunAndReport(() => LoadLikesAsync(tracks.Take(50).ToList()));
+            RunAndReport(() => _likedSongs.LoadAsync(tracks.Take(50).ToList()));
         }
         Invalidate();
     }

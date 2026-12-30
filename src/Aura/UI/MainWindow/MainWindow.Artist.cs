@@ -88,9 +88,6 @@ internal sealed partial class MainWindow
         Invalidate();
     }
 
-    private static bool IsValidId(string id) =>
-        !string.IsNullOrEmpty(id) && Regex.IsMatch(id, "^[a-zA-Z0-9]+$");
-
     private static string BuildArtistTracksPath(string name, int start = 0) =>
         "search?type=track&limit=10&q="
         + Uri.EscapeDataString("artist:\"" + name.Replace("\"", "") + "\"")
@@ -201,7 +198,7 @@ internal sealed partial class MainWindow
                     break;
             }
             if (!_isTestMode)
-                RunAndReport(() => LoadLikesAsync(_tracks.ToList()));
+                RunAndReport(() => _likedSongs.LoadAsync(_tracks.ToList()));
         }
         finally
         {

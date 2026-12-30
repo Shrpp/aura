@@ -102,7 +102,7 @@ internal sealed partial class MainWindow
         Song[] nearby = [.. _tracks, .. _upcoming];
         var (songs, likedCount) = await Task.Run(() =>
         {
-            var liked = ReadSavedLibrary()?.Tracks ?? [];
+            var liked = _likedSongs.ReadSaved()?.Tracks ?? [];
             var mixed = ReadSavedMusic()?.Groups.SelectMany(group => group.Tracks) ?? [];
             var known = liked.Concat(nearby).Concat(mixed).DistinctBy(track => track.Id).ToList();
             return (known, liked.DistinctBy(track => track.Id).Count());
@@ -190,7 +190,7 @@ internal sealed partial class MainWindow
         yield return new(Translate("Liked Songs"), "Playlist", Icons.HeartFilled, () =>
             Navigate(Page.Liked)
         );
-        foreach (var item in _playlists)
+        foreach (var item in _library.Playlists.Items)
             yield return new(
                 item.Name,
                 "Playlist",
@@ -198,7 +198,7 @@ internal sealed partial class MainWindow
                 () => Navigate(Page.Playlist, item),
                 item.Cover
             );
-        foreach (var item in _savedAlbums)
+        foreach (var item in _library.Albums.Items)
             yield return new(
                 item.Name,
                 Translate("Album"),
@@ -206,7 +206,7 @@ internal sealed partial class MainWindow
                 () => Navigate(Page.Album, item),
                 item.Cover
             );
-        foreach (var item in _followedArtists)
+        foreach (var item in _library.Artists.Items)
             yield return new(
                 item.Name,
                 Translate("Artist"),

@@ -4,8 +4,6 @@ internal sealed partial class MainWindow
 {
     private const float IndexTop = 78;
 
-    private readonly List<MediaItem> _savedAlbums = [];
-    private readonly List<MediaItem> _followedArtists = [];
     private int _indexPreview;
 
     /// <summary>Large names, with the cover of the one under the pointer beside them.</summary>
@@ -89,25 +87,19 @@ internal sealed partial class MainWindow
     private static bool IsLikedShortcut(MediaItem item) => item.Id == "";
 
     /// <summary>Liked goes first because it behaves like one more playlist.</summary>
-    private MediaItem LikedShortcut => new("", Translate("Liked Songs"), Count: _likedTotal);
+    private MediaItem LikedShortcut => new("", Translate("Liked Songs"), Count: _likedSongs.Total);
 
     private List<MediaItem> GetCollectionItems() =>
         _page switch
         {
-            Page.SavedAlbums => _savedAlbums,
-            Page.FollowedArtists => _followedArtists,
-            _ when _playlists.Count == 0 && _isLoadingPlaylists => [],
-            _ => [LikedShortcut, .. _playlists],
+            Page.SavedAlbums => _library.Albums.Items,
+            Page.FollowedArtists => _library.Artists.Items,
+            _ when _library.Playlists.Items.Count == 0 && PageItems?.IsLoading == true => [],
+            _ => [LikedShortcut, .. _library.Playlists.Items],
         };
 
     /// <summary>What Spotify answered, without the shortcut to Liked.</summary>
-    private int GetCollectionCount() =>
-        _page switch
-        {
-            Page.SavedAlbums => _savedAlbums.Count,
-            Page.FollowedArtists => _followedArtists.Count,
-            _ => _playlists.Count,
-        };
+    private int GetCollectionCount() => PageItems.Items.Count;
 
     private string GetItemDetail(MediaItem item)
     {

@@ -129,7 +129,7 @@ internal sealed partial class MainWindow
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
         window._page = Page.Playlist;
-        window._currentItem = window._playlists[0];
+        window._currentItem = window._library.Playlists.Items[0];
         window._tracks.AddRange(window._demoSongs);
         window.DrawWindow(graphics);
         var row = window.FindMenuTarget(new(300, 460));

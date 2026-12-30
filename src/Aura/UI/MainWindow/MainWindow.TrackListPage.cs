@@ -3,7 +3,6 @@ namespace Aura;
 internal sealed partial class MainWindow
 {
     private int _trackTotal;
-    private int _likedTotal;
     private bool _isFilteringList;
 
     private bool CanFilterList => _page is Page.Playlist or Page.Liked or Page.Album;

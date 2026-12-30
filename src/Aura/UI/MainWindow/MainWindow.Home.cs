@@ -8,7 +8,8 @@ internal sealed partial class MainWindow
     private const float ReleaseRowHeight = 76;
     private const float RecentLabelHeight = 50;
 
-    private bool IsOnline => _spotify.Connected || _isTestMode && _playlists.Count > 0;
+    private bool IsOnline =>
+        _spotify.Connected || _isTestMode && _library.Playlists.Items.Count > 0;
 
     private void DrawHomePage()
     {
@@ -169,11 +170,11 @@ internal sealed partial class MainWindow
     /// <summary>Liked first, then the playlists played lately, then the rest.</summary>
     private List<MediaItem> GetShortcuts(int count)
     {
-        var recent = _recentItems.Where(item => _playlists.Any(p => p.Id == item.Id));
+        var recent = _recentItems.Where(item => _library.Playlists.Items.Any(p => p.Id == item.Id));
         return
         [
             LikedShortcut,
-            .. recent.Concat(_playlists).DistinctBy(item => item.Id).Take(count - 1),
+            .. recent.Concat(_library.Playlists.Items).DistinctBy(item => item.Id).Take(count - 1),
         ];
     }
 
@@ -255,7 +256,7 @@ internal sealed partial class MainWindow
             return;
         bool isPlaylist =
             SpotifyLists.IsOwnedBySpotify(item.Id)
-            || _playlists.Any(playlist => playlist.Id == item.Id);
+            || _library.Playlists.Items.Any(playlist => playlist.Id == item.Id);
         bool isHovered = _widgets.AddHitArea(x, y, size, size + RecentLabelHeight - 4, () =>
             Navigate(isPlaylist ? Page.Playlist : Page.Album, item)
         );

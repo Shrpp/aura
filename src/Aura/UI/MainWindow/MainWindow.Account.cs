@@ -51,7 +51,7 @@ internal sealed partial class MainWindow
 
     private async Task LoadLibraryAsync()
     {
-        await ReloadPlaylistsAsync();
+        await _library.Playlists.ReloadAsync();
         if (!_isTestMode)
             await ReadOwnUserAsync();
         RefreshHome();
@@ -64,7 +64,7 @@ internal sealed partial class MainWindow
         ForgetSearches();
         ForgetSession();
         _likeLogin?.Cancel();
-        ResetLikes();
+        _likedSongs.Reset();
         _activeDeviceId = "";
         ForgetDj();
         _playbackSource = null;
@@ -73,13 +73,10 @@ internal sealed partial class MainWindow
         _spotify.Forget();
         ResetPlayback();
         DisableStreamCounts();
-        ResetPlaylists();
+        _library.Reset();
         ResetHome();
-        _savedItems.Clear();
         _ownUserId = "";
         _accountName = _accountPhoto = "";
-        _savedAlbums.Clear();
-        _followedArtists.Clear();
         _devices.Clear();
         _upcoming.Clear();
         _outputName = "";

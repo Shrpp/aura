@@ -86,7 +86,7 @@ internal sealed partial class MainWindow
         Song[] all = "abcdef".Select(id => CreateListSong(id.ToString(), "T" + id)).ToArray();
         List<Song> known = [all[2], all[3], all[4], all[5]];
         string Merge(List<Song> page, int total) =>
-            MergeFirstPage(known, 4, page, total) is { } merged ? JoinIds(merged) : null;
+            LikedSongs.MergeFirstPage(known, 4, page, total) is { } merged ? JoinIds(merged) : null;
         check(
             Merge([all[0], all[1], all[2]], 6) == "abcdef"
                 && Merge([all[2], all[3]], 4) == "cdef"
@@ -109,15 +109,15 @@ internal sealed partial class MainWindow
         check(
             Eventually(() => window.GetGenreChoices().Count == 1)
                 && window.GetGenreChoices()[0].Text.StartsWith("Latin rock")
-                && !window._genresUnavailable
+                && !window._genreReader.IsUnavailable
                 && server.Requests[0].Path == "/v1/artists?ids=artist1,artist2",
             "genres come from the artists of the list"
         );
-        window._genres.Clear();
+        window._genreReader.Forget();
         window.RunAndReport(window.LoadGenresAsync);
         server.Reply("""{"artists":[{"id":"artist1"},{"id":"artist2"}]}""");
         check(
-            Eventually(() => window._genresUnavailable) && window.ToastText != "",
+            Eventually(() => window._genreReader.IsUnavailable) && window.ToastText != "",
             "the genre filter goes away and says why when Spotify sends none"
         );
         window.DisposeGraphics();
@@ -170,7 +170,7 @@ internal sealed partial class MainWindow
         var mine = new MediaItem("mine", "Mia", Count: 2, OwnerId: "me");
         var other = new MediaItem("other", "Foreign", OwnerId: "someone");
         window._ownUserId = "me";
-        window._playlists.AddRange([mine, other]);
+        window._library.Playlists.Items.AddRange([mine, other]);
         check(
             window.CanEdit(mine)
                 && !window.CanEdit(other)
@@ -182,7 +182,7 @@ internal sealed partial class MainWindow
         window.RunAndReport(() => window.AddToPlaylistAsync(mine, [first]));
         server.Reply("""{"snapshot_id":"x"}""", HttpStatusCode.Created);
         check(
-            Eventually(() => window._playlists[0].Count == 3)
+            Eventually(() => window._library.Playlists.Items[0].Count == 3)
                 && server.Requests[^1].Path == "/v1/playlists/mine/items"
                 && server.Requests[^1].Body == """{"uris":["spotify:track:a"]}""",
             "add a song to a playlist"
@@ -225,8 +225,8 @@ internal sealed partial class MainWindow
         Eventually(() => server.Requests.Count == 5);
         server.Reply("""{"snapshot_id":"w"}""", HttpStatusCode.Created);
         check(
-            Eventually(() => window._playlists[0].Count == 1)
-                && window._playlists[0].Name == "Journey"
+            Eventually(() => window._library.Playlists.Items[0].Count == 1)
+                && window._library.Playlists.Items[0].Name == "Journey"
                 && server.Requests[3].Path == "/v1/me/playlists"
                 && server.Requests[3].Body.Contains("\"public\":false")
                 && server.Requests[4].Path == "/v1/playlists/new1/items",
@@ -248,21 +248,21 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         window._page = Page.Artist;
         window._currentItem = new("artist1", "Sail");
-        window._followedArtists.Add(new("artist2", "Mist"));
+        window._library.Artists.Items.Add(new("artist2", "Mist"));
         window.RunAndReport(window.TogglePageItemAsync);
         check(!window.IsPageItemSaved, "following shows once Spotify confirms");
         server.Reply("");
         check(
             Eventually(() => window.IsPageItemSaved)
-                && window._followedArtists[0].Name == "Sail"
+                && window._library.Artists.Items[0].Name == "Sail"
                 && server.Requests[0].Path == "/v1/me/library?uris=spotify%3Aartist%3Aartist1",
             "follow an artist from their page"
         );
-        Eventually(() => !window._isSavingItem);
+        Eventually(() => !window._library.IsSaving);
         window.RunAndReport(window.TogglePageItemAsync);
         server.Reply("");
         check(
-            Eventually(() => !window.IsPageItemSaved) && window._followedArtists.Count == 1,
+            Eventually(() => !window.IsPageItemSaved) && window._library.Artists.Items.Count == 1,
             "stop following an artist"
         );
         window.DisposeGraphics();

@@ -50,7 +50,7 @@ internal sealed partial class MainWindow
         window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         for (int i = 0; i < 12; i++)
             window._tracks.AddRange(window._demoSongs);
-        window._currentItem = window._playlists[0];
+        window._currentItem = window._library.Playlists.Items[0];
         window._motion.IsEnabled = true;
         var probe = new PaintProbe();
         window.Shown += async (s, e) =>
@@ -94,7 +94,7 @@ internal sealed partial class MainWindow
                 },
                 1
             );
-            window._playlists.AddRange(window._playlists.ToArray());
+            window._library.Playlists.Items.AddRange(window._library.Playlists.Items.ToArray());
             var pages = new[] { Page.Playlists, Page.Home, Page.Settings };
             int turn = 0;
             await Measure("Change of page", () =>

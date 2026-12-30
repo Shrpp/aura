@@ -246,8 +246,8 @@ internal sealed partial class MainWindow
         var paths = new List<string> { "me/tracks?limit=50&offset=0" };
         if (!favorites)
             paths.AddRange(
-                _playlists
-                    .OrderBy(_ => Random.Shared.Next())
+                _library
+                    .Playlists.Items.OrderBy(_ => Random.Shared.Next())
                     .Take(3)
                     .Select(item => "playlists/" + item.Id + "/items?limit=50&offset=0")
             );
@@ -715,7 +715,7 @@ internal sealed partial class MainWindow
             if (_page is Page.Queue or Page.Home || _overlay == Overlay.Queue)
                 Invalidate();
             if (!_isTestMode && _page == Page.Queue)
-                RunAndReport(() => LoadLikesAsync(queue));
+                RunAndReport(() => _likedSongs.LoadAsync(queue));
         }
         catch (Exception) when (!report) { }
     }

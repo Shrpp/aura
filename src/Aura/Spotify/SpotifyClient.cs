@@ -438,6 +438,19 @@ internal sealed class SpotifyClient
         return string.IsNullOrWhiteSpace(raw) ? null : JsonNode.Parse(raw);
     }
 
+    /// <summary>Returns null instead of failing, for what is only a complement.</summary>
+    internal async Task<JsonNode> TrySendAsync(string path)
+    {
+        try
+        {
+            return await SendAsync(path);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
+        {
+            return null;
+        }
+    }
+
     internal static IEnumerable<Song> ParseTracks(JsonNode page)
     {
         foreach (var node in page?["items"] as JsonArray ?? new())
