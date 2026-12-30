@@ -28,12 +28,12 @@ internal sealed partial class HomeScreen
         RecentItems.Clear();
         NewReleases.Clear();
         ServiceSecret.Delete(ReleasesFile);
-        ServiceSecret.Delete(MainWindow.SavedMusicFile);
+        ServiceSecret.Delete(Dj.SavedMusicFile);
         LikedSongs.ForgetSaved();
         TrackListScreen.ForgetSavedCharts();
         Window.GenreReader.Forget();
-        Window.DailyMix = [];
-        Window.DailyMixer = null;
+        Dj.DailyMix = [];
+        Dj.DailyMixer = null;
         HasRecentHistory = false;
         HomeLoadedAt = 0;
         LikedSongs.Total = 0;
@@ -62,7 +62,7 @@ internal sealed partial class HomeScreen
         try
         {
             await LoadRecentAsync(IsCurrent);
-            await Window.PrepareDailyMixAsync(IsCurrent);
+            await Dj.PrepareDailyMixAsync(IsCurrent);
             if (!ShowSavedReleases())
             {
                 await Task.Delay(ReleasesDelayMs);

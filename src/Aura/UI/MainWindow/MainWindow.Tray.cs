@@ -13,8 +13,8 @@ internal sealed partial class MainWindow
         Settings.KeepsPlayingOnClose
         && !_isExiting
         && reason == CloseReason.UserClosing
-        && IsPlaying
-        && CanControlLocally;
+        && Player.IsPlaying
+        && Player.CanControlLocally;
 
     private void HideToTray()
     {
@@ -48,11 +48,15 @@ internal sealed partial class MainWindow
                     new(Translate("Open Aura"), ShowFromTray, Icons.Forward),
                     MenuEntry.Separator,
                     new(
-                        IsPlaying ? Translate("Pause") : Translate("Play"),
-                        () => RunAndReport(TogglePlaybackAsync),
-                        IsPlaying ? Icons.Pause : Icons.Play
+                        Player.IsPlaying ? Translate("Pause") : Translate("Play"),
+                        () => RunAndReport(Player.TogglePlaybackAsync),
+                        Player.IsPlaying ? Icons.Pause : Icons.Play
                     ),
-                    new(Translate("Next"), () => RunAndReport(() => SkipTrackAsync(1)), Icons.Next),
+                    new(
+                        Translate("Next"),
+                        () => RunAndReport(() => Player.SkipTrackAsync(1)),
+                        Icons.Next
+                    ),
                     MenuEntry.Separator,
                     new(Translate("Exit"), ExitCompletely, Icons.Exit),
                 ]

@@ -110,11 +110,11 @@ internal sealed partial class MainWindow
     {
         if (!IsFullScreen || WindowState == FormWindowState.Minimized)
             return;
-        if (IsPlaying)
+        if (Player.IsPlaying)
             _ = SetThreadExecutionState(DisplayRequired);
         bool isInUse =
             OpenOverlay != Overlay.None
-            || CurrentTrack == null
+            || Player.CurrentTrack == null
             || Widgets.IsDragging
             || Widgets.FocusedArea >= 0
             || OpenMenu is { IsDisposed: false, Visible: true };

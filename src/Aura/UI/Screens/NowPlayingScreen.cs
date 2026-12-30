@@ -76,10 +76,10 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
 
     internal void Draw()
     {
-        if (Window.CurrentTrack == null)
+        if (Player.CurrentTrack == null)
         {
             Window.DrawEmptyState(
-                Window.IsWaitingForTrack
+                Player.IsWaitingForTrack
                     ? Translate("Switching…")
                     : Translate("Nothing is playing"),
                 Translate("Choose a song to see its cover and lyrics."),
@@ -123,27 +123,27 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
     /// <summary>The cover steps back in pause and returns with the music.</summary>
     private float GetPausedAmount()
     {
-        if (_drawnAsPlaying != Window.IsPlaying)
+        if (_drawnAsPlaying != Player.IsPlaying)
         {
-            _drawnAsPlaying = Window.IsPlaying;
+            _drawnAsPlaying = Player.IsPlaying;
             _playingChangedAt = NowMs;
             Motion.Animate(PauseMs);
         }
         float progress = Motion.GetProgress(_playingChangedAt, PauseMs);
-        return Window.IsPlaying ? 1 - progress : progress;
+        return Player.IsPlaying ? 1 - progress : progress;
     }
 
     private void DrawNowPlayingTrack(float x, float y, float size, float growth)
     {
-        string link = "https://open.spotify.com/track/" + Window.CurrentTrack.Id.Split(':').Last();
+        string link = "https://open.spotify.com/track/" + Player.CurrentTrack.Id.Split(':').Last();
         if (Widgets.AddHitArea(x, y, size, size, () => OpenUrl(link)))
             Widgets.SetTooltip(Translate("Open in Spotify"), x + size / 2, y + size / 2);
         // It shrinks towards the title, so that both stay in line on the left.
         float inset = size * PausedCoverInset * GetPausedAmount();
-        DrawCover(Window.CurrentTrack.Cover, x, y + inset, size - inset);
+        DrawCover(Player.CurrentTrack.Cover, x, y + inset, size - inset);
         Window.DrawSongTitle(
             MainWindow.MarqueeSlot.NowPlaying,
-            Window.CurrentTrack,
+            Player.CurrentTrack,
             x,
             y + size + 16 * growth,
             size - 44 * growth,
@@ -156,26 +156,26 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
         float creditsWidth = Canvas.MeasureText(credits, 13, 1);
         float artistY = y + size + 55 * growth;
         Window.DrawArtistLink(
-            Window.CurrentTrack,
+            Player.CurrentTrack,
             x,
             artistY,
             size - creditsWidth - 24,
             24 * growth,
             16 * growth
         );
-        var track = Window.CurrentTrack;
+        var track = Player.CurrentTrack;
         Window.GuideScreen.DrawTextLink(
             credits,
             x + size - creditsWidth,
             artistY + 12 * (growth - 1),
             () => Window.CreditsPanel.Open(track)
         );
-        Window.DrawHeart(Window.CurrentTrack, x + size - 12, y + size + 36 * growth);
+        Window.DrawHeart(Player.CurrentTrack, x + size - 12, y + size + 36 * growth);
     }
 
     private void DrawMissingLyrics(float x, float y, float width)
     {
-        if (SongLyrics.IsLoading || Window.PendingChange != null)
+        if (SongLyrics.IsLoading || Player.PendingChange != null)
         {
             for (int i = 0; i < 4; i++)
                 Canvas.FillGlass(x, y + i * 46, width * (.62f - i % 3 * .13f), 18, .1f, 6);
@@ -207,14 +207,14 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
                 OpenUrl(
                     "https://www.musixmatch.com/search/"
                         + Uri.EscapeDataString(
-                            Window.CurrentTrack.Artist + " " + Window.CurrentTrack.Title
+                            Player.CurrentTrack.Artist + " " + Player.CurrentTrack.Title
                         )
                 ),
             false
         );
     }
 
-    internal int LyricPositionMs => Window.ProgressMs - Settings.LyricsOffsetMs;
+    internal int LyricPositionMs => Player.ProgressMs - Settings.LyricsOffsetMs;
 
     /// <summary>Chooses the line. The words inside it follow the exact position.</summary>
     internal int LyricLinePositionMs => LyricPositionMs + (Motion.IsEnabled ? LyricLeadMs : 0);
@@ -277,7 +277,7 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
             next++;
         ScheduleLyricsFrame(
             !FollowLyrics ? ResumeFollowAt
-            : Window.IsPlaying && next < SongLyrics.Current.Times.Length
+            : Player.IsPlaying && next < SongLyrics.Current.Times.Length
                 ? NowMs + SongLyrics.Current.Times[next] - LyricLinePositionMs
             : 0
         );
@@ -313,7 +313,7 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
             isTimed
             && Widgets.AddHitArea(x - 10, y - 4, width + 10, row.Height + 8, () =>
                 RunAndReport(() =>
-                    Window.SeekAsync(SongLyrics.Current.Times[index] + Settings.LyricsOffsetMs)
+                    Player.SeekAsync(SongLyrics.Current.Times[index] + Settings.LyricsOffsetMs)
                 )
             );
         bool isCurrent = index == current;
@@ -362,7 +362,7 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
             DrawPiece(piece.Text, font, sung, point);
             Canvas.Graphics.Restore(state);
         }
-        if (isSinging && Window.IsPlaying && Motion.IsEnabled)
+        if (isSinging && Player.IsPlaying && Motion.IsEnabled)
             Window.RequestRepaint(
                 new RectangleF(x - 4, y - 6, width + 8, row.Height + 12),
                 WordFrameMs

@@ -174,7 +174,7 @@ internal sealed partial class GuideScreen
 
     private void DrawWelcomePicture(float width)
     {
-        string cover = Window.CurrentTrack?.Cover ?? "";
+        string cover = Player.CurrentTrack?.Cover ?? "";
         var picture =
             cover == ""
                 ? null

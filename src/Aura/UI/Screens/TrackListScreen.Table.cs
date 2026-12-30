@@ -125,7 +125,7 @@ internal sealed partial class TrackListScreen
     {
         const float durationWidth = 52;
         const float actionsWidth = 84;
-        bool isCurrent = track.Id == Window.CurrentTrack?.Id;
+        bool isCurrent = track.Id == Player.CurrentTrack?.Id;
         bool showsAlbum = width > MinWidthForAlbum && !showsStreams && Window.Page != Page.Album;
         bool showsAdded = showsAlbum && ShowsAddedColumn(width);
         float right = x + width;
@@ -233,7 +233,7 @@ internal sealed partial class TrackListScreen
                 Icons.Add,
                 right - durationWidth - 18,
                 y + MainWindow.ScrollStep / 2,
-                () => RunAndReport(() => Window.AddToQueueAsync(track)),
+                () => RunAndReport(() => Player.AddToQueueAsync(track)),
                 15
             );
         Canvas.DrawLabel(

@@ -48,26 +48,26 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             Icons.Shuffle,
             centerX - 108,
             middle,
-            () => RunAndReport(Window.ShuffleQueueAsync),
+            () => RunAndReport(Window.QueuePanel.ShuffleAsync),
             16,
-            Window.SpotifyShuffle || Window.IsShuffling || Window.IsQueueShuffled
+            Player.SpotifyShuffle || Player.IsShuffling || Player.IsQueueShuffled
         );
         Widgets.DrawIconButton(
             Icons.Previous,
             centerX - 57,
             middle,
-            () => RunAndReport(() => Window.SkipTrackAsync(-1)),
+            () => RunAndReport(() => Player.SkipTrackAsync(-1)),
             19
         );
         bool isHovered = Widgets.AddHitArea(centerX - 24, middle - 24, 48, 48, () =>
-            RunAndReport(Window.TogglePlaybackAsync)
+            RunAndReport(Player.TogglePlaybackAsync)
         );
         if (isHovered)
             Widgets.SetTooltip(Window.DescribeIcon("play"), centerX, middle);
         Canvas.DrawPlayPauseIcon(
             centerX,
             middle,
-            Window.IsPlaying,
+            Player.IsPlaying,
             InkColor,
             1.25f + .12f * Widgets.GetHoverAmount(isHovered) - .15f * Widgets.GetPressAmount()
         );
@@ -75,29 +75,29 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             Icons.Next,
             centerX + 57,
             middle,
-            () => RunAndReport(() => Window.SkipTrackAsync(1)),
+            () => RunAndReport(() => Player.SkipTrackAsync(1)),
             19
         );
         Widgets.DrawIconButton(
-            Window.RepeatMode == 2 ? Icons.RepeatOne : Icons.Repeat,
+            Player.RepeatMode == 2 ? Icons.RepeatOne : Icons.Repeat,
             centerX + 108,
             middle,
-            () => RunAndReport(Window.CycleRepeatModeAsync),
+            () => RunAndReport(Player.CycleRepeatModeAsync),
             16,
-            Window.RepeatMode != 0
+            Player.RepeatMode != 0
         );
         DrawPlayerTools(middle, centerX + 134);
-        int durationMs = Window.CurrentTrack?.Duration ?? 0;
+        int durationMs = Player.CurrentTrack?.Duration ?? 0;
         Widgets.DrawSlider(
             0,
             y + 1,
             Window.WindowWidth,
-            durationMs > 0 ? (float)Window.ProgressMs / durationMs : 0,
-            fraction => RunAndReport(() => Window.SeekAsync((int)(durationMs * fraction))),
+            durationMs > 0 ? (float)Player.ProgressMs / durationMs : 0,
+            fraction => RunAndReport(() => Player.SeekAsync((int)(durationMs * fraction))),
             isAccent: true,
             describe: fraction =>
-                Window.CurrentTrack?.Duration > 0
-                    ? FormatClock((int)(Window.CurrentTrack.Duration * fraction))
+                Player.CurrentTrack?.Duration > 0
+                    ? FormatClock((int)(Player.CurrentTrack.Duration * fraction))
                     : ""
         );
     }
@@ -132,16 +132,16 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         const float coverX = 14;
         const float textX = coverX + coverSize + 14;
         string cover = (
-            Window.CurrentTrack ?? (Window.IsWaitingForTrack ? Window.PreviousTrack : null)
+            Player.CurrentTrack ?? (Player.IsWaitingForTrack ? Player.PreviousTrack : null)
         )?.Cover;
         DrawPlayerCover(cover ?? "", coverX, middle - coverSize / 2, coverSize);
         float shift = (1 - Motion.GetProgress(Window.TrackChangedAt, 245)) * 9;
         float x = textX + shift;
         float room = right - x - 46;
-        if (Window.CurrentTrack == null)
+        if (Player.CurrentTrack == null)
         {
             Canvas.DrawLabel(
-                Window.IsWaitingForTrack ? Translate("Switching…") : Translate("Nothing playing"),
+                Player.IsWaitingForTrack ? Translate("Switching…") : Translate("Nothing playing"),
                 x,
                 middle - 21,
                 room,
@@ -151,7 +151,7 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
                 1
             );
             Canvas.DrawLabel(
-                Window.IsWaitingForTrack ? "Spotify" : Translate("Choose a song"),
+                Player.IsWaitingForTrack ? "Spotify" : Translate("Choose a song"),
                 x,
                 middle + 1,
                 room,
@@ -161,16 +161,16 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             );
             return;
         }
-        float titleWidth = Math.Min(room, Canvas.MeasureText(Window.CurrentTrack.Title, 15, 1) + 4);
-        float artistWidth = Math.Min(room, Canvas.MeasureText(Window.CurrentTrack.Artist, 13) + 4);
+        float titleWidth = Math.Min(room, Canvas.MeasureText(Player.CurrentTrack.Title, 15, 1) + 4);
+        float artistWidth = Math.Min(room, Canvas.MeasureText(Player.CurrentTrack.Artist, 13) + 4);
         float textWidth = Math.Max(titleWidth, artistWidth);
         if (Widgets.AddHitArea(0, y + 13, textX + titleWidth, 34, () => Navigate(Page.NowPlaying)))
             Widgets.SetTooltip(Translate("Show lyrics"), x + titleWidth / 2, middle);
         Widgets.AddHitArea(0, y + 13, coverX + coverSize, 61, () => Navigate(Page.NowPlaying));
-        Window.MenuTargets.Add((new(0, y + 13, x + titleWidth, 61), new(Window.CurrentTrack)));
+        Window.MenuTargets.Add((new(0, y + 13, x + titleWidth, 61), new(Player.CurrentTrack)));
         Window.DrawSongTitle(
             MainWindow.MarqueeSlot.Player,
-            Window.CurrentTrack,
+            Player.CurrentTrack,
             x,
             middle - 21,
             room,
@@ -178,8 +178,8 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             15,
             InkColor
         );
-        Window.DrawArtistLink(Window.CurrentTrack, x, middle + 1, room, 20, 13);
-        Window.DrawHeart(Window.CurrentTrack, x + textWidth + 26, middle);
+        Window.DrawArtistLink(Player.CurrentTrack, x, middle + 1, room, 20, 13);
+        Window.DrawHeart(Player.CurrentTrack, x + textWidth + 26, middle);
     }
 
     /// <summary>Time, DJ, lyrics, queue, mini player and volume, from right to left.</summary>
@@ -191,19 +191,19 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             right - volumeWidth,
             middle,
             volumeWidth,
-            Window.Volume / 100f,
-            fraction => RunAndReport(() => Window.SetVolumeAsync((int)Math.Round(fraction * 100))),
-            preview: fraction => Window.FollowVolume((int)Math.Round(fraction * 100))
+            Player.Volume / 100f,
+            fraction => RunAndReport(() => Player.SetVolumeAsync((int)Math.Round(fraction * 100))),
+            preview: fraction => Player.FollowVolume((int)Math.Round(fraction * 100))
         );
         Window.VolumeArea = new(right - volumeWidth - 44, middle - 20, volumeWidth + 60, 40);
         float x = right - volumeWidth - 26;
         Widgets.DrawIconButton(
-            Window.Volume == 0 ? Icons.Muted : Icons.Volume,
+            Player.Volume == 0 ? Icons.Muted : Icons.Volume,
             x,
             middle,
             () =>
                 RunAndReport(() =>
-                    Window.SetVolumeAsync(Window.Volume > 0 ? 0 : Window.LastVolume)
+                    Player.SetVolumeAsync(Player.Volume > 0 ? 0 : Player.LastVolume)
                 ),
             17
         );
@@ -226,10 +226,10 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         );
         DrawDjButton(x - 158, middle);
         float timeRight = x - 196;
-        if (Window.CurrentTrack == null)
+        if (Player.CurrentTrack == null)
             return;
         string time =
-            FormatClock(Window.ProgressMs) + " / " + FormatClock(Window.CurrentTrack.Duration);
+            FormatClock(Player.ProgressMs) + " / " + FormatClock(Player.CurrentTrack.Duration);
         float timeWidth = Canvas.MeasureText(time, 13) + 4;
         if (timeRight - timeWidth >= left)
             Canvas.DrawLabel(

@@ -127,26 +127,26 @@ internal sealed partial class MainWindow
             new("p3", "Three"),
         ]);
 
-        Pump(window.PrepareDailyMixAsync(() => true));
+        Pump(window.Dj.PrepareDailyMixAsync(() => true));
         int firstTime = server.Paths.Count;
-        int songs = window.DjPoolSize;
+        int songs = window.Dj.PoolSize;
         server.Paths.Clear();
-        Pump(window.PrepareDailyMixAsync(() => true));
+        Pump(window.Dj.PrepareDailyMixAsync(() => true));
         check(
             firstTime == 10
                 && server.Paths.Count == 0
-                && window.DjPoolSize == songs
+                && window.Dj.PoolSize == songs
                 && window.LikedSongs.Total == 400
-                && window.DailyMix.Count == DjMixer.SessionLength,
+                && window.Dj.DailyMix.Count == DjMixer.SessionLength,
             "opening Aura again the same day asks nothing for the DJ"
         );
 
-        SavedMusic saved = ReadSavedMusic();
-        SaveMusic(saved with { Day = DateTime.Today.AddDays(-1) });
+        Dj.SavedMusic saved = Dj.ReadSavedMusic();
+        Dj.SaveMusic(saved with { Day = DateTime.Today.AddDays(-1) });
         server.IsLimited = true;
-        Pump(window.PrepareDailyMixAsync(() => true));
+        Pump(window.Dj.PrepareDailyMixAsync(() => true));
         check(
-            window.DjPoolSize == songs && ReadSavedMusic().Day < DateTime.Today,
+            window.Dj.PoolSize == songs && Dj.ReadSavedMusic().Day < DateTime.Today,
             "while Spotify limits Aura, the DJ uses the music from another day"
         );
 
@@ -164,13 +164,13 @@ internal sealed partial class MainWindow
         var queue = MakeTracks("queue", 21, 21)
             .Select((track, i) => track with { Isrc = "ISRC" + i })
             .ToList();
-        fresh.CurrentTrack = queue[0];
-        fresh.Upcoming.AddRange(queue.Skip(1));
-        Pump(fresh.LikedSongs.RefreshAsync(queue[0], fresh.Upcoming));
-        Pump(fresh.LikedSongs.RefreshAsync(queue[0], fresh.Upcoming));
-        fresh.CurrentTrack = queue[1];
-        Pump(fresh.LikedSongs.RefreshAsync(queue[1], fresh.Upcoming));
-        Pump(fresh.LikedSongs.RefreshAsync(queue[1], fresh.Upcoming));
+        fresh.Player.CurrentTrack = queue[0];
+        fresh.Player.Upcoming.AddRange(queue.Skip(1));
+        Pump(fresh.LikedSongs.RefreshAsync(queue[0], fresh.Player.Upcoming));
+        Pump(fresh.LikedSongs.RefreshAsync(queue[0], fresh.Player.Upcoming));
+        fresh.Player.CurrentTrack = queue[1];
+        Pump(fresh.LikedSongs.RefreshAsync(queue[1], fresh.Player.Upcoming));
+        Pump(fresh.LikedSongs.RefreshAsync(queue[1], fresh.Player.Upcoming));
         check(
             server.Paths.Count(path => path.Contains("/contains")) == 1
                 && server.Paths.Count(path => path.Contains("/search")) == 2,
@@ -179,7 +179,7 @@ internal sealed partial class MainWindow
 
         fresh.HomeScreen.Reset();
         check(
-            ReadSavedMusic() == null && !fresh.HomeScreen.ShowSavedReleases(),
+            Dj.ReadSavedMusic() == null && !fresh.HomeScreen.ShowSavedReleases(),
             "signing out deletes the saved music"
         );
         foreach (var used in new[] { window, fresh })

@@ -7,18 +7,18 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window.IsPlaying = false;
+        window.Player.IsPlaying = false;
         window.Motion.IsEnabled = false;
         window.Navigate(Page.NowPlaying);
         window.NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(
             string.Join("\n", Enumerable.Range(0, 40).Select(i => $"[00:{i:00}.00]Verse {i + 1}"))
         );
-        window.NowPlayingScreen.SongLyrics.TrackId = window.CurrentTrack.Id;
+        window.NowPlayingScreen.SongLyrics.TrackId = window.Player.CurrentTrack.Id;
         var size = new Size(1170, 758);
         float DrawAt(int second, string name = null)
         {
-            window._positionMs = second * 1000 + 100;
-            window._positionUpdatedAt = NowMs;
+            window.Player.PositionMs = second * 1000 + 100;
+            window.Player.PositionUpdatedAt = NowMs;
             window.ClientSize = size;
             using var image = new Bitmap(size.Width, size.Height);
             using (var graphics = Graphics.FromImage(image))

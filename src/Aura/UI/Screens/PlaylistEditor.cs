@@ -242,10 +242,10 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
     /// <summary>What plays and what follows, or the whole list of the other tab.</summary>
     internal void SaveQueueAsPlaylist()
     {
-        var tracks = Window.ShowingSourceList
-            ? Window.Source.Items.ToList()
-            : new[] { Window.CurrentTrack }.Concat(Window.Upcoming).OfType<Song>().ToList();
-        string name = Window.Source?.Name ?? Translate("Queue");
+        var tracks = Window.QueuePanel.ShowingSourceList
+            ? Player.Source.Items.ToList()
+            : new[] { Player.CurrentTrack }.Concat(Player.Upcoming).OfType<Song>().ToList();
+        string name = Player.Source?.Name ?? Translate("Queue");
         string day = DateTime.Today.ToString("d MMM", CurrentCulture);
         OpenNewPlaylist(tracks.DistinctBy(track => track.Id).ToList(), $"{name} · {day}");
     }

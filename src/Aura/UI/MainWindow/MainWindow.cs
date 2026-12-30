@@ -2,6 +2,12 @@ namespace Aura;
 
 internal sealed partial class MainWindow : Form
 {
+    internal DjPanel DjPanel { get; }
+    internal QueuePanel QueuePanel { get; }
+    internal TrackFader Fader { get; }
+    internal Dj Dj { get; }
+    internal Player Player { get; }
+    internal AudioOutput Output { get; }
     internal PlayerBar PlayerBar { get; }
     internal TopBar TopBar { get; }
     internal Backdrop Backdrop { get; }
@@ -29,7 +35,6 @@ internal sealed partial class MainWindow : Form
     internal List<Song> Tracks { get; } = [];
     internal GenreReader GenreReader { get; }
     internal Library Library { get; }
-    internal List<Song> Upcoming { get; } = [];
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
     internal TextBox InputBox { get; } =
         new()
@@ -60,6 +65,12 @@ internal sealed partial class MainWindow : Form
         Library.Changed += Invalidate;
         GenreReader = new(Spotify, !IsTestMode);
         // [pieces]
+        DjPanel = new(this);
+        QueuePanel = new(this);
+        Player = new(this);
+        Dj = new(this, Player);
+        Fader = new(this, Player);
+        Output = new(this);
         PlayerBar = new(this);
         TopBar = new(this);
         Backdrop = new(this);
@@ -82,6 +93,7 @@ internal sealed partial class MainWindow : Form
         ArtistScreen = new(this);
         StreamCountsScreen = new(this);
         ReportScreen = new(this);
+        FollowServices();
         if (playsOnStart)
             Updates.PlayOnStartUntil = NowMs + Updates.MaxPlayOnStartMs;
         Text = "Aura";
@@ -148,7 +160,7 @@ internal sealed partial class MainWindow : Form
             }
         };
         _clockTimer.Tick += (s, e) => OnClockTick();
-        _fadeTimer.Tick += (s, e) => OnFadeTick();
+        Fader.Timer.Tick += (s, e) => Fader.OnTick();
         if (!IsTestMode)
             Shown += (s, e) =>
             {
@@ -157,7 +169,7 @@ internal sealed partial class MainWindow : Form
                     Spotify.Load();
                 });
                 if (Spotify.Connected)
-                    RestoreSession();
+                    Player.RestoreSession();
                 // Show the first picture now. Windows takes a while to prepare what follows.
                 Update();
                 InitializeMediaControls();
@@ -172,7 +184,7 @@ internal sealed partial class MainWindow : Form
                 {
                     SoloistScreen.RestoreReceiver();
                     RunAndReport(LoadLibraryAsync);
-                    RunAndReport(() => SyncPlaybackAsync(true));
+                    RunAndReport(() => Player.SyncAsync(true));
                     if (showPc)
                         SoloistScreen.Open();
                 }
@@ -182,7 +194,7 @@ internal sealed partial class MainWindow : Form
         Deactivate += (s, e) => BeginInvoke(CloseForgottenMenu);
         FormClosing += (s, e) =>
         {
-            SaveSession(true);
+            Player.SaveSession(true);
             SaveWindowPlace();
             if (!StaysOpenOnClose(e.CloseReason))
                 return;
@@ -202,7 +214,7 @@ internal sealed partial class MainWindow : Form
             LoginRequest?.Cancel();
             NowPlayingScreen.SongLyrics.Dispose();
             _clockTimer.Stop();
-            _fadeTimer.Dispose();
+            Fader.Timer.Dispose();
             _mediaControls?.Dispose();
             _taskbarButtons.Dispose();
             _tooltipTimer.Dispose();
@@ -331,24 +343,29 @@ internal sealed partial class MainWindow : Form
         SoloistScreen.PollReceiver(now);
         SoloistScreen.LookForSoloist();
         GuideScreen.RefreshGuide();
-        CheckSleepTimer();
-        CheckPendingQueue();
+        Player.CheckSleepTimer();
+        Player.CheckPendingQueue();
         CloseForgottenMenu();
         ShowTaskbarButtons();
-        CheckFade();
+        Fader.Check();
         SoloistScreen.CheckSound(now);
         Updates.Check(now);
         SoloistScreen.CheckRenewal(now);
         CheckFullScreen(now);
         Updates.PlayOnStart(now);
         CheckPageLimits();
-        _mediaControls?.Show(CurrentTrack, IsPlaying);
-        if (IsPlaying && !IsSendingCommand)
-            SaveSession();
+        _mediaControls?.Show(Player.CurrentTrack, Player.IsPlaying);
+        if (Player.IsPlaying && !Player.IsSendingCommand)
+            Player.SaveSession();
         if (now >= Notices.Until)
             Notices.Hide();
-        if (Spotify.Connected && now >= _nextPollAt && !_isPolling && !IsSendingCommand)
-            RunAndReport(() => SyncPlaybackAsync(false));
+        if (
+            Spotify.Connected
+            && now >= Player.NextPollAt
+            && !Player.IsPolling
+            && !Player.IsSendingCommand
+        )
+            RunAndReport(() => Player.SyncAsync(false));
         if (
             CoverStore.CoverRetryAt.Count > 0
             && WindowState != FormWindowState.Minimized
@@ -359,7 +376,7 @@ internal sealed partial class MainWindow : Form
             Invalidate();
         if (ShouldShowLoader && !Motion.IsRunning && WindowState != FormWindowState.Minimized)
             Motion.Animate(160);
-        if (IsPlaying && WindowState != FormWindowState.Minimized)
+        if (Player.IsPlaying && WindowState != FormWindowState.Minimized)
         {
             int height = Canvas.ToPixels(PlayerHeight + 8);
             Invalidate(new Rectangle(0, ClientSize.Height - height, ClientSize.Width, height));

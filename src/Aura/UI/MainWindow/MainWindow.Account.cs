@@ -42,10 +42,10 @@ internal sealed partial class MainWindow
                     ? Translate("Spotify connected.")
                     : Translate("Spotify connected, but a permission is missing.")
             );
-            if (!DevicesScreen.IsReceiverRunning)
+            if (!Output.IsReceiverRunning)
                 SoloistScreen.RestoreReceiver();
             RunAndReport(LoadLibraryAsync);
-            await SyncPlaybackAsync(true);
+            await Player.SyncAsync(true);
         }
         finally
         {
@@ -67,26 +67,26 @@ internal sealed partial class MainWindow
         SearchScreen.SearchText = "";
         SearchScreen.Clear();
         SearchScreen.ForgetRecent();
-        ForgetSession();
+        Player.ForgetSession();
         _likeLogin?.Cancel();
         LikedSongs.Reset();
-        DevicesScreen.ActiveDeviceId = "";
-        ForgetDj();
-        Source = null;
+        Output.ActiveDeviceId = "";
+        Dj.Forget();
+        Player.Source = null;
         SoloistScreen.StopReceiver();
         NowPlayingScreen.ClearLyrics();
         Spotify.Forget();
-        ResetPlayback();
+        Player.ResetPlayback();
         StreamCountsScreen.Disable();
         Library.Reset();
         HomeScreen.Reset();
         PlaylistEditor.OwnUserId = "";
         _accountName = _accountPhoto = "";
-        DevicesScreen.Devices.Clear();
-        Upcoming.Clear();
-        DevicesScreen.OutputName = "";
-        CurrentTrack = null;
-        IsPlaying = false;
+        Output.Devices.Clear();
+        Player.Upcoming.Clear();
+        Output.Name = "";
+        Player.CurrentTrack = null;
+        Player.IsPlaying = false;
         foreach (var bitmap in CoverStore.Pictures.Values)
             bitmap?.Dispose();
         CoverStore.Pictures.Clear();

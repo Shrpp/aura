@@ -31,7 +31,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
                 ? GuideStep.Player
                 : Window.SoloistScreen.NeedsReceiverKey
                     ? GuideStep.Key
-                    : !Window.SoloistScreen.IsReceiverReady
+                    : !Output.IsReceiverReady
                         ? GuideStep.Phone
                         : GuideStep.Done;
 
@@ -389,7 +389,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             Translate("Choose Aura PC"),
             Window.SoloistScreen.ReceiverFailed
                     ? Translate("Soloist closed. Check your key and start it again.")
-                : Window.SoloistScreen.ReceiverRunning
+                : Output.ReceiverRunning
                     ? Translate("Aura notices by itself. It can take a moment.")
                 : Translate("Start Soloist first, so that it appears."),
             x,
@@ -398,15 +398,15 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         );
         y += 3 * GuideRowHeight + 14;
         float right = DrawGuideAction(
-            !Window.SoloistScreen.ReceiverRunning ? Translate("Start Soloist")
-                : Window.DevicesScreen.IsScanningDevices ? Translate("Checking…")
+            !Output.ReceiverRunning ? Translate("Start Soloist")
+                : Output.IsScanning ? Translate("Checking…")
                 : Translate("Check now"),
             x,
             y,
-            Window.SoloistScreen.ReceiverRunning
+            Output.ReceiverRunning
                 ? Window.SoloistScreen.CheckReceiver
                 : () => Window.ExecuteAndReport(Window.SoloistScreen.StartReceiver),
-            !Window.SoloistScreen.ReceiverRunning
+            !Output.ReceiverRunning
         );
         Widgets.DrawTab(
             Translate("Change key"),

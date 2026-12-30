@@ -4,8 +4,6 @@ internal sealed partial class MainWindow
 {
     internal Motion Motion { get; }
     internal long TrackChangedAt { get; set; }
-    internal long ShownAt { get; set; }
-    internal long ScanStartedAt { get; set; }
     private string _lastAnimatedTrackId;
 
     private void ReadMotionPreference()
@@ -50,7 +48,7 @@ internal sealed partial class MainWindow
 
     internal void AnimateTrackChange()
     {
-        string id = CurrentTrack?.Id ?? "";
+        string id = Player.CurrentTrack?.Id ?? "";
         if (id == _lastAnimatedTrackId)
             return;
         _lastAnimatedTrackId = id;

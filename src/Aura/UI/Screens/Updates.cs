@@ -106,7 +106,7 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
         FindReadyVersion();
         if (NewVersion == null)
             return;
-        AppUpdate.Start(keepsPlaying: Window.IsPlaying && Window.CanControlLocally);
+        AppUpdate.Start(keepsPlaying: Player.IsPlaying && Player.CanControlLocally);
         Window.ExitCompletely();
     }
 
@@ -264,20 +264,20 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
     {
         if (PlayOnStartUntil == 0)
             return;
-        if (now > PlayOnStartUntil || Window.IsPlaying)
+        if (now > PlayOnStartUntil || Player.IsPlaying)
         {
             PlayOnStartUntil = 0;
             return;
         }
         if (
-            !Window.IsSuspended
-            || Window.CurrentTrack == null
-            || !Window.SoloistScreen.IsReceiverReady
-            || Window.DevicesScreen.IsScanningDevices
+            !Player.IsSuspended
+            || Player.CurrentTrack == null
+            || !Output.IsReceiverReady
+            || Output.IsScanning
         )
             return;
         PlayOnStartUntil = 0;
-        RunAndReport(Window.TogglePlaybackAsync);
+        RunAndReport(Player.TogglePlaybackAsync);
     }
 
     /// <returns>The width it used, with the space to the next control.</returns>

@@ -36,8 +36,8 @@ internal sealed partial class MainWindow
     {
         if (id == LikeShortcut)
         {
-            if (CurrentTrack != null)
-                RunAndReport(() => ToggleLikeAsync(CurrentTrack));
+            if (Player.CurrentTrack != null)
+                RunAndReport(() => ToggleLikeAsync(Player.CurrentTrack));
             return;
         }
         if (Visible && WindowState != FormWindowState.Minimized && ContainsFocus)

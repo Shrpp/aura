@@ -21,7 +21,7 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
         if (Pictures.Count <= MaxCoversInMemory)
             return;
         var victims = Pictures
-            .Keys.Where(url => url != Window.CurrentTrack?.Cover && !VisibleCovers.Contains(url))
+            .Keys.Where(url => url != Player.CurrentTrack?.Cover && !VisibleCovers.Contains(url))
             .OrderBy(url => CoverUsage.GetValueOrDefault(url))
             .Take(Pictures.Count - MaxCoversInMemory)
             .ToArray();

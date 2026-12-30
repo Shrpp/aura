@@ -82,7 +82,7 @@ internal sealed partial class NowPlayingScreen
     internal void RefreshLyrics()
     {
         ClearLyrics();
-        if (Window.PendingChange == null)
+        if (Player.PendingChange == null)
             UpdateLyricsPage();
     }
 
@@ -97,11 +97,11 @@ internal sealed partial class NowPlayingScreen
         }
         ResumeLyricsFollow();
         if (
-            Window.CurrentTrack == null
+            Player.CurrentTrack == null
             || IsTestMode
-            || Window.PendingChange != null
+            || Player.PendingChange != null
             || SongLyrics.IsLoading
-            || SongLyrics.TrackId == Window.CurrentTrack.Id
+            || SongLyrics.TrackId == Player.CurrentTrack.Id
         )
             return;
         RunAndReport(LoadLyricsAsync);
@@ -110,15 +110,15 @@ internal sealed partial class NowPlayingScreen
     private async Task LoadLyricsAsync()
     {
         if (
-            Window.CurrentTrack == null
+            Player.CurrentTrack == null
             || IsTestMode
             || !ShowsLyrics
-            || Window.PendingChange != null
+            || Player.PendingChange != null
             || SongLyrics.IsLoading
         )
             return;
         ClearLyrics();
-        await SongLyrics.LoadAsync(Window.CurrentTrack, Settings.AcceptsOtherLyricVersions);
+        await SongLyrics.LoadAsync(Player.CurrentTrack, Settings.AcceptsOtherLyricVersions);
     }
 
     private string DescribeMissingLyrics() =>

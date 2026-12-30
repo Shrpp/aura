@@ -81,7 +81,7 @@ internal sealed partial class CollectionScreen
             float buttonX = x + size - button - 10;
             float buttonY = y + size - button - 10;
             Widgets.AddHitArea(buttonX, buttonY, button, button, () =>
-                RunAndReport(() => Window.PlayWholeListAsync(item, page))
+                RunAndReport(() => Window.TrackListScreen.PlayWholeListAsync(item, page))
             );
             Canvas.DrawRoundPlayButton(buttonX, buttonY, button);
         }

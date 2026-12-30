@@ -52,23 +52,26 @@ internal sealed partial class MainWindow
     {
         SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
-        window.IsPlaying = true;
-        window.Volume = 40;
-        window.RunAndReport(window.TogglePlaybackAsync);
-        check(!window.IsPlaying, "pause shows before Spotify answers");
+        window.Player.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
+        window.Player.IsPlaying = true;
+        window.Player.Volume = 40;
+        window.RunAndReport(window.Player.TogglePlaybackAsync);
+        check(!window.Player.IsPlaying, "pause shows before Spotify answers");
         server.Reply("", HttpStatusCode.InternalServerError);
-        check(Eventually(() => window.IsPlaying), "a rejected pause goes back to playing");
-        Eventually(() => !window.IsSendingCommand);
-        window.RunAndReport(() => window.SetVolumeAsync(75));
-        check(window.Volume == 75, "volume shows before Spotify answers");
+        check(Eventually(() => window.Player.IsPlaying), "a rejected pause goes back to playing");
+        Eventually(() => !window.Player.IsSendingCommand);
+        window.RunAndReport(() => window.Player.SetVolumeAsync(75));
+        check(window.Player.Volume == 75, "volume shows before Spotify answers");
         server.Reply("", HttpStatusCode.InternalServerError);
-        check(Eventually(() => window.Volume == 40), "a rejected volume goes back");
-        Eventually(() => !window.IsSendingCommand);
-        window.RunAndReport(() => window.SeekAsync(90000));
-        check(window.ProgressMs is >= 90000 and < 95000, "seeking shows before Spotify answers");
+        check(Eventually(() => window.Player.Volume == 40), "a rejected volume goes back");
+        Eventually(() => !window.Player.IsSendingCommand);
+        window.RunAndReport(() => window.Player.SeekAsync(90000));
+        check(
+            window.Player.ProgressMs is >= 90000 and < 95000,
+            "seeking shows before Spotify answers"
+        );
         server.Reply("");
-        Eventually(() => !window.IsSendingCommand);
+        Eventually(() => !window.Player.IsSendingCommand);
 
         window.Page = Page.Liked;
         window.ScrollLimit = 50;
@@ -140,18 +143,18 @@ internal sealed partial class MainWindow
         );
         SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window.SoloistScreen.PrefersLocalOutput = false;
-        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
+        window.Output.PrefersLocalOutput = false;
+        window.Player.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
         var chart = SpotifyLists.Featured[0];
         window.Navigate(Page.Playlist, chart);
         check(
             window.IsPlaylistBlocked && server.Requests.Count == 0,
             "tracks that Spotify does not share are not requested"
         );
-        window.RunAndReport(() => window.PlayWholeListAsync(chart, Page.Playlist));
-        check(window.IsWaitingForTrack, "the player shows that the playlist is starting");
+        window.RunAndReport(() => window.TrackListScreen.PlayWholeListAsync(chart, Page.Playlist));
+        check(window.Player.IsWaitingForTrack, "the player shows that the playlist is starting");
         server.Reply("");
-        Eventually(() => window.Source != null);
+        Eventually(() => window.Player.Source != null);
         var (path, body) = server.Requests[0];
         check(
             path.StartsWith("/v1/me/player/play")
@@ -170,10 +173,10 @@ internal sealed partial class MainWindow
         );
         var next = SoloistReceiver.GetUpcoming(queue, "context");
         check(next.Count == 1 && next[0].Title == "2", "read only the tracks of the playlist");
-        window.CurrentTrack = window.CreateTestSong();
-        window.AddRevealedTracks(window.Source, chart, next);
+        window.Player.CurrentTrack = window.CreateTestSong();
+        window.TrackListScreen.AddRevealedTracks(window.Player.Source, chart, next);
         check(
-            window.Tracks.Count == 2 && window.Source.Items.Count == 2,
+            window.Tracks.Count == 2 && window.Player.Source.Items.Count == 2,
             "the tracks appear once the playlist sounds"
         );
         List<Song> all50 = Enumerable
@@ -182,22 +185,28 @@ internal sealed partial class MainWindow
             .ToList();
         List<Song> After(int index, int count) => all50.Skip(index + 1).Take(count).ToList();
         window.TrackListScreen.TrackLists.Clear();
-        PlaybackSource source = window.Source = new(chart.Name, "spotify:playlist:" + chart.Id, []);
-        window.CurrentTrack = all50[0];
-        window._queueOwnerId = all50[0].Id;
-        window.Upcoming.Clear();
-        window.Upcoming.AddRange(After(0, 3));
-        window.AddRevealedTracks(source, chart, After(0, 3));
+        PlaybackSource source = window.Player.Source = new(
+            chart.Name,
+            "spotify:playlist:" + chart.Id,
+            []
+        );
+        window.Player.CurrentTrack = all50[0];
+        window.Player.QueueOwnerId = all50[0].Id;
+        window.Player.Upcoming.Clear();
+        window.Player.Upcoming.AddRange(After(0, 3));
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(0, 3));
         bool startedShort = window.Tracks.Count == 4;
-        window.AddRevealedTracks(source, chart, After(0, 49));
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(0, 49));
         check(
-            startedShort && window.Tracks.SequenceEqual(all50) && window.Upcoming.Count == 49,
+            startedShort
+                && window.Tracks.SequenceEqual(all50)
+                && window.Player.Upcoming.Count == 49,
             "a playlist that starts with four tracks grows to all of them, and so does its queue"
         );
-        window.AddRevealedTracks(source, chart, After(0, 3));
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(0, 3));
         check(window.Tracks.Count == 50, "a short answer never replaces the whole playlist");
-        window.CurrentTrack = all50[2];
-        window.AddRevealedTracks(source, chart, After(2, 47));
+        window.Player.CurrentTrack = all50[2];
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(2, 47));
         check(window.Tracks.SequenceEqual(all50), "skipping while it loads loses no tracks");
 
         // Another start of Aura: nothing in memory, and the list from this PC.
@@ -209,20 +218,20 @@ internal sealed partial class MainWindow
                 && window.TrackListScreen.DescribeList().EndsWith(Translate("Updated today")),
             "a Spotify playlist played before opens with its songs and their date"
         );
-        window.CurrentTrack = all50[1];
-        source = window.Source = new(chart.Name, source.ContextUri, []);
-        window.AddRevealedTracks(source, chart, After(1, 3));
+        window.Player.CurrentTrack = all50[1];
+        source = window.Player.Source = new(chart.Name, source.ContextUri, []);
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(1, 3));
         bool keptOld = window.Tracks.Count == 50;
-        window.AddRevealedTracks(source, chart, After(1, 48));
-        window.AddRevealedTracks(source, chart, After(1, 48), isLastAnswer: true);
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(1, 48));
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(1, 48), isLastAnswer: true);
         check(
             keptOld
                 && window.Tracks.SequenceEqual(all50.Skip(1))
                 && TrackListScreen.ReadSavedChart(chart.Id).Tracks.Count == 49,
             "a chart that changed is updated, on screen and on this PC, once it is whole"
         );
-        source = window.Source = new(chart.Name, source.ContextUri, []);
-        window.AddRevealedTracks(source, chart, After(1, 3), isLastAnswer: true);
+        source = window.Player.Source = new(chart.Name, source.ContextUri, []);
+        window.TrackListScreen.AddRevealedTracks(source, chart, After(1, 3), isLastAnswer: true);
         check(window.Tracks.Count == 49, "a partial answer does not replace the saved list");
         check(
             TrackListScreen.DescribeReadOn(new(2026, 12, 29, 23, 0, 0), new(2026, 12, 30))
@@ -236,11 +245,11 @@ internal sealed partial class MainWindow
         );
         source.Items.Clear();
         source.Items.AddRange(all50);
-        window.CurrentTrack = all50[2];
+        window.Player.CurrentTrack = all50[2];
 
         server.Requests.Clear();
-        window.Upcoming.Clear();
-        window.RunAndReport(() => window.ReadQueueAsync(false));
+        window.Player.Upcoming.Clear();
+        window.RunAndReport(() => window.Player.ReadQueueAsync(false));
         string Row(Song track) => $$"""{"uri":"{{track.Id}}","name":"{{track.Title}}"}""";
         server.Reply(
             $$"""{"currently_playing":{{Row(all50[2])}},"queue":[{{string.Join(
@@ -249,11 +258,11 @@ internal sealed partial class MainWindow
             )}}]}"""
         );
         check(
-            Eventually(() => window.Upcoming.Count == 47),
+            Eventually(() => window.Player.Upcoming.Count == 47),
             "the queue of a playlist does not stay at the four tracks of Spotify's first answer"
         );
         List<Song> foreign = [all50[9], all50[4]];
-        window.CompleteQueue(all50[2].Id, foreign);
+        window.Player.CompleteQueue(all50[2].Id, foreign);
         check(foreign.Count == 2, "a queue in another order is shown as Spotify gives it");
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();

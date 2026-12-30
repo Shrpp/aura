@@ -77,7 +77,7 @@ internal sealed partial class MainWindow
             SettingsScreen.FinishBandDrag();
         if (e.Button == MouseButtons.Left)
         {
-            FinishQueueDrag();
+            QueuePanel.FinishDrag();
             TrackListScreen.FinishListDrag();
         }
         if (Widgets.IsDragging && e.Button == MouseButtons.Left)
@@ -86,7 +86,7 @@ internal sealed partial class MainWindow
             var bar = Widgets.EndDrag();
             Capture = false;
             // A new song only invalidates the position, not the volume.
-            if (bar.Preview != null || _dragTrackId == CurrentTrack?.Id)
+            if (bar.Preview != null || _dragTrackId == Player.CurrentTrack?.Id)
                 ExecuteAndReport(() => bar.Commit(Widgets.DragValue));
             Invalidate();
         }
@@ -101,7 +101,7 @@ internal sealed partial class MainWindow
             SettingsScreen.FinishBandDrag();
         if (!Capture)
         {
-            FinishQueueDrag();
+            QueuePanel.FinishDrag();
             TrackListScreen.FinishListDrag();
         }
         if (!Capture && Widgets.IsDragging)
@@ -207,9 +207,9 @@ internal sealed partial class MainWindow
             TrackListScreen.DragListRow(Widgets.Pointer.Y);
             return;
         }
-        if (_draggedQueueRow >= 0)
+        if (QueuePanel.DraggedRow >= 0)
         {
-            DragQueueRow(Widgets.Pointer.Y);
+            QueuePanel.DragRow(Widgets.Pointer.Y);
             return;
         }
         if (Widgets.IsDragging)
@@ -243,7 +243,7 @@ internal sealed partial class MainWindow
             Widgets.Press(index);
             if (Widgets.IsDragging)
             {
-                _dragTrackId = CurrentTrack?.Id;
+                _dragTrackId = Player.CurrentTrack?.Id;
                 Capture = true;
                 UpdateSliderDrag(Widgets.Pointer.X);
                 return;
@@ -273,7 +273,7 @@ internal sealed partial class MainWindow
     {
         if (OpenOverlay != Overlay.None)
         {
-            _overlayScroll = Math.Clamp(_overlayScroll + rows, 0, _overlayScrollLimit);
+            QueuePanel.Scroll = Math.Clamp(QueuePanel.Scroll + rows, 0, QueuePanel.ScrollLimit);
             Invalidate();
             return;
         }
@@ -296,7 +296,7 @@ internal sealed partial class MainWindow
             && OpenOverlay != Overlay.Welcome
         )
         {
-            RunAndReport(() => ChangeVolumeAsync(Math.Sign(e.Delta) * VolumeStep));
+            RunAndReport(() => Player.ChangeVolumeAsync(Math.Sign(e.Delta) * Player.VolumeStep));
             return;
         }
         if (Math.Sign(e.Delta) != Math.Sign(_wheelDelta))
@@ -350,10 +350,10 @@ internal sealed partial class MainWindow
                 NavigateBack();
                 break;
             case Keys.Control | Keys.Up:
-                RunAndReport(() => ChangeVolumeAsync(VolumeStep));
+                RunAndReport(() => Player.ChangeVolumeAsync(Player.VolumeStep));
                 break;
             case Keys.Control | Keys.Down:
-                RunAndReport(() => ChangeVolumeAsync(-VolumeStep));
+                RunAndReport(() => Player.ChangeVolumeAsync(-Player.VolumeStep));
                 break;
             case Keys.Apps
             or (Keys.Shift | Keys.F10)
@@ -371,13 +371,13 @@ internal sealed partial class MainWindow
                 MiniPlayer.Toggle();
                 break;
             case Keys.Control | Keys.Right:
-                RunAndReport(() => SkipTrackAsync(1));
+                RunAndReport(() => Player.SkipTrackAsync(1));
                 break;
             case Keys.Control | Keys.Left:
-                RunAndReport(() => SkipTrackAsync(-1));
+                RunAndReport(() => Player.SkipTrackAsync(-1));
                 break;
             case Keys.Space when !IsTyping:
-                RunAndReport(TogglePlaybackAsync);
+                RunAndReport(Player.TogglePlaybackAsync);
                 break;
             case Keys.PageDown when !StreamCountsScreen.KeyBox.Focused && !ReportScreen.Box.Focused:
                 ScrollRows(5);

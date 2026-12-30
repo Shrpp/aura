@@ -72,11 +72,11 @@ internal sealed partial class MainWindow
         if (
             target == Page.Home
             && Spotify.Connected
-            && CurrentTrack != null
-            && Upcoming.Count == 0
+            && Player.CurrentTrack != null
+            && Player.Upcoming.Count == 0
             && !IsTestMode
         )
-            RunAndReport(() => ReadQueueAsync(false));
+            RunAndReport(() => Player.ReadQueueAsync(false));
         if (target == Page.Settings)
             SettingsScreen.Open(SettingsScreen.Section);
         if (target != Page.LocalAudio)
@@ -143,9 +143,9 @@ internal sealed partial class MainWindow
             if (Page == Page.Home)
                 HomeScreen.Refresh();
             if (Page == Page.Devices)
-                RunAndReport(DevicesScreen.RefreshAsync);
+                RunAndReport(Output.RefreshAsync);
             if (Page == Page.Queue)
-                RunAndReport(RefreshQueueAsync);
+                RunAndReport(Player.RefreshQueueAsync);
         }
         if (Spotify.Connected && !IsTestMode && PageItemUri != "")
             RunAndReport(() => Library.CheckSavedAsync(PageItemUri));

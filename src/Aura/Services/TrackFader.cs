@@ -1,30 +1,30 @@
 namespace Aura;
 
 /// <summary>The soft change between songs. It only works in Aura PC, where Soloist sounds.</summary>
-internal sealed partial class MainWindow
+internal sealed partial class TrackFader(IAppHost host, Player player) : AppService(host)
 {
-    private const int FadeStepMs = 40;
+    private const int StepMs = 40;
 
     /// <summary>The main clock ticks once per second, so the fade gets ready before its time.</summary>
-    private const int FadeLeadMs = 2500;
-
-    private readonly System.Windows.Forms.Timer _fadeTimer = new() { Interval = FadeStepMs };
+    private const int LeadMs = 2500;
+    internal System.Windows.Forms.Timer Timer { get; } = new() { Interval = StepMs };
     private readonly TrackFade _fade = new();
     private readonly ProcessVolume _soloistVolume = new();
     private int _isSettingVolume;
     private volatile float _sentGain = 1;
     private int _gainProcessId;
-
     private bool FadesTracks =>
         Settings.FadeSeconds > 0
-        && SoloistScreen.PrefersLocalOutput
-        && SoloistScreen.ReceiverRunning
-        && (Settings.FadesAlbums || Source?.ContextUri?.StartsWith("spotify:album:") != true);
+        && Output.PrefersLocalOutput
+        && Output.ReceiverRunning
+        && (
+            Settings.FadesAlbums || player.Source?.ContextUri?.StartsWith("spotify:album:") != true
+        );
 
     /// <summary>Called every second. The fast timer only runs around a change of song.</summary>
-    private void CheckFade()
+    internal void Check()
     {
-        if (_fadeTimer.Enabled || CurrentTrack == null)
+        if (Timer.Enabled || player.CurrentTrack == null)
             return;
         if (!FadesTracks)
         {
@@ -32,50 +32,47 @@ internal sealed partial class MainWindow
                 SendGain(1);
             return;
         }
-        if (!IsPlaying)
+        if (!player.IsPlaying)
             return;
-        UpdateFade();
-        long remainingMs = CurrentTrack.Duration - FadePositionMs;
-        if (remainingMs < Settings.FadeSeconds * 1000 + FadeLeadMs || _fade.Level < 1)
+        Update();
+        long remainingMs = player.CurrentTrack.Duration - player.RunningPositionMs;
+        if (remainingMs < Settings.FadeSeconds * 1000 + LeadMs || _fade.Level < 1)
         {
             // The speakers may have changed since the last song.
             _soloistVolume.Forget();
-            _fadeTimer.Start();
+            Timer.Start();
         }
     }
 
-    /// <summary>Unlike the position on screen, it goes on past the end of the song.</summary>
-    private long FadePositionMs => _positionMs + NowMs - _positionUpdatedAt;
-
-    private void OnFadeTick()
+    internal void OnTick()
     {
-        if (CurrentTrack == null || !FadesTracks)
+        if (player.CurrentTrack == null || !FadesTracks)
         {
             // The clock repeats this order if Windows is busy now.
-            _fadeTimer.Stop();
+            Timer.Stop();
             SendGain(1);
             return;
         }
         // In pause the volume waits where it is and goes on with the music.
-        if (!IsPlaying)
+        if (!player.IsPlaying)
         {
-            _fadeTimer.Stop();
+            Timer.Stop();
             return;
         }
-        UpdateFade();
+        Update();
         SendGain(_fade.Gain);
-        long remainingMs = CurrentTrack.Duration - FadePositionMs;
+        long remainingMs = player.CurrentTrack.Duration - player.RunningPositionMs;
         // The last order may have been left out while Windows was busy with another.
         bool isFull = _fade.Level >= 1 && _sentGain >= 1;
-        if (isFull && remainingMs > Settings.FadeSeconds * 1000 + FadeLeadMs)
-            _fadeTimer.Stop();
+        if (isFull && remainingMs > Settings.FadeSeconds * 1000 + LeadMs)
+            Timer.Stop();
     }
 
-    private void UpdateFade() =>
+    private void Update() =>
         _fade.Update(
-            CurrentTrack.Id,
-            FadePositionMs,
-            CurrentTrack.Duration,
+            player.CurrentTrack.Id,
+            player.RunningPositionMs,
+            player.CurrentTrack.Duration,
             Settings.FadeSeconds * 1000,
             NowMs
         );

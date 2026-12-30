@@ -15,7 +15,7 @@ internal sealed partial class MainWindow
         FakeSpotifyServer server = new FakeSpotifyServer();
         using var window = new MainWindow(true, false, new SpotifyClient(server));
         window.FillWithDemoMusic();
-        window.IsPlaying = false;
+        window.Player.IsPlaying = false;
         window.Motion.IsEnabled = false;
         var message = new Message();
         void Press(Keys key) => window.ProcessCmdKey(ref message, key);
@@ -162,7 +162,7 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window.IsPlaying = true;
+        window.Player.IsPlaying = true;
         window.Motion.IsEnabled = false;
         window.NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(
             string.Join(
@@ -172,9 +172,9 @@ internal sealed partial class MainWindow
                     .Select(i => $"[00:{i:00}.00]An invented verse, line {i + 1}")
             )
         );
-        window.NowPlayingScreen.SongLyrics.TrackId = window.CurrentTrack.Id;
-        window._positionMs = 9100;
-        window._positionUpdatedAt = NowMs;
+        window.NowPlayingScreen.SongLyrics.TrackId = window.Player.CurrentTrack.Id;
+        window.Player.PositionMs = 9100;
+        window.Player.PositionUpdatedAt = NowMs;
         // Windows centres the window when it creates it.
         _ = window.Handle;
         var before = window.Bounds;

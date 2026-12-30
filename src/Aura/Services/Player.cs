@@ -1,33 +1,73 @@
 namespace Aura;
 
-internal sealed partial class MainWindow
+/// <summary>What plays and what follows. It sends the orders of the user to Spotify or Soloist, and keeps the state that the screens show.</summary>
+internal sealed partial class Player(IAppHost host) : AppService(host)
 {
     // Time Spotify needs to apply an order on Aura PC. Used to continue a track where it will be
     // by then. Raise it if the track jumps back, lower it if it jumps ahead.
-    private const int PlayCommandLatencyMs = 250;
-
-    internal Song CurrentTrack { get; set; }
-    private int _positionMs;
+    internal const int PlayCommandLatencyMs = 250;
+    internal int PositionMs { get; set; }
     private int _commandId;
-    internal bool IsPlaying { get; set; }
-    internal bool IsSendingCommand { get; set; }
-    private bool _isPolling;
+    internal bool IsPolling { get; set; }
     private bool _readsLocally;
-    private long _positionUpdatedAt;
-    private long _nextPollAt;
-    internal PendingTrackChange PendingChange { get; set; }
-    private long _confirmedAt;
-    internal Song PreviousTrack { get; set; }
+    internal long PositionUpdatedAt { get; set; }
+    internal long NextPollAt { get; set; }
+    internal long ConfirmedAt { get; set; }
     private int _syncTicket;
     private readonly SemaphoreSlim _commandGate = new(1, 1);
     private static readonly int[] ConfirmationDelaysMs = [90, 190, 370, 700, 1250];
+    internal List<Song> Upcoming { get; } = [];
+
+    /// <summary>Unlike the position on screen, it goes on past the end of the song.</summary>
+    internal long RunningPositionMs => PositionMs + NowMs - PositionUpdatedAt;
+
+    internal Song CurrentTrack { get; set; }
+
+    internal bool IsPlaying { get; set; }
+
+    internal bool IsSendingCommand { get; set; }
+
+    internal PendingTrackChange PendingChange { get; set; }
+
+    internal Song PreviousTrack { get; set; }
+
+    /// <summary>Another song is on screen. Spotify may not have confirmed it yet.</summary>
+    internal event Action TrackChanged;
+
+    /// <summary>Spotify confirmed the song that plays.</summary>
+    internal event Action TrackConfirmed;
+
+    /// <summary>The song, its position or whether it sounds.</summary>
+    internal event Action StateChanged;
+
+    /// <summary>The user moved to another point of the song.</summary>
+    internal event Action Sought;
+
+    /// <summary>Aura decided another order for what follows.</summary>
+    internal event Action QueueReplaced;
+
+    /// <summary>The user asked for another order, and it is ready.</summary>
+    internal event Action Shuffled;
+
+    /// <summary>Spotify told what follows.</summary>
+    internal event Action QueueRead;
+
+    /// <summary>The song that ended or was skipped, and where it was.</summary>
+    internal event Action<Song, int> TrackEnded;
+    internal event Action<Song, int> TrackSkipped;
+
+    /// <summary>What Spotify recommends after a song.</summary>
+    internal event Action<Song, List<Song>> RecommendationsRead;
+
+    /// <summary>The DJ can answer a skip with other songs. Then it returns true.</summary>
+    internal Func<Song, Task<bool>> ReplanAfterSkip { get; set; }
 
     internal int ProgressMs =>
         CurrentTrack == null
             ? 0
             : NativeEngine.GetProgress(
-                _positionMs,
-                (int)Math.Clamp(NowMs - _positionUpdatedAt, 0, int.MaxValue),
+                PositionMs,
+                (int)Math.Clamp(NowMs - PositionUpdatedAt, 0, int.MaxValue),
                 CurrentTrack.Duration,
                 IsPlaying
             );
@@ -60,37 +100,33 @@ internal sealed partial class MainWindow
         _commandId++;
         _syncTicket++;
         _queueTicket++;
-        _isPolling = false;
-        _nextPollAt = NowMs + 400;
+        IsPolling = false;
+        NextPollAt = NowMs + 400;
     }
 
-    private void ResetPlayback()
+    internal void ResetPlayback()
     {
         ClearShuffle();
         Source = null;
         InvalidatePlayback();
         PendingChange = null;
         PreviousTrack = null;
-        _queueOwnerId = "";
+        QueueOwnerId = "";
         Upcoming.Clear();
     }
 
-    private void SetPlaybackState(Song value, int positionMs, bool running)
+    internal void SetPlaybackState(Song value, int positionMs, bool running)
     {
         bool changed = CurrentTrack?.Id != value?.Id;
         CurrentTrack = value;
-        _positionMs = Math.Max(0, positionMs);
-        _positionUpdatedAt = NowMs;
+        PositionMs = Math.Max(0, positionMs);
+        PositionUpdatedAt = NowMs;
         IsPlaying = running;
         if (changed)
-            NowPlayingScreen.RefreshLyrics();
-        ShowPlaybackInTitle();
+            TrackChanged?.Invoke();
+        StateChanged?.Invoke();
         Invalidate();
     }
-
-    /// <summary>The taskbar and Alt Tab show the title of the window.</summary>
-    private void ShowPlaybackInTitle() =>
-        Text = IsPlaying && CurrentTrack != null ? $"Aura · {Translate("Now playing")}" : "Aura";
 
     private Song PredictTrack(string action, Song selected)
     {
@@ -99,7 +135,7 @@ internal sealed partial class MainWindow
         if (
             action == "/next"
             && CurrentTrack != null
-            && _queueOwnerId == CurrentTrack.Id
+            && QueueOwnerId == CurrentTrack.Id
             && Upcoming.Count > 0
         )
             return Upcoming[0];
@@ -123,11 +159,11 @@ internal sealed partial class MainWindow
         if (action == "/next" && predicted != null)
         {
             Upcoming.RemoveAt(0);
-            _queueOwnerId = predicted.Id;
+            QueueOwnerId = predicted.Id;
         }
         else
         {
-            _queueOwnerId = "";
+            QueueOwnerId = "";
             Upcoming.Clear();
         }
         if (before != null && action != "/previous")
@@ -137,12 +173,12 @@ internal sealed partial class MainWindow
         SetPlaybackState(predicted, 0, true);
     }
 
-    private async Task LoadSourceTracksAsync(PlaybackSource source, string id)
+    internal async Task LoadSourceTracksAsync(PlaybackSource source, string id)
     {
         try
         {
             var tracks = await Spotify.SendAsync("playlists/" + id + "/items?limit=50&offset=0");
-            if (Source == source && !IsDisposed)
+            if (Source == source && !IsClosed)
             {
                 source.Items.AddRange(SpotifyClient.ParseTracks(tracks));
                 CompleteShownQueue();
@@ -153,13 +189,13 @@ internal sealed partial class MainWindow
     }
 
     private bool IsCurrentSync(int id, int ticket) =>
-        !IsDisposed && ticket == _syncTicket && id == _commandId;
+        !IsClosed && ticket == _syncTicket && id == _commandId;
 
-    internal async Task SyncPlaybackAsync(bool report)
+    internal async Task SyncAsync(bool report)
     {
-        if (_isPolling || !Spotify.Connected || IsSendingCommand)
+        if (IsPolling || !Spotify.Connected || IsSendingCommand)
             return;
-        _isPolling = true;
+        IsPolling = true;
         int command = _commandId;
         int ticket = ++_syncTicket;
         try
@@ -177,25 +213,25 @@ internal sealed partial class MainWindow
                     return;
                 string output = GetText(state?["device"], "name");
                 if (
-                    SoloistScreen.PrefersLocalOutput
+                    Output.PrefersLocalOutput
                     && output == SoloistReceiver.DeviceName
                     && GetText(state?["device"], "id") != ""
                     && state?["device"]?["is_restricted"]?.GetValue<bool>() != true
                 )
                 {
-                    SoloistScreen.ReceiverDeviceId = DevicesScreen.ActiveDeviceId = GetText(
+                    Output.ReceiverDeviceId = Output.ActiveDeviceId = GetText(
                         state["device"],
                         "id"
                     );
-                    DevicesScreen.IsReceiverRestricted = false;
-                    SoloistScreen.ReceiverScanUntil = 0;
+                    Output.IsReceiverRestricted = false;
+                    Output.ReceiverScanUntil = 0;
                 }
                 if (
-                    SoloistScreen.PrefersLocalOutput
+                    Output.PrefersLocalOutput
                     && output != SoloistReceiver.DeviceName
                     && (
-                        SoloistScreen.ReceiverDeviceId == ""
-                        || GetText(state?["device"], "id") != SoloistScreen.ReceiverDeviceId
+                        Output.ReceiverDeviceId == ""
+                        || GetText(state?["device"], "id") != Output.ReceiverDeviceId
                     )
                 )
                     state = null;
@@ -209,35 +245,35 @@ internal sealed partial class MainWindow
                     // After several stale states, allow one last attempt on the next tick.
                     if (NowMs - change.SentAt < 4200 && !IsTestMode)
                     {
-                        _nextPollAt = NowMs + 1250;
+                        NextPollAt = NowMs + 1250;
                         return;
                     }
                 }
-                if (state == null && change == null && IsPlaying && NowMs - _confirmedAt < 12000)
+                if (state == null && change == null && IsPlaying && NowMs - ConfirmedAt < 12000)
                 {
-                    _nextPollAt = NowMs + 1200;
+                    NextPollAt = NowMs + 1200;
                     return;
                 }
                 if (current == null)
                 {
                     if (state != null)
-                        DevicesScreen.OutputName = output;
-                    else if (!SoloistScreen.PrefersLocalOutput)
-                        DevicesScreen.OutputName = "";
+                        Output.Name = output;
+                    else if (!Output.PrefersLocalOutput)
+                        Output.Name = "";
                     SuspendSession();
-                    _nextPollAt = NowMs + GetPollInterval();
+                    NextPollAt = NowMs + GetPollInterval();
                     return;
                 }
                 if (IsSuspended && !running && current.Id == CurrentTrack?.Id)
                 {
-                    if (remoteMs > 1200 && Math.Abs(_positionMs - remoteMs) > 2000)
+                    if (remoteMs > 1200 && Math.Abs(PositionMs - remoteMs) > 2000)
                     {
-                        _positionMs = remoteMs;
-                        _positionUpdatedAt = NowMs;
+                        PositionMs = remoteMs;
+                        PositionUpdatedAt = NowMs;
                         Invalidate();
                     }
-                    DevicesScreen.OutputName = output;
-                    _nextPollAt = NowMs + GetPollInterval();
+                    Output.Name = output;
+                    NextPollAt = NowMs + GetPollInterval();
                     return;
                 }
                 if (change == null && running && HasMissedTrackEnd(current))
@@ -252,17 +288,17 @@ internal sealed partial class MainWindow
                     bool next =
                         Upcoming.Count > 0
                         && Upcoming[0].Id == current.Id
-                        && _queueOwnerId == CurrentTrack?.Id;
+                        && QueueOwnerId == CurrentTrack?.Id;
                     if (next)
                     {
                         Upcoming.RemoveAt(0);
-                        _queueOwnerId = current.Id;
+                        QueueOwnerId = current.Id;
                     }
                     else
                     {
                         _keepsRestoredQueue = false;
                         Upcoming.Clear();
-                        _queueOwnerId = "";
+                        QueueOwnerId = "";
                     }
                 }
                 if (
@@ -278,8 +314,7 @@ internal sealed partial class MainWindow
                     PreviousTrack = CurrentTrack;
                     if (CurrentTrack != null && !waking)
                     {
-                        Taste.RecordEnd(CurrentTrack, ProgressMs, DateTimeOffset.UtcNow);
-                        SaveTaste();
+                        TrackEnded?.Invoke(CurrentTrack, ProgressMs);
                     }
                 }
                 if (state != null)
@@ -297,21 +332,21 @@ internal sealed partial class MainWindow
                     };
                     SpotifyShuffle = state["shuffle_state"]?.GetValue<bool>() == true;
                 }
-                DevicesScreen.OutputName =
+                Output.Name =
                     state != null ? output
-                    : SoloistScreen.PrefersLocalOutput && SoloistScreen.ReceiverDeviceId != ""
+                    : Output.PrefersLocalOutput && Output.ReceiverDeviceId != ""
                         ? SoloistReceiver.DeviceName
                     : "";
                 PendingChange = null;
-                _confirmedAt = NowMs;
-                if (_shuffledTrackId != "" && current?.Id != _shuffledTrackId)
+                ConfirmedAt = NowMs;
+                if (ShuffledTrackId != "" && current?.Id != ShuffledTrackId)
                     ClearShuffle();
                 var context = GetText(state?["context"], "uri");
                 if (
                     change == null
                     && context.StartsWith("spotify:playlist:")
                     && context != Source?.ContextUri
-                    && _shuffledTrackId == ""
+                    && ShuffledTrackId == ""
                 )
                 {
                     MediaItem found = Library.Playlists.Items.FirstOrDefault(item =>
@@ -337,10 +372,8 @@ internal sealed partial class MainWindow
                     {
                         RunAndReport(ReadTrackDetailsAsync);
                     }
-                    if (NowPlayingScreen.ShowsLyrics && current != null)
-                        NowPlayingScreen.UpdateLyricsPage();
-                    if (!IsTestMode && IsDjEnding())
-                        RunAndReport(ExtendDjAsync);
+                    if (current != null)
+                        TrackConfirmed?.Invoke();
                 }
                 else if (!IsTestMode && current != null && LikedSongs.NeedsCheck(current))
                     RunAndReport(() => LikedSongs.RefreshAsync(current, Upcoming));
@@ -353,7 +386,7 @@ internal sealed partial class MainWindow
                         remainingMs > 0 ? Math.Max(450, remainingMs + 100) : 1200
                     );
                 }
-                _nextPollAt = NowMs + interval;
+                NextPollAt = NowMs + interval;
                 return;
             }
         }
@@ -361,20 +394,20 @@ internal sealed partial class MainWindow
         {
             if (!IsCurrentSync(command, ticket))
                 return;
-            _nextPollAt = NowMs + (PendingChange == null ? 9000 : 1800);
+            NextPollAt = NowMs + (PendingChange == null ? 9000 : 1800);
             if (PendingChange != null && NowMs - PendingChange.SentAt > 9000)
                 PendingChange = null;
             if (report || PendingChange != null)
-                Notices.ShowError(ex);
+                Host.ShowError(ex);
         }
         finally
         {
             if (ticket == _syncTicket)
-                _isPolling = false;
+                IsPolling = false;
         }
     }
 
-    internal async Task SendPlayerCommandAsync(
+    internal async Task SendCommandAsync(
         string action,
         string method = "PUT",
         object data = null,
@@ -385,7 +418,7 @@ internal sealed partial class MainWindow
     {
         if (!Spotify.Connected)
         {
-            GuideScreen.OpenWelcome();
+            Host.AskToSignIn();
             return;
         }
         int sessionEpoch = Spotify.SessionEpoch;
@@ -393,7 +426,7 @@ internal sealed partial class MainWindow
         await _commandGate.WaitAsync();
         try
         {
-            if (IsDisposed || sessionEpoch != Spotify.SessionEpoch || !Spotify.Connected)
+            if (IsClosed || sessionEpoch != Spotify.SessionEpoch || !Spotify.Connected)
                 return;
             IsSendingCommand = true;
             InvalidatePlayback();
@@ -415,38 +448,38 @@ internal sealed partial class MainWindow
                     await TransmitCommandAsync(action, method, data);
                 else
                     await transmit();
-                if (IsDisposed || sessionEpoch != Spotify.SessionEpoch)
+                if (IsClosed || sessionEpoch != Spotify.SessionEpoch)
                     return;
                 if (changes && PendingChange != null)
                     PendingChange = PendingChange with { SentAt = NowMs };
                 if (action.StartsWith("/queue"))
                 {
-                    Notices.Show(Translate("Added to the Spotify queue."));
-                    _queueOwnerId = "";
+                    ShowToast(Translate("Added to the Spotify queue."));
+                    QueueOwnerId = "";
                     if (!IsTestMode)
                         RunAndReport(() => ReadQueueAsync(false));
                 }
                 if (action.StartsWith("/shuffle"))
                 {
-                    _queueOwnerId = "";
+                    QueueOwnerId = "";
                     if (!IsTestMode)
                         RunAndReport(() => ReadQueueAsync(false));
                 }
             }
             catch
             {
-                if (!IsDisposed && sessionEpoch == Spotify.SessionEpoch && changes)
+                if (!IsClosed && sessionEpoch == Spotify.SessionEpoch && changes)
                 {
                     PendingChange = null;
                     PreviousTrack = null;
-                    _queueOwnerId = "";
+                    QueueOwnerId = "";
                     IsSuspended = wasRestored;
                     _keepsRestoredQueue = wasProtected;
                     if (previousQueue != null)
                     {
                         Upcoming.Clear();
                         Upcoming.AddRange(previousQueue);
-                        _queueOwnerId = before?.Id ?? "";
+                        QueueOwnerId = before?.Id ?? "";
                     }
                     SetPlaybackState(before, positionMs, wasPlaying);
                     if (!IsTestMode && !IsSuspended)
@@ -459,13 +492,12 @@ internal sealed partial class MainWindow
         {
             IsSendingCommand = false;
             _commandGate.Release();
-            if (PendingChange != null && !IsDisposed && Spotify.Connected)
-                RunAndReport(() => SyncPlaybackAsync(false));
+            if (PendingChange != null && !IsClosed && Spotify.Connected)
+                RunAndReport(() => SyncAsync(false));
         }
     }
 
-    internal bool CanControlLocally =>
-        SoloistScreen.PrefersLocalOutput && DevicesScreen.IsReceiverRunning;
+    internal bool CanControlLocally => Output.PrefersLocalOutput && Output.IsReceiverRunning;
 
     /// <summary>
     /// Soloist knows what plays on this PC. Asking it instead of Spotify saves most of the
@@ -478,7 +510,7 @@ internal sealed partial class MainWindow
         {
             try
             {
-                var state = await Receiver.TryReadPlaybackAsync(SoloistScreen.ReceiverDeviceId);
+                var state = await Receiver.TryReadPlaybackAsync(Output.ReceiverDeviceId);
                 _readsLocally = state != null;
                 if (_readsLocally)
                     return state;
@@ -511,18 +543,18 @@ internal sealed partial class MainWindow
     private async Task ReadTrackDetailsAsync()
     {
         await ReadQueueAsync(false);
-        if (CurrentTrack != null && !IsDisposed)
+        if (CurrentTrack != null && !IsClosed)
             await LikedSongs.RefreshAsync(CurrentTrack, Upcoming);
     }
 
     private int GetPollInterval() =>
-        WindowState == FormWindowState.Minimized ? 30000
+        Host.IsMinimized ? 30000
         : _readsLocally ? 4000
         : IsPlaying ? 15000
         : 30000;
 
     /// <summary>Goes straight to Soloist when it can, and to the Web API otherwise.</summary>
-    private async Task TransmitCommandAsync(string action, string method, object data)
+    internal async Task TransmitCommandAsync(string action, string method, object data)
     {
         if (CanControlLocally && data == null)
         {
@@ -547,7 +579,7 @@ internal sealed partial class MainWindow
             if (!await Receiver.TryTransmitAsync(action, details))
                 throw;
             if (details?["uris"] != null)
-                Notices.Show(
+                ShowToast(
                     Translate("Spotify is limiting Aura. Recommendations will follow this song.")
                 );
         }
@@ -555,7 +587,7 @@ internal sealed partial class MainWindow
 
     private async Task TransmitThroughSpotifyAsync(string action, string method, object data)
     {
-        string target = await SoloistScreen.ResolveOutputAsync(action);
+        string target = await Output.ResolveAsync(action);
         try
         {
             await Spotify.SendAsync(
@@ -567,17 +599,17 @@ internal sealed partial class MainWindow
         catch (Exception ex)
             when (ex is NoOutputException
                 || ex is PlaybackDeniedException
-                    && SoloistScreen.PrefersLocalOutput
+                    && Output.PrefersLocalOutput
                     && action != ""
-                    && DevicesScreen.IsReceiverRunning
+                    && Output.IsReceiverRunning
             )
         {
             if (action == "")
                 throw;
-            if (SoloistScreen.PrefersLocalOutput && DevicesScreen.IsReceiverRunning)
+            if (Output.PrefersLocalOutput && Output.IsReceiverRunning)
             {
-                SoloistScreen.WatchForReceiver();
-                string updated = await SoloistScreen.ResolveOutputAsync(action, true);
+                Output.WatchForReceiver();
+                string updated = await Output.ResolveAsync(action, true);
                 if (updated != "" && target != updated)
                     await Spotify.SendAsync(
                         "me/player" + SoloistReceiver.AppendDeviceId(action, updated),
@@ -588,7 +620,7 @@ internal sealed partial class MainWindow
                     throw;
                 else
                 {
-                    SoloistScreen.Open();
+                    Host.AskForOutput();
                     throw new InvalidOperationException(
                         Translate("Choose a song from your playlists or check Aura PC again.")
                     );
@@ -596,7 +628,7 @@ internal sealed partial class MainWindow
             }
             else
             {
-                SoloistScreen.Open();
+                Host.AskForOutput();
                 throw new InvalidOperationException(
                     Translate("There's no active output. Set up this PC or choose another device.")
                 );

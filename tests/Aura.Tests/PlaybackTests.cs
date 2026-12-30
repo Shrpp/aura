@@ -74,17 +74,20 @@ internal sealed partial class MainWindow
         var track = Track("a");
         var b = Track("b");
         var c = Track("c");
-        window.CurrentTrack = track;
-        window._positionMs = 6000;
-        window._positionUpdatedAt = NowMs;
+        window.Player.CurrentTrack = track;
+        window.Player.PositionMs = 6000;
+        window.Player.PositionUpdatedAt = NowMs;
         fixture.Delayed = new();
         var old = fixture.Delayed;
-        var pending = window.SyncPlaybackAsync(true);
+        var pending = window.Player.SyncAsync(true);
         fixture.Reports = new(new[] { "a", "b" });
-        window.PlayFromListAsync(b, new() { track, b, c }, 1).GetAwaiter().GetResult();
+        window
+            .TrackListScreen.PlayFromListAsync(b, new() { track, b, c }, 1)
+            .GetAwaiter()
+            .GetResult();
         check(
-            window.CurrentTrack?.Id == b.Id
-                && window.IsPlaying
+            window.Player.CurrentTrack?.Id == b.Id
+                && window.Player.IsPlaying
                 && fixture.Reads == 3
                 && fixture.Commands == 1,
             "accepts a control reply of OK and a stale state before the chosen track"
@@ -97,30 +100,33 @@ internal sealed partial class MainWindow
             Thread.Sleep(1);
         }
         check(
-            pending.IsCompletedSuccessfully && window.CurrentTrack?.Id == b.Id,
+            pending.IsCompletedSuccessfully && window.Player.CurrentTrack?.Id == b.Id,
             "an earlier read does not overwrite the current track"
         );
-        window._queueOwnerId = b.Id;
-        window.Upcoming.Add(c);
+        window.Player.QueueOwnerId = b.Id;
+        window.Player.Upcoming.Add(c);
         fixture.Reports = new(new[] { "b", "b", "c" });
-        window.SkipTrackAsync(1).GetAwaiter().GetResult();
+        window.Player.SkipTrackAsync(1).GetAwaiter().GetResult();
         check(
-            window.CurrentTrack?.Id == c.Id
-                && window.PendingChange == null
-                && window._positionMs == 372,
+            window.Player.CurrentTrack?.Id == c.Id
+                && window.Player.PendingChange == null
+                && window.Player.PositionMs == 372,
             "skip with two stale replies"
         );
         fixture.Reports = new(new[] { "c", "b" });
-        window.SkipTrackAsync(-1).GetAwaiter().GetResult();
-        check(window.CurrentTrack?.Id == b.Id && window.IsPlaying, "previous after next");
+        window.Player.SkipTrackAsync(-1).GetAwaiter().GetResult();
+        check(
+            window.Player.CurrentTrack?.Id == b.Id && window.Player.IsPlaying,
+            "previous after next"
+        );
         fixture.Reject = true;
         try
         {
-            window.PlayFromListAsync(c, new() { b, c }, 1).GetAwaiter().GetResult();
+            window.TrackListScreen.PlayFromListAsync(c, new() { b, c }, 1).GetAwaiter().GetResult();
         }
         catch (InvalidOperationException) { }
         check(
-            window.CurrentTrack?.Id == b.Id && !window.IsSendingCommand,
+            window.Player.CurrentTrack?.Id == b.Id && !window.Player.IsSendingCommand,
             "a Spotify rejection restores the previous title"
         );
         check(

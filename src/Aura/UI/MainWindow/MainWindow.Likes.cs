@@ -14,8 +14,8 @@ internal sealed partial class MainWindow
         var likedSongs = new LikedSongs(
             Spotify,
             !IsTestMode,
-            () => CurrentTrack,
-            () => Tracks.TakeLast(100).Concat(Upcoming)
+            () => Player.CurrentTrack,
+            () => Tracks.TakeLast(100).Concat(Player.Upcoming)
         );
         likedSongs.Changed += Invalidate;
         return likedSongs;
@@ -38,13 +38,13 @@ internal sealed partial class MainWindow
                 return;
             LikedSongs.Reset();
             RunAndReport(Library.Playlists.ReloadAsync);
-            _nextPollAt = 0;
+            Player.NextPollAt = 0;
             if (Page == Page.Liked)
                 Navigate(Page.Liked);
             else if (Tracks.Count > 0)
                 RunAndReport(() => LikedSongs.LoadAsync(Tracks.ToArray()));
-            if (CurrentTrack != null)
-                RunAndReport(() => LikedSongs.LoadAsync([CurrentTrack]));
+            if (Player.CurrentTrack != null)
+                RunAndReport(() => LikedSongs.LoadAsync([Player.CurrentTrack]));
         }
         finally
         {
@@ -87,8 +87,8 @@ internal sealed partial class MainWindow
             _heartPoppedAt = NowMs;
             Motion.Animate(HeartPopMs);
         }
-        Taste.RecordLike(track, change.IsSaved, DateTimeOffset.UtcNow);
-        SaveTaste();
+        Dj.Taste.RecordLike(track, change.IsSaved, DateTimeOffset.UtcNow);
+        Dj.SaveTaste();
         if (Page == Page.Liked)
             UpdateLikedPage(track, change);
         Notices.Show(

@@ -50,7 +50,7 @@ internal sealed partial class TrackListScreen
     internal void SaveChart(string id, List<Song> tracks)
     {
         // With the shuffle of Spotify, the songs do not arrive in the order of the list.
-        if (Window.SpotifyShuffle || !IsValidId(id))
+        if (Player.SpotifyShuffle || !IsValidId(id))
             return;
         try
         {

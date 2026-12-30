@@ -64,13 +64,13 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
             : Window.Page is Page.Playlist or Page.Album
             && !string.IsNullOrEmpty(Window.CurrentItem?.Cover)
                 ? Window.CurrentItem.Cover
-            : Window.CurrentTrack?.Cover ?? "";
+            : Player.CurrentTrack?.Cover ?? "";
         if (
-            Window.CurrentTrack != null
-            && Window.CoverStore.Pictures.TryGetValue(Window.CurrentTrack.Cover, out var playing)
+            Player.CurrentTrack != null
+            && Window.CoverStore.Pictures.TryGetValue(Player.CurrentTrack.Cover, out var playing)
         )
-            SetAccentFromCover(Window.CurrentTrack.Cover, playing);
-        else if (Window.CurrentTrack == null)
+            SetAccentFromCover(Player.CurrentTrack.Cover, playing);
+        else if (Player.CurrentTrack == null)
             SetAccent(InkColor);
         if (source == "" || !Settings.UsesCoverLight)
         {

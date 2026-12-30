@@ -249,15 +249,15 @@ internal sealed partial class MainWindow
         var before = (
             window.SoloistScreen.ReceiverInstalled,
             window.SoloistScreen.ReceiverConfigured,
-            window.SoloistScreen.ReceiverRunning,
-            window.SoloistScreen.IsReceiverLoggedIn
+            window.Output.ReceiverRunning,
+            window.Output.IsReceiverLoggedIn
         );
         void Set(bool isInstalled, bool isConfigured, bool isRunning, bool isLinked)
         {
             window.SoloistScreen.ReceiverInstalled = isInstalled;
             window.SoloistScreen.ReceiverConfigured = isConfigured;
-            window.SoloistScreen.ReceiverRunning = isRunning;
-            window.SoloistScreen.IsReceiverLoggedIn = isLinked;
+            window.Output.ReceiverRunning = isRunning;
+            window.Output.IsReceiverLoggedIn = isLinked;
             window.GuideScreen.RefreshGuide();
         }
         void SaveStep(string name)
@@ -433,7 +433,7 @@ internal sealed partial class MainWindow
         );
         window.ChangeSetting(() => window.Settings.InterfacePercent = 100);
         window.ChangeSetting(() => window.Settings.Language = "en");
-        window.SetPlaybackState(new("spotify:track:a", "A", "Artist", 60000), 0, true);
+        window.Player.SetPlaybackState(new("spotify:track:a", "A", "Artist", 60000), 0, true);
         bool isEnglish = Translate("Settings") == "Settings" && window.Text == "Aura · Now playing";
         window.ChangeSetting(() => window.Settings.Language = "es");
         check(
@@ -450,9 +450,9 @@ internal sealed partial class MainWindow
             isLate && isEarly && window.SettingsScreen.GetLyricsOffsetText() == "On time",
             "the timing of the lyrics is told in words"
         );
-        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 60000);
-        window._positionMs = 5000;
-        window.IsPlaying = false;
+        window.Player.CurrentTrack = new("spotify:track:a", "A", "Artist", 60000);
+        window.Player.PositionMs = 5000;
+        window.Player.IsPlaying = false;
         window.Motion.IsEnabled = true;
         bool isLit =
             window.NowPlayingScreen.LyricLinePositionMs == 5000 + NowPlayingScreen.LyricLeadMs;
@@ -538,21 +538,21 @@ internal sealed partial class MainWindow
         }
         window.ChangeSetting(() => window.Settings.Language = "en");
         window._accountPhoto = DemoCovers.GetUrl(1);
-        var planned = window.DailyMix.ToList();
-        var opener = window.GetNextOpener();
-        window.Upcoming.Insert(0, opener);
+        var planned = window.Dj.DailyMix.ToList();
+        var opener = window.Dj.GetNextOpener();
+        window.Player.Upcoming.Insert(0, opener);
         check(
-            opener.Id != window.CurrentTrack.Id && window.GetNextOpener().Id != opener.Id,
+            opener.Id != window.Player.CurrentTrack.Id && window.Dj.GetNextOpener().Id != opener.Id,
             "the DJ shows a first track that is neither playing nor next"
         );
-        window.Upcoming.RemoveAt(0);
+        window.Player.Upcoming.RemoveAt(0);
         window.ToggleOverlay(Overlay.Dj);
         Save("demo-dj");
-        window.Taste.Level = DjLevel.Discover;
-        window.Source = new(DjSourceName, null, planned);
+        window.Dj.Taste.Level = DjLevel.Discover;
+        window.Player.Source = new(PlaybackSource.DjName, null, planned);
         Save("demo-dj-compact", 880, 610);
-        window.Source = null;
-        window.Taste.Level = DjLevel.Balanced;
+        window.Player.Source = null;
+        window.Dj.Taste.Level = DjLevel.Balanced;
         window.CloseOverlay();
         window.ScrollTarget = 6;
         window.SnapScroll();
@@ -633,8 +633,8 @@ internal sealed partial class MainWindow
         TestGuide(check, window, Save);
         window.Page = Page.NowPlaying;
         window.NowPlayingScreen.SongLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
-        window._positionMs = 1700;
-        window._positionUpdatedAt = NowMs;
+        window.Player.PositionMs = 1700;
+        window.Player.PositionUpdatedAt = NowMs;
         Save("demo-words");
         window.Navigate(Page.Settings);
         window.Settings.EqualizerGains = [6, 5, 4, 2, 0, 0, 1, 2, 3, 2];
@@ -730,7 +730,7 @@ internal sealed partial class MainWindow
         window._overlayOpenedAt = 0;
         save("demo-new-playlist", false);
         window.CloseOverlay();
-        window.Upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
+        window.Player.Upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
         window.Widgets.Pointer = new(900, 380);
@@ -793,14 +793,14 @@ internal sealed partial class MainWindow
                     DateTime.Today.AddDays(3 - 3 * i)
                 ))
         );
-        DailyMix = Enumerable.Range(2, 6).Select(CreateSong).ToList();
+        Dj.DailyMix = Enumerable.Range(2, 6).Select(CreateSong).ToList();
         LikedSongs.Total = 1284;
-        CurrentTrack = CreateSong(3);
-        LikedSongs.Remember(CurrentTrack, true);
-        DevicesScreen.OutputName = SoloistReceiver.DeviceName;
-        IsPlaying = true;
-        _positionMs = 61000;
-        _positionUpdatedAt = NowMs;
+        Player.CurrentTrack = CreateSong(3);
+        LikedSongs.Remember(Player.CurrentTrack, true);
+        Output.Name = SoloistReceiver.DeviceName;
+        Player.IsPlaying = true;
+        Player.PositionMs = 61000;
+        Player.PositionUpdatedAt = NowMs;
         _demoSongs = Enumerable.Range(0, 30).Select(CreateSong).ToArray();
     }
 
@@ -814,11 +814,11 @@ internal sealed partial class MainWindow
             .Select(i => $"[00:{i:00}.00]Test verse {i + 1} with several words")
             .ToArray();
         NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(string.Join("\n", lines));
-        NowPlayingScreen.SongLyrics.TrackId = CurrentTrack.Id;
+        NowPlayingScreen.SongLyrics.TrackId = Player.CurrentTrack.Id;
         // As if the DJ were playing, so that its record turns.
-        Source = new(DjSourceName, null, [.. _demoSongs]);
-        _positionMs = 0;
-        _positionUpdatedAt = NowMs;
+        Player.Source = new(PlaybackSource.DjName, null, [.. _demoSongs]);
+        Player.PositionMs = 0;
+        Player.PositionUpdatedAt = NowMs;
         Invalidate();
     }
 
@@ -841,8 +841,8 @@ internal sealed partial class MainWindow
             long start = Stopwatch.GetTimestamp();
             for (int i = 0; i < frames; i++)
             {
-                window._positionMs = 1000 + 30 * i;
-                window._positionUpdatedAt = NowMs;
+                window.Player.PositionMs = 1000 + 30 * i;
+                window.Player.PositionUpdatedAt = NowMs;
                 window.DrawWindow(graphics);
             }
             double fullMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds / frames;

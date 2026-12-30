@@ -9,13 +9,13 @@ internal sealed partial class MainWindow
         icon switch
         {
             Icons.Back => Translate("Back   ·   Esc"),
-            Icons.Shuffle => SpotifyShuffle || IsQueueShuffled
+            Icons.Shuffle => Player.SpotifyShuffle || Player.IsQueueShuffled
                 ? Translate("Create another queue")
                 : Translate("Shuffle queue"),
             Icons.Previous => Translate("Previous   ·   Ctrl ←"),
             Icons.Next => Translate("Next   ·   Ctrl →"),
             Icons.RepeatOne => Translate("Repeat one"),
-            Icons.Repeat => RepeatMode == 0 ? Translate("Repeat") : Translate("Repeat all"),
+            Icons.Repeat => Player.RepeatMode == 0 ? Translate("Repeat") : Translate("Repeat all"),
             Icons.Microphone => Translate("Now playing   ·   Ctrl L"),
             Icons.Devices => Translate("Devices"),
             Icons.MiniPlayer => IsMiniPlayer ? Translate("Expand") : Translate("Mini   ·   Ctrl M"),
@@ -33,8 +33,8 @@ internal sealed partial class MainWindow
             Icons.List => Translate("Show names"),
             Icons.Locate => Translate("Go to the current song   ·   Ctrl J"),
             Icons.Queue => Translate("Queue   ·   Ctrl Q"),
-            "play" => IsSuspended ? Translate("Resume last session")
-            : IsPlaying ? Translate("Pause   ·   Space")
+            "play" => Player.IsSuspended ? Translate("Resume last session")
+            : Player.IsPlaying ? Translate("Pause   ·   Space")
             : Translate("Play   ·   Space"),
             _ => "",
         };
@@ -67,7 +67,7 @@ internal sealed partial class MainWindow
     /// <summary>Three bars that move while the music plays.</summary>
     internal void DrawEqualizer(float x, float y, float height = 12, bool isOnCover = false)
     {
-        bool isMoving = IsPlaying && Motion.IsEnabled;
+        bool isMoving = Player.IsPlaying && Motion.IsEnabled;
         for (int i = 0; i < 3; i++)
         {
             float level = isMoving

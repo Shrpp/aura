@@ -18,9 +18,7 @@ internal sealed partial class TrackListScreen
     private bool _isOpeningFilter;
 
     private bool HasListTools =>
-        Window.Page is Page.Playlist or Page.Liked
-        && !Window.IsSpotifyList
-        && Window.Tracks.Count > 0;
+        Window.Page is Page.Playlist or Page.Liked && !IsSpotifyList && Window.Tracks.Count > 0;
 
     private bool NeedsWholeList => IsFilteringList || _isOpeningFilter || ListView.IsRefined;
 
@@ -344,7 +342,7 @@ internal sealed partial class TrackListScreen
     {
         var shown = ShownTracks;
         for (int i = 0; i < shown.Count; i++)
-            if (shown[i].RecordingKey == Window.CurrentTrack?.RecordingKey)
+            if (shown[i].RecordingKey == Player.CurrentTrack?.RecordingKey)
                 return i;
         return -1;
     }
@@ -352,7 +350,7 @@ internal sealed partial class TrackListScreen
     /// <summary>Goes to the song that is playing, reading the list until it appears.</summary>
     internal async Task GoToCurrentTrackAsync()
     {
-        if (!CanFilterList || Window.CurrentTrack == null)
+        if (!CanFilterList || Player.CurrentTrack == null)
             return;
         int generation = Window.PageGeneration;
         while (FindCurrentInList() < 0 && Window.HasMoreTracks && !Window.IsLoadingTracks)

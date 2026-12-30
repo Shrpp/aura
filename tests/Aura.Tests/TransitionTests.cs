@@ -41,7 +41,7 @@ internal sealed partial class MainWindow
 
         window.Motion.IsEnabled = true;
         window.Notices.Show("Two");
-        window.ShownAt = NowMs - 1000;
+        window.Notices.ShownAt = NowMs - 1000;
         // The first drawing takes longer, and the notice only needs a moment to leave.
         Save();
         window.Notices.Hide();
@@ -94,21 +94,21 @@ internal sealed partial class MainWindow
         window.TrackListScreen.DraggedListRow = -1;
         window.Widgets.Pointer = new(-1, -1);
 
-        window.IsPlaying = true;
-        window.Upcoming.Clear();
-        window.Upcoming.AddRange(window._demoSongs.Take(5));
+        window.Player.IsPlaying = true;
+        window.Player.Upcoming.Clear();
+        window.Player.Upcoming.AddRange(window._demoSongs.Take(5));
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
         window.Widgets.Pointer = new(900, 420);
-        window._draggedQueueRow = 1;
-        window.CurrentTrack = window._demoSongs[5];
+        window.QueuePanel.DraggedRow = 1;
+        window.Player.CurrentTrack = window._demoSongs[5];
         Save();
         window.PlayerBar.PlayerCoverAt = NowMs - 70;
         window._poppedHeartId = window._demoSongs[3].Id;
-        window.CurrentTrack = window.CurrentTrack with { Id = window._poppedHeartId };
+        window.Player.CurrentTrack = window.Player.CurrentTrack with { Id = window._poppedHeartId };
         window._heartPoppedAt = NowMs - 120;
         Save("motion-queue-heart-cover");
-        window._draggedQueueRow = -1;
+        window.QueuePanel.DraggedRow = -1;
         window.Widgets.Pointer = new(-1, -1);
 
         // The previous page needs a real window to be copied.

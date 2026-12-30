@@ -76,23 +76,23 @@ internal sealed partial class SettingsScreen
     {
         string device =
             Settings.UsesEqualizer && IsEqualizerReady ? InstalledCable.AudioDevice : null;
-        if (Window.Receiver.AudioDevice == device)
+        if (Receiver.AudioDevice == device)
             return;
         // Once in the cable, turning the equalizer off only needs flat sound.
-        if (Window.Receiver.Running && device == null && IsEqualizerReady)
+        if (Receiver.Running && device == null && IsEqualizerReady)
             return;
-        Window.Receiver.AudioDevice = device;
-        if (!Window.Receiver.Running)
+        Receiver.AudioDevice = device;
+        if (!Receiver.Running)
             return;
         // Soloist only chooses its device when it starts, and that would cut the music.
-        if (Window.IsPlaying)
+        if (Player.IsPlaying)
         {
             ShowToast(Translate("You will hear the change when you reopen Aura."));
             return;
         }
-        Window.Receiver.Stop();
-        Window.SoloistScreen.ReceiverDeviceId = "";
-        Window.SoloistScreen.IsReceiverLoggedIn = false;
+        Receiver.Stop();
+        Output.ReceiverDeviceId = "";
+        Output.IsReceiverLoggedIn = false;
         Window.ExecuteAndReport(Window.SoloistScreen.StartReceiver);
     }
 

@@ -12,7 +12,7 @@ internal sealed partial class MainWindow
     private readonly TaskbarButtons _taskbarButtons = new();
 
     private void ShowTaskbarButtons() =>
-        _taskbarButtons.Show(IsPlaying, Spotify.Connected && CurrentTrack != null);
+        _taskbarButtons.Show(Player.IsPlaying, Spotify.Connected && Player.CurrentTrack != null);
 
     private void InitializeMediaControls() =>
         _mediaControls = WindowsMediaControls.TryCreate(Handle, command =>
@@ -36,7 +36,7 @@ internal sealed partial class MainWindow
     private void RunMediaCommand(MediaCommand command)
     {
         if (command == MediaCommand.Toggle)
-            command = IsPlaying ? MediaCommand.Pause : MediaCommand.Play;
+            command = Player.IsPlaying ? MediaCommand.Pause : MediaCommand.Play;
         bool isPlayOrPause = command is MediaCommand.Play or MediaCommand.Pause;
         bool wasPlayOrPause = _lastMediaCommand is MediaCommand.Play or MediaCommand.Pause;
         bool isRepeated =
@@ -47,10 +47,10 @@ internal sealed partial class MainWindow
         _lastMediaCommand = command;
         _lastMediaCommandAt = NowMs;
         if (command == MediaCommand.Next)
-            RunAndReport(() => SkipTrackAsync(1));
+            RunAndReport(() => Player.SkipTrackAsync(1));
         else if (command == MediaCommand.Previous)
-            RunAndReport(() => SkipTrackAsync(-1));
-        else if (IsPlaying != (command == MediaCommand.Play))
-            RunAndReport(TogglePlaybackAsync);
+            RunAndReport(() => Player.SkipTrackAsync(-1));
+        else if (Player.IsPlaying != (command == MediaCommand.Play))
+            RunAndReport(Player.TogglePlaybackAsync);
     }
 }

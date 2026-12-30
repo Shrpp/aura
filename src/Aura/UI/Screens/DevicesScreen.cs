@@ -3,14 +3,7 @@ namespace Aura;
 /// <summary>Where the music sounds: the page of devices and the button that opens it.</summary>
 internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(window)
 {
-    // Spotify takes a moment to list the receiver.
-    private const int ActivationDelayMs = 900;
-    internal List<MediaItem> Devices { get; } = [];
-    private Task _deviceScanTask;
-    internal string ActiveDeviceId { get; set; } = "";
     private bool _isSelectingOutput;
-    internal bool IsReceiverRestricted { get; set; }
-    internal bool IsScanningDevices { get; set; }
 
     internal void Draw()
     {
@@ -20,15 +13,17 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
             return;
         }
         const float top = 156;
-        float y = Window.BeginScroll(top - MainWindow.TopBarHeight + Devices.Count * 64 + 120);
+        float y = Window.BeginScroll(
+            top - MainWindow.TopBarHeight + Output.Devices.Count * 64 + 120
+        );
         Canvas.DrawLabel(Translate("Devices"), ContentLeft, y + 12, 500, 52, 38, InkColor, 2);
         Widgets.DrawIconButton(Icons.Refresh, ContentRight - 14, y + 40, () =>
-            RunAndReport(RefreshAsync)
+            RunAndReport(Output.RefreshAsync)
         );
         y += top - MainWindow.TopBarHeight;
-        foreach (MediaItem device in Devices)
+        foreach (MediaItem device in Output.Devices)
         {
-            bool isActive = device.Id == ActiveDeviceId;
+            bool isActive = device.Id == Output.ActiveDeviceId;
             bool isHovered = Widgets.AddHitArea(ContentLeft, y, ContentWidth, 64, () =>
                 RunAndReport(() => SelectOutputAsync(device))
             );
@@ -64,9 +59,9 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
                 Canvas.DrawIcon(Icons.CheckMark, ContentRight - 22, y + 32, 15, ReadyColor);
             y += 64;
         }
-        if (Devices.Count == 0 && IsScanningDevices)
+        if (Output.Devices.Count == 0 && Output.IsScanning)
             Window.DrawSkeletonRows(y, 3);
-        else if (Devices.Count == 0)
+        else if (Output.Devices.Count == 0)
             Canvas.DrawLabel(
                 Translate("Link Aura PC to Spotify from your phone the first time."),
                 ContentLeft,
@@ -76,11 +71,11 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
                 15,
                 MutedColor
             );
-        if (Devices.Count > 0 || !IsScanningDevices)
+        if (Output.Devices.Count > 0 || !Output.IsScanning)
             Widgets.DrawButton(
                 Translate("Audio on this PC"),
                 ContentLeft,
-                y + (Devices.Count == 0 ? 56 : 26),
+                y + (Output.Devices.Count == 0 ? 56 : 26),
                 178,
                 Window.SoloistScreen.Open,
                 false
@@ -88,125 +83,25 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
         Window.EndScroll();
     }
 
-    internal string OutputName { get; set; } = "";
-
-    internal bool IsReceiverRunning =>
-        IsTestMode ? Window.SoloistScreen.ReceiverRunning : Window.Receiver.Running;
-
-    internal Task RefreshAsync()
-    {
-        if (_deviceScanTask != null && !_deviceScanTask.IsCompleted)
-            return _deviceScanTask;
-        return _deviceScanTask = ScanOutputsAsync();
-    }
-
-    private async Task ScanOutputsAsync()
-    {
-        IsScanningDevices = true;
-        Window.ScanStartedAt = NowMs;
-        Motion.Animate(480);
-        Invalidate();
-        try
-        {
-            if (IsReceiverRunning)
-                Window.SoloistScreen.IsReceiverLoggedIn = await Window.Receiver.IsLoggedInAsync();
-            var result = await Spotify.SendAsync("me/player/devices");
-            if (IsDisposed)
-                return;
-            // Another device may be playing, and activating this one would silence it.
-            bool isAnyActive = (result?["devices"] as JsonArray ?? []).Any(device =>
-                device["is_active"]?.GetValue<bool>() == true
-                || GetText(device, "name") == SoloistReceiver.DeviceName
-            );
-            if (
-                Window.SoloistScreen.PrefersLocalOutput
-                && Window.SoloistScreen.IsReceiverLoggedIn
-                && !Window.SoloistScreen.HasTriedActivation
-                && !isAnyActive
-            )
-            {
-                Window.SoloistScreen.HasTriedActivation = true;
-                if (await Window.Receiver.TryActivateAsync())
-                {
-                    if (!IsTestMode)
-                        await Task.Delay(ActivationDelayMs);
-                    result = await Spotify.SendAsync("me/player/devices");
-                }
-            }
-            if (IsDisposed)
-                return;
-            Devices.Clear();
-            ActiveDeviceId = "";
-            IsReceiverRestricted = false;
-            foreach (var device in result?["devices"] as JsonArray ?? new())
-            {
-                var id = GetText(device, "id");
-                var name = GetText(device, "name");
-                if (id == "")
-                    continue;
-                if (device["is_restricted"]?.GetValue<bool>() == true)
-                {
-                    if (name == SoloistReceiver.DeviceName)
-                        IsReceiverRestricted = true;
-                    continue;
-                }
-                bool active = device["is_active"]?.GetValue<bool>() == true;
-                if (active)
-                    ActiveDeviceId = id;
-                Devices.Add(
-                    new(id, name, "", GetText(device, "type") + (active ? "    ·    Activo" : ""))
-                );
-            }
-            Window.SoloistScreen.ReceiverDeviceId = IsReceiverRunning
-                ? SoloistReceiver.FindDeviceId(Devices)
-                : "";
-            if (Window.SoloistScreen.ReceiverDeviceId != "")
-            {
-                Window.SoloistScreen.ReceiverScanUntil = 0;
-                IsReceiverRestricted = false;
-            }
-            else if (
-                Window.SoloistScreen.PrefersLocalOutput
-                && IsReceiverRunning
-                && Window.SoloistScreen.ReceiverScanUntil == 0
-            )
-                Window.SoloistScreen.WatchForReceiver();
-            if (
-                ActiveDeviceId != ""
-                && (
-                    !Window.SoloistScreen.PrefersLocalOutput
-                    || ActiveDeviceId == Window.SoloistScreen.ReceiverDeviceId
-                )
-            )
-                OutputName = Devices.First(device => device.Id == ActiveDeviceId).Name;
-        }
-        finally
-        {
-            IsScanningDevices = false;
-            if (!IsDisposed)
-                Invalidate();
-        }
-    }
-
     internal async Task SelectOutputAsync(MediaItem item)
     {
-        if (_isSelectingOutput || Window.IsSendingCommand)
+        if (_isSelectingOutput || Player.IsSendingCommand)
             return;
         _isSelectingOutput = true;
         int sessionEpoch = Spotify.SessionEpoch;
-        bool local = item.Name == SoloistReceiver.DeviceName && IsReceiverRunning;
+        bool local = item.Name == SoloistReceiver.DeviceName && Output.IsReceiverRunning;
         try
         {
-            await RefreshAsync();
+            await Output.RefreshAsync();
             if (IsDisposed || sessionEpoch != Spotify.SessionEpoch)
                 return;
-            var id = local ? Window.SoloistScreen.ReceiverDeviceId : item.Id;
-            if (id == "" || !Devices.Any(d => d.Id == id))
+            var id = local ? Output.ReceiverDeviceId : item.Id;
+            if (id == "" || !Output.Devices.Any(d => d.Id == id))
             {
                 if (local)
                     Window.SoloistScreen.Open();
                 ShowToast(
-                    IsReceiverRestricted && local
+                    Output.IsReceiverRestricted && local
                         ? Translate(
                             "Spotify restricted Aura PC. Choose it from your phone to link it again."
                         )
@@ -214,18 +109,20 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
                 );
                 return;
             }
-            bool isAlreadyActive = id == ActiveDeviceId;
+            bool isAlreadyActive = id == Output.ActiveDeviceId;
             // An idle local receiver can still be the target of the next /play.
             // Do not transfer to the same output or transfer an empty session.
             bool deferTransfer =
                 local
                 && !isAlreadyActive
-                && (ActiveDeviceId == "" || Window.IsSuspended || Window.CurrentTrack == null);
+                && (
+                    Output.ActiveDeviceId == "" || Player.IsSuspended || Player.CurrentTrack == null
+                );
             if (!isAlreadyActive && !deferTransfer)
             {
                 try
                 {
-                    await Window.SendPlayerCommandAsync(
+                    await Player.SendCommandAsync(
                         "",
                         "PUT",
                         new { device_ids = new[] { id }, play = false }
@@ -233,18 +130,14 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
                 }
                 catch (Exception ex) when (ex is PlaybackDeniedException or NoOutputException)
                 {
-                    await RefreshAsync();
+                    await Output.RefreshAsync();
                     if (sessionEpoch != Spotify.SessionEpoch || IsDisposed)
                         return;
-                    if (local && Window.SoloistScreen.ReceiverDeviceId != "")
-                        id = Window.SoloistScreen.ReceiverDeviceId;
-                    if (ActiveDeviceId != id)
+                    if (local && Output.ReceiverDeviceId != "")
+                        id = Output.ReceiverDeviceId;
+                    if (Output.ActiveDeviceId != id)
                     {
-                        if (
-                            local
-                            && Window.SoloistScreen.ReceiverDeviceId != ""
-                            && !Window.IsPlaying
-                        )
+                        if (local && Output.ReceiverDeviceId != "" && !Player.IsPlaying)
                             deferTransfer = true;
                         else
                             throw new InvalidOperationException(
@@ -262,18 +155,18 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
             if (sessionEpoch != Spotify.SessionEpoch || IsDisposed)
                 return;
             if (!isAlreadyActive && !deferTransfer)
-                ActiveDeviceId = id;
-            if (!IsTestMode && Window.SoloistScreen.PrefersLocalOutput != local)
-                Window.Receiver.SetPreferred(local);
-            Window.SoloistScreen.PrefersLocalOutput = local;
-            OutputName = item.Name;
-            Window.SoloistScreen.ReceiverScanUntil = 0;
+                Output.ActiveDeviceId = id;
+            if (!IsTestMode && Output.PrefersLocalOutput != local)
+                Receiver.SetPreferred(local);
+            Output.PrefersLocalOutput = local;
+            Output.Name = item.Name;
+            Output.ReceiverScanUntil = 0;
             if (deferTransfer)
-                Window.SuspendSession();
+                Player.SuspendSession();
             else if (!isAlreadyActive)
             {
-                Window.InvalidatePlayback();
-                Window.PendingChange = null;
+                Player.InvalidatePlayback();
+                Player.PendingChange = null;
             }
             ShowToast(
                 deferTransfer ? Translate("Aura PC is ready. Press play to listen here.")
@@ -287,7 +180,7 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
                 if (!isAlreadyActive && !deferTransfer)
                     await Task.Delay(700);
                 if (!IsDisposed && sessionEpoch == Spotify.SessionEpoch)
-                    await Window.SyncPlaybackAsync(false);
+                    await Player.SyncAsync(false);
             }
         }
         finally
@@ -300,8 +193,8 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
 
     internal string OutputLabel =>
         !Spotify.Connected ? Translate("Not connected")
-        : Window.SoloistScreen.PrefersLocalOutput ? SoloistReceiver.DeviceName
-        : OutputName != "" ? OutputName
+        : Output.PrefersLocalOutput ? SoloistReceiver.DeviceName
+        : Output.Name != "" ? Output.Name
         : Translate("Choose output");
 
     /// <summary>Name of the output with a dot for its state. Returns the width it used.</summary>
@@ -310,16 +203,14 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
         if (maxWidth < 40)
             return 0;
         bool online = Spotify.Connected;
-        bool pc = Window.SoloistScreen.PrefersLocalOutput && online;
-        bool ready = online && (pc ? Window.SoloistScreen.IsReceiverReady : OutputName != "");
+        bool pc = Output.PrefersLocalOutput && online;
+        bool ready = online && (pc ? Output.IsReceiverReady : Output.Name != "");
         bool linking =
             online
             && !ready
             && (
-                IsScanningDevices
-                || pc
-                    && Window.SoloistScreen.ReceiverRunning
-                    && Window.SoloistScreen.ReceiverScanUntil > NowMs
+                Output.IsScanning
+                || pc && Output.ReceiverRunning && Output.ReceiverScanUntil > NowMs
             );
         string label = OutputLabel;
         float picture = online ? MainWindow.AccountPhotoSize : 7;
@@ -354,7 +245,7 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
         if (isHovered)
             Widgets.SetTooltip(
                 pc && !ready
-                    ? IsReceiverRestricted
+                    ? Output.IsReceiverRestricted
                         ? Translate("Link Aura PC again")
                         : linking
                             ? Translate("Connecting to Aura PC")

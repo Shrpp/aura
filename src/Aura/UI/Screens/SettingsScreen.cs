@@ -193,7 +193,7 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
             x,
             width,
             Translate("Audio on this PC"),
-            Window.SoloistScreen.ReceiverRunning
+            Output.ReceiverRunning
                 ? Translate("Soloist is running")
                 : Translate("Soloist is stopped"),
             Translate("Set up"),
@@ -241,10 +241,10 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
                 ("15 min", 15),
                 ("30 min", 30),
                 ("60 min", 60),
-                (Translate("End of song"), MainWindow.SleepAfterTrack),
+                (Translate("End of song"), Player.SleepAfterTrack),
             ],
-            Window.SleepMinutes,
-            Window.SetSleepTimer
+            Player.SleepMinutes,
+            Player.SetSleepTimer
         );
     }
 
@@ -483,7 +483,7 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
                 Translate("Forget"),
                 () =>
                 {
-                    Window.ForgetDj();
+                    Dj.Forget();
                     ShowToast(Translate("The DJ starts from scratch."), 3);
                 }
             );

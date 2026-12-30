@@ -60,15 +60,15 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
     internal string[] DescribeAura()
     {
         string output =
-            Window.SoloistScreen.PrefersLocalOutput ? "Aura PC"
-            : Window.DevicesScreen.OutputName == "" ? "none"
+            Output.PrefersLocalOutput ? "Aura PC"
+            : Output.Name == "" ? "none"
             : "another device";
         string soloist =
             !Window.SoloistScreen.ReceiverInstalled ? "not installed"
             : Window.SoloistScreen.ReceiverExpired ? "expired"
             : Window.SoloistScreen.ReceiverFailed ? "closed by itself"
-            : Window.SoloistScreen.IsReceiverReady ? "linked"
-            : Window.SoloistScreen.ReceiverRunning ? "running, not linked"
+            : Output.IsReceiverReady ? "linked"
+            : Output.ReceiverRunning ? "running, not linked"
             : Window.SoloistScreen.ReceiverConfigured ? "stopped"
             : "without a key";
         if (Window.SoloistScreen.SoloistExpiresAt is DateTime end)

@@ -12,7 +12,7 @@ internal sealed partial class MainWindow
         foreach (
             string url in CoverStore
                 .Pictures.Keys.Where(url =>
-                    url != CurrentTrack?.Cover && !CoverStore.VisibleCovers.Contains(url)
+                    url != Player.CurrentTrack?.Cover && !CoverStore.VisibleCovers.Contains(url)
                 )
                 .ToArray()
         )

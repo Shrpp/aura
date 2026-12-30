@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
             await SearchScreen.FetchAsync(false);
             return;
         }
-        if (IsSpotifyList)
+        if (TrackListScreen.IsSpotifyList)
         {
             IsPlaylistBlocked = true;
             return;
@@ -125,7 +125,7 @@ internal sealed partial class MainWindow
     private bool ShouldShowLoader =>
         !IsMiniPlayer
         && OpenOverlay == Overlay.None
-        && (IsFetching || Page == Page.Devices && DevicesScreen.IsScanningDevices);
+        && (IsFetching || Page == Page.Devices && Output.IsScanning);
 
     private bool HasNextPage =>
         Page switch

@@ -8,9 +8,6 @@ internal sealed partial class MainWindow
 
     internal Overlay OpenOverlay { get; set; }
     internal RectangleF OverlayBounds { get; set; }
-    internal bool ShowingSourceList { get; set; }
-    private int _overlayScroll;
-    private int _overlayScrollLimit;
     private long _overlayOpenedAt;
 
     internal enum Overlay
@@ -28,10 +25,7 @@ internal sealed partial class MainWindow
     {
         StartCrossfade();
         if (OpenOverlay == Overlay.Dj)
-        {
-            _djTicket++;
-            IsBuildingDj = false;
-        }
+            Dj.Cancel();
         bool wasTyping = OpenOverlay is Overlay.NewPlaylist or Overlay.Palette;
         QuickPalette.Forget();
         OpenOverlay = Overlay.None;
@@ -62,8 +56,8 @@ internal sealed partial class MainWindow
             QuickPalette.PagePlaceholder = InputBox.PlaceholderText;
         OpenOverlay = kind;
         _overlayOpenedAt = NowMs;
-        _overlayScroll = _overlayScrollLimit = 0;
-        ShowingSourceList = false;
+        QueuePanel.Scroll = QueuePanel.ScrollLimit = 0;
+        QueuePanel.ShowingSourceList = false;
         Widgets.FocusedArea = -1;
         Widgets.Clear();
         MenuTargets.Clear();
@@ -76,11 +70,11 @@ internal sealed partial class MainWindow
             && refresh
             && !IsTestMode
             && Spotify.Connected
-            && !IsShuffling
-            && _pendingShuffle == null
-            && !_isLoadingQueue
+            && !Player.IsShuffling
+            && Player.PendingShuffle == null
+            && !Player.IsLoadingQueue
         )
-            RunAndReport(RefreshQueueOverlayAsync);
+            RunAndReport(Player.RefreshQueueOverlayAsync);
     }
 
     private void DrawOverlay()
@@ -101,7 +95,7 @@ internal sealed partial class MainWindow
         float width = OverlayWidth;
         float height = OpenOverlay switch
         {
-            Overlay.Dj => DjOverlayHeight,
+            Overlay.Dj => DjPanel.Height,
             Overlay.NewPlaylist => PlaylistEditor.NewPlaylistHeight,
             Overlay.Credits => CreditsPanel.GetHeight(),
             _ => 180 + 56 * rows,
@@ -126,7 +120,7 @@ internal sealed partial class MainWindow
                 PanelRadius - 1
             );
             if (OpenOverlay == Overlay.Dj)
-                DrawDjOverlay(x, y, width);
+                DjPanel.Draw(x, y, width);
             else if (OpenOverlay == Overlay.Credits)
                 CreditsPanel.Draw(x, y, width, height);
             else if (OpenOverlay == Overlay.NewPlaylist)
@@ -134,7 +128,7 @@ internal sealed partial class MainWindow
             else if (OpenOverlay == Overlay.Palette)
                 QuickPalette.Draw(x, y, width);
             else
-                DrawQueueOverlay(x, y, width, rows);
+                QueuePanel.Draw(x, y, width, rows);
             Widgets.DrawIconButton(Icons.Close, x + width - 30, y + 33, CloseOverlay, 10);
         }
         if (fade >= .999f)

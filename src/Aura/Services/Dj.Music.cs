@@ -4,7 +4,7 @@ namespace Aura;
 /// Keeps the music that the DJ mixes. Gathering it takes about ten requests, and Spotify stops
 /// answering for hours when Aura asks too much. Once a day is enough.
 /// </summary>
-internal sealed partial class MainWindow
+internal sealed partial class Dj
 {
     internal sealed record MusicGroup(
         List<Song> Tracks,
@@ -32,7 +32,7 @@ internal sealed partial class MainWindow
         }
     }
 
-    private static void SaveMusic(SavedMusic music)
+    internal static void SaveMusic(SavedMusic music)
     {
         try
         {
@@ -49,14 +49,14 @@ internal sealed partial class MainWindow
         var mixer = new DjMixer(Random.Shared);
         foreach (MusicGroup group in music.Groups.Where(group => group.IsLiked || !likedOnly))
             mixer.AddKnown(group.Tracks, group.Affinity, group.Playlist);
-        DjPoolSize = mixer.Count;
+        PoolSize = mixer.Count;
         LikedSongs.Total = music.LikedTotal;
         Invalidate();
         return mixer;
     }
 
     /// <summary>Gathers the user's music. Returns null if the user cancelled meanwhile.</summary>
-    private async Task<DjMixer> BuildDjMixerAsync(bool likedOnly, Func<bool> isCurrent)
+    internal async Task<DjMixer> BuildMixerAsync(bool likedOnly, Func<bool> isCurrent)
     {
         SavedMusic saved = ReadSavedMusic();
         if (!likedOnly && saved?.Day == DateTime.Today)

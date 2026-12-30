@@ -13,15 +13,15 @@ internal sealed partial class MainWindow
         );
         FakePlaybackServer server = new FakePlaybackServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
-        window.IsPlaying = true;
+        window.Player.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
+        window.Player.IsPlaying = true;
         // The same press through both routes: Windows controls and active window.
         window.RunMediaCommand(MediaCommand.Pause);
         window.RunMediaCommand(MediaCommand.Toggle);
-        check(!window.IsPlaying, "one press of the pause key is not applied twice");
+        check(!window.Player.IsPlaying, "one press of the pause key is not applied twice");
         window._lastMediaCommandAt = 0;
         window.RunMediaCommand(MediaCommand.Toggle);
-        check(window.IsPlaying, "the next press resumes");
+        check(window.Player.IsPlaying, "the next press resumes");
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();
     }

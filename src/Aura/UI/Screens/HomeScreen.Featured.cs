@@ -64,7 +64,9 @@ internal sealed partial class HomeScreen
                 float buttonX = x + size - button - 8;
                 float buttonY = y + size - button - 8;
                 Widgets.AddHitArea(buttonX, buttonY, button, button, () =>
-                    RunAndReport(() => Window.PlayWholeListAsync(item, Page.Playlist))
+                    RunAndReport(() =>
+                        Window.TrackListScreen.PlayWholeListAsync(item, Page.Playlist)
+                    )
                 );
                 Canvas.DrawRoundPlayButton(buttonX, buttonY, button);
             }

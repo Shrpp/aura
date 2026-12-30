@@ -310,7 +310,7 @@ internal sealed partial class ArtistScreen(MainWindow window) : AppScreen(window
             float y = top + i % rows * MainWindow.ScrollStep;
             if (!Window.IsInViewport(y, MainWindow.ScrollStep))
                 continue;
-            bool isCurrent = Window.Tracks[i].Id == Window.CurrentTrack?.Id;
+            bool isCurrent = Window.Tracks[i].Id == Player.CurrentTrack?.Id;
             Canvas.DrawLabel(
                 (i + 1).ToString(),
                 x,
@@ -330,7 +330,11 @@ internal sealed partial class ArtistScreen(MainWindow window) : AppScreen(window
                 RankWidth,
                 index =>
                     RunAndReport(() =>
-                        Window.PlayFromListAsync(Window.Tracks[index], Window.Tracks, index)
+                        Window.TrackListScreen.PlayFromListAsync(
+                            Window.Tracks[index],
+                            Window.Tracks,
+                            index
+                        )
                     ),
                 true,
                 showsStreams
@@ -373,7 +377,7 @@ internal sealed partial class ArtistScreen(MainWindow window) : AppScreen(window
             {
                 if (Window.Tracks.Count > 0)
                     RunAndReport(() =>
-                        Window.PlaySourceAsync(
+                        Player.PlaySourceAsync(
                             new(Window.TopBar.GetPageCaption(), null, Window.Tracks.ToList()),
                             0
                         )

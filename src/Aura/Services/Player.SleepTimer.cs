@@ -1,23 +1,22 @@
 namespace Aura;
 
 /// <summary>Pauses the music after a while. It lasts until Aura closes.</summary>
-internal sealed partial class MainWindow
+internal sealed partial class Player
 {
     internal const int SleepAfterTrack = -1;
 
     // The pause is sent a little early, because Spotify takes a moment to apply it.
     private const int SleepLeadMs = 1200;
-
-    internal int SleepMinutes { get; set; }
-    private long _sleepAt;
+    internal long SleepAt { get; set; }
     private string _sleepTrackId = "";
+    internal int SleepMinutes { get; set; }
 
     internal void SetSleepTimer(int minutes)
     {
         SleepMinutes = minutes;
-        _sleepAt = minutes > 0 ? NowMs + minutes * 60000L : 0;
+        SleepAt = minutes > 0 ? NowMs + minutes * 60000L : 0;
         _sleepTrackId = minutes == SleepAfterTrack ? CurrentTrack?.Id ?? "" : "";
-        Notices.Show(
+        ShowToast(
             minutes == 0 ? Translate("Sleep timer off.")
                 : minutes == SleepAfterTrack ? Translate("Music will pause when this song ends.")
                 : string.Format(Translate("Music will pause in {0} minutes."), minutes),
@@ -32,9 +31,9 @@ internal sealed partial class MainWindow
                     CurrentTrack.Id != _sleepTrackId
                     || CurrentTrack.Duration - ProgressMs < SleepLeadMs
                 )
-            : SleepMinutes > 0 && NowMs >= _sleepAt;
+            : SleepMinutes > 0 && NowMs >= SleepAt;
 
-    private void CheckSleepTimer()
+    internal void CheckSleepTimer()
     {
         // An order on its way finishes first. The next second tries again.
         if (!IsSleepDue || IsSendingCommand || _isResuming || IsWaitingForTrack)
@@ -43,6 +42,6 @@ internal sealed partial class MainWindow
         if (!IsPlaying)
             return;
         RunAndReport(TogglePlaybackAsync);
-        Notices.Show(Translate("Sleep timer: music paused."));
+        ShowToast(Translate("Sleep timer: music paused."));
     }
 }

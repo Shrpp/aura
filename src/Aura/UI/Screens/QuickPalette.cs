@@ -102,11 +102,11 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     private async Task LoadPaletteSongsAsync()
     {
         int ticket = ++_paletteTicket;
-        Song[] nearby = [.. Window.Tracks, .. Window.Upcoming];
+        Song[] nearby = [.. Window.Tracks, .. Player.Upcoming];
         var (songs, likedCount) = await Task.Run(() =>
         {
             var liked = LikedSongs.ReadSaved()?.Tracks ?? [];
-            var mixed = MainWindow.ReadSavedMusic()?.Groups.SelectMany(group => group.Tracks) ?? [];
+            var mixed = Dj.ReadSavedMusic()?.Groups.SelectMany(group => group.Tracks) ?? [];
             var known = liked.Concat(nearby).Concat(mixed).DistinctBy(track => track.Id).ToList();
             return (known, liked.DistinctBy(track => track.Id).Count());
         });
@@ -144,7 +144,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             Window.ToggleOverlay(MainWindow.Overlay.Queue)
         );
         yield return CreateCommand(Translate("Shuffle queue"), "", Icons.Shuffle, () =>
-            RunAndReport(Window.ShuffleQueueAsync)
+            RunAndReport(Window.QueuePanel.ShuffleAsync)
         );
         yield return CreateCommand(
             Translate("Mini player"),
@@ -167,8 +167,8 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         yield return CreateCommand(
             Translate("Play or pause"),
             Translate("Space"),
-            Window.IsPlaying ? Icons.Pause : Icons.Play,
-            () => RunAndReport(Window.TogglePlaybackAsync)
+            Player.IsPlaying ? Icons.Pause : Icons.Play,
+            () => RunAndReport(Player.TogglePlaybackAsync)
         );
         yield return CreateCommand(Translate("New playlist"), "", Icons.Add, () =>
             Window.PlaylistEditor.OpenNewPlaylist()
@@ -349,20 +349,16 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     private Task PlayFromPaletteAsync(List<Song> songs, int likedCount, int index)
     {
         bool isLiked = index < likedCount;
-        MainWindow.PlaybackSource source = isLiked
-            ? new MainWindow.PlaybackSource(
-                Translate("Liked Songs"),
-                null,
-                songs.Take(likedCount).ToList()
-            )
-            : new MainWindow.PlaybackSource(Translate("Search"), null, [songs[index]]);
+        PlaybackSource source = isLiked
+            ? new PlaybackSource(Translate("Liked Songs"), null, songs.Take(likedCount).ToList())
+            : new PlaybackSource(Translate("Search"), null, [songs[index]]);
         int start = isLiked ? index : 0;
         return
             Settings.ContinuesWithRecommendations
-            && Window.SoloistScreen.PrefersLocalOutput
-            && Window.DevicesScreen.IsReceiverRunning
-            ? Window.PlayWithRecommendationsAsync(source, start)
-            : Window.PlaySourceAsync(source, start);
+            && Output.PrefersLocalOutput
+            && Output.IsReceiverRunning
+            ? Player.PlayWithRecommendationsAsync(source, start)
+            : Player.PlaySourceAsync(source, start);
     }
 
     private void SearchSpotify(string text)

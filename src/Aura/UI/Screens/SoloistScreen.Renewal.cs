@@ -27,7 +27,7 @@ internal sealed partial class SoloistScreen
         if (
             IsTestMode
             || now < _nextRenewalCheckAt
-            || !PrefersLocalOutput
+            || !Output.PrefersLocalOutput
             || !ReceiverConfigured
             || NeedsSoloist
             || IsInstallingReceiver
@@ -48,7 +48,7 @@ internal sealed partial class SoloistScreen
     internal async Task ReadSoloistExpiryAsync()
     {
         if (!IsTestMode)
-            SoloistExpiresAt = await Task.Run(Window.Receiver.ReadExpiry);
+            SoloistExpiresAt = await Task.Run(Receiver.ReadExpiry);
     }
 
     internal void OfferRenewal()

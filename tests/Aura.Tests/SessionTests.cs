@@ -124,24 +124,24 @@ internal sealed partial class MainWindow
                 window.DrawWindow(graphics);
             bitmap.Save(Path.Combine(dir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
         }
-        window.SoloistScreen.ReceiverRunning = window.SoloistScreen.PrefersLocalOutput = true;
-        window.Checkpoint = copy;
-        window.ShowSession();
-        window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
+        window.Output.ReceiverRunning = window.Output.PrefersLocalOutput = true;
+        window.Player.Checkpoint = copy;
+        window.Player.ShowSession();
+        window.Player.SyncAsync(true).GetAwaiter().GetResult();
         check(
-            window.CurrentTrack?.Id == track.Id
-                && window.IsSuspended
-                && window.ProgressMs == 62450
-                && !window.IsPlaying
-                && window.Upcoming.Count == 5
+            window.Player.CurrentTrack?.Id == track.Id
+                && window.Player.IsSuspended
+                && window.Player.ProgressMs == 62450
+                && !window.Player.IsPlaying
+                && window.Player.Upcoming.Count == 5
                 && fake.Plays == 0,
             "starts paused when Spotify replies with nothing"
         );
         fake.Paused = true;
-        window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
+        window.Player.SyncAsync(true).GetAwaiter().GetResult();
         fake.Paused = false;
         check(
-            window.ProgressMs == 62450 && window.Upcoming.Count == 5,
+            window.Player.ProgressMs == 62450 && window.Player.Upcoming.Count == 5,
             "a remote pause at zero keeps the saved position"
         );
         window.Library.Playlists.Items.AddRange([
@@ -149,7 +149,7 @@ internal sealed partial class MainWindow
             new("two", "April songs"),
             new("three", "Night in the city"),
         ]);
-        window.DevicesScreen.RefreshAsync().GetAwaiter().GetResult();
+        window.Output.RefreshAsync().GetAwaiter().GetResult();
         Picture("resume");
         fake.Reject = true;
         window.DevicesScreen.SelectOutputAsync(new("pc", "Aura PC")).GetAwaiter().GetResult();
@@ -161,42 +161,42 @@ internal sealed partial class MainWindow
         fake.Id = "pc2";
         window.DevicesScreen.SelectOutputAsync(new("pc", "Aura PC")).GetAwaiter().GetResult();
         check(
-            window.SoloistScreen.ReceiverDeviceId == "pc2"
+            window.Output.ReceiverDeviceId == "pc2"
                 && fake.Transfers == 0
-                && window.Upcoming.Count == 5,
+                && window.Player.Upcoming.Count == 5,
             "renew the id and choose an idle PC without transferring an empty session"
         );
         fake.Restricted = true;
-        window.DevicesScreen.RefreshAsync().GetAwaiter().GetResult();
+        window.Output.RefreshAsync().GetAwaiter().GetResult();
         check(
-            window.DevicesScreen.IsReceiverRestricted
-                && window.SoloistScreen.ReceiverDeviceId == ""
+            window.Output.IsReceiverRestricted
+                && window.Output.ReceiverDeviceId == ""
                 && window.DevicesScreen.OutputLabel == "Aura PC"
-                && window.DevicesScreen.Devices.Count == 0,
+                && window.Output.Devices.Count == 0,
             "send no commands to a restricted receiver"
         );
         fake.Restricted = false;
-        window.DevicesScreen.RefreshAsync().GetAwaiter().GetResult();
-        window.CurrentTrack = null;
+        window.Output.RefreshAsync().GetAwaiter().GetResult();
+        window.Player.CurrentTrack = null;
         try
         {
-            window.TogglePlaybackAsync().GetAwaiter().GetResult();
+            window.Player.TogglePlaybackAsync().GetAwaiter().GetResult();
         }
         catch (PlaybackDeniedException) { }
         check(
             fake.Plays == 1
-                && window.IsSuspended
-                && !window.IsPlaying
-                && window.CurrentTrack?.Id == track.Id
-                && window.Upcoming.Count == 5,
+                && window.Player.IsSuspended
+                && !window.Player.IsPlaying
+                && window.Player.CurrentTrack?.Id == track.Id
+                && window.Player.Upcoming.Count == 5,
             "a rejection keeps the saved queue and repeats no command"
         );
         fake.Reject = false;
-        window.SeekAsync(67123).GetAwaiter().GetResult();
-        window.TogglePlaybackAsync().GetAwaiter().GetResult();
+        window.Player.SeekAsync(67123).GetAwaiter().GetResult();
+        window.Player.TogglePlaybackAsync().GetAwaiter().GetResult();
         check(
-            window.IsPlaying
-                && !window.IsSuspended
+            window.Player.IsPlaying
+                && !window.Player.IsSuspended
                 && GetNumber(fake.Data, "position_ms") == 67123
                 && fake.Data["uris"]
                     .AsArray()
@@ -205,23 +205,25 @@ internal sealed partial class MainWindow
                     .SequenceEqual(new[] { track.Id }.Concat(next.Select(s => s.Id))),
             "resume the last session at the chosen position with its queue in order"
         );
-        window._confirmedAt = NowMs - 30000;
-        window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
+        window.Player.ConfirmedAt = NowMs - 30000;
+        window.Player.SyncAsync(true).GetAwaiter().GetResult();
         check(
-            window.IsSuspended && window.CurrentTrack.Id == track.Id && window.Upcoming.Count == 5,
+            window.Player.IsSuspended
+                && window.Player.CurrentTrack.Id == track.Id
+                && window.Player.Upcoming.Count == 5,
             "keep the last session after the device disappears"
         );
         fake.PlayingNow = true;
-        window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
+        window.Player.SyncAsync(true).GetAwaiter().GetResult();
         check(
-            !window.IsSuspended
-                && window.CurrentTrack.Id == "spotify:track:live"
-                && window.IsPlaying
-                && window.Upcoming.Count == 0,
+            !window.Player.IsSuspended
+                && window.Player.CurrentTrack.Id == "spotify:track:live"
+                && window.Player.IsPlaying
+                && window.Player.Upcoming.Count == 0,
             "real playback has priority"
         );
-        window.ForgetSession();
-        check(window.Checkpoint == null, "forget the saved session when signing out");
+        window.Player.ForgetSession();
+        check(window.Player.Checkpoint == null, "forget the saved session when signing out");
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();
     }

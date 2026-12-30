@@ -49,9 +49,9 @@ internal sealed partial class MainWindow
         );
         window.ProcessCmdKey(ref message, Keys.Control | Keys.A);
         check(window.TrackListScreen.SelectedTracks.Count == 6, "Ctrl A chooses the whole list");
-        window.CurrentTrack = CreateListSong("x", "X");
-        window.Upcoming.AddRange(window.Tracks.Take(2));
-        window.Source = new("Aura DJ", null, []);
+        window.Player.CurrentTrack = CreateListSong("x", "X");
+        window.Player.Upcoming.AddRange(window.Tracks.Take(2));
+        window.Player.Source = new("Aura DJ", null, []);
         window.PlaylistEditor.SaveQueueAsPlaylist();
         check(
             window.OpenOverlay == Overlay.NewPlaylist

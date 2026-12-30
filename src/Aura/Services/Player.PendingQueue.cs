@@ -4,51 +4,49 @@ namespace Aura;
 /// A shuffled or edited queue waits for the song to end. Spotify can only change what follows by
 /// loading the current song again, which cuts the sound. Until then, only Aura knows the order.
 /// </summary>
-internal sealed partial class MainWindow
+internal sealed partial class Player
 {
     /// <summary>The main clock ticks once per second, so the change gets ready before its time.</summary>
     private const int PendingQueueLeadMs = 2000;
-
-    private List<Song> _pendingShuffle;
+    internal List<Song> PendingShuffle { get; set; }
     private int _addedToPendingQueue;
-    private bool _isAwaitingTrackEnd;
-
+    internal bool IsAwaitingTrackEnd { get; set; }
     private bool HasPendingQueue =>
-        _pendingShuffle != null && CurrentTrack != null && CurrentTrack.Id == _shuffledTrackId;
+        PendingShuffle != null && CurrentTrack != null && CurrentTrack.Id == ShuffledTrackId;
 
     private int RemainingMs => CurrentTrack.Duration - ProgressMs;
 
     private async Task HoldQueueAsync(string id, List<Song> order)
     {
-        _pendingShuffle = order;
+        PendingShuffle = order;
         _addedToPendingQueue = 0;
         ShowShuffledQueue(id, order);
         SaveSession(true);
         if (!SpotifyShuffle)
             return;
         // Otherwise Spotify would shuffle the new order again. This does not cut the sound.
-        await SendPlayerCommandAsync("/shuffle?state=false");
+        await SendCommandAsync("/shuffle?state=false");
         SpotifyShuffle = false;
     }
 
     /// <summary>Songs added by hand go first, in the order in which they were added.</summary>
-    private bool TryAddToPendingQueue(List<Song> tracks)
+    internal bool TryAddToPendingQueue(List<Song> tracks)
     {
         if (!HasPendingQueue)
             return false;
-        List<Song> order = [.. _pendingShuffle];
+        List<Song> order = [.. PendingShuffle];
         order.InsertRange(Math.Min(_addedToPendingQueue, order.Count), tracks);
         _addedToPendingQueue += tracks.Count;
-        _pendingShuffle = order.Take(MaxSentTracks).ToList();
-        ShowShuffledQueue(CurrentTrack.Id, _pendingShuffle);
+        PendingShuffle = order.Take(MaxSentTracks).ToList();
+        ShowShuffledQueue(CurrentTrack.Id, PendingShuffle);
         SaveSession(true);
         return true;
     }
 
     /// <summary>Called every second.</summary>
-    private void CheckPendingQueue()
+    internal void CheckPendingQueue()
     {
-        if (!_isAwaitingTrackEnd && CanSendPendingQueue(PendingQueueLeadMs))
+        if (!IsAwaitingTrackEnd && CanSendPendingQueue(PendingQueueLeadMs))
             RunAndReport(SendPendingQueueAtEndAsync);
     }
 
@@ -64,41 +62,40 @@ internal sealed partial class MainWindow
 
     private async Task SendPendingQueueAtEndAsync()
     {
-        _isAwaitingTrackEnd = true;
+        IsAwaitingTrackEnd = true;
         try
         {
             await Task.Delay(Math.Max(0, RemainingMs - PlayCommandLatencyMs));
             // The user may have paused or moved the position. The clock tries again.
-            if (IsDisposed || !CanSendPendingQueue(2 * PlayCommandLatencyMs))
+            if (IsClosed || !CanSendPendingQueue(2 * PlayCommandLatencyMs))
                 return;
-            Taste.RecordEnd(CurrentTrack, CurrentTrack.Duration, DateTimeOffset.UtcNow);
-            SaveTaste();
+            TrackEnded?.Invoke(CurrentTrack, CurrentTrack.Duration);
             await PlayPendingQueueAsync();
         }
         finally
         {
-            _isAwaitingTrackEnd = false;
+            IsAwaitingTrackEnd = false;
         }
     }
 
     /// <summary>Spotify went on with the old queue before Aura could send the new one.</summary>
-    private bool HasMissedTrackEnd(Song current) =>
+    internal bool HasMissedTrackEnd(Song current) =>
         HasPendingQueue
         && !IsSameTrack(current, CurrentTrack)
         && CurrentTrack.Duration > 0
-        && FadePositionMs >= CurrentTrack.Duration - PendingQueueLeadMs;
+        && RunningPositionMs >= CurrentTrack.Duration - PendingQueueLeadMs;
 
     private async Task PlayPendingQueueAsync()
     {
-        var order = _pendingShuffle;
+        var order = PendingShuffle;
         PlaybackSource source = Source;
-        bool isEdited = _isQueueEdited;
+        bool isEdited = IsQueueEdited;
         if (order.Count == 0)
         {
             // The user emptied the queue.
             ClearShuffle();
             ShowPlaying(false);
-            await SendPlayerCommandAsync("/pause");
+            await SendCommandAsync("/pause");
             return;
         }
         // The song that ends goes before, so that Previous can return to it.
@@ -111,11 +108,11 @@ internal sealed partial class MainWindow
             ),
             1
         );
-        if (IsDisposed || CurrentTrack?.Id != order[0].Id)
+        if (IsClosed || CurrentTrack?.Id != order[0].Id)
             return;
         // The whole list stays known, so the next shuffle can choose from all of it.
         Source = source;
-        _isQueueEdited = isEdited;
+        IsQueueEdited = isEdited;
         ShowShuffledQueue(order[0].Id, order.Skip(1).ToList());
         if (!IsTestMode)
             RunAndReport(() => ConfirmShuffledQueueAsync(_shuffleTicket, order[0].Id));

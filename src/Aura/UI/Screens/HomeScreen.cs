@@ -91,9 +91,9 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         float coverX = ContentRight - height;
         float width = coverX - ContentLeft - 32;
         float bottom = y + height;
-        var opener = Window.GetNextOpener();
+        var opener = Dj.GetNextOpener();
         DrawCover(
-            opener?.Cover ?? Window.CurrentTrack?.Cover,
+            opener?.Cover ?? Player.CurrentTrack?.Cover,
             coverX,
             y,
             height,
@@ -114,13 +114,13 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             2
         );
         Canvas.DrawLabel(
-            Window.IsBuildingDj
-                ? Window.DjPoolSize == 0
+            Dj.IsBuilding
+                ? Dj.PoolSize == 0
                     ? Translate("Reading your library…")
                     : string.Format(
                         CurrentCulture,
                         Translate("Choosing from {0} songs…"),
-                        Window.DjPoolSize
+                        Dj.PoolSize
                     )
                 : opener == null
                     ? Translate("A mix of what you like and something new.")
@@ -136,7 +136,7 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             16,
             MutedColor
         );
-        bool isPlayingHere = Window.Source?.Name == MainWindow.DjSourceName && Window.IsPlaying;
+        bool isPlayingHere = Player.Source?.IsDj == true && Player.IsPlaying;
         Widgets.DrawButton(
             isPlayingHere ? Translate("Pause") : Translate("Play"),
             ContentLeft,
@@ -145,30 +145,30 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             () =>
                 RunAndReport(
                     isPlayingHere
-                        ? Window.TogglePlaybackAsync
-                        : () => Window.StartDjAsync(likedOnly: false)
+                        ? Player.TogglePlaybackAsync
+                        : () => Dj.StartAsync(likedOnly: false)
                 ),
             height: 42,
             showsPlay: !isPlayingHere
         );
         float x = ContentLeft + 162;
-        foreach (var (level, name) in MainWindow.DjLevels)
+        foreach (var (level, name) in Dj.Levels)
             x = Widgets.DrawTab(
                 name,
                 x,
                 bottom - 38,
-                Window.Taste.Level == level,
-                () => Window.SetDjLevel(level),
+                Dj.Taste.Level == level,
+                () => Window.DjPanel.SetLevel(level),
                 14,
                 22
             );
-        if (Window.IsSuspended && Window.CurrentTrack != null && width > 560)
+        if (Player.IsSuspended && Player.CurrentTrack != null && width > 560)
             Widgets.DrawButton(
                 Translate("Resume"),
                 x + 6,
                 bottom - 42,
                 104,
-                () => RunAndReport(Window.TogglePlaybackAsync),
+                () => RunAndReport(Player.TogglePlaybackAsync),
                 false,
                 42
             );

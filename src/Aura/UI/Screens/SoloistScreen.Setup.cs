@@ -29,9 +29,7 @@ internal sealed partial class SoloistScreen
         string found = null;
         try
         {
-            found = await Task.Run(() =>
-                Window.Receiver.FindDownload(SoloistReceiver.DownloadsFolder)
-            );
+            found = await Task.Run(() => Receiver.FindDownload(SoloistReceiver.DownloadsFolder));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
         {
@@ -43,7 +41,7 @@ internal sealed partial class SoloistScreen
         }
         if (IsDisposed || IsInstallingReceiver)
             return;
-        if (!ReceiverInstalled && Window.Receiver.Installed)
+        if (!ReceiverInstalled && Receiver.Installed)
         {
             // Someone unzipped it by hand.
             ReadReceiverState();
@@ -81,18 +79,18 @@ internal sealed partial class SoloistScreen
             if (file == null)
                 await DownloadSoloistAsync(progress);
             else
-                await Task.Run(() => Window.Receiver.Install(file));
+                await Task.Run(() => Receiver.Install(file));
             if (IsDisposed)
                 return;
             _soloistDownload = null;
             ReceiverFailed = false;
             // The one that is playing goes on. The new one starts after it.
-            bool keepsPlaying = Window.IsPlaying && Window.Receiver.Running;
+            bool keepsPlaying = Player.IsPlaying && Receiver.Running;
             if (!keepsPlaying)
             {
-                Window.Receiver.Stop();
-                ReceiverDeviceId = "";
-                IsReceiverLoggedIn = false;
+                Receiver.Stop();
+                Output.ReceiverDeviceId = "";
+                Output.IsReceiverLoggedIn = false;
             }
             ReadReceiverState();
             await ReadSoloistExpiryAsync();
@@ -101,7 +99,7 @@ internal sealed partial class SoloistScreen
             if (ReceiverConfigured)
             {
                 ShowToast(Translate("Soloist is up to date."));
-                if (PrefersLocalOutput && !Window.Receiver.Running)
+                if (Output.PrefersLocalOutput && !Receiver.Running)
                     StartReceiver();
                 return;
             }
@@ -121,7 +119,7 @@ internal sealed partial class SoloistScreen
         try
         {
             using var handler = new HttpClientHandler { AllowAutoRedirect = false };
-            await Task.Run(() => Window.Receiver.DownloadAndInstallAsync(handler, progress.Report));
+            await Task.Run(() => Receiver.DownloadAndInstallAsync(handler, progress.Report));
         }
         catch (Exception ex)
             when (ex is HttpRequestException or OperationCanceledException or IOException)

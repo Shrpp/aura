@@ -60,7 +60,7 @@ internal sealed partial class TrackListScreen
 
     internal async Task RefreshAsync()
     {
-        if (Window.IsSpotifyList || NowMs - TracksReadAt < TrackListFreshMs)
+        if (IsSpotifyList || NowMs - TracksReadAt < TrackListFreshMs)
             return;
         int generation = Window.PageGeneration;
         JsonNode result;

@@ -90,7 +90,7 @@ internal sealed partial class MainWindow
             ArtistId: "a0",
             Isrc: "AA1112223333"
         );
-        window.CurrentTrack = edition;
+        window.Player.CurrentTrack = edition;
         window.LikedSongs.LoadAsync([edition]).GetAwaiter().GetResult();
         check(
             window.FindSavedEdition(edition) == "spotify:track:album",
@@ -160,7 +160,7 @@ internal sealed partial class MainWindow
             window.Page == Page.Artist && window.CurrentItem.Id == "a0",
             "return from the album to the artist"
         );
-        var mixer = window.BuildDjMixerAsync(true, () => true).GetAwaiter().GetResult();
+        var mixer = window.Dj.BuildMixerAsync(true, () => true).GetAwaiter().GetResult();
         var order = mixer.Build(
             DjLevel.Familiar,
             new(),
@@ -173,16 +173,16 @@ internal sealed partial class MainWindow
                 && mixer.Count == 250,
             "the DJ picks 40 distinct tracks from five pages"
         );
-        window.Source = new("Aura DJ", null, order);
+        window.Player.Source = new("Aura DJ", null, order);
         var shortQueue = order.Skip(1).Take(4).ToList();
-        window.CompleteQueue(order[0].Id, shortQueue);
+        window.Player.CompleteQueue(order[0].Id, shortQueue);
         check(shortQueue.Count == 39, "complete Spotify's partial four-track DJ preview");
         var relinked = order.Skip(1).Take(20).ToList();
         relinked[10] = edition;
-        window.CompleteQueue(order[0].Id, relinked);
+        window.Player.CompleteQueue(order[0].Id, relinked);
         check(relinked.Count == 39, "another edition in the reply does not shorten the queue");
         var external = new List<Song> { edition };
-        window.CompleteQueue(order[0].Id, external);
+        window.Player.CompleteQueue(order[0].Id, external);
         check(external.Count == 1, "respect a queue changed elsewhere");
         window.DisposeGraphics();
     }

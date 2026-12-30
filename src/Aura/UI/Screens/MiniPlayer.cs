@@ -50,7 +50,7 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
     {
         bool isInUse = Widgets.Pointer.X >= 0 || Widgets.FocusedArea >= 0;
         return
-            Settings.ShowsMiniLyrics && Window.IsPlaying && Window.CurrentTrack != null && !isInUse
+            Settings.ShowsMiniLyrics && Player.IsPlaying && Player.CurrentTrack != null && !isInUse
             ? Window.NowPlayingScreen.SongLyrics.Current.FindLineAt(
                 Window.NowPlayingScreen.LyricLinePositionMs
             )
@@ -62,7 +62,7 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
         Canvas.FillRoundedRect(0, 0, Window.WindowWidth, Window.WindowHeight, BackgroundColor);
         // The whole mini player changes the volume with the wheel.
         Window.VolumeArea = new(0, 0, Window.WindowWidth, Window.WindowHeight);
-        DrawCover(Window.CurrentTrack?.Cover, 10, 10, Window.WindowHeight - 20);
+        DrawCover(Player.CurrentTrack?.Cover, 10, 10, Window.WindowHeight - 20);
         // The controls always exist, so that the keyboard can reach them under the lyrics.
         DrawMiniControls();
         float x = Window.WindowHeight + 4;
@@ -78,11 +78,11 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
                     Window.NowPlayingScreen.LyricLinePositionMs
                 )
             );
-        if (Window.CurrentTrack?.Duration > 0)
+        if (Player.CurrentTrack?.Duration > 0)
             Canvas.FillRoundedRect(
                 0,
                 Window.WindowHeight - 2,
-                Window.WindowWidth * Window.ProgressMs / Window.CurrentTrack.Duration,
+                Window.WindowWidth * Player.ProgressMs / Player.CurrentTrack.Duration,
                 2,
                 Window.Backdrop.AccentColor
             );
@@ -92,9 +92,9 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
     {
         const float buttonsWidth = 212;
         float room = Window.WindowWidth - x - buttonsWidth;
-        if (Window.CurrentTrack == null)
+        if (Player.CurrentTrack == null)
             Canvas.DrawLabel(
-                Window.IsWaitingForTrack ? Translate("Switching…") : "Aura",
+                Player.IsWaitingForTrack ? Translate("Switching…") : "Aura",
                 x,
                 15,
                 room,
@@ -106,7 +106,7 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
         else
             Window.DrawSongTitle(
                 MainWindow.MarqueeSlot.Mini,
-                Window.CurrentTrack,
+                Player.CurrentTrack,
                 x,
                 15,
                 room,
@@ -115,8 +115,8 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
                 InkColor
             );
         Canvas.DrawLabel(
-            Window.CurrentTrack?.Artist
-                ?? (Window.IsWaitingForTrack ? "Spotify" : Translate("Not connected")),
+            Player.CurrentTrack?.Artist
+                ?? (Player.IsWaitingForTrack ? "Spotify" : Translate("Not connected")),
             x,
             38,
             room,
@@ -144,7 +144,7 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
             Window.WindowHeight,
             BackgroundColor
         );
-        string song = Window.CurrentTrack.Title + "  ·  " + Window.CurrentTrack.Artist;
+        string song = Player.CurrentTrack.Title + "  ·  " + Player.CurrentTrack.Artist;
         Canvas.DrawLabel(song, x, 8, room, 18, 12, MutedColor);
 
         string text = Window.NowPlayingScreen.SongLyrics.Current.Lines[line];
@@ -171,20 +171,20 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
     private void DrawMiniControls()
     {
         Widgets.DrawIconButton(Icons.Previous, Window.WindowWidth - 184, 37, () =>
-            RunAndReport(() => Window.SkipTrackAsync(-1))
+            RunAndReport(() => Player.SkipTrackAsync(-1))
         );
         bool isHovered = Widgets.AddHitArea(Window.WindowWidth - 162, 17, 40, 40, () =>
-            RunAndReport(Window.TogglePlaybackAsync)
+            RunAndReport(Player.TogglePlaybackAsync)
         );
         Canvas.DrawPlayPauseIcon(
             Window.WindowWidth - 142,
             37,
-            Window.IsPlaying,
+            Player.IsPlaying,
             InkColor,
             1.05f + .1f * Widgets.GetHoverAmount(isHovered)
         );
         Widgets.DrawIconButton(Icons.Next, Window.WindowWidth - 100, 37, () =>
-            RunAndReport(() => Window.SkipTrackAsync(1))
+            RunAndReport(() => Player.SkipTrackAsync(1))
         );
         Widgets.DrawIconButton(Icons.MiniPlayer, Window.WindowWidth - 56, 37, Toggle, 14);
         Widgets.DrawIconButton(

@@ -203,7 +203,7 @@ internal sealed partial class MainWindow
         }
         Widgets.Pointer = new(-1, -1);
         Navigate(Page.LocalAudio);
-        SoloistScreen.ReceiverRunning = SoloistScreen.ReceiverConfigured = false;
+        Output.ReceiverRunning = SoloistScreen.ReceiverConfigured = false;
         SoloistScreen.ReceiverInstalled = false;
         Snapshot("soloist-missing", 880, 610);
         SoloistScreen.IsInstallingReceiver = true;
@@ -215,9 +215,9 @@ internal sealed partial class MainWindow
         Snapshot("soloist-compact", 880, 610);
         // Cover the connection transitions even on computers without Soloist.
         var originalUi = Canvas.Scale;
-        SoloistScreen.ReceiverRunning =
+        Output.ReceiverRunning =
             SoloistScreen.ReceiverConfigured =
-            SoloistScreen.PrefersLocalOutput =
+            Output.PrefersLocalOutput =
                 true;
         foreach (var factor in new[] { 1f, 1.25f, 1.5f, 2f })
         {
@@ -247,24 +247,23 @@ internal sealed partial class MainWindow
                     }
                 )
                 {
-                    ScanStartedAt = NowMs - elapsed;
-                    DevicesScreen.IsScanningDevices = elapsed < 250;
-                    SoloistScreen.ReceiverDeviceId = "";
+                    Output.IsScanning = elapsed < 250;
+                    Output.ReceiverDeviceId = "";
                     using var paint = new PaintEventArgs(dc, ClientRectangle);
                     OnPaint(paint);
                     if (_paintRecoveries != 0)
                         throw new Exception("GDI+ error during detection");
                 }
-                SoloistScreen.ReceiverDeviceId = "test";
+                Output.ReceiverDeviceId = "test";
                 DrawWindow(dc);
                 SoloistScreen.IsEditingReceiverKey = true;
                 DrawWindow(dc);
                 SoloistScreen.IsEditingReceiverKey = false;
-                SoloistScreen.ReceiverRunning = false;
+                Output.ReceiverRunning = false;
                 SoloistScreen.ReceiverFailed = true;
                 DrawWindow(dc);
                 SoloistScreen.ReceiverFailed = false;
-                SoloistScreen.ReceiverRunning = true;
+                Output.ReceiverRunning = true;
             }
             Check(
                 _paintRecoveries == 0 && Canvas.Graphics != null,
@@ -272,17 +271,16 @@ internal sealed partial class MainWindow
             );
         }
         Motion.IsEnabled = false;
-        SoloistScreen.ReceiverDeviceId = "";
-        SoloistScreen.PrefersLocalOutput = false;
+        Output.ReceiverDeviceId = "";
+        Output.PrefersLocalOutput = false;
         Canvas.Scale = originalUi;
-        ScanStartedAt = 0;
-        DevicesScreen.IsScanningDevices = false;
+        Output.IsScanning = false;
         Snapshot("soloist-waiting", 880, 610);
-        SoloistScreen.ReceiverDeviceId = "test";
-        SoloistScreen.PrefersLocalOutput = true;
+        Output.ReceiverDeviceId = "test";
+        Output.PrefersLocalOutput = true;
         Snapshot("soloist-linked", 880, 610);
-        SoloistScreen.ReceiverDeviceId = "";
-        SoloistScreen.PrefersLocalOutput = false;
+        Output.ReceiverDeviceId = "";
+        Output.PrefersLocalOutput = false;
         SoloistScreen.ReadReceiverState();
         SoloistScreen.ReceiverKeyBox.Text = "valor-ficticio";
         Navigate(Page.Home);
@@ -297,7 +295,7 @@ internal sealed partial class MainWindow
         Snapshot("settings");
         Navigate(Page.Queue);
         for (int i = 0; i < 100; i++)
-            Upcoming.Add(
+            Player.Upcoming.Add(
                 new(
                     "spotify:track:test" + i,
                     "Test track " + (i + 1),
@@ -309,8 +307,8 @@ internal sealed partial class MainWindow
         Snapshot("queue-page");
         ScrollRows(9999);
         Check(ScrollTarget > 80 && ScrollTarget == ScrollLimit, "long scroll");
-        CurrentTrack = Upcoming[0];
-        _positionMs = 68500;
+        Player.CurrentTrack = Player.Upcoming[0];
+        Player.PositionMs = 68500;
         Navigate(Page.NowPlaying);
         NowPlayingScreen.SongLyrics.State = LyricsState.Loading;
         Snapshot("lyrics-loading");
@@ -333,24 +331,26 @@ internal sealed partial class MainWindow
                 new MediaItem("three", "On the road", DemoCovers.GetUrl(5), "Moon", 57),
             }
         );
-        Upcoming.RemoveAt(0);
-        LikedSongs.Remember(CurrentTrack, true);
+        Player.Upcoming.RemoveAt(0);
+        LikedSongs.Remember(Player.CurrentTrack, true);
         Navigate(Page.Home);
         Snapshot("library");
         Snapshot("library-compact", 880, 610);
-        Source = new("Quiet mornings", "spotify:playlist:one", Upcoming.ToList());
+        Player.Source = new("Quiet mornings", "spotify:playlist:one", Player.Upcoming.ToList());
         ClickAt(694, PlayerTop + 38);
         Check(OpenOverlay == Overlay.Queue, "queue button in the player bar");
         Snapshot("queue-panel");
         Snapshot("queue-panel-compact", 880, 610);
         ScrollRows(500);
         Check(
-            _overlayScroll == _overlayScrollLimit && _overlayScrollLimit > 80 && ScrollTarget == 0,
+            QueuePanel.Scroll == QueuePanel.ScrollLimit
+                && QueuePanel.ScrollLimit > 80
+                && ScrollTarget == 0,
             "the panel scrolls independently"
         );
         ClickAt(OverlayBounds.X + 105, OverlayBounds.Y + 30);
         Snapshot("source-panel");
-        Check(ShowingSourceList && _overlayScroll == 0, "source list tab");
+        Check(QueuePanel.ShowingSourceList && QueuePanel.Scroll == 0, "source list tab");
         Motion.IsEnabled = true;
         _overlayOpenedAt = NowMs - 35;
         Snapshot("panel-transition");
@@ -363,13 +363,13 @@ internal sealed partial class MainWindow
         Snapshot("dj-panel");
         Check(OpenOverlay == Overlay.Dj, "DJ entry point");
         ClickAt(OverlayBounds.Right - 50, OverlayBounds.Y + 222);
-        bool isDiscovering = Taste.Level == DjLevel.Discover;
+        bool isDiscovering = Dj.Taste.Level == DjLevel.Discover;
         ClickAt(OverlayBounds.X + 40, OverlayBounds.Y + 240);
         Check(
-            isDiscovering && Taste.Level == DjLevel.Familiar && OpenOverlay == Overlay.Dj,
+            isDiscovering && Dj.Taste.Level == DjLevel.Familiar && OpenOverlay == Overlay.Dj,
             "the DJ level changes on the line and on its names"
         );
-        SetDjLevel(DjLevel.Balanced);
+        DjPanel.SetLevel(DjLevel.Balanced);
         OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, 30, 310, 0));
         Check(
             OpenOverlay == Overlay.None && Page == Page.Home,
@@ -442,7 +442,7 @@ internal sealed partial class MainWindow
                 )
             );
         }
-        CurrentTrack = Tracks[1];
+        Player.CurrentTrack = Tracks[1];
         Snapshot("artist");
         Snapshot("artist-compact", 880, 610);
         ChangeSetting(() => Settings.Theme = Theme.Light);

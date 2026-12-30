@@ -68,7 +68,7 @@ internal sealed partial class TrackListScreen
         x = DrawSelectionAction(Translate("Add to queue"), x, y, () =>
         {
             ClearSelection();
-            RunAndReport(() => Window.AddToQueueAsync(selected));
+            RunAndReport(() => Player.AddToQueueAsync(selected));
         });
         if (Window.PlaylistEditor.IsEditablePlaylistPage)
         {

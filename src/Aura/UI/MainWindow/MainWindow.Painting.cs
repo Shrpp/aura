@@ -124,7 +124,7 @@ internal sealed partial class MainWindow
                 TrackListScreen.Draw();
                 break;
             case Page.Queue:
-                DrawQueuePage();
+                QueuePanel.DrawPage();
                 break;
             case Page.Devices:
                 DevicesScreen.Draw();

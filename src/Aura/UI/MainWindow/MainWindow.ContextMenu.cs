@@ -95,7 +95,7 @@ internal sealed partial class MainWindow
         [
             new(
                 Translate("Add to queue"),
-                () => RunAndReport(() => AddToQueueAsync(track)),
+                () => RunAndReport(() => Player.AddToQueueAsync(track)),
                 Icons.Queue
             ),
             new(
@@ -196,10 +196,16 @@ internal sealed partial class MainWindow
             );
         }
         if (queueIndex > 0)
-            changes.Add(new(Translate("Play next"), () => PlayNext(queueIndex), Icons.MoveUp));
+            changes.Add(
+                new(Translate("Play next"), () => Player.PlayNext(queueIndex), Icons.MoveUp)
+            );
         if (queueIndex >= 0)
             changes.Add(
-                new(Translate("Remove from queue"), () => RemoveFromQueue(queueIndex), Icons.Remove)
+                new(
+                    Translate("Remove from queue"),
+                    () => QueuePanel.Remove(queueIndex),
+                    Icons.Remove
+                )
             );
         return changes;
     }
@@ -211,7 +217,7 @@ internal sealed partial class MainWindow
             actions.Add(
                 new(
                     Translate("Play"),
-                    () => RunAndReport(() => PlayWholeListAsync(item, page)),
+                    () => RunAndReport(() => TrackListScreen.PlayWholeListAsync(item, page)),
                     Icons.Play
                 )
             );
@@ -234,7 +240,7 @@ internal sealed partial class MainWindow
         return actions;
     }
 
-    private static string GetLinkKind(Page page) => page.ToString().ToLowerInvariant();
+    internal static string GetLinkKind(Page page) => page.ToString().ToLowerInvariant();
 
     private void CopyLink(string kind, string id)
     {

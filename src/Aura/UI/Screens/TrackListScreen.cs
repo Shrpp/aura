@@ -38,7 +38,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             Window.DrawSignInPrompt();
             return;
         }
-        if (Window.IsPlaylistBlocked && !Window.IsSpotifyList && Window.Tracks.Count == 0)
+        if (Window.IsPlaylistBlocked && !IsSpotifyList && Window.Tracks.Count == 0)
         {
             DrawBlockedPlaylist();
             return;
@@ -88,7 +88,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         else if (shown.Count == 0)
             Canvas.DrawLabel(
                 ListView != DefaultListView ? Translate("Nothing matches your search.")
-                    : Window.IsSpotifyList
+                    : IsSpotifyList
                         ? Translate("Spotify shows this playlist's songs once it starts playing.")
                     : Translate("This list has no songs available."),
                 ContentLeft,
@@ -111,20 +111,20 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         RunAndReport(() =>
         {
             if (!ListView.IsRefined)
-                return Window.PlayFromListAsync(track, Window.Tracks, Window.Tracks.IndexOf(track));
+                return PlayFromListAsync(track, Window.Tracks, Window.Tracks.IndexOf(track));
             var shown = ShownTracks.ToList();
-            return Window.PlaySourceAsync(
+            return Player.PlaySourceAsync(
                 new(Window.TopBar.GetPageCaption(), null, shown),
                 shown.IndexOf(track)
             );
         });
 
     internal bool IsPlayingThisList =>
-        Window.Source != null
+        Player.Source != null
         && (
             Window.Page == Page.Liked
-                ? Window.Source.Name == Window.TopBar.GetPageCaption()
-                : Window.Source.ContextUri?.EndsWith(":" + Window.CurrentItem?.Id) == true
+                ? Player.Source.Name == Window.TopBar.GetPageCaption()
+                : Player.Source.ContextUri?.EndsWith(":" + Window.CurrentItem?.Id) == true
         );
 
     private void DrawListHeader(float y, float coverSize)
@@ -155,7 +155,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             2
         );
         Canvas.DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
-        bool isPlayingHere = IsPlayingThisList && Window.IsPlaying;
+        bool isPlayingHere = IsPlayingThisList && Player.IsPlaying;
         Widgets.DrawButton(
             isPlayingHere ? Translate("Pause") : Translate("Play"),
             x,
@@ -164,21 +164,21 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             () =>
             {
                 if (IsPlayingThisList)
-                    RunAndReport(Window.TogglePlaybackAsync);
-                else if (Window.IsSpotifyList)
-                    RunAndReport(() => Window.PlayWholeListAsync(Window.CurrentItem, Window.Page));
+                    RunAndReport(Player.TogglePlaybackAsync);
+                else if (IsSpotifyList)
+                    RunAndReport(() => PlayWholeListAsync(Window.CurrentItem, Window.Page));
                 else if (ShownTracks.Count > 0)
                     PlayShownTrack(ShownTracks[0]);
             },
             showsPlay: !isPlayingHere
         );
-        if (Window.Tracks.Count == 0 && Window.IsSpotifyList)
+        if (Window.Tracks.Count == 0 && IsSpotifyList)
             return;
         Widgets.DrawIconButton(
             Icons.Shuffle,
             x + 168,
             bottom - 20,
-            () => RunAndReport(Window.ShuffleQueueAsync),
+            () => RunAndReport(Window.QueuePanel.ShuffleAsync),
             18
         );
         Widgets.DrawIconButton(
@@ -197,7 +197,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
                 () => RunAndReport(Window.TogglePageItemAsync),
                 17
             );
-        if (Window.CurrentTrack != null)
+        if (Player.CurrentTrack != null)
             Widgets.DrawIconButton(
                 Icons.Locate,
                 x + (Window.Page == Page.Album ? 300 : 256),
@@ -213,7 +213,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         string text = total == 0 ? "" : MainWindow.FormatTrackCount(total);
         if (!Window.HasMoreTracks && Window.Tracks.Count > 0)
             text += ", " + FormatLongDuration(Window.Tracks.Sum(track => (long)track.Duration));
-        if (Window.IsSpotifyList && Window.Tracks.Count > 0 && _tracksReadOn != default)
+        if (IsSpotifyList && Window.Tracks.Count > 0 && _tracksReadOn != default)
             text += "   ·   " + DescribeReadOn(_tracksReadOn, DateTime.Today);
         string author = Window.CurrentItem?.Info ?? "";
         return Window.Page == Page.Liked || author == "" ? text
@@ -234,4 +234,34 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             Translate("Open in Spotify"),
             () => OpenUrl("https://open.spotify.com/playlist/" + Window.CurrentItem.Id)
         );
+
+    internal async Task PlayFromListAsync(Song track, List<Song> source, int index)
+    {
+        if (source == Player.Upcoming)
+        {
+            await Player.PlayFromQueueAsync(track, index);
+            return;
+        }
+        Window.SearchScreen.Remember();
+        string context = Window.Page is Page.Playlist or Page.Album
+            ? "spotify:"
+                + (Window.Page == Page.Playlist ? "playlist" : "album")
+                + ":"
+                + Window.CurrentItem.Id
+            : null;
+        PlaybackSource playback = new PlaybackSource(
+            Window.TopBar.GetPageCaption(),
+            context,
+            source.ToList()
+        );
+        if (
+            Settings.ContinuesWithRecommendations
+            && Window.Page is Page.Search or Page.Artist
+            && Output.PrefersLocalOutput
+            && Output.IsReceiverRunning
+        )
+            await Player.PlayWithRecommendationsAsync(playback, index);
+        else
+            await Player.PlaySourceAsync(playback, index);
+    }
 }

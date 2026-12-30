@@ -96,27 +96,33 @@ internal sealed partial class MainWindow
     {
         SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
-        window.IsPlaying = true;
-        window._positionUpdatedAt = NowMs;
-        window.SetSleepTimer(15);
-        window.CheckSleepTimer();
-        check(window.IsPlaying, "the sleep timer waits for its time");
-        window._sleepAt = NowMs - 1;
-        window.CheckSleepTimer();
-        check(!window.IsPlaying && window.SleepMinutes == 0, "the sleep timer pauses once");
+        window.Player.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
+        window.Player.IsPlaying = true;
+        window.Player.PositionUpdatedAt = NowMs;
+        window.Player.SetSleepTimer(15);
+        window.Player.CheckSleepTimer();
+        check(window.Player.IsPlaying, "the sleep timer waits for its time");
+        window.Player.SleepAt = NowMs - 1;
+        window.Player.CheckSleepTimer();
+        check(
+            !window.Player.IsPlaying && window.Player.SleepMinutes == 0,
+            "the sleep timer pauses once"
+        );
         server.Reply("");
-        Eventually(() => !window.IsSendingCommand);
-        window.IsPlaying = true;
-        window.SetSleepTimer(SleepAfterTrack);
-        window.CheckSleepTimer();
-        bool waited = window.IsPlaying;
-        window._positionMs = 179500;
-        window._positionUpdatedAt = NowMs;
-        window.CheckSleepTimer();
-        check(waited && !window.IsPlaying, "the sleep timer can wait for the end of the song");
+        Eventually(() => !window.Player.IsSendingCommand);
+        window.Player.IsPlaying = true;
+        window.Player.SetSleepTimer(Player.SleepAfterTrack);
+        window.Player.CheckSleepTimer();
+        bool waited = window.Player.IsPlaying;
+        window.Player.PositionMs = 179500;
+        window.Player.PositionUpdatedAt = NowMs;
+        window.Player.CheckSleepTimer();
+        check(
+            waited && !window.Player.IsPlaying,
+            "the sleep timer can wait for the end of the song"
+        );
         server.Reply("");
-        Eventually(() => !window.IsSendingCommand);
+        Eventually(() => !window.Player.IsSendingCommand);
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();
     }
@@ -154,7 +160,7 @@ internal sealed partial class MainWindow
             );
         }
         MenuTarget player = window.FindMenuTarget(new(90, 715));
-        check(player?.Track == window.CurrentTrack, "the right button works on the player");
+        check(player?.Track == window.Player.CurrentTrack, "the right button works on the player");
         check(window.FindMenuTarget(new(600, 30)) == null, "no menu over empty places");
         window.Page = Page.Home;
         window.DrawWindow(graphics);
@@ -171,19 +177,22 @@ internal sealed partial class MainWindow
     {
         SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window.SoloistScreen.PrefersLocalOutput = false;
-        window.Volume = 50;
+        window.Output.PrefersLocalOutput = false;
+        window.Player.Volume = 50;
         window.VolumeArea = new(0, 0, 100, 40);
         for (int i = 0; i < 4; i++)
             window.OnMouseWheel(new(MouseButtons.None, 0, 10, 10, 120));
-        check(window.Volume == 70 && window.ScrollTarget == 0, "the wheel changes the volume");
+        check(
+            window.Player.Volume == 70 && window.ScrollTarget == 0,
+            "the wheel changes the volume"
+        );
         check(
             Eventually(() => server.Requests.Count > 0)
                 && server.Requests[0].Path.Contains("volume_percent=70"),
             "Spotify receives the final volume"
         );
         server.Reply("");
-        Eventually(() => !window.IsSendingCommand);
+        Eventually(() => !window.Player.IsSendingCommand);
         check(server.Requests.Count == 1, "Spotify receives only one volume order");
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();

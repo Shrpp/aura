@@ -15,6 +15,10 @@ internal abstract class AppScreen(MainWindow window)
     protected SpotifyClient Spotify => Window.Spotify;
     protected Library Library => Window.Library;
     protected LikedSongs LikedSongs => Window.LikedSongs;
+    protected Player Player => Window.Player;
+    protected Dj Dj => Window.Dj;
+    protected AudioOutput Output => Window.Output;
+    protected SoloistReceiver Receiver => Window.Receiver;
     protected bool IsTestMode => Window.IsTestMode;
     protected bool IsDisposed => Window.IsDisposed;
 

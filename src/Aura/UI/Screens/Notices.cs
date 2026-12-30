@@ -7,6 +7,7 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
     private const float ToastMargin = 14;
     internal Toast Current { get; set; }
     internal long Until { get; set; }
+    internal long ShownAt { get; set; }
     internal long LeftAt { get; set; }
     private static readonly StringFormat ToastFormat = new(StringFormat.GenericTypographic)
     {
@@ -21,7 +22,7 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
     internal void Show(Toast toast, int seconds = 5)
     {
         Current = toast;
-        Window.ShownAt = NowMs;
+        ShownAt = NowMs;
         LeftAt = 0;
         Until = NowMs + 1000L * seconds;
         Motion.Animate(260);
@@ -71,7 +72,7 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
             - 90;
         textWidth = Math.Min(textWidth + 2, Math.Min(room, 430));
         float width = pictureWidth + 18 + textWidth + actionWidth + 46;
-        float rise = Motion.GetProgress(Window.ShownAt, 240) - exit;
+        float rise = Motion.GetProgress(ShownAt, 240) - exit;
         float y = PlayerTop - (ToastHeight + ToastMargin) * rise;
         var state = Canvas.Graphics.Save();
         Canvas.Graphics.SetClip(

@@ -100,15 +100,15 @@ internal sealed partial class MainWindow
             fake.Queries.Count == count && !window.SearchScreen.Timer.Enabled,
             "leaving Search stops the pending query"
         );
-        window.CurrentTrack = new(
+        window.Player.CurrentTrack = new(
             "spotify:track:largo",
             "On the long way back along the coast · Extended test edition",
             "April Moon",
             189000
         );
         window.Motion.IsEnabled = true;
-        window._positionMs = 73000;
-        window._positionUpdatedAt = NowMs;
+        window.Player.PositionMs = 73000;
+        window.Player.PositionUpdatedAt = NowMs;
         using var bmp = new Bitmap(1170, 758);
         using var canvas = Graphics.FromImage(bmp);
         window.DrawWindow(canvas);
@@ -176,9 +176,9 @@ internal sealed partial class MainWindow
             window.NowPlayingScreen.FollowLyrics && window.NowPlayingScreen.LastLyricLine == 14,
             "reopening lyrics resumes following"
         );
-        window.IsSuspended = true;
+        window.Player.IsSuspended = true;
         window.ScrollRows(-1);
-        window.SeekAsync(95300).GetAwaiter().GetResult();
+        window.Player.SeekAsync(95300).GetAwaiter().GetResult();
         window.DrawWindow(canvas);
         check(
             window.NowPlayingScreen.FollowLyrics && window.NowPlayingScreen.LastLyricLine == 19,

@@ -90,7 +90,7 @@ internal sealed partial class MainWindow
             "an error is described without its message"
         );
         using var window = new MainWindow(true);
-        window.DevicesScreen.OutputName = "Private phone";
+        window.Output.Name = "Private phone";
         window.SoloistScreen.SoundProblem = SoundProblem.Muted;
         window.Notices.ShowError(Fail(new FormatException("private name")));
         check(window.Notices.Current.ActionLabel == "Report", "an unknown error can be reported");

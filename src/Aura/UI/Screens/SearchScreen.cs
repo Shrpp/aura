@@ -404,7 +404,11 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                 ContentWidth - columns * (sideWidth + sideGap),
                 index =>
                     RunAndReport(() =>
-                        Window.PlayFromListAsync(Window.Tracks[index], Window.Tracks, index)
+                        Window.TrackListScreen.PlayFromListAsync(
+                            Window.Tracks[index],
+                            Window.Tracks,
+                            index
+                        )
                     ),
                 true
             );

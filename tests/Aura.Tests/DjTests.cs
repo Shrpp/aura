@@ -202,69 +202,69 @@ internal sealed partial class MainWindow
             testReceiver: new SoloistReceiver(root)
         );
         window.ClientSize = new Size(1170, 758);
-        window.SoloistScreen.ReceiverRunning = window.SoloistScreen.PrefersLocalOutput = true;
+        window.Output.ReceiverRunning = window.Output.PrefersLocalOutput = true;
         window.HomeScreen.Reset();
-        window.Taste.Level = DjLevel.Discover;
+        window.Dj.Taste.Level = DjLevel.Discover;
         window.ToggleOverlay(Overlay.Dj);
-        Pump(window.StartDjAsync(false));
-        var items = window.Source.Items;
+        Pump(window.Dj.StartAsync(false));
+        var items = window.Player.Source.Items;
         var sent = server.Plays[^1]["uris"].AsArray().Skip(1).Select(uri => uri.ToString());
         check(
             soloist.Played.SequenceEqual([items[0].Id])
                 && server.Plays.Count == 1
                 && GetNumber(server.Plays[0], "position_ms") is >= 1750 and < 4000
-                && window.Taste.GetRelatedArtists(items[0]).Contains("new artist 7")
+                && window.Dj.Taste.GetRelatedArtists(items[0]).Contains("new artist 7")
                 && sent.SequenceEqual(items.Select(track => track.Id))
                 && items.Count == 40
                 && items.Count(track => track.Title.StartsWith("new")) >= 15
                 && server.Paths.Count(path => path.Contains("/me/top/")) == 3
                 && window.OpenOverlay == Overlay.None
                 && window.Notices.Text == "Mix ready"
-                && window.Upcoming.Count == 39,
+                && window.Player.Upcoming.Count == 39,
             "the DJ blends the most played tracks with Spotify's recommendations"
         );
 
-        Pump(window.SyncPlaybackAsync(true));
-        var skipped = window.CurrentTrack;
-        var promised = window.Upcoming[0];
-        var oldPlan = window.Upcoming.Select(track => track.Id).ToList();
-        window._positionMs = 4000;
-        window._positionUpdatedAt = NowMs;
-        Pump(window.SkipTrackAsync(1));
+        Pump(window.Player.SyncAsync(true));
+        var skipped = window.Player.CurrentTrack;
+        var promised = window.Player.Upcoming[0];
+        var oldPlan = window.Player.Upcoming.Select(track => track.Id).ToList();
+        window.Player.PositionMs = 4000;
+        window.Player.PositionUpdatedAt = NowMs;
+        Pump(window.Player.SkipTrackAsync(1));
         var replanned = server.Plays[^1];
         check(
             server.Plays.Count == 2
-                && window.CurrentTrack.Id == promised.Id
+                && window.Player.CurrentTrack.Id == promised.Id
                 && replanned["uris"][0].ToString() == skipped.Id
                 && GetNumber(replanned["offset"], "position") == 1
-                && !window.Upcoming.Select(track => track.Id).SequenceEqual(oldPlan.Skip(1))
-                && window.Taste.GetWeight(skipped, DateTimeOffset.UtcNow) < .1,
+                && !window.Player.Upcoming.Select(track => track.Id).SequenceEqual(oldPlan.Skip(1))
+                && window.Dj.Taste.GetWeight(skipped, DateTimeOffset.UtcNow) < .1,
             "an early skip plays the promised track and rebuilds the rest"
         );
 
-        Pump(window.SyncPlaybackAsync(true));
-        PlaybackSource source = window.Source;
-        window.Source = source with { Items = source.Items.Take(4).ToList() };
-        window.IsPlaying = true;
-        check(window.IsDjEnding(), "notice that the DJ is running out of tracks");
-        string playing = window.CurrentTrack.Id;
-        Pump(window.ExtendDjAsync());
+        Pump(window.Player.SyncAsync(true));
+        PlaybackSource source = window.Player.Source;
+        window.Player.Source = source with { Items = source.Items.Take(4).ToList() };
+        window.Player.IsPlaying = true;
+        check(window.Dj.IsEnding(), "notice that the DJ is running out of tracks");
+        string playing = window.Player.CurrentTrack.Id;
+        Pump(window.Dj.ExtendAsync());
         var extended = server.Plays[^1];
         check(
-            window.CurrentTrack.Id == playing
+            window.Player.CurrentTrack.Id == playing
                 && extended["position_ms"] != null
                 && extended["uris"][GetNumber(extended["offset"], "position")].ToString() == playing
-                && window.Source.Items.Count == 44
-                && !window.IsDjEnding(),
+                && window.Player.Source.Items.Count == 44
+                && !window.Dj.IsEnding(),
             "the DJ adds more tracks and keeps the current one"
         );
 
         File.Delete(portFile);
         window.CloseOverlay();
         window.ToggleOverlay(Overlay.Dj);
-        Pump(window.StartDjAsync(true));
+        Pump(window.Dj.StartAsync(true));
         check(
-            window.Source.Items.All(track => track.Title.StartsWith("liked")),
+            window.Player.Source.Items.All(track => track.Title.StartsWith("liked")),
             "the liked-only DJ uses nothing else"
         );
         window.DisposeGraphics();

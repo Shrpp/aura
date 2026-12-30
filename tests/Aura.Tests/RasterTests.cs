@@ -52,11 +52,11 @@ internal sealed partial class MainWindow
         cache.Clear();
 
         window.CoverStore.Pictures["unused"] = new Bitmap(224, 224);
-        window.CoverStore.VisibleCovers.Add(window.CurrentTrack.Cover);
+        window.CoverStore.VisibleCovers.Add(window.Player.CurrentTrack.Cover);
         window.ReleaseDrawings();
         check(
             !window.CoverStore.Pictures.ContainsKey("unused")
-                && window.CoverStore.Pictures.ContainsKey(window.CurrentTrack.Cover)
+                && window.CoverStore.Pictures.ContainsKey(window.Player.CurrentTrack.Cover)
                 && window.Canvas.KeptBytes.Texts == 0,
             "minimizing releases what is not on screen"
         );

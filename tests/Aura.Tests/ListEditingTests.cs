@@ -151,12 +151,12 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true);
         window.Settings.KeepsPlayingOnClose = true;
-        window.IsPlaying = false;
+        window.Player.IsPlaying = false;
         check(
             !window.StaysOpenOnClose(CloseReason.UserClosing),
             "closing without music closes Aura"
         );
-        window.IsPlaying = true;
+        window.Player.IsPlaying = true;
         check(
             !window.StaysOpenOnClose(CloseReason.WindowsShutDown),
             "Aura never delays turning off the PC"
@@ -275,44 +275,44 @@ internal sealed partial class MainWindow
         SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         var tracks = "abcdefg".Select(id => CreateListSong(id.ToString(), "T" + id)).ToList();
-        window.CurrentTrack = tracks[0];
-        window.Source = new("List", "spotify:playlist:x", tracks);
+        window.Player.CurrentTrack = tracks[0];
+        window.Player.Source = new("List", "spotify:playlist:x", tracks);
         // Spotify only shows a part of what follows.
-        window.Upcoming.AddRange(tracks.Skip(1).Take(3));
-        window.IsPlaying = true;
-        window.RemoveFromQueue(1);
+        window.Player.Upcoming.AddRange(tracks.Skip(1).Take(3));
+        window.Player.IsPlaying = true;
+        window.QueuePanel.Remove(1);
         check(
-            JoinIds(window.Upcoming) == "bdefg" && !window.IsQueueShuffled,
+            JoinIds(window.Player.Upcoming) == "bdefg" && !window.Player.IsQueueShuffled,
             "removing a song keeps the rest of the playlist and is not a shuffle"
         );
         check(
-            window._pendingShuffle.Count == 5 && server.Requests.Count == 0,
+            window.Player.PendingShuffle.Count == 5 && server.Requests.Count == 0,
             "the new queue does not interrupt the song that plays"
         );
-        window.IsPlaying = false;
-        window.PlayNext(2);
+        window.Player.IsPlaying = false;
+        window.Player.PlayNext(2);
         check(
-            JoinIds(window.Upcoming) == "ebdfg"
-                && window._pendingShuffle.Count == 5
+            JoinIds(window.Player.Upcoming) == "ebdfg"
+                && window.Player.PendingShuffle.Count == 5
                 && server.Requests.Count == 0,
             "in pause, the change waits until the music returns"
         );
-        window._queueRowsTop = 0;
-        window._overlayScroll = 0;
-        window.StartQueueDrag(0);
-        window.DragQueueRow(ScrollStep * 2.5f);
-        window.FinishQueueDrag();
-        check(JoinIds(window.Upcoming) == "bdefg", "drag a song to another place");
+        window.QueuePanel.RowsTop = 0;
+        window.QueuePanel.Scroll = 0;
+        window.QueuePanel.StartDrag(0);
+        window.QueuePanel.DragRow(ScrollStep * 2.5f);
+        window.QueuePanel.FinishDrag();
+        check(JoinIds(window.Player.Upcoming) == "bdefg", "drag a song to another place");
         window.ToggleOverlay(Overlay.Queue, false);
         window.ClientSize = new(1170, 758);
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
         window.DrawWindow(graphics);
-        window.Widgets.Pointer = new(900, window._queueRowsTop + 20);
+        window.Widgets.Pointer = new(900, window.QueuePanel.RowsTop + 20);
         window.DrawWindow(graphics);
         var grip = window
             .Widgets.HitAreas.Where(area =>
-                area.Bounds.Y >= window._queueRowsTop && area.Bounds.Width == 30
+                area.Bounds.Y >= window.QueuePanel.RowsTop && area.Bounds.Width == 30
             )
             .MinBy(area => area.Bounds.X)
             .Bounds;
@@ -320,12 +320,15 @@ internal sealed partial class MainWindow
         window.OnMouseDown(At(grip.Y + 15));
         window.OnMouseMove(At(grip.Y + 15 + ScrollStep));
         window.OnMouseUp(At(grip.Y + 15 + ScrollStep));
-        check(JoinIds(window.Upcoming) == "dbefg", "the handle of a row follows the mouse");
-        window.StartQueueDrag(0);
-        window.Upcoming.Clear();
-        window.DragQueueRow(100);
-        window.FinishQueueDrag();
-        check(window._draggedQueueRow == -1, "a queue that empties while dragging is harmless");
+        check(JoinIds(window.Player.Upcoming) == "dbefg", "the handle of a row follows the mouse");
+        window.QueuePanel.StartDrag(0);
+        window.Player.Upcoming.Clear();
+        window.QueuePanel.DragRow(100);
+        window.QueuePanel.FinishDrag();
+        check(
+            window.QueuePanel.DraggedRow == -1,
+            "a queue that empties while dragging is harmless"
+        );
         window.DisposeGraphics();
     }
 }

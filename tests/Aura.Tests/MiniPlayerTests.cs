@@ -7,7 +7,7 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
         window.Motion.IsEnabled = false;
-        window.IsPlaying = true;
+        window.Player.IsPlaying = true;
         window.NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(
             """
             [00:05.00]Short line
@@ -15,13 +15,13 @@ internal sealed partial class MainWindow
             [00:15.00]And a very long invented line, with so many words that it needs two whole rows and still has a little more to say
             """
         );
-        window.NowPlayingScreen.SongLyrics.TrackId = window.CurrentTrack.Id;
+        window.NowPlayingScreen.SongLyrics.TrackId = window.Player.CurrentTrack.Id;
         window.MiniPlayer.Toggle();
         var size = new Size((int)MiniPlayer.MiniWidth, (int)MiniPlayer.MiniHeight);
         void DrawAt(int second, string name)
         {
-            window._positionMs = second * 1000;
-            window._positionUpdatedAt = NowMs;
+            window.Player.PositionMs = second * 1000;
+            window.Player.PositionUpdatedAt = NowMs;
             SaveReportSnapshot(window, dir, name, size);
         }
         DrawAt(1, "mini-lyrics-before");
@@ -50,9 +50,9 @@ internal sealed partial class MainWindow
         window.Widgets.FocusedArea = 0;
         check(window.MiniPlayer.FindMiniLyric() < 0, "and so does the keyboard");
         window.Widgets.FocusedArea = -1;
-        window.IsPlaying = false;
+        window.Player.IsPlaying = false;
         check(window.MiniPlayer.FindMiniLyric() < 0, "in pause the controls stay");
-        window.IsPlaying = true;
+        window.Player.IsPlaying = true;
         window.Settings.ShowsMiniLyrics = false;
         check(
             window.MiniPlayer.FindMiniLyric() < 0 && !window.NowPlayingScreen.ShowsLyrics,

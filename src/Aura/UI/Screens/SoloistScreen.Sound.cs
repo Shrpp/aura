@@ -17,10 +17,10 @@ internal sealed partial class SoloistScreen
     {
         if (
             IsTestMode
-            || !Window.IsPlaying
-            || !PrefersLocalOutput
-            || Window.Volume == 0
-            || Window.Receiver.ProcessId == 0
+            || !Player.IsPlaying
+            || !Output.PrefersLocalOutput
+            || Player.Volume == 0
+            || Receiver.ProcessId == 0
         )
         {
             // The music needs a moment to sound after it starts.
@@ -42,7 +42,7 @@ internal sealed partial class SoloistScreen
 
     private async Task LookAtSoundAsync()
     {
-        int processId = Window.Receiver.ProcessId;
+        int processId = Receiver.ProcessId;
         try
         {
             var found = await Task.Run(() => SoundCheck.Look(processId));
@@ -104,7 +104,7 @@ internal sealed partial class SoloistScreen
 
     private void UnmuteSoloist()
     {
-        int processId = Window.Receiver.ProcessId;
+        int processId = Receiver.ProcessId;
         RunAndReport(() => Task.Run(() => ProcessVolume.SetMuted(processId, false)));
     }
 }
