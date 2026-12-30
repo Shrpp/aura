@@ -756,5 +756,8 @@ internal static class GermanTexts
         ["Try it"] = "Ausprobieren",
         ["Jump to a song, a playlist or a setting from any page."] =
             "Springe von jeder Seite zu Song, Playlist oder Einstellung.",
+        ["Lyrics in the mini player"] = "Songtext im Mini-Player",
+        ["Shows the line that is sung until the pointer comes in"] =
+            "Zeigt die gesungene Zeile, bis der Mauszeiger kommt",
     };
 }

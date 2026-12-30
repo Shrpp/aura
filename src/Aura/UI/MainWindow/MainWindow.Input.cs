@@ -232,6 +232,9 @@ internal sealed partial class MainWindow
         }
         if (IgnoresPointer())
             return;
+        // The controls of the mini player take the place of the lyrics.
+        if (_isMiniPlayer && _pointer.X < 0)
+            Invalidate();
         var old = FindHitArea(_pointer);
         _pointer = new(e.X / _uiScale, e.Y / _uiScale);
         var hit = FindHitArea(_pointer);

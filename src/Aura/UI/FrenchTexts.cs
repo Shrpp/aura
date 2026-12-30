@@ -753,5 +753,8 @@ internal static class FrenchTexts
         ["Try it"] = "Essayer",
         ["Jump to a song, a playlist or a setting from any page."] =
             "Allez à un titre, une playlist ou un réglage depuis n’importe quelle page.",
+        ["Lyrics in the mini player"] = "Paroles dans le mini-lecteur",
+        ["Shows the line that is sung until the pointer comes in"] =
+            "Affiche la ligne chantée jusqu’à l’arrivée du pointeur",
     };
 }

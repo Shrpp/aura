@@ -15,7 +15,7 @@ Windows may warn that it does not know the app, because it has no paid certifica
 ## What it does
 
 - **Its own DJ.** It mixes your music with discoveries, and learns from what you skip and what you hear to the end.
-- **Synchronised lyrics.** Click a line to jump to that moment.
+- **Synchronised lyrics.** Click a line to jump to that moment. The mini player shows the line that is sung.
 - **Playlists your way.** Filter by genre, artist or era, sort by column and edit your playlists.
 - **A clear queue.** Move, remove or shuffle songs without cutting the one that is playing.
 - **Sound.** Fade between songs and an optional equalizer.

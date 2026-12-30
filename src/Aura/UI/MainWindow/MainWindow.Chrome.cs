@@ -347,65 +347,6 @@ internal sealed partial class MainWindow
             );
     }
 
-    private void DrawMiniPlayer()
-    {
-        FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
-        // The whole mini player changes the volume with the wheel.
-        _volumeArea = new(0, 0, _windowWidth, _windowHeight);
-        DrawCover(_currentTrack?.Cover, 10, 10, _windowHeight - 20);
-        const float buttonsWidth = 212;
-        float x = _windowHeight + 4;
-        float room = _windowWidth - x - buttonsWidth;
-        if (_currentTrack == null)
-            DrawLabel(
-                IsWaitingForTrack ? Translate("Switching…") : "Aura",
-                x,
-                15,
-                room,
-                24,
-                15,
-                InkColor,
-                1
-            );
-        else
-            DrawSongTitle(MarqueeSlot.Mini, _currentTrack, x, 15, room, 24, 15, InkColor);
-        DrawLabel(
-            _currentTrack?.Artist ?? (IsWaitingForTrack ? "Spotify" : Translate("Not connected")),
-            x,
-            38,
-            room,
-            21,
-            13,
-            MutedColor
-        );
-        DrawIconButton(Icons.Previous, _windowWidth - 184, 37, () =>
-            RunAndReport(() => SkipTrackAsync(-1))
-        );
-        bool isHovered = AddHitArea(_windowWidth - 162, 17, 40, 40, () =>
-            RunAndReport(TogglePlaybackAsync)
-        );
-        DrawPlayPauseIcon(
-            _windowWidth - 142,
-            37,
-            _isPlaying,
-            InkColor,
-            1.05f + .1f * GetHoverAmount(isHovered)
-        );
-        DrawIconButton(Icons.Next, _windowWidth - 100, 37, () =>
-            RunAndReport(() => SkipTrackAsync(1))
-        );
-        DrawIconButton(Icons.MiniPlayer, _windowWidth - 56, 37, ToggleMiniPlayer, 14);
-        DrawIconButton(Icons.Close, _windowWidth - 21, 37, Close, 10, false, 28);
-        if (_currentTrack?.Duration > 0)
-            FillRoundedRect(
-                0,
-                _windowHeight - 2,
-                _windowWidth * ProgressMs / _currentTrack.Duration,
-                2,
-                AccentColor
-            );
-    }
-
     private void ToggleMaximize()
     {
         if (!_isMiniPlayer)
@@ -413,34 +354,5 @@ internal sealed partial class MainWindow
                 WindowState == FormWindowState.Maximized
                     ? FormWindowState.Normal
                     : FormWindowState.Maximized;
-    }
-
-    private void ToggleMiniPlayer()
-    {
-        if (_overlay != Overlay.None)
-            CloseOverlay();
-        if (_isFullScreen)
-            LeaveFullScreen();
-        if (!_isMiniPlayer)
-        {
-            if (WindowState == FormWindowState.Maximized)
-                WindowState = FormWindowState.Normal;
-            _restoredBounds = Bounds;
-            _isMiniPlayer = true;
-            MinimumSize = new Size(ToPixels(438), ToPixels(76));
-            Size = MinimumSize;
-            var area = Screen.FromControl(this).WorkingArea;
-            Location = new Point(area.Right - Width - 24, area.Bottom - Height - 24);
-            TopMost = true;
-        }
-        else
-        {
-            _isMiniPlayer = false;
-            TopMost = false;
-            MinimumSize = new Size(ToPixels(880), ToPixels(610));
-            Bounds = _restoredBounds;
-        }
-        LayoutInputs();
-        Invalidate();
     }
 }

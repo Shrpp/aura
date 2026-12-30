@@ -240,6 +240,7 @@ internal sealed partial class MainWindow
             (Translate("Interface size"), SettingsSection.Appearance),
             (Translate("Animations"), SettingsSection.Appearance),
             (Translate("Accept other editions"), SettingsSection.Lyrics),
+            (Translate("Lyrics in the mini player"), SettingsSection.Lyrics),
             (Translate("Timing adjustment"), SettingsSection.Lyrics),
             (Translate("Shortcuts across Windows"), SettingsSection.Keyboard),
             (Translate("Saved covers"), SettingsSection.Data),

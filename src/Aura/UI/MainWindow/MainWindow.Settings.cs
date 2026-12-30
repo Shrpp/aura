@@ -339,6 +339,14 @@ internal sealed partial class MainWindow
             _settings.AcceptsOtherLyricVersions,
             value => _settings.AcceptsOtherLyricVersions = value
         );
+        DrawSwitchSetting(
+            x,
+            width,
+            Translate("Lyrics in the mini player"),
+            Translate("Shows the line that is sung until the pointer comes in"),
+            _settings.ShowsMiniLyrics,
+            value => _settings.ShowsMiniLyrics = value
+        );
         BeginSetting(
             x,
             width,

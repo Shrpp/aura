@@ -745,5 +745,8 @@ internal static class ItalianTexts
         ["Try it"] = "Prova",
         ["Jump to a song, a playlist or a setting from any page."] =
             "Vai a un brano, una playlist o un’impostazione da qualsiasi pagina.",
+        ["Lyrics in the mini player"] = "Testo nel mini lettore",
+        ["Shows the line that is sung until the pointer comes in"] =
+            "Mostra il verso cantato finché non arriva il puntatore",
     };
 }
