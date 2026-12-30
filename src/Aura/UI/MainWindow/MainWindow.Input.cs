@@ -2,108 +2,71 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private int _focusedHitArea = -1;
-    private readonly List<(
-        RectangleF Bounds,
-        float Left,
-        float Width,
-        Action<float> Commit,
-        Action<float> Preview
-    )> _sliders = [];
-    private Action<float> _activeSliderAction;
-
-    /// <summary>What the slider does while it moves, or null if it waits for the release.</summary>
-    private Action<float> _activeSliderPreview;
-    private float _dragLeft;
-    private float _dragWidth;
-    private float _dragValue;
     private string _dragTrackId;
-    private readonly List<(RectangleF Bounds, Action Action)> _hitAreas = [];
-    private PointF _pointer = new(-1, -1);
     private int _wheelDelta;
 
     private bool HandleFocusKeys(Keys key)
     {
         if (key == Keys.Tab || key == (Keys.Shift | Keys.Tab))
         {
-            if (_hitAreas.Count == 0)
+            if (Widgets.HitAreas.Count == 0)
                 return false;
             var field =
-                _inputBox.Visible ? _inputBox
-                : _receiverKeyBox.Visible ? _receiverKeyBox
-                : _streamKeyBox.Visible ? _streamKeyBox
-                : _reportBox.Visible ? _reportBox
+                InputBox.Visible ? InputBox
+                : SoloistScreen.ReceiverKeyBox.Visible ? SoloistScreen.ReceiverKeyBox
+                : StreamCountsScreen.KeyBox.Visible ? StreamCountsScreen.KeyBox
+                : ReportScreen.Box.Visible ? ReportScreen.Box
                 : null;
             int step = key == Keys.Tab ? 1 : -1;
             if (
                 field != null
                 && !field.Focused
-                && (_focusedHitArea + step >= _hitAreas.Count || _focusedHitArea + step < 0)
+                && (
+                    Widgets.FocusedArea + step >= Widgets.HitAreas.Count
+                    || Widgets.FocusedArea + step < 0
+                )
             )
             {
-                _focusedHitArea = -1;
+                Widgets.FocusedArea = -1;
                 field.Focus();
             }
             else
             {
                 ActiveControl = null;
-                _focusedHitArea =
-                    _focusedHitArea < 0
-                        ? (step > 0 ? 0 : _hitAreas.Count - 1)
-                        : (_focusedHitArea + step + _hitAreas.Count) % _hitAreas.Count;
+                Widgets.FocusedArea =
+                    Widgets.FocusedArea < 0
+                        ? (step > 0 ? 0 : Widgets.HitAreas.Count - 1)
+                        : (Widgets.FocusedArea + step + Widgets.HitAreas.Count)
+                            % Widgets.HitAreas.Count;
             }
-            SkipHiddenAreas(step);
+            Widgets.SkipHiddenAreas(step);
             Invalidate();
             return true;
         }
-        if (key == Keys.Enter && _focusedHitArea >= 0 && _focusedHitArea < _hitAreas.Count)
+        if (
+            key == Keys.Enter
+            && Widgets.FocusedArea >= 0
+            && Widgets.FocusedArea < Widgets.HitAreas.Count
+        )
         {
-            var box = _hitAreas[_focusedHitArea].Bounds;
-            _pointer = new(box.Left + box.Width / 2, box.Top + box.Height / 2);
-            ExecuteAndReport(_hitAreas[_focusedHitArea].Action);
-            _pointer = new(-1, -1);
+            var box = Widgets.HitAreas[Widgets.FocusedArea].Bounds;
+            Widgets.Pointer = new(box.Left + box.Width / 2, box.Top + box.Height / 2);
+            ExecuteAndReport(Widgets.HitAreas[Widgets.FocusedArea].Action);
+            Widgets.Pointer = new(-1, -1);
             return true;
         }
         return false;
     }
 
-    /// <summary>Rows that are scrolled out of view cannot take the focus.</summary>
-    private void SkipHiddenAreas(int step)
-    {
-        for (int i = 0; i < _hitAreas.Count && _focusedHitArea >= 0; i++)
-        {
-            if (_hitAreas[_focusedHitArea].Bounds != HiddenArea)
-                return;
-            _focusedHitArea = (_focusedHitArea + step + _hitAreas.Count) % _hitAreas.Count;
-        }
-    }
-
-    private void DrawKeyboardFocus()
-    {
-        if (_focusedHitArea < 0 || _focusedHitArea >= _hitAreas.Count)
-            return;
-        var rect = _hitAreas[_focusedHitArea].Bounds;
-        using var path = CreateRoundedRect(
-            rect.X - 2,
-            rect.Y - 2,
-            rect.Width + 4,
-            rect.Height + 4,
-            Math.Min(ControlRadius + 2, rect.Height / 2)
-        );
-        using var pen = new Pen(ToColor(InkColor), 2);
-        _graphics.DrawPath(pen, path);
-    }
-
     private void UpdateSliderDrag(float x)
     {
-        _dragValue = Math.Clamp((x - _dragLeft) / _dragWidth, 0, 1);
-        _activeSliderPreview?.Invoke(_dragValue);
+        Widgets.MoveDrag(x);
         Invalidate(
             new Rectangle(
                 0,
-                ClientSize.Height - ToPixels(PlayerHeight + 46),
+                ClientSize.Height - Canvas.ToPixels(PlayerHeight + 46),
                 ClientSize.Width,
-                ToPixels(PlayerHeight + 46)
+                Canvas.ToPixels(PlayerHeight + 46)
             )
         );
     }
@@ -111,40 +74,39 @@ internal sealed partial class MainWindow
     protected override void OnMouseUp(MouseEventArgs e)
     {
         if (e.Button == MouseButtons.Left)
-            FinishBandDrag();
+            SettingsScreen.FinishBandDrag();
         if (e.Button == MouseButtons.Left)
         {
-            FinishQueueDrag();
-            FinishListDrag();
+            QueuePanel.FinishDrag();
+            TrackListScreen.FinishListDrag();
         }
-        if (_activeSliderAction != null && e.Button == MouseButtons.Left)
+        if (Widgets.IsDragging && e.Button == MouseButtons.Left)
         {
-            UpdateSliderDrag(e.X / _uiScale);
-            var commit = _activeSliderAction;
-            _activeSliderAction = null;
+            UpdateSliderDrag(e.X / Canvas.Scale);
+            var bar = Widgets.EndDrag();
             Capture = false;
             // A new song only invalidates the position, not the volume.
-            if (_activeSliderPreview != null || _dragTrackId == _currentTrack?.Id)
-                ExecuteAndReport(() => commit(_dragValue));
+            if (bar.Preview != null || _dragTrackId == Player.CurrentTrack?.Id)
+                ExecuteAndReport(() => bar.Commit(Widgets.DragValue));
             Invalidate();
         }
         if (e.Button == MouseButtons.Right)
-            ShowMenu(new(e.X / _uiScale, e.Y / _uiScale));
+            ShowMenu(new(e.X / Canvas.Scale, e.Y / Canvas.Scale));
         base.OnMouseUp(e);
     }
 
     protected override void OnMouseCaptureChanged(EventArgs e)
     {
         if (!Capture)
-            FinishBandDrag();
+            SettingsScreen.FinishBandDrag();
         if (!Capture)
         {
-            FinishQueueDrag();
-            FinishListDrag();
+            QueuePanel.FinishDrag();
+            TrackListScreen.FinishListDrag();
         }
-        if (!Capture && _activeSliderAction != null)
+        if (!Capture && Widgets.IsDragging)
         {
-            _activeSliderAction = null;
+            Widgets.EndDrag();
             Invalidate();
         }
         base.OnMouseCaptureChanged(e);
@@ -165,8 +127,8 @@ internal sealed partial class MainWindow
         }
         if (
             m.Msg == 0x84
-            && !_isMiniPlayer
-            && !_isFullScreen
+            && !IsMiniPlayer
+            && !IsFullScreen
             && WindowState == FormWindowState.Normal
         )
         {
@@ -220,53 +182,50 @@ internal sealed partial class MainWindow
         base.WndProc(ref m);
     }
 
-    private int FindHitArea(PointF point) =>
-        _hitAreas.FindLastIndex(area => area.Bounds.Contains(point));
-
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        if (_focusedHitArea >= 0)
+        if (Widgets.FocusedArea >= 0)
         {
-            _focusedHitArea = -1;
+            Widgets.FocusedArea = -1;
             Invalidate();
         }
         if (IgnoresPointer())
             return;
         // The controls of the mini player take the place of the lyrics.
-        if (_isMiniPlayer && _pointer.X < 0)
+        if (IsMiniPlayer && Widgets.Pointer.X < 0)
             Invalidate();
-        var old = FindHitArea(_pointer);
-        _pointer = new(e.X / _uiScale, e.Y / _uiScale);
-        var hit = FindHitArea(_pointer);
-        if (_draggedBand >= 0)
+        var old = Widgets.FindHitArea(Widgets.Pointer);
+        Widgets.Pointer = new(e.X / Canvas.Scale, e.Y / Canvas.Scale);
+        var hit = Widgets.FindHitArea(Widgets.Pointer);
+        if (SettingsScreen.DraggedBand >= 0)
         {
-            DragBand(_pointer.Y);
+            SettingsScreen.DragBand(Widgets.Pointer.Y);
             return;
         }
-        if (_draggedListRow >= 0)
+        if (TrackListScreen.DraggedListRow >= 0)
         {
-            DragListRow(_pointer.Y);
+            TrackListScreen.DragListRow(Widgets.Pointer.Y);
             return;
         }
-        if (_draggedQueueRow >= 0)
+        if (QueuePanel.DraggedRow >= 0)
         {
-            DragQueueRow(_pointer.Y);
+            QueuePanel.DragRow(Widgets.Pointer.Y);
             return;
         }
-        if (_activeSliderAction != null)
+        if (Widgets.IsDragging)
         {
-            UpdateSliderDrag(_pointer.X);
+            UpdateSliderDrag(Widgets.Pointer.X);
             return;
         }
         Cursor = hit >= 0 ? Cursors.Hand : Cursors.Default;
         UpdateHover(hit);
-        if (old != hit || _sliders.Any(s => s.Bounds.Contains(_pointer)))
+        if (old != hit || Widgets.Sliders.Any(s => s.Bounds.Contains(Widgets.Pointer)))
             Invalidate();
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
-        _pointer = new(-1, -1);
+        Widgets.Pointer = new(-1, -1);
         UpdateHover(-1);
         Invalidate();
     }
@@ -277,35 +236,28 @@ internal sealed partial class MainWindow
             NavigateBack();
         if (e.Button != MouseButtons.Left)
             return;
-        _pointer = new(e.X / _uiScale, e.Y / _uiScale);
-        int index = FindHitArea(_pointer);
+        Widgets.Pointer = new(e.X / Canvas.Scale, e.Y / Canvas.Scale);
+        int index = Widgets.FindHitArea(Widgets.Pointer);
         if (index >= 0)
         {
-            _pressedBounds = _hitAreas[index].Bounds;
-            _pressedAt = NowMs;
-            Animate(225);
-            foreach (var bar in _sliders)
-                if (bar.Bounds == _pressedBounds)
-                {
-                    _dragLeft = bar.Left;
-                    _dragWidth = bar.Width;
-                    _activeSliderAction = bar.Commit;
-                    _activeSliderPreview = bar.Preview;
-                    _dragTrackId = _currentTrack?.Id;
-                    Capture = true;
-                    UpdateSliderDrag(_pointer.X);
-                    return;
-                }
-            ExecuteAndReport(_hitAreas[index].Action);
+            Widgets.Press(index);
+            if (Widgets.IsDragging)
+            {
+                _dragTrackId = Player.CurrentTrack?.Id;
+                Capture = true;
+                UpdateSliderDrag(Widgets.Pointer.X);
+                return;
+            }
+            ExecuteAndReport(Widgets.HitAreas[index].Action);
             return;
         }
-        if (_overlay != Overlay.None)
+        if (OpenOverlay != Overlay.None)
         {
-            if (!_overlayBounds.Contains(_pointer))
+            if (!OverlayBounds.Contains(Widgets.Pointer))
                 CloseOverlay();
             return;
         }
-        if (!_isFullScreen && (_pointer.Y < TopBarHeight || _isMiniPlayer))
+        if (!IsFullScreen && (Widgets.Pointer.Y < TopBarHeight || IsMiniPlayer))
         {
             if (e.Clicks == 2)
             {
@@ -317,16 +269,16 @@ internal sealed partial class MainWindow
         }
     }
 
-    private void ScrollRows(int rows)
+    internal void ScrollRows(int rows)
     {
-        if (_overlay != Overlay.None)
+        if (OpenOverlay != Overlay.None)
         {
-            _overlayScroll = Math.Clamp(_overlayScroll + rows, 0, _overlayScrollLimit);
+            QueuePanel.Scroll = Math.Clamp(QueuePanel.Scroll + rows, 0, QueuePanel.ScrollLimit);
             Invalidate();
             return;
         }
-        PauseLyricsFollow();
-        _scroll = Math.Clamp(_scroll + rows, 0, _scrollLimit);
+        NowPlayingScreen.PauseLyricsFollow();
+        ScrollTarget = Math.Clamp(ScrollTarget + rows, 0, ScrollLimit);
         if (rows > 0)
             LoadMoreRows();
         Invalidate();
@@ -339,9 +291,12 @@ internal sealed partial class MainWindow
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         const int deltaPerRow = 40;
-        if (_volumeArea.Contains(e.X / _uiScale, e.Y / _uiScale) && _overlay != Overlay.Welcome)
+        if (
+            PlayerBar.VolumeArea.Contains(e.X / Canvas.Scale, e.Y / Canvas.Scale)
+            && OpenOverlay != Overlay.Welcome
+        )
         {
-            RunAndReport(() => ChangeVolumeAsync(Math.Sign(e.Delta) * VolumeStep));
+            RunAndReport(() => Player.ChangeVolumeAsync(Math.Sign(e.Delta) * Player.VolumeStep));
             return;
         }
         if (Math.Sign(e.Delta) != Math.Sign(_wheelDelta))
@@ -355,35 +310,35 @@ internal sealed partial class MainWindow
 
     protected override bool ProcessCmdKey(ref Message msg, Keys key)
     {
-        if (_isFullScreen && (key & Keys.KeyCode) == Keys.Tab)
+        if (IsFullScreen && (key & Keys.KeyCode) == Keys.Tab)
             ShowControls();
-        if (HandlePaletteKey(key) || HandleFocusKeys(key))
+        if (QuickPalette.HandleKey(key) || HandleFocusKeys(key))
             return true;
         switch (key)
         {
             case Keys.Control | Keys.Q:
-                if (_isMiniPlayer)
-                    ToggleMiniPlayer();
+                if (IsMiniPlayer)
+                    MiniPlayer.Toggle();
                 ToggleOverlay(Overlay.Queue);
                 break;
             case Keys.Escape:
-                if (_overlay == Overlay.Welcome)
-                    DeclinePermissions();
-                else if (_overlay != Overlay.None)
+                if (OpenOverlay == Overlay.Welcome)
+                    GuideScreen.DeclinePermissions();
+                else if (OpenOverlay != Overlay.None)
                     CloseOverlay();
-                else if (_selectedIds.Count > 0)
-                    ClearSelection();
-                else if (_isFilteringList)
-                    ToggleListFilter();
-                else if (_isMiniPlayer)
-                    ToggleMiniPlayer();
-                else if (_isFullScreen)
+                else if (TrackListScreen.SelectedIds.Count > 0)
+                    TrackListScreen.ClearSelection();
+                else if (TrackListScreen.IsFilteringList)
+                    TrackListScreen.ToggleListFilter();
+                else if (IsMiniPlayer)
+                    MiniPlayer.Toggle();
+                else if (IsFullScreen)
                     ToggleFullScreen();
                 else
                     NavigateBack();
                 break;
             case Keys.Control | Keys.K:
-                OpenPalette();
+                QuickPalette.Open();
                 break;
             case Keys.F11:
                 ToggleFullScreen();
@@ -395,39 +350,39 @@ internal sealed partial class MainWindow
                 NavigateBack();
                 break;
             case Keys.Control | Keys.Up:
-                RunAndReport(() => ChangeVolumeAsync(VolumeStep));
+                RunAndReport(() => Player.ChangeVolumeAsync(Player.VolumeStep));
                 break;
             case Keys.Control | Keys.Down:
-                RunAndReport(() => ChangeVolumeAsync(-VolumeStep));
+                RunAndReport(() => Player.ChangeVolumeAsync(-Player.VolumeStep));
                 break;
             case Keys.Apps
             or (Keys.Shift | Keys.F10)
-                when _focusedHitArea >= 0 && _focusedHitArea < _hitAreas.Count:
-                var area = _hitAreas[_focusedHitArea].Bounds;
+                when Widgets.FocusedArea >= 0 && Widgets.FocusedArea < Widgets.HitAreas.Count:
+                var area = Widgets.HitAreas[Widgets.FocusedArea].Bounds;
                 ShowMenu(new(area.X + area.Width / 2, area.Y + area.Height / 2));
                 break;
-            case Keys.Control | Keys.A when CanFilterList && !_inputBox.Focused:
-                SelectAllShown();
+            case Keys.Control | Keys.A when TrackListScreen.CanFilterList && !InputBox.Focused:
+                TrackListScreen.SelectAllShown();
                 break;
             case Keys.Control | Keys.J:
-                RunAndReport(GoToCurrentTrackAsync);
+                RunAndReport(TrackListScreen.GoToCurrentTrackAsync);
                 break;
             case Keys.Control | Keys.M:
-                ToggleMiniPlayer();
+                MiniPlayer.Toggle();
                 break;
             case Keys.Control | Keys.Right:
-                RunAndReport(() => SkipTrackAsync(1));
+                RunAndReport(() => Player.SkipTrackAsync(1));
                 break;
             case Keys.Control | Keys.Left:
-                RunAndReport(() => SkipTrackAsync(-1));
+                RunAndReport(() => Player.SkipTrackAsync(-1));
                 break;
             case Keys.Space when !IsTyping:
-                RunAndReport(TogglePlaybackAsync);
+                RunAndReport(Player.TogglePlaybackAsync);
                 break;
-            case Keys.PageDown when !_streamKeyBox.Focused && !_reportBox.Focused:
+            case Keys.PageDown when !StreamCountsScreen.KeyBox.Focused && !ReportScreen.Box.Focused:
                 ScrollRows(5);
                 break;
-            case Keys.PageUp when !_streamKeyBox.Focused && !_reportBox.Focused:
+            case Keys.PageUp when !StreamCountsScreen.KeyBox.Focused && !ReportScreen.Box.Focused:
                 ScrollRows(-5);
                 break;
             case Keys.Up when !IsTyping:
@@ -441,4 +396,13 @@ internal sealed partial class MainWindow
         }
         return true;
     }
+
+    /// <summary>
+    /// The keys that control the music or move the page belong to the text meanwhile.
+    /// </summary>
+    private bool IsTyping =>
+        InputBox.Focused
+        || SoloistScreen.ReceiverKeyBox.Focused
+        || StreamCountsScreen.KeyBox.Focused
+        || ReportScreen.Box.Focused;
 }

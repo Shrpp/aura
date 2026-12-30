@@ -34,6 +34,7 @@ internal static class PortugueseTexts
         ["Queue"] = "Fila",
         ["Now playing"] = "Tocando agora",
         ["Devices"] = "Dispositivos",
+        ["Active"] = "Ativo",
         ["Audio on this PC"] = "Áudio neste PC",
         ["Switching…"] = "Trocando…",
         ["Nothing playing"] = "Nada tocando",

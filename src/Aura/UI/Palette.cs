@@ -42,4 +42,16 @@ internal static class Palette
         );
         return key?.GetValue(isTaskbar ? "SystemUsesLightTheme" : "AppsUseLightTheme") is 1;
     }
+
+    /// <param name="amount">0 gives the first colour and 1 the second one.</param>
+    internal static int BlendRgb(int from, int to, float amount)
+    {
+        int BlendChannel(int shift)
+        {
+            int start = from >> shift & 255;
+            int end = to >> shift & 255;
+            return (int)Math.Round(start + (end - start) * Math.Clamp(amount, 0, 1)) << shift;
+        }
+        return BlendChannel(0) | BlendChannel(8) | BlendChannel(16);
+    }
 }

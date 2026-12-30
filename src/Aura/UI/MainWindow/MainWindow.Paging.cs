@@ -2,143 +2,154 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private int _scroll;
-    private int _scrollLimit;
-    private int _trackOffset;
-    private bool _isLoadingTracks;
-    private bool _hasMoreTracks;
+    internal int ScrollTarget { get; set; }
+    internal int ScrollLimit { get; set; }
+    internal int TrackOffset { get; set; }
+    internal bool IsLoadingTracks { get; set; }
+    internal bool HasMoreTracks { get; set; }
     private long _loadingStartedAt;
-    private bool _isLoadingPlaylists;
-    private bool _hasMorePlaylists;
-    private int _playlistOffset;
-    private int _playlistTotal;
-    private int _playlistVersion;
-    private int _prefetchGeneration = -1;
-    private int _prefetchOffset = -1;
+    internal int PrefetchGeneration { get; set; } = -1;
+    private string _prefetchOffset = "";
     private Page _prefetchPage;
 
-    private async Task LoadTrackPageAsync()
+    internal async Task LoadTrackPageAsync()
     {
-        if (_isLoadingTracks || !_spotify.Connected)
+        if (IsLoadingTracks || !Spotify.Connected)
             return;
-        if (_page == Page.Search)
+        if (Page == Page.Search)
         {
-            await FetchSearchAsync(false);
+            await SearchScreen.FetchAsync(false);
             return;
         }
-        if (IsSpotifyList)
+        if (TrackListScreen.IsSpotifyList)
         {
-            _isPlaylistBlocked = true;
+            TrackListScreen.IsBlocked = true;
             return;
         }
-        int id = _pageGeneration;
-        _isLoadingTracks = true;
+        int id = PageGeneration;
+        IsLoadingTracks = true;
         BeginLoader();
         try
         {
-            var result = await _spotify.SendAsync(GetTrackPagePath(_trackOffset));
-            if (id != _pageGeneration)
+            var result = await Spotify.SendAsync(GetTrackPagePath(TrackOffset));
+            if (id != PageGeneration)
                 return;
-            if (_trackOffset == 0)
-                _tracksReadAt = NowMs;
+            if (TrackOffset == 0)
+                TrackListScreen.TracksReadAt = NowMs;
             AddTrackPage(result);
         }
-        catch (PlaylistAccessException) when (id == _pageGeneration && _page == Page.Playlist)
+        catch (PlaylistAccessException) when (id == PageGeneration && Page == Page.Playlist)
         {
-            _isPlaylistBlocked = true;
-            _hasMoreTracks = false;
+            TrackListScreen.IsBlocked = true;
+            HasMoreTracks = false;
         }
-        catch (Exception) when (id != _pageGeneration) { }
+        catch (Exception) when (id != PageGeneration) { }
         finally
         {
-            if (id == _pageGeneration)
+            if (id == PageGeneration)
             {
-                _isLoadingTracks = false;
+                IsLoadingTracks = false;
                 Invalidate();
             }
         }
     }
 
-    private string GetTrackPagePath(int offset)
+    internal string GetTrackPagePath(int offset)
     {
-        string path = _page switch
+        string path = Page switch
         {
             Page.Liked => "me/tracks",
-            Page.Album => "albums/" + _currentItem.Id + "/tracks",
-            _ => "playlists/" + _currentItem.Id + "/items",
+            Page.Album => "albums/" + CurrentItem.Id + "/tracks",
+            _ => "playlists/" + CurrentItem.Id + "/items",
         };
         return path + "?limit=50&offset=" + offset;
     }
 
-    private void AddTrackPage(JsonNode result)
+    internal void AddTrackPage(JsonNode result)
     {
-        _trackTotal = GetNumber(result, "total", _trackTotal);
-        if (_page == Page.Liked)
-            _likedTotal = _trackTotal;
+        TrackListScreen.TrackTotal = GetNumber(result, "total", TrackListScreen.TrackTotal);
+        if (Page == Page.Liked)
+            LikedSongs.Total = TrackListScreen.TrackTotal;
         int count = (result?["items"] as JsonArray)?.Count ?? 0;
         var batch = SpotifyClient
             .ParseTracks(result)
             .Select(track =>
-                _page == Page.Album
+                Page == Page.Album
                     ? track with
                     {
-                        Cover = _currentItem.Cover,
-                        Album = _currentItem.Name,
+                        Cover = CurrentItem.Cover,
+                        Album = CurrentItem.Name,
                     }
                     : track
             )
             .ToList();
-        if (_tracks.Count == 0)
+        if (Tracks.Count == 0)
             StartCrossfade();
-        _tracks.AddRange(batch);
-        if (_page == Page.Liked)
+        Tracks.AddRange(batch);
+        if (Page == Page.Liked)
         {
             foreach (var track in batch)
-                RememberLike(track, true);
+                LikedSongs.Remember(track, true);
         }
-        else if (!_isTestMode)
-            RunAndReport(() => LoadLikesAsync(batch));
-        _trackOffset += count;
-        _hasMoreTracks = count > 0 && result?["next"] != null;
-        SaveLiked();
+        else if (!IsTestMode)
+            RunAndReport(() => LikedSongs.LoadAsync(batch));
+        TrackOffset += count;
+        HasMoreTracks = count > 0 && result?["next"] != null;
+        TrackListScreen.SaveLiked();
     }
 
-    private bool IsFetching =>
-        _page == Page.Playlists ? _isLoadingPlaylists
-        : _page is Page.SavedAlbums or Page.FollowedArtists ? _isLoadingCollection
-        : _page == Page.Artist ? _isLoadingAlbums
-        : _isLoadingTracks;
+    /// <summary>The list of the user in this page, or null in the other pages.</summary>
+    internal ItemList PageItems =>
+        Page switch
+        {
+            Page.Playlists => Library.Playlists,
+            Page.SavedAlbums => Library.Albums,
+            Page.FollowedArtists => Library.Artists,
+            _ => null,
+        };
+
+    private Task ReloadPageItemsAsync() => ShowLoaderAsync(PageItems.ReloadAsync());
+
+    private async Task ShowLoaderAsync(Task loading)
+    {
+        if (!loading.IsCompleted)
+            BeginLoader();
+        await loading;
+    }
+
+    internal bool IsFetching =>
+        PageItems != null ? PageItems.IsLoading
+        : Page == Page.Artist ? ArtistScreen.IsLoadingAlbums
+        : IsLoadingTracks;
 
     private bool ShouldShowLoader =>
-        !_isMiniPlayer
-        && _overlay == Overlay.None
-        && (IsFetching || _page == Page.Devices && _isScanningDevices);
+        !IsMiniPlayer
+        && OpenOverlay == Overlay.None
+        && (IsFetching || Page == Page.Devices && Output.IsScanning);
 
     private bool HasNextPage =>
-        _page switch
+        Page switch
         {
-            Page.Playlists => _hasMorePlaylists,
-            Page.SavedAlbums or Page.FollowedArtists => _collectionCursor != "",
-            Page.Artist => _hasMoreAlbums,
-            Page.Playlist or Page.Liked or Page.Album or Page.Search => _hasMoreTracks,
+            Page.Playlists or Page.SavedAlbums or Page.FollowedArtists => PageItems.HasMore,
+            Page.Artist => ArtistScreen.HasMoreAlbums,
+            Page.Playlist or Page.Liked or Page.Album or Page.Search => HasMoreTracks,
             _ => false,
         };
 
-    private int PageOffset =>
-        _page switch
+    /// <summary>Where the next page starts. Some lists do not use numbers.</summary>
+    private string PageOffset =>
+        Page switch
         {
-            Page.Playlists => _playlistOffset,
-            Page.SavedAlbums => _savedAlbums.Count,
-            Page.FollowedArtists => _followedArtists.Count,
-            Page.Artist => _albumOffset,
-            _ => _trackOffset,
+            Page.Playlists or Page.SavedAlbums or Page.FollowedArtists => PageItems.Next,
+            Page.Artist => ArtistScreen.AlbumOffset.ToString(),
+            _ => TrackOffset.ToString(),
         };
 
-    private void BeginLoader()
+    internal void BeginLoader()
     {
         _loadingStartedAt = NowMs;
         if (ShouldShowLoader)
-            Animate(180);
+            Motion.Animate(180);
         Invalidate();
     }
 
@@ -149,33 +160,33 @@ internal sealed partial class MainWindow
         if (
             !HasNextPage
             || IsFetching
-            || _overlay != Overlay.None
-            || _scrollLimit != 0
-            || !_spotify.Connected
+            || OpenOverlay != Overlay.None
+            || ScrollLimit != 0
+            || !Spotify.Connected
             || !IsHandleCreated
-            || _isTestMode
-            || _isMiniPlayer
+            || IsTestMode
+            || IsMiniPlayer
         )
             return;
-        int requestGeneration = _pageGeneration;
-        int requestOffset = PageOffset;
+        int requestGeneration = PageGeneration;
+        string requestOffset = PageOffset;
         if (
-            _prefetchGeneration == requestGeneration
+            PrefetchGeneration == requestGeneration
             && _prefetchOffset == requestOffset
-            && _prefetchPage == _page
+            && _prefetchPage == Page
         )
             return;
-        _prefetchGeneration = requestGeneration;
+        PrefetchGeneration = requestGeneration;
         _prefetchOffset = requestOffset;
-        _prefetchPage = _page;
+        _prefetchPage = Page;
         BeginInvoke(
             (Action)(
                 () =>
                 {
                     if (
                         !IsDisposed
-                        && requestGeneration == _pageGeneration
-                        && _scrollLimit == 0
+                        && requestGeneration == PageGeneration
+                        && ScrollLimit == 0
                         && requestOffset == PageOffset
                     )
                         LoadMoreRows();
@@ -189,128 +200,19 @@ internal sealed partial class MainWindow
         if (
             !HasNextPage
             || IsFetching
-            || !_spotify.Connected
-            || _overlay != Overlay.None
-            || _isMiniPlayer
+            || !Spotify.Connected
+            || OpenOverlay != Overlay.None
+            || IsMiniPlayer
         )
             return;
         const int stepsAhead = 6;
-        if (_scroll < _scrollLimit - stepsAhead)
+        if (ScrollTarget < ScrollLimit - stepsAhead)
             return;
-        if (_page == Page.Playlists)
-            RunAndReport(() => LoadPlaylistsAsync(false));
-        else if (_page is Page.SavedAlbums or Page.FollowedArtists)
-            RunAndReport(LoadCollectionPageAsync);
-        else if (_page == Page.Artist)
-            RunAndReport(LoadAlbumsAsync);
+        if (PageItems != null)
+            RunAndReport(() => ShowLoaderAsync(PageItems.LoadMoreAsync()));
+        else if (Page == Page.Artist)
+            RunAndReport(ArtistScreen.LoadAlbumsAsync);
         else
             RunAndReport(LoadTrackPageAsync);
-    }
-
-    private Task ReloadPlaylistsAsync() => LoadPlaylistsAsync(true);
-
-    private async Task LoadPlaylistsAsync(bool reset)
-    {
-        if (!_spotify.Connected || _isLoadingPlaylists && !reset)
-            return;
-        int ticket = ++_playlistVersion;
-        int start = reset ? 0 : _playlistOffset;
-        _isLoadingPlaylists = true;
-        if (_page == Page.Playlists)
-            BeginLoader();
-        try
-        {
-            var result = await _spotify.GetPlaylistPageAsync(start);
-            if (ticket != _playlistVersion || IsDisposed)
-                return;
-            if (reset)
-                _playlists.Clear();
-            var known = _playlists.Select(item => item.Id).ToHashSet();
-            _playlists.AddRange(result.Items.Where(m => known.Add(m.Id)));
-            _playlistOffset = start + result.Count;
-            _hasMorePlaylists = result.More;
-            _playlistTotal = result.Total;
-        }
-        finally
-        {
-            if (ticket == _playlistVersion)
-            {
-                _isLoadingPlaylists = false;
-                Invalidate();
-            }
-        }
-    }
-
-    private void ResetPlaylists()
-    {
-        _playlistVersion++;
-        _isLoadingPlaylists = _hasMorePlaylists = false;
-        _playlistOffset = _playlistTotal = 0;
-        _playlists.Clear();
-    }
-
-    private bool _isLoadingCollection;
-
-    // Albums use an offset and artists the last identifier, so both are kept as text.
-    private string _collectionCursor = "";
-
-    private Task ReloadCollectionAsync()
-    {
-        _isLoadingCollection = false;
-        _collectionCursor = "0";
-        return LoadCollectionPageAsync();
-    }
-
-    private async Task LoadCollectionPageAsync()
-    {
-        bool isAlbums = _page == Page.SavedAlbums;
-        if (_isLoadingCollection || !isAlbums && !_spotify.CanReadFollowed)
-        {
-            _collectionCursor = _isLoadingCollection ? _collectionCursor : "";
-            return;
-        }
-        int generation = _pageGeneration;
-        _isLoadingCollection = true;
-        BeginLoader();
-        try
-        {
-            string path = isAlbums
-                ? "me/albums?limit=50&offset=" + _collectionCursor
-                : "me/following?type=artist&limit=50"
-                    + (_collectionCursor == "0" ? "" : "&after=" + _collectionCursor);
-            var result = await _spotify.SendAsync(path);
-            if (generation != _pageGeneration || IsDisposed)
-                return;
-            var page = isAlbums ? result : result?["artists"];
-            var rows = page?["items"] as JsonArray ?? [];
-            var list = isAlbums ? _savedAlbums : _followedArtists;
-            // What was there stays visible until its replacement arrives.
-            if (_collectionCursor == "0")
-                list.Clear();
-            list.AddRange(
-                rows.Select(row => isAlbums ? row?["album"] : row)
-                    .Where(item => IsValidId(GetText(item, "id")))
-                    .Select(item => new MediaItem(
-                        GetText(item, "id"),
-                        GetText(item, "name"),
-                        GetImageUrl(item),
-                        isAlbums ? GetArtistNames(item) : Translate("Artist"),
-                        GetNumber(item, "total_tracks")
-                    ))
-            );
-            bool hasMore = rows.Count > 0 && page?["next"] != null;
-            _collectionCursor =
-                !hasMore ? ""
-                : isAlbums ? (int.Parse(_collectionCursor) + rows.Count).ToString()
-                : GetText(page["cursors"], "after");
-        }
-        finally
-        {
-            if (generation == _pageGeneration)
-            {
-                _isLoadingCollection = false;
-                Invalidate();
-            }
-        }
     }
 }

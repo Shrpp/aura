@@ -34,6 +34,7 @@ internal static class SpanishTexts
         ["Queue"] = "Cola",
         ["Now playing"] = "Sonando",
         ["Devices"] = "Dispositivos",
+        ["Active"] = "Activo",
         ["Audio on this PC"] = "Audio en este PC",
         ["Switching…"] = "Cambiando…",
         ["Nothing playing"] = "Sin reproducción",

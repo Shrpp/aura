@@ -82,12 +82,15 @@ internal sealed partial class MainWindow
         using MainWindow window = new MainWindow(true, false, new SpotifyClient(mock));
         Song T(string id) => new("spotify:track:" + id, id, id, 210000);
         var track = T("a");
-        window.SetPlaybackState(track, 23000, false);
+        window.Player.SetPlaybackState(track, 23000, false);
         window.ToggleLikeAsync(track).GetAwaiter().GetResult();
-        check(mock.Saved && window._likes[track.Id], "save the selected track");
-        window._page = Page.Liked;
-        window._tracks.Add(track);
-        window._trackOffset = 1;
+        check(
+            mock.Saved && (window.LikedSongs.FindSavedEdition(track) != null),
+            "save the selected track"
+        );
+        window.Page = Page.Liked;
+        window.Tracks.Add(track);
+        window.TrackOffset = 1;
         mock.Fail = true;
         try
         {
@@ -96,78 +99,78 @@ internal sealed partial class MainWindow
         catch (InvalidOperationException) { }
         check(
             mock.Saved
-                && window._likes[track.Id]
-                && window._tracks.Count == 1
-                && window._savingLikes.Count == 0,
+                && (window.LikedSongs.FindSavedEdition(track) != null)
+                && window.Tracks.Count == 1
+                && !window.LikedSongs.IsSaving(track),
             "keep the heart if Spotify rejects the change"
         );
         mock.Fail = false;
         window.ToggleLikeAsync(track).GetAwaiter().GetResult();
         check(
             !mock.Saved
-                && !window._likes[track.Id]
-                && window._tracks.Count == 0
-                && window._trackOffset == 0,
+                && !(window.LikedSongs.FindSavedEdition(track) != null)
+                && window.Tracks.Count == 0
+                && window.TrackOffset == 0,
             "remove from Liked and adjust paging"
         );
-        window._page = Page.Home;
-        window._upcoming.AddRange([T("b"), T("c"), track, T("d"), T("b")]);
-        window.ShuffleQueueAsync().GetAwaiter().GetResult();
+        window.Page = Page.Home;
+        window.Player.Upcoming.AddRange([T("b"), T("c"), track, T("d"), T("b")]);
+        window.QueuePanel.ShuffleAsync().GetAwaiter().GetResult();
         check(
-            window._overlay == Overlay.Queue
+            window.OpenOverlay == Overlay.Queue
                 && mock.Plays == 0
-                && window._pendingShuffle.Count == 3
-                && !window._isPlaying,
+                && window.Player.PendingShuffle.Count == 3
+                && !window.Player.IsPlaying,
             "shuffle while paused starts no audio and excludes duplicates and the current track"
         );
-        window.TogglePlaybackAsync().GetAwaiter().GetResult();
+        window.Player.TogglePlaybackAsync().GetAwaiter().GetResult();
         check(
             mock.Plays == 1
-                && window._isPlaying
-                && window._pendingShuffle.Count == 3
+                && window.Player.IsPlaying
+                && window.Player.PendingShuffle.Count == 3
                 && mock.Sent == null,
             "resuming does not load the song again, and the new queue waits"
         );
         bool distinct = true;
         for (int i = 0; i < 18; i++)
         {
-            string first = window._upcoming[0].Id;
-            window.ShuffleQueueAsync().GetAwaiter().GetResult();
-            distinct &= first != window._upcoming[0].Id && window._upcoming.Count == 3;
+            string first = window.Player.Upcoming[0].Id;
+            window.QueuePanel.ShuffleAsync().GetAwaiter().GetResult();
+            distinct &= first != window.Player.Upcoming[0].Id && window.Player.Upcoming.Count == 3;
         }
         check(
             distinct && mock.Plays == 1,
             "18 clicks in a row each change the first queued track without touching the music"
         );
-        window.ReadQueueAsync(true).GetAwaiter().GetResult();
+        window.Player.ReadQueueAsync(true).GetAwaiter().GetResult();
         check(
-            window._upcoming.Count == 3 && window._upcoming[0].Title != "Old",
+            window.Player.Upcoming.Count == 3 && window.Player.Upcoming[0].Title != "Old",
             "ignore Spotify's old queue while confirming"
         );
         var added = T("z");
-        window.AddToQueueAsync(added).GetAwaiter().GetResult();
+        window.Player.AddToQueueAsync(added).GetAwaiter().GetResult();
         check(
-            window._upcoming[0].Id == added.Id && mock.Plays == 1,
+            window.Player.Upcoming[0].Id == added.Id && mock.Plays == 1,
             "a song added while the queue waits goes first"
         );
-        window.CheckPendingQueue();
-        check(!window._isAwaitingTrackEnd, "the queue waits while the song goes on");
-        var expected = window._upcoming.Select(song => song.Id).ToList();
-        window.SetPlaybackState(track, 209700, true);
-        window._repeatMode = RepeatTrack;
-        window.CheckPendingQueue();
-        bool repeats = !window._isAwaitingTrackEnd;
-        window._repeatMode = 0;
-        window._sleepMinutes = SleepAfterTrack;
-        window.CheckPendingQueue();
+        window.Player.CheckPendingQueue();
+        check(!window.Player.IsAwaitingTrackEnd, "the queue waits while the song goes on");
+        var expected = window.Player.Upcoming.Select(song => song.Id).ToList();
+        window.Player.SetPlaybackState(track, 209700, true);
+        window.Player.RepeatMode = Player.RepeatTrack;
+        window.Player.CheckPendingQueue();
+        bool repeats = !window.Player.IsAwaitingTrackEnd;
+        window.Player.RepeatMode = 0;
+        window.Player.SleepMinutes = Player.SleepAfterTrack;
+        window.Player.CheckPendingQueue();
         check(
-            repeats && !window._isAwaitingTrackEnd,
+            repeats && !window.Player.IsAwaitingTrackEnd,
             "a repeated song and the sleep timer keep the queue waiting"
         );
-        window._sleepMinutes = 0;
-        window.CheckPendingQueue();
+        window.Player.SleepMinutes = 0;
+        window.Player.CheckPendingQueue();
         check(
-            Eventually(() => !window._isAwaitingTrackEnd && !window._isSendingCommand)
+            Eventually(() => !window.Player.IsAwaitingTrackEnd && !window.Player.IsSendingCommand)
                 && mock.Plays == 2
                 && mock.Sent["uris"]
                     .AsArray()
@@ -175,48 +178,48 @@ internal sealed partial class MainWindow
                     .SequenceEqual([track.Id, .. expected])
                 && GetNumber(mock.Sent["offset"], "position") == 1
                 && mock.Sent["position_ms"] == null
-                && window._currentTrack.Id == expected[0]
-                && window._upcoming.Select(song => song.Id).SequenceEqual(expected.Skip(1)),
+                && window.Player.CurrentTrack.Id == expected[0]
+                && window.Player.Upcoming.Select(song => song.Id).SequenceEqual(expected.Skip(1)),
             "the shuffled queue starts when the song ends"
         );
-        window._pendingChange = null;
-        window.SetPlaybackState(track, 23000, true);
-        window.ShuffleQueueAsync().GetAwaiter().GetResult();
-        string first2 = window._upcoming[0].Id;
-        window.SkipTrackAsync(1).GetAwaiter().GetResult();
+        window.Player.PendingChange = null;
+        window.Player.SetPlaybackState(track, 23000, true);
+        window.QueuePanel.ShuffleAsync().GetAwaiter().GetResult();
+        string first2 = window.Player.Upcoming[0].Id;
+        window.Player.SkipTrackAsync(1).GetAwaiter().GetResult();
         check(
             mock.Plays == 3 && mock.Sent["uris"][1].ToString() == first2,
             "Next goes to the first shuffled song"
         );
-        window._pendingChange = null;
-        window.SetPlaybackState(track, 209000, true);
-        window.ShuffleQueueAsync().GetAwaiter().GetResult();
+        window.Player.PendingChange = null;
+        window.Player.SetPlaybackState(track, 209000, true);
+        window.QueuePanel.ShuffleAsync().GetAwaiter().GetResult();
         check(
-            window.HasMissedTrackEnd(T("old")) && !window.HasMissedTrackEnd(track),
+            window.Player.HasMissedTrackEnd(T("old")) && !window.Player.HasMissedTrackEnd(track),
             "notice that Spotify went on with the old queue"
         );
-        window._positionMs = 23000;
-        window._positionUpdatedAt = NowMs;
+        window.Player.PositionMs = 23000;
+        window.Player.PositionUpdatedAt = NowMs;
         check(
-            !window.HasMissedTrackEnd(T("old")),
+            !window.Player.HasMissedTrackEnd(T("old")),
             "a song changed elsewhere is not taken for the end of this one"
         );
-        window._page = Page.Playlist;
-        window._currentItem = new("other", "Other");
-        var chosen = window._upcoming[1];
-        window.PlayFromQueueAsync(chosen, 1).GetAwaiter().GetResult();
+        window.Page = Page.Playlist;
+        window.CurrentItem = new("other", "Other");
+        var chosen = window.Player.Upcoming[1];
+        window.Player.PlayFromQueueAsync(chosen, 1).GetAwaiter().GetResult();
         check(
             mock.Sent["uris"][0].ToString() == chosen.Id && mock.Sent["context_uri"] == null,
             "playing from the queue ignores the playlist open behind it"
         );
-        window._playlists.Add(new("one", "One"));
+        window.Library.Playlists.Items.Add(new("one", "One"));
         window.ToggleOverlay(Overlay.Dj);
-        window.StartDjAsync(false).GetAwaiter().GetResult();
+        window.Dj.StartAsync(false).GetAwaiter().GetResult();
         check(
-            window._playbackSource.Name == "Aura DJ"
-                && window._playbackSource.Items.Count == 2
-                && window._overlay == Overlay.None
-                && window.ToastText == "Mix ready",
+            window.Player.Source.Name == "Aura DJ"
+                && window.Player.Source.Items.Count == 2
+                && window.OpenOverlay == Overlay.None
+                && window.Notices.Text == "Mix ready",
             "the DJ combines liked tracks and playlists and offers the queue"
         );
         var folder = Path.Combine(dir, "art");
@@ -233,15 +236,15 @@ internal sealed partial class MainWindow
         for (int i = 0; i < 60; i++)
         {
             var id = "art" + i;
-            window._covers.Add(id, new Bitmap(4, 4));
-            window._coverUsage[id] = i;
+            window.CoverStore.Pictures.Add(id, new Bitmap(4, 4));
+            window.CoverStore.CoverUsage[id] = i;
             if (i < 16)
-                window._visibleCovers.Add(id);
+                window.CoverStore.VisibleCovers.Add(id);
         }
-        window.TrimCovers();
+        window.CoverStore.Trim();
         check(
-            window._covers.Count == MaxCoversInMemory
-                && window._visibleCovers.All(window._covers.ContainsKey),
+            window.CoverStore.Pictures.Count == CoverStore.MaxCoversInMemory
+                && window.CoverStore.VisibleCovers.All(window.CoverStore.Pictures.ContainsKey),
             "keep the 16 visible covers when evicting old ones"
         );
         window.DisposeGraphics();

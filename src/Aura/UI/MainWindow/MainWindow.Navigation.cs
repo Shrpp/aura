@@ -2,33 +2,38 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private Page _page = Page.Home;
-    private MediaItem _currentItem;
-    private int _pageGeneration;
+    internal Page Page { get; set; } = Page.Home;
+    internal MediaItem CurrentItem { get; set; }
+    internal int PageGeneration { get; set; }
 
     private const int MaxHistory = 30;
 
     /// <summary>Pages visited before this one, with how far down each one was.</summary>
-    private readonly List<PageVisit> _history = [];
+    internal List<PageVisit> History { get; } = [];
 
-    private sealed record PageVisit(Page Page, MediaItem Item, int Scroll, ArtistPageState Artist);
+    internal sealed record PageVisit(
+        Page Page,
+        MediaItem Item,
+        int Scroll,
+        ArtistScreen.ArtistPageState Artist
+    );
 
-    private bool CanGoBack => _history.Count > 0 || _page != Page.Home;
+    internal bool CanGoBack => History.Count > 0 || Page != Page.Home;
 
     private void RememberPage(Page target, MediaItem item)
     {
-        if (_page == target && _currentItem?.Id == item?.Id)
+        if (Page == target && CurrentItem?.Id == item?.Id)
             return;
-        if (_history.Count == MaxHistory)
-            _history.RemoveAt(0);
-        _history.Add(
-            new(_page, _currentItem, _scroll, _page == Page.Artist ? SaveArtistPage() : null)
+        if (History.Count == MaxHistory)
+            History.RemoveAt(0);
+        History.Add(
+            new(Page, CurrentItem, ScrollTarget, Page == Page.Artist ? ArtistScreen.Save() : null)
         );
     }
 
-    private static bool IsListPage(Page page) => page is Page.Playlist or Page.Album or Page.Liked;
+    internal static bool IsListPage(Page page) => page is Page.Playlist or Page.Album or Page.Liked;
 
-    private void Navigate(Page target, MediaItem item = null)
+    internal void Navigate(Page target, MediaItem item = null)
     {
         RememberPage(target, item);
         ShowPage(target, item);
@@ -39,141 +44,140 @@ internal sealed partial class MainWindow
     {
         StartCrossfade();
         _pageShownAt = NowMs;
-        if (_overlay != Overlay.None)
+        if (OpenOverlay != Overlay.None)
             CloseOverlay();
-        if (_isMiniPlayer)
-            ToggleMiniPlayer();
-        if (_isFullScreen && target != Page.NowPlaying)
+        if (IsMiniPlayer)
+            MiniPlayer.Toggle();
+        if (IsFullScreen && target != Page.NowPlaying)
             LeaveFullScreen();
-        if (_page == Page.Search)
+        if (Page == Page.Search)
         {
-            CancelPendingSearch();
-            SaveSearchState();
+            SearchScreen.CancelPending();
+            SearchScreen.SaveState();
         }
-        _isPlaylistBlocked = false;
-        RememberTrackList();
-        _isFilteringList = false;
-        _listView = DefaultListView;
-        ReadSavedGenres();
-        _trackTotal = item?.Count ?? 0;
+        TrackListScreen.IsBlocked = false;
+        TrackListScreen.Remember();
+        TrackListScreen.IsFilteringList = false;
+        TrackListScreen.ListView = TrackListScreen.DefaultListView;
+        GenreReader.ReadSaved();
+        TrackListScreen.TrackTotal = item?.Count ?? 0;
         if (target != Page.StreamCounts)
-            ClearStreamKeyField();
+            StreamCountsScreen.ClearKeyField();
         if (target == Page.LocalAudio)
         {
-            ReadReceiverState();
-            if (_receiverInstalled && _soloistExpiresAt == null)
-                RunAndReport(ReadSoloistExpiryAsync);
+            SoloistScreen.ReadReceiverState();
+            if (SoloistScreen.ReceiverInstalled && SoloistScreen.SoloistExpiresAt == null)
+                RunAndReport(SoloistScreen.ReadSoloistExpiryAsync);
         }
         if (
             target == Page.Home
-            && _spotify.Connected
-            && _currentTrack != null
-            && _upcoming.Count == 0
-            && !_isTestMode
+            && Spotify.Connected
+            && Player.CurrentTrack != null
+            && Player.Upcoming.Count == 0
+            && !IsTestMode
         )
-            RunAndReport(() => ReadQueueAsync(false));
+            RunAndReport(() => Player.ReadQueueAsync(false));
         if (target == Page.Settings)
-            OpenSettings(_settingsSection);
+            SettingsScreen.Open(SettingsScreen.Section);
         if (target != Page.LocalAudio)
         {
-            _receiverKeyBox.Clear();
-            _receiverKeyBox.ClearUndo();
-            _isEditingReceiverKey = false;
+            SoloistScreen.ReceiverKeyBox.Clear();
+            SoloistScreen.ReceiverKeyBox.ClearUndo();
+            SoloistScreen.IsEditingReceiverKey = false;
         }
         if (target == Page.Artist)
         {
-            _releases.Clear();
-            _artistPortraitUrl = "";
-            _albumOffset = 0;
-            _hasMoreAlbums = false;
-            _releaseFilter = ReleaseFilter.All;
-            _otherReleases.Clear();
-            _isLoadingAlbums = false;
+            ArtistScreen.Releases.Clear();
+            ArtistScreen.PortraitUrl = "";
+            ArtistScreen.AlbumOffset = 0;
+            ArtistScreen.HasMoreAlbums = false;
+            ArtistScreen.ShownKind = ArtistScreen.ReleaseFilter.All;
+            ArtistScreen.OtherReleases.Clear();
+            ArtistScreen.IsLoadingAlbums = false;
         }
-        ReleaseArtistPhoto();
+        ArtistScreen.ReleasePhoto();
         _awaitedKinds.Clear();
-        if ((_page == Page.Search) != (target == Page.Search))
-            ToggleSearchBar();
-        _page = target;
-        _currentItem = item;
-        _indexPreview = visit != null ? _indexPreview : 0;
-        _pageGeneration++;
-        _selectedIds.Clear();
-        _trackOffset = _scroll = _scrollLimit = 0;
-        _hasMoreTracks = _isLoadingTracks = false;
-        _tracks.Clear();
-        bool isRemembered = _spotify.Connected && (RestoreTrackList() || RestoreSavedLiked());
-        _followLyrics = true;
-        if (_page == Page.Search)
+        if ((Page == Page.Search) != (target == Page.Search))
+            TopBar.ToggleSearchBar();
+        Page = target;
+        CurrentItem = item;
+        CollectionScreen.IndexPreview = visit != null ? CollectionScreen.IndexPreview : 0;
+        PageGeneration++;
+        TrackListScreen.SelectedIds.Clear();
+        TrackOffset = ScrollTarget = ScrollLimit = 0;
+        HasMoreTracks = IsLoadingTracks = false;
+        Tracks.Clear();
+        bool isRemembered =
+            Spotify.Connected && (TrackListScreen.Restore() || TrackListScreen.RestoreSavedLiked());
+        NowPlayingScreen.FollowLyrics = true;
+        if (Page == Page.Search)
         {
-            _inputBox.PlaceholderText = Translate("Song, artist or playlist");
-            _inputBox.Text = _searchText;
+            InputBox.PlaceholderText = Translate("Song, artist or playlist");
+            InputBox.Text = SearchScreen.SearchText;
         }
-        if (_page == Page.Search)
+        if (Page == Page.Search)
         {
-            RestoreSearchState();
-            if (_submittedQuery == "")
-                ScheduleSearch();
+            SearchScreen.RestoreState();
+            if (SearchScreen.SubmittedQuery == "")
+                SearchScreen.Schedule();
         }
-        _focusedHitArea = -1;
-        UpdateLyricsPage();
+        Widgets.FocusedArea = -1;
+        NowPlayingScreen.UpdateLyricsPage();
         LayoutInputs();
-        if (_inputBox.Visible)
-            _inputBox.Focus();
+        if (InputBox.Visible)
+            InputBox.Focus();
         else
             ActiveControl = null;
-        if (_spotify.Connected)
+        if (Spotify.Connected)
         {
             if (visit?.Artist != null)
-                RestoreArtistPage(visit.Artist);
-            else if (_page == Page.Artist)
-                RunAndReport(LoadArtistAsync);
-            if (_page is Page.Liked or Page.Playlist or Page.Album)
-                RunAndReport(isRemembered ? RefreshTrackListAsync : LoadTrackPageAsync);
+                ArtistScreen.Restore(visit.Artist);
+            else if (Page == Page.Artist)
+                RunAndReport(ArtistScreen.LoadAsync);
+            if (Page is Page.Liked or Page.Playlist or Page.Album)
+                RunAndReport(isRemembered ? TrackListScreen.RefreshAsync : LoadTrackPageAsync);
             // Going back shows what was there. Only a new visit asks Spotify again.
-            if (visit != null && _page == Page.Playlists && _playlists.Count > 0) { }
-            else if (_page == Page.Playlists && !_isLoadingPlaylists)
-                RunAndReport(ReloadPlaylistsAsync);
-            else if (_page is Page.SavedAlbums or Page.FollowedArtists)
-                RunAndReport(ReloadCollectionAsync);
-            if (_page == Page.Home)
-                RefreshHome();
-            if (_page == Page.Devices)
-                RunAndReport(RefreshDevicesAsync);
-            if (_page == Page.Queue)
-                RunAndReport(RefreshQueueAsync);
+            if (visit != null && Page == Page.Playlists && Library.Playlists.Items.Count > 0) { }
+            else if (PageItems != null && (Page != Page.Playlists || !PageItems.IsLoading))
+                RunAndReport(ReloadPageItemsAsync);
+            if (Page == Page.Home)
+                HomeScreen.Refresh();
+            if (Page == Page.Devices)
+                RunAndReport(Output.RefreshAsync);
+            if (Page == Page.Queue)
+                RunAndReport(Player.RefreshQueueAsync);
         }
-        if (_spotify.Connected && !_isTestMode && PageItemUri != "")
-            RunAndReport(CheckPageItemAsync);
-        if (visit != null && _page is not (Page.Artist or Page.Search))
-            _scroll = visit.Scroll;
+        if (Spotify.Connected && !IsTestMode && PageItemUri != "")
+            RunAndReport(() => Library.CheckSavedAsync(PageItemUri));
+        if (visit != null && Page is not (Page.Artist or Page.Search))
+            ScrollTarget = visit.Scroll;
         Invalidate();
     }
 
-    private void OpenSettingsPage(SettingsSection section)
+    internal void OpenSettingsPage(SettingsScreen.SettingsSection section)
     {
-        _settingsSection = section;
+        SettingsScreen.Section = section;
         Navigate(Page.Settings);
     }
 
-    private void ToggleNowPlaying()
+    internal void ToggleNowPlaying()
     {
-        if (_page == Page.NowPlaying)
+        if (Page == Page.NowPlaying)
             NavigateBack();
         else
             Navigate(Page.NowPlaying);
     }
 
-    private void NavigateBack()
+    internal void NavigateBack()
     {
-        if (_history.Count == 0)
+        if (History.Count == 0)
         {
-            if (_page != Page.Home)
+            if (Page != Page.Home)
                 ShowPage(Page.Home, null);
             return;
         }
-        var visit = _history[^1];
-        _history.RemoveAt(_history.Count - 1);
+        PageVisit visit = History[^1];
+        History.RemoveAt(History.Count - 1);
         ShowPage(visit.Page, visit.Item, visit);
     }
 }

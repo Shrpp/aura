@@ -13,4 +13,6 @@ global using static Aura.AppEnvironment;
 global using static Aura.Artwork;
 global using static Aura.JsonReader;
 global using static Aura.Language;
+global using static Aura.Motion;
 global using static Aura.Palette;
+global using static Aura.Shapes;

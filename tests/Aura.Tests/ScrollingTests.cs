@@ -85,39 +85,41 @@ internal sealed partial class MainWindow
             window.Navigate(target, new("art", "Sail", "preview"));
             if (target == Page.Search)
             {
-                window._inputBox.Text = "Sail";
-                window.SubmitSearchAsync().GetAwaiter().GetResult();
+                window.InputBox.Text = "Sail";
+                window.SearchScreen.SubmitAsync().GetAwaiter().GetResult();
             }
             DrawTest();
             int before = server.Calls;
             window.ScrollRows(100);
-            int posBefore = window._scroll;
+            int posBefore = window.ScrollTarget;
             DrawTest();
             check(
                 server.Calls == before + 1
-                    && window._scroll == posBefore
+                    && window.ScrollTarget == posBefore
                     && !window.HasNextPage
                     && (
-                        target == Page.Playlists ? window._playlists.Count
-                        : target == Page.Artist ? window._releases.Count
-                        : window._tracks.Count
+                        target == Page.Playlists ? window.Library.Playlists.Items.Count
+                        : target == Page.Artist ? window.ArtistScreen.Releases.Count
+                        : window.Tracks.Count
                     ) == 20,
                 "continuous preload of " + target
             );
             window.ScrollRows(100);
             check(server.Calls == before + 1, "no extra requests at the end of " + target);
         }
-        check(window._tracks.Count == 10, "ten featured songs above the discography");
-        int discPos = window._scroll;
-        window.OpenRelease(window._releases[8]);
+        check(window.Tracks.Count == 10, "ten featured songs above the discography");
+        int discPos = window.ScrollTarget;
+        window.OpenRelease(window.ArtistScreen.Releases[8]);
         window.NavigateBack();
         check(
-            window._scroll == discPos && window._releases.Count == 20 && window._tracks.Count == 10,
+            window.ScrollTarget == discPos
+                && window.ArtistScreen.Releases.Count == 20
+                && window.Tracks.Count == 10,
             "restore the discography when returning from an album"
         );
         window.Navigate(Page.Search);
-        window._inputBox.Text = "Search one";
-        window.SubmitSearchAsync().GetAwaiter().GetResult();
+        window.InputBox.Text = "Search one";
+        window.SearchScreen.SubmitAsync().GetAwaiter().GetResult();
         DrawTest();
         server.Held = new();
         int n = server.Calls;
@@ -125,27 +127,27 @@ internal sealed partial class MainWindow
         window.ScrollRows(2);
         window.ScrollRows(1);
         check(
-            window._isLoadingTracks && server.Calls == n + 1,
+            window.IsLoadingTracks && server.Calls == n + 1,
             "scrolling a search sends no duplicate requests"
         );
-        window._inputBox.Text = "Search two";
+        window.InputBox.Text = "Search two";
         server.Held.SetResult(FakeScrollServer.Rows(true, false, 10, false));
         server.Held = null;
         Application.DoEvents();
         check(
-            window._tracks.Count == 0 && !window._isLoadingTracks && !window._hasMoreTracks,
+            window.Tracks.Count == 0 && !window.IsLoadingTracks && !window.HasMoreTracks,
             "ignore the reply to an earlier search"
         );
         window.Navigate(Page.StreamCounts);
         DrawTest("stream-counts");
-        window._streamKeyBox.Text = "valor-ficticio";
+        window.StreamCountsScreen.KeyBox.Text = "valor-ficticio";
         window.Navigate(Page.Home);
         check(
-            !window.StreamCountsEnabled && window._streamKeyBox.Text == "",
+            !window.StreamCountsScreen.IsEnabled && window.StreamCountsScreen.KeyBox.Text == "",
             "discard the key when leaving the page"
         );
         check(
-            ParseLatestTotal(
+            StreamCountsScreen.ParseLatestTotal(
                 JsonNode.Parse(
                     """[{"date":"2026-12-29","total":8700000000,"daily":41},{"date":"2026-12-27","total":5}]"""
                 )
@@ -153,23 +155,29 @@ internal sealed partial class MainWindow
             "latest cumulative total in 64 bits"
         );
         check(
-            ParseLatestTotal(JsonNode.Parse("""[{"daily":321,"date":"2026-12-28"}]""")) == null
-                && ParseLatestTotal(new JsonArray()) == null,
+            StreamCountsScreen.ParseLatestTotal(
+                JsonNode.Parse("""[{"daily":321,"date":"2026-12-28"}]""")
+            ) == null
+                && StreamCountsScreen.ParseLatestTotal(new JsonArray()) == null,
             "never turn a daily or missing figure into a total"
         );
-        check(IsValidIsrc("AB1231234567") && !IsValidIsrc("AA/../bad"), "only valid ISRC codes");
+        check(
+            StreamCountsScreen.IsValidIsrc("AB1231234567")
+                && !StreamCountsScreen.IsValidIsrc("AA/../bad"),
+            "only valid ISRC codes"
+        );
         using var photo = new Bitmap(64, 64);
         using (var canvas = Graphics.FromImage(photo))
             canvas.Clear(Color.FromArgb(21, 100, 207));
-        var blue = ExtractPalette(photo);
+        var blue = ArtistScreen.ExtractPalette(photo);
         using (var canvas = Graphics.FromImage(photo))
             canvas.Clear(Color.FromArgb(197, 62, 47));
-        var red = ExtractPalette(photo);
+        var red = ArtistScreen.ExtractPalette(photo);
         check(
             (blue.main & 255) > (blue.main >> 16) && (red.main & 255) < (red.main >> 16),
             "the dominant colour follows the artist photo"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 }

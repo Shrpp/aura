@@ -4,12 +4,12 @@ namespace Aura;
 internal sealed partial class MainWindow
 {
     /// <summary>What was drawn in each place, to know what the right button is over.</summary>
-    private readonly List<(RectangleF Bounds, MenuTarget Target)> _menuTargets = [];
-    private ContextMenuStrip _menu;
+    internal List<(RectangleF Bounds, MenuTarget Target)> MenuTargets { get; } = [];
+    internal ContextMenuStrip OpenMenu { get; set; }
     private PointF _menuPlace;
 
     /// <summary>A song, or an item of the catalogue with the page that shows it.</summary>
-    private sealed record MenuTarget(
+    internal sealed record MenuTarget(
         Song Track,
         MediaItem Item = null,
         Page Page = Page.Home,
@@ -18,24 +18,24 @@ internal sealed partial class MainWindow
 
     /// <summary>Gives a menu to the area registered last.</summary>
     /// <param name="queueIndex">Place in the queue, when the song is shown there.</param>
-    private void OfferMenu(Song track, int queueIndex = -1)
+    internal void OfferMenu(Song track, int queueIndex = -1)
     {
         if (track != null)
-            _menuTargets.Add((_hitAreas[^1].Bounds, new(track, QueueIndex: queueIndex)));
+            MenuTargets.Add((Widgets.HitAreas[^1].Bounds, new(track, QueueIndex: queueIndex)));
     }
 
-    private void OfferMenu(MediaItem item, Page page)
+    internal void OfferMenu(MediaItem item, Page page)
     {
         if (IsValidId(item.Id))
-            _menuTargets.Add((_hitAreas[^1].Bounds, new(null, item, page)));
+            MenuTargets.Add((Widgets.HitAreas[^1].Bounds, new(null, item, page)));
     }
 
     private MenuTarget FindMenuTarget(PointF point) =>
-        _menuTargets.FindLast(entry => entry.Bounds.Contains(point)).Target;
+        MenuTargets.FindLast(entry => entry.Bounds.Contains(point)).Target;
 
     private bool ShowMenu(PointF point)
     {
-        var target = FindMenuTarget(point);
+        MenuTarget target = FindMenuTarget(point);
         if (target == null)
             return false;
         _menuPlace = point;
@@ -44,27 +44,27 @@ internal sealed partial class MainWindow
         return true;
     }
 
-    private void ShowMenuAt(PointF point, List<MenuEntry> entries, MenuHeader header = null)
+    internal void ShowMenuAt(PointF point, List<MenuEntry> entries, MenuHeader header = null)
     {
-        _menu?.Dispose();
-        _menu = null;
+        OpenMenu?.Dispose();
+        OpenMenu = null;
         // Some menus wait for Spotify. Windows only closes by itself a menu that opened in the
         // active window, so one that arrives late would stay over the other programs.
         if (GetForegroundWindow() != Handle)
             return;
-        _menu = CreateMenu();
-        FillMenu(_menu, entries, header);
-        _menu.Show(this, new Point(ToPixels(point.X), ToPixels(point.Y)));
+        OpenMenu = CreateMenu();
+        FillMenu(OpenMenu, entries, header);
+        OpenMenu.Show(this, new Point(Canvas.ToPixels(point.X), Canvas.ToPixels(point.Y)));
     }
 
     /// <summary>Closes the menu when the user is already in another program.</summary>
     private void CloseForgottenMenu()
     {
-        if (_menu is not { IsDisposed: false, Visible: true })
+        if (OpenMenu is not { IsDisposed: false, Visible: true })
             return;
         IntPtr active = GetForegroundWindow();
-        if (active != Handle && active != _menu.Handle)
-            _menu.Close();
+        if (active != Handle && active != OpenMenu.Handle)
+            OpenMenu.Close();
     }
 
     [DllImport("user32.dll")]
@@ -95,7 +95,7 @@ internal sealed partial class MainWindow
         [
             new(
                 Translate("Add to queue"),
-                () => RunAndReport(() => AddToQueueAsync(track)),
+                () => RunAndReport(() => Player.AddToQueueAsync(track)),
                 Icons.Queue
             ),
             new(
@@ -106,7 +106,7 @@ internal sealed partial class MainWindow
             // This menu must close before the next one opens.
             new(
                 Translate("Add to a playlist…"),
-                () => BeginInvoke(() => OfferPlaylists([track], _menuPlace)),
+                () => BeginInvoke(() => PlaylistEditor.OfferPlaylists([track], _menuPlace)),
                 Icons.SaveList
             ),
         ];
@@ -134,7 +134,7 @@ internal sealed partial class MainWindow
                     Icons.Album
                 )
             );
-        actions.Add(new(Translate("Show credits"), () => OpenCredits(track), Icons.List));
+        actions.Add(new(Translate("Show credits"), () => CreditsPanel.Open(track), Icons.List));
         actions.Add(
             new(
                 Translate("Copy link"),
@@ -148,37 +148,64 @@ internal sealed partial class MainWindow
     private List<MenuEntry> GetListChanges(Song track, int queueIndex)
     {
         List<MenuEntry> changes = [];
-        if (queueIndex < 0 && CanFilterList && ShownTracks.Contains(track))
+        if (
+            queueIndex < 0
+            && TrackListScreen.CanFilterList
+            && TrackListScreen.ShownTracks.Contains(track)
+        )
             changes.Add(
                 new(
                     Translate("Select"),
-                    () => ClickShownTrack(ShownTracks.ToList().IndexOf(track), Keys.Control),
+                    () =>
+                        TrackListScreen.ClickShownTrack(
+                            TrackListScreen.ShownTracks.ToList().IndexOf(track),
+                            Keys.Control
+                        ),
                     Icons.CheckMark
                 )
             );
-        if (IsEditablePlaylistPage && _tracks.Contains(track))
+        if (PlaylistEditor.IsEditablePlaylistPage && Tracks.Contains(track))
         {
-            var playlist = _currentItem;
-            int index = _tracks.IndexOf(track);
-            if (CanReorder && index > 0)
-                changes.Add(new(Translate("Move up"), () => MoveTrackBy(track, -1), Icons.MoveUp));
-            if (CanReorder && index < _tracks.Count - 1)
+            var playlist = CurrentItem;
+            int index = Tracks.IndexOf(track);
+            if (TrackListScreen.CanReorder && index > 0)
                 changes.Add(
-                    new(Translate("Move down"), () => MoveTrackBy(track, 1), Icons.MoveDown)
+                    new(
+                        Translate("Move up"),
+                        () => TrackListScreen.MoveTrackBy(track, -1),
+                        Icons.MoveUp
+                    )
+                );
+            if (TrackListScreen.CanReorder && index < Tracks.Count - 1)
+                changes.Add(
+                    new(
+                        Translate("Move down"),
+                        () => TrackListScreen.MoveTrackBy(track, 1),
+                        Icons.MoveDown
+                    )
                 );
             changes.Add(
                 new(
                     Translate("Remove from this playlist"),
-                    () => RunAndReport(() => RemoveFromPlaylistAsync(playlist, [track])),
+                    () =>
+                        RunAndReport(() =>
+                            PlaylistEditor.RemoveFromPlaylistAsync(playlist, [track])
+                        ),
                     Icons.Remove
                 )
             );
         }
         if (queueIndex > 0)
-            changes.Add(new(Translate("Play next"), () => PlayNext(queueIndex), Icons.MoveUp));
+            changes.Add(
+                new(Translate("Play next"), () => Player.PlayNext(queueIndex), Icons.MoveUp)
+            );
         if (queueIndex >= 0)
             changes.Add(
-                new(Translate("Remove from queue"), () => RemoveFromQueue(queueIndex), Icons.Remove)
+                new(
+                    Translate("Remove from queue"),
+                    () => QueuePanel.Remove(queueIndex),
+                    Icons.Remove
+                )
             );
         return changes;
     }
@@ -190,7 +217,7 @@ internal sealed partial class MainWindow
             actions.Add(
                 new(
                     Translate("Play"),
-                    () => RunAndReport(() => PlayWholeListAsync(item, page)),
+                    () => RunAndReport(() => TrackListScreen.PlayWholeListAsync(item, page)),
                     Icons.Play
                 )
             );
@@ -213,11 +240,11 @@ internal sealed partial class MainWindow
         return actions;
     }
 
-    private static string GetLinkKind(Page page) => page.ToString().ToLowerInvariant();
+    internal static string GetLinkKind(Page page) => page.ToString().ToLowerInvariant();
 
     private void CopyLink(string kind, string id)
     {
         Clipboard.SetText($"https://open.spotify.com/{kind}/{id}");
-        ShowToast(Translate("Link copied."), 3);
+        Notices.Show(Translate("Link copied."), 3);
     }
 }

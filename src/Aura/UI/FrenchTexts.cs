@@ -34,6 +34,7 @@ internal static class FrenchTexts
         ["Queue"] = "File d'attente",
         ["Now playing"] = "En cours de lecture",
         ["Devices"] = "Appareils",
+        ["Active"] = "Actif",
         ["Audio on this PC"] = "Audio sur ce PC",
         ["Switching…"] = "Changement…",
         ["Nothing playing"] = "Aucune lecture",

@@ -26,7 +26,7 @@ A change in behaviour needs its test in `tests/Aura.Tests`. Always separate what
 - Code, comments, file names, tests and documentation in English.
 - Every visible text goes in `Translate("…")` in English and needs its version in every table of `src/Aura/UI/*Texts.cs`. The tests report any that is missing.
 - Full names, and comments that explain why.
-- One feature per file, `MainWindow.<Feature>.cs`. The [code map](docs/architecture.md) says where everything is.
+- One feature per file: `Services` hold state and never draw, `Screens` draw one page or panel each, and `MainWindow` only joins them. The [code map](docs/architecture.md) says where everything is.
 - No NuGet packages.
 - Format with `dotnet tool restore` the first time and then `dotnet csharpier format .`
 

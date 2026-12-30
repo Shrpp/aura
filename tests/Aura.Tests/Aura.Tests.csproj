@@ -6,6 +6,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <ImplicitUsings>enable</ImplicitUsings>
     <DebugType>none</DebugType>
+    <!-- Only the visual designer of Windows Forms needs it, and Aura does not use it. -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <!-- The same as in the app, so that memory measurements are comparable. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>

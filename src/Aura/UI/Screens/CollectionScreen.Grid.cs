@@ -1,0 +1,110 @@
+namespace Aura;
+
+/// <summary>The collection as covers. The other view is the list of large names.</summary>
+internal sealed partial class CollectionScreen
+{
+    private const float TileGap = 22;
+    private const float TileTextHeight = 62;
+    private int GridColumns => Math.Clamp((int)((ContentWidth + TileGap) / 200), 3, 8);
+
+    private float GridTileSize => (ContentWidth + TileGap) / GridColumns - TileGap;
+
+    private float GetGridHeight(int count) =>
+        (count + GridColumns - 1) / GridColumns * (GridTileSize + TileTextHeight);
+
+    private void DrawCollectionTools(float y)
+    {
+        Widgets.DrawIconButton(
+            Settings.UsesCollectionGrid ? Icons.List : Icons.Grid,
+            ContentRight - 14,
+            y + 38,
+            () =>
+            {
+                Window.StartCrossfade();
+                Window.ChangeSetting(() =>
+                    Settings.UsesCollectionGrid = !Settings.UsesCollectionGrid
+                );
+                Window.ScrollTarget = 0;
+            },
+            17
+        );
+        if (Window.Page != Page.Playlists)
+            return;
+        string label = Translate("New playlist");
+        float width = Canvas.MeasureText(label, 14, 1) + 32;
+        Widgets.DrawButton(
+            label,
+            ContentRight - 50 - width,
+            y + 20,
+            width,
+            () => Window.PlaylistEditor.OpenNewPlaylist(),
+            false,
+            36
+        );
+    }
+
+    private void DrawCollectionGrid(List<MediaItem> items, float top)
+    {
+        float size = GridTileSize;
+        float rowHeight = size + TileTextHeight;
+        for (int i = 0; i < items.Count; i++)
+        {
+            float y = top + i / GridColumns * rowHeight;
+            if (Window.IsInViewport(y, rowHeight))
+                DrawCollectionTile(
+                    items[i],
+                    ContentLeft + i % GridColumns * (size + TileGap),
+                    y,
+                    size
+                );
+        }
+    }
+
+    private void DrawCollectionTile(MediaItem item, float x, float y, float size)
+    {
+        bool isLiked = MainWindow.IsLikedShortcut(item);
+        bool isArtist = Window.Page == Page.FollowedArtists;
+        var page = GetItemPage();
+        bool isHovered = Widgets.AddHitArea(x, y, size, size + 52, () => Window.OpenItem(item));
+        var tile = Widgets.HitAreas[^1].Bounds;
+        Window.OfferMenu(item, page);
+        if (isArtist)
+            Window.SearchScreen.DrawRoundCover(item.Cover, x, y, size);
+        else
+        {
+            DrawCover(item.Cover, x, y, size, isLiked ? Icons.HeartFilled : Icons.Library);
+            Window.DrawCoverHighlight(x, y, size, isHovered);
+        }
+        if (tile.Contains(Widgets.Pointer) && !isLiked && !isArtist)
+        {
+            const float button = 44;
+            float buttonX = x + size - button - 10;
+            float buttonY = y + size - button - 10;
+            Widgets.AddHitArea(buttonX, buttonY, button, button, () =>
+                RunAndReport(() => Window.TrackListScreen.PlayWholeListAsync(item, page))
+            );
+            Canvas.DrawRoundPlayButton(buttonX, buttonY, button);
+        }
+        int alignment = isArtist ? 1 : 0;
+        Canvas.DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1, alignment);
+        Canvas.DrawLabel(
+            GetItemDetail(item),
+            x,
+            y + size + 28,
+            size,
+            19,
+            13,
+            MutedColor,
+            0,
+            alignment
+        );
+    }
+
+    internal Page GetItemPage() =>
+        Window.Page switch
+        {
+            Page.SavedAlbums => Page.Album,
+            Page.FollowedArtists => Page.Artist,
+            _ => Page.Playlist,
+        };
+}

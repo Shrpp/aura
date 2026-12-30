@@ -192,31 +192,31 @@ internal sealed partial class MainWindow
         string root = Path.GetFullPath(Path.Combine(dir, "local-control"));
         string portFile = Path.Combine(root, "data", "ws.port");
         Directory.CreateDirectory(Path.GetDirectoryName(portFile));
-        using var soloist = new FakeSoloistServer();
+        using FakeSoloistServer soloist = new FakeSoloistServer();
         File.WriteAllText(portFile, soloist.Port.ToString());
-        var server = new LimitedServer { HidesReceiver = true };
+        LimitedServer server = new LimitedServer { HidesReceiver = true };
         using var window = new MainWindow(
             true,
             testApi: new SpotifyClient(server),
             testReceiver: new SoloistReceiver(root)
         );
-        window._receiverRunning = window._prefersLocalOutput = true;
+        window.Output.ReceiverRunning = window.Output.PrefersLocalOutput = true;
 
-        Pump(window.RefreshDevicesAsync());
+        Pump(window.Output.RefreshAsync());
         check(
-            window.IsReceiverReady
+            window.Output.IsReceiverReady
                 && soloist.Orders.Count(order => order.Contains("activate")) == 1,
             "a linked receiver is ready and wakes up without the phone"
         );
 
         server.HidesReceiver = false;
         soloist.Orders.Clear();
-        Pump(window.SendPlayerCommandAsync("/pause"));
+        Pump(window.Player.SendCommandAsync("/pause"));
         int requests = server.Requests;
-        Pump(window.SendPlayerCommandAsync("/volume?volume_percent=35"));
-        Pump(window.SendPlayerCommandAsync("/repeat?state=track"));
+        Pump(window.Player.SendCommandAsync("/volume?volume_percent=35"));
+        Pump(window.Player.SendCommandAsync("/repeat?state=track"));
         Pump(
-            window.SendPlayerCommandAsync(
+            window.Player.SendCommandAsync(
                 "/play",
                 "PUT",
                 new
@@ -229,7 +229,7 @@ internal sealed partial class MainWindow
         );
         string orders = string.Join(" ", soloist.Orders);
         check(
-            window._spotify.IsPlayerLimited
+            window.Spotify.IsPlayerLimited
                 && server.Requests == requests
                 && new[]
                 {
@@ -245,7 +245,7 @@ internal sealed partial class MainWindow
 
         server.HidesReceiver = true;
         const string artist = "artists/0123456789012345678901/albums?limit=5";
-        Pump(window._spotify.SendAsync("search?q=moon"));
+        Pump(window.Spotify.SendAsync("search?q=moon"));
         check(
             SpotifyClient.GetRequestKind(artist) == "artists/*/albums"
                 && SpotifyClient.GetRequestKind("me/player/play?device_id=pc") == "me/player"
@@ -254,18 +254,23 @@ internal sealed partial class MainWindow
         );
 
         server.HidesReceiver = false;
-        Pump(window.LoadNewReleasesAsync(() => true));
-        bool savedLimit = File.Exists(ReleasesFile);
-        var release = new Release(new("a", "Tide", "", "Moon"), DateTime.Today);
+        Pump(window.HomeScreen.LoadNewReleasesAsync(() => true));
+        bool savedLimit = File.Exists(HomeScreen.ReleasesFile);
+        HomeScreen.Release release = new HomeScreen.Release(
+            new("a", "Tide", "", "Moon"),
+            DateTime.Today
+        );
         ServiceSecret.Save(
-            ReleasesFile,
-            JsonSerializer.Serialize(new SavedReleases(DateTime.Today, [release]))
+            HomeScreen.ReleasesFile,
+            JsonSerializer.Serialize(new HomeScreen.SavedReleases(DateTime.Today, [release]))
         );
         check(
-            !savedLimit && window.ShowSavedReleases() && window._newReleases.Single() == release,
+            !savedLimit
+                && window.HomeScreen.ShowSavedReleases()
+                && window.HomeScreen.NewReleases.Single() == release,
             "new releases are read once a day and a refusal is not saved"
         );
-        window.ResetHome();
+        window.HomeScreen.Reset();
 
         var state = SoloistReceiver.ToWebPlayback(
             JsonNode.Parse(
@@ -283,7 +288,7 @@ internal sealed partial class MainWindow
             "the local state reads like the one from the Web API"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     /// <summary>Counts what reaches Spotify, which is what makes it limit Aura.</summary>
@@ -292,44 +297,50 @@ internal sealed partial class MainWindow
         string root = Path.GetFullPath(Path.Combine(dir, "local-state"));
         string portFile = Path.Combine(root, "data", "ws.port");
         Directory.CreateDirectory(Path.GetDirectoryName(portFile));
-        using var soloist = new FakeSoloistServer();
+        using FakeSoloistServer soloist = new FakeSoloistServer();
         File.WriteAllText(portFile, soloist.Port.ToString());
         string Describe(string id, bool isActive) =>
             """{"type":"playback_state","status":"playing","is_active":ACTIVE,"volume":40,"options":{"repeat":"off","shuffle":false},"context":{"uri":"spotify:playlist:list"},"position":{"position_ms":5000},"item":{"uri":"spotify:track:ID","decorations":{"identity":{"name":"Tide"},"playback":{"duration_ms":200000},"creators":[{"entity":{"uri":"spotify:artist:y","decorations":{"identity":{"name":"Moon"}}}}]}}}"""
                 .Replace("ACTIVE", isActive ? "true" : "false")
                 .Replace("ID", id);
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(
             true,
             testApi: new SpotifyClient(server),
             testReceiver: new SoloistReceiver(root)
         );
-        window._receiverRunning = window._prefersLocalOutput = true;
-        window._playlists.Add(new("list", "My list"));
-        window._currentTrack = new("spotify:track:one", "Tide", "Moon", 200000, Isrc: "CODE1");
-        window._upcoming.Add(new("spotify:track:two", "Tide", "Moon", 200000, Isrc: "CODE2"));
-        window._queueOwnerId = window._currentTrack.Id;
+        window.Output.ReceiverRunning = window.Output.PrefersLocalOutput = true;
+        window.Library.Playlists.Items.Add(new("list", "My list"));
+        window.Player.CurrentTrack = new(
+            "spotify:track:one",
+            "Tide",
+            "Moon",
+            200000,
+            Isrc: "CODE1"
+        );
+        window.Player.Upcoming.Add(new("spotify:track:two", "Tide", "Moon", 200000, Isrc: "CODE2"));
+        window.Player.QueueOwnerId = window.Player.CurrentTrack.Id;
         soloist.State = Describe("one", true);
         for (int i = 0; i < 20; i++)
-            Pump(window.SyncPlaybackAsync(true));
+            Pump(window.Player.SyncAsync(true));
         check(
             server.Requests.Count == 0
-                && window._isPlaying
-                && window._currentTrack.Isrc == "CODE1"
-                && window._playbackSource?.Name == "My list",
+                && window.Player.IsPlaying
+                && window.Player.CurrentTrack.Isrc == "CODE1"
+                && window.Player.Source?.Name == "My list",
             "following the music of this PC asks nothing to Spotify"
         );
         soloist.State = Describe("two", true);
-        Pump(window.SyncPlaybackAsync(true));
+        Pump(window.Player.SyncAsync(true));
         check(
-            window._currentTrack.Id == "spotify:track:two"
-                && window._currentTrack.Isrc == "CODE2"
-                && window._upcoming.Count == 0,
+            window.Player.CurrentTrack.Id == "spotify:track:two"
+                && window.Player.CurrentTrack.Isrc == "CODE2"
+                && window.Player.Upcoming.Count == 0,
             "the next track keeps its recording code"
         );
         soloist.Orders.Clear();
-        Pump(window.SendPlayerCommandAsync("/pause"));
-        Pump(window.SendPlayerCommandAsync("/volume?volume_percent=30"));
+        Pump(window.Player.SendCommandAsync("/pause"));
+        Pump(window.Player.SendCommandAsync("/volume?volume_percent=30"));
         check(
             server.Requests.Count == 0
                 && string.Join(" ", soloist.Orders).Contains("\"pause\"")
@@ -342,58 +353,59 @@ internal sealed partial class MainWindow
         using (var image = new Bitmap(1170, 758))
         using (var graphics = Graphics.FromImage(image))
             window.DrawWindow(graphics);
-        var slider = window._sliders.Single(bar => bar.Preview != null);
+        var slider = window.Widgets.Sliders.Single(bar => bar.Preview != null);
         int middle = (int)(slider.Bounds.Y + slider.Bounds.Height / 2);
         MouseEventArgs At(float fraction) =>
             new(MouseButtons.Left, 1, (int)(slider.Left + slider.Width * fraction), middle, 0);
         window.OnMouseDown(At(.8f));
         for (float fraction = .75f; fraction > .24f; fraction -= .05f)
             window.OnMouseMove(At(fraction));
-        Pump(window._volumeFollower);
+        Pump(window.Player.VolumeFollower);
         int whileMoving = soloist.Orders.Count(order => order.Contains("set_volume"));
-        int heard = window._volume;
+        int heard = window.Player.Volume;
         window.OnMouseMove(At(.5f));
         window.OnMouseUp(At(.1f));
-        Eventually(() => window._volume <= 11 && !window._isSendingCommand);
+        Eventually(() => window.Player.Volume <= 11 && !window.Player.IsSendingCommand);
         string last = soloist.Orders.Last(order => order.Contains("set_volume"));
         check(
             whileMoving >= 1 && heard is >= 23 and <= 27 && server.Requests.Count == 0,
             "the volume follows the slider before it is released"
         );
         check(
-            last.Contains($"\"volume\":{window._volume}") && window._volume is >= 8 and <= 11,
+            last.Contains($"\"volume\":{window.Player.Volume}")
+                && window.Player.Volume is >= 8 and <= 11,
             "the volume of the release is the last one that arrives"
         );
 
         soloist.State = Describe("three", true);
-        Pump(window.SyncPlaybackAsync(true));
-        var reading = window.ReadQueueAsync(true);
+        Pump(window.Player.SyncAsync(true));
+        var reading = window.Player.ReadQueueAsync(true);
         server.Reply(
             """{"currently_playing":{"uri":"spotify:track:other","name":"Tide","artists":[{"name":"Moon"}],"external_ids":{"isrc":"code3"}},"queue":[{"uri":"spotify:track:z","name":"Z"}]}"""
         );
         Pump(reading);
         check(
-            window._currentTrack.Id == "spotify:track:three"
-                && window._currentTrack.Isrc == "CODE3"
-                && window._currentTrack.Original == "spotify:track:other"
-                && window._upcoming.Count == 1,
+            window.Player.CurrentTrack.Id == "spotify:track:three"
+                && window.Player.CurrentTrack.Isrc == "CODE3"
+                && window.Player.CurrentTrack.Original == "spotify:track:other"
+                && window.Player.Upcoming.Count == 1,
             "the queue completes a track that Spotify names in another way"
         );
 
         soloist.State = Describe("three", false);
         int before = server.Requests.Count;
-        window._confirmedAt = -60000;
-        Pump(window.SyncPlaybackAsync(true));
+        window.Player.ConfirmedAt = -60000;
+        Pump(window.Player.SyncAsync(true));
         check(
-            window._isSuspended && server.Requests.Count == before,
+            window.Player.IsSuspended && server.Requests.Count == before,
             "music that moved to another device stops here"
         );
         check(
-            !Task.Run(() => window._receiver.TryControlActiveAsync("/next")).Result,
+            !Task.Run(() => window.Receiver.TryControlActiveAsync("/next")).Result,
             "an idle receiver leaves the order to Spotify"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private void TestRecommendations(Action<bool, string> check, string dir)
@@ -403,37 +415,37 @@ internal sealed partial class MainWindow
         string root = Path.GetFullPath(Path.Combine(dir, "recommendations"));
         string portFile = Path.Combine(root, "data", "ws.port");
         Directory.CreateDirectory(Path.GetDirectoryName(portFile));
-        using var soloist = new FakeSoloistServer();
+        using FakeSoloistServer soloist = new FakeSoloistServer();
         File.WriteAllText(portFile, soloist.Port.ToString());
 
-        var server = new FakeRecommendationServer();
+        FakeRecommendationServer server = new FakeRecommendationServer();
         using var window = new MainWindow(
             true,
             testApi: new SpotifyClient(server),
             testReceiver: new SoloistReceiver(root)
         );
         window.ClientSize = new Size(1170, 758);
-        window._receiverRunning = window._prefersLocalOutput = true;
+        window.Output.ReceiverRunning = window.Output.PrefersLocalOutput = true;
         var seed = new Song("spotify:track:seed", "Seed", "Sol", 165000);
         var result = new Song("spotify:track:result", "Result", "Other", 165000);
         var list = new List<Song> { seed, result };
 
-        window._page = Page.Search;
-        Pump(window.PlayFromListAsync(seed, list, 0));
+        window.Page = Page.Search;
+        Pump(window.TrackListScreen.PlayFromListAsync(seed, list, 0));
         check(
             soloist.Played.SequenceEqual([seed.Id])
                 && server.Plays.Count == 0
-                && window._currentTrack?.Id == seed.Id
-                && window._playbackSource == null,
+                && window.Player.CurrentTrack?.Id == seed.Id
+                && window.Player.Source == null,
             "a search result plays alone so that Spotify adds its recommendations"
         );
 
-        Pump(window.SyncPlaybackAsync(true));
-        Pump(window.ReadQueueAsync(true));
+        Pump(window.Player.SyncAsync(true));
+        Pump(window.Player.ReadQueueAsync(true));
         check(
-            window._upcoming.Count == 3
-                && window.FindRecommendedStart() == 1
-                && !window.IsRecommended(window._upcoming[0]),
+            window.Player.Upcoming.Count == 3
+                && window.Player.FindRecommendedStart() == 1
+                && !window.Player.IsRecommended(window.Player.Upcoming[0]),
             "recommendations are kept apart from tracks the user queued"
         );
         window.ToggleOverlay(Overlay.Queue, false);
@@ -449,32 +461,32 @@ internal sealed partial class MainWindow
         bool rejected = false;
         try
         {
-            Pump(window.PlayFromListAsync(result, list, 1));
+            Pump(window.TrackListScreen.PlayFromListAsync(result, list, 1));
         }
         catch (InvalidOperationException)
         {
             rejected = true;
         }
         check(
-            rejected && server.Plays.Count == 0 && window._currentTrack?.Id == seed.Id,
+            rejected && server.Plays.Count == 0 && window.Player.CurrentTrack?.Id == seed.Id,
             "a Soloist error restores the previous track and is not sent twice"
         );
 
-        window._page = Page.Liked;
-        Pump(window.PlayFromListAsync(seed, list, 0));
+        window.Page = Page.Liked;
+        Pump(window.TrackListScreen.PlayFromListAsync(seed, list, 0));
         check(
             server.Plays.Count == 1 && server.Plays[0]["uris"].AsArray().Count == 2,
             "Liked keeps playing the rest of the list"
         );
 
         File.Delete(portFile);
-        window._page = Page.Search;
-        Pump(window.PlayFromListAsync(seed, list, 0));
+        window.Page = Page.Search;
+        Pump(window.TrackListScreen.PlayFromListAsync(seed, list, 0));
         check(
             server.Plays.Count == 2 && server.Plays[1]["uris"].AsArray().Count == 2,
             "without the local connection, playback falls back to the Web API"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 }

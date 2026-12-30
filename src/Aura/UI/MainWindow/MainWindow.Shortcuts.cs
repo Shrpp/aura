@@ -16,18 +16,20 @@ internal sealed partial class MainWindow
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(IntPtr window, int id);
 
-    /// <summary>Another app may already own a combination, so Aura says when it cannot use it.</summary>
+    /// <summary>
+    /// Another app may already own a combination, so Aura says when it cannot use it.
+    /// </summary>
     private void ApplyGlobalShortcuts()
     {
-        if (_isTestMode || !IsHandleCreated || _hasGlobalShortcuts == _settings.UsesGlobalShortcuts)
+        if (IsTestMode || !IsHandleCreated || _hasGlobalShortcuts == Settings.UsesGlobalShortcuts)
             return;
-        _hasGlobalShortcuts = _settings.UsesGlobalShortcuts;
+        _hasGlobalShortcuts = Settings.UsesGlobalShortcuts;
         (int Id, Keys Letter)[] shortcuts = [(ShowShortcut, Keys.A), (LikeShortcut, Keys.L)];
         foreach (var (id, letter) in shortcuts)
             if (!_hasGlobalShortcuts)
                 UnregisterHotKey(Handle, id);
             else if (!RegisterHotKey(Handle, id, ControlAlt | IgnoreRepeats, (uint)letter))
-                ShowToast(
+                Notices.Show(
                     string.Format(Translate("Another app already uses Ctrl Alt {0}."), letter)
                 );
     }
@@ -36,8 +38,8 @@ internal sealed partial class MainWindow
     {
         if (id == LikeShortcut)
         {
-            if (_currentTrack != null)
-                RunAndReport(() => ToggleLikeAsync(_currentTrack));
+            if (Player.CurrentTrack != null)
+                RunAndReport(() => ToggleLikeAsync(Player.CurrentTrack));
             return;
         }
         if (Visible && WindowState != FormWindowState.Minimized && ContainsFocus)

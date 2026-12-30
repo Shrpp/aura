@@ -11,18 +11,18 @@ internal sealed partial class MainWindow
                 && GetMediaCommand(8) == null,
             "media keys are recognised and other keys are left alone"
         );
-        var server = new FakePlaybackServer();
+        FakePlaybackServer server = new FakePlaybackServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._currentTrack = new("spotify:track:a", "A", "Artist", 180000);
-        window._isPlaying = true;
+        window.Player.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
+        window.Player.IsPlaying = true;
         // The same press through both routes: Windows controls and active window.
         window.RunMediaCommand(MediaCommand.Pause);
         window.RunMediaCommand(MediaCommand.Toggle);
-        check(!window._isPlaying, "one press of the pause key is not applied twice");
+        check(!window.Player.IsPlaying, "one press of the pause key is not applied twice");
         window._lastMediaCommandAt = 0;
         window.RunMediaCommand(MediaCommand.Toggle);
-        check(window._isPlaying, "the next press resumes");
+        check(window.Player.IsPlaying, "the next press resumes");
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 }

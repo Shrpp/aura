@@ -1,0 +1,169 @@
+namespace Aura;
+
+/// <summary>The playlists, albums and artists of the user, as names or as covers.</summary>
+internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(window)
+{
+    private const float IndexTop = 78;
+    internal int IndexPreview { get; set; }
+
+    /// <summary>Large names, with the cover of the one under the pointer beside them.</summary>
+    internal void Draw()
+    {
+        if (!Spotify.Connected && !IsTestMode)
+        {
+            Window.DrawSignInPrompt();
+            return;
+        }
+        var items = GetCollectionItems();
+        bool isGrid = Settings.UsesCollectionGrid;
+        float listHeight = isGrid
+            ? GetGridHeight(items.Count)
+            : items.Count * MainWindow.ScrollStep;
+        float y = Window.BeginScroll(IndexTop + listHeight + 40);
+        float x = ContentLeft;
+        x = Widgets.DrawTab("Playlists", x, y + 20, Window.Page == Page.Playlists, () =>
+            Navigate(Page.Playlists)
+        );
+        x = Widgets.DrawTab(Translate("Albums"), x, y + 20, Window.Page == Page.SavedAlbums, () =>
+            Navigate(Page.SavedAlbums)
+        );
+        Widgets.DrawTab(Translate("Artists"), x, y + 20, Window.Page == Page.FollowedArtists, () =>
+            Navigate(Page.FollowedArtists)
+        );
+        DrawCollectionTools(y);
+        float previewSize = Math.Clamp(ContentWidth * .27f, 200, 300);
+        float width = ContentWidth - previewSize - 48;
+        float top = y + IndexTop;
+        if (isGrid)
+            DrawCollectionGrid(items, top);
+        for (int i = 0; i < items.Count && !isGrid; i++)
+            if (Window.IsInViewport(top + i * MainWindow.ScrollStep, MainWindow.ScrollStep))
+                DrawIndexRow(items[i], i, top + i * MainWindow.ScrollStep, width);
+        if (items.Count == 0 && Window.IsFetching)
+            Window.DrawSkeletonRows(top, 6);
+        bool isLimited =
+            GetCollectionCount() == 0
+            && !Window.IsFetching
+            && Window.DrawLimitNotice(Window.PageRequestKinds[0], top + listHeight + 24);
+        Window.EndScroll();
+        if (items.Count == 0 && !Window.IsFetching)
+        {
+            if (isLimited)
+                return;
+            DrawEmptyCollection();
+            return;
+        }
+        if (items.Count == 0 || isGrid)
+            return;
+        var preview = items[Math.Clamp(IndexPreview, 0, items.Count - 1)];
+        float previewX = ContentRight - previewSize;
+        float previewY = MainWindow.TopBarHeight + IndexTop;
+        DrawCover(
+            preview.Cover,
+            previewX,
+            previewY,
+            previewSize,
+            MainWindow.IsLikedShortcut(preview) ? Icons.HeartFilled : Icons.Library
+        );
+        Canvas.DrawLabel(
+            preview.Name,
+            previewX,
+            previewY + previewSize + 14,
+            previewSize,
+            22,
+            15,
+            InkColor,
+            1
+        );
+        Canvas.DrawLabel(
+            GetItemDetail(preview),
+            previewX,
+            previewY + previewSize + 37,
+            previewSize,
+            20,
+            13,
+            MutedColor
+        );
+    }
+
+    /// <summary>Liked goes first because it behaves like one more playlist.</summary>
+    internal MediaItem LikedShortcut => new("", Translate("Liked Songs"), Count: LikedSongs.Total);
+
+    private List<MediaItem> GetCollectionItems() =>
+        Window.Page switch
+        {
+            Page.SavedAlbums => Library.Albums.Items,
+            Page.FollowedArtists => Library.Artists.Items,
+            _ when Library.Playlists.Items.Count == 0 && Window.PageItems?.IsLoading == true => [],
+            _ => [LikedShortcut, .. Library.Playlists.Items],
+        };
+
+    /// <summary>What Spotify answered, without the shortcut to Liked.</summary>
+    private int GetCollectionCount() => Window.PageItems.Items.Count;
+
+    private string GetItemDetail(MediaItem item)
+    {
+        string count = item.Count > 0 ? MainWindow.FormatTrackCount(item.Count) : "";
+        return item.Info == "" ? count
+            : count == "" ? item.Info
+            : item.Info + "   ·   " + count;
+    }
+
+    private void DrawIndexRow(MediaItem item, int index, float y, float width)
+    {
+        bool isHovered = Widgets.AddHitArea(ContentLeft, y, width, MainWindow.ScrollStep, () =>
+            Window.OpenItem(item)
+        );
+        Window.OfferMenu(item, GetItemPage());
+        if ((isHovered || Widgets.IsLastAreaFocused) && IndexPreview != index)
+        {
+            IndexPreview = index;
+            Invalidate();
+        }
+        bool isSelected = IndexPreview == index;
+        float hover = isSelected ? 1 : Widgets.GetHoverAmount(isHovered);
+        Window.DrawRowHighlight(ContentLeft, y, width, MainWindow.ScrollStep, .08f * hover);
+        Canvas.DrawLabel(
+            item.Name,
+            ContentLeft + 6 * hover,
+            y,
+            width - 80,
+            MainWindow.ScrollStep,
+            26,
+            BlendRgb(Shade(0x9c9c9c), InkColor, hover),
+            1
+        );
+        if (item.Count > 0)
+            Canvas.DrawLabel(
+                item.Count.ToString("N0", CurrentCulture),
+                ContentLeft + width - 74,
+                y,
+                74,
+                MainWindow.ScrollStep,
+                14,
+                MutedColor,
+                0,
+                2
+            );
+    }
+
+    private void DrawEmptyCollection()
+    {
+        if (Window.Page == Page.FollowedArtists && !Spotify.CanReadFollowed)
+            Window.DrawEmptyState(
+                Translate("A permission is missing"),
+                Translate("Spotify needs your permission to show the artists you follow."),
+                Translate("Allow"),
+                () => RunAndReport(Window.GuideScreen.RequestSignInAsync)
+            );
+        else
+            Window.DrawEmptyState(
+                Window.Page == Page.SavedAlbums
+                    ? Translate("No saved albums")
+                    : Translate("You don't follow anyone yet"),
+                Translate("What you save on Spotify will appear here."),
+                Translate("Search"),
+                () => Navigate(Page.Search)
+            );
+    }
+}

@@ -50,65 +50,65 @@ internal sealed partial class MainWindow
             }
         }
         window.Navigate(Page.Search);
-        window._inputBox.Text = "l";
+        window.InputBox.Text = "l";
         Pump(2200, () => fake.Queries.Count > 0);
         check(
-            fake.Queries.SequenceEqual(new[] { "l" }) && window._isLoadingTracks,
+            fake.Queries.SequenceEqual(new[] { "l" }) && window.IsLoadingTracks,
             "automatic search from the first letter"
         );
-        window._inputBox.Text = "lu";
-        window._inputBox.Text = "lun";
-        window._inputBox.Text = "moon";
-        Pump(2200, () => window._tracks.Count > 0);
+        window.InputBox.Text = "lu";
+        window.InputBox.Text = "lun";
+        window.InputBox.Text = "moon";
+        Pump(2200, () => window.Tracks.Count > 0);
         check(
             fake.Queries.SequenceEqual(new[] { "l", "moon" })
-                && window._tracks.Single().Title == "moon"
+                && window.Tracks.Single().Title == "moon"
                 && fake.OldToken.IsCancellationRequested,
             "group fast typing and cancel the earlier request"
         );
         fake.Delayed.SetResult(FakeLiveSearchServer.Results("old"));
         Pump(120, () => false);
         check(
-            window._tracks.Single().Title == "moon" && window.ToastText == "",
+            window.Tracks.Single().Title == "moon" && window.Notices.Text == "",
             "an old reply does not overwrite the new result"
         );
-        window._inputBox.Text = "mún";
-        Pump(2000, () => window._tracks.Count > 0);
+        window.InputBox.Text = "mún";
+        Pump(2000, () => window.Tracks.Count > 0);
         check(
-            window._tracks.Single().Title == "mún",
+            window.Tracks.Single().Title == "mún",
             "update when deleting, pasting or typing accents"
         );
-        window._inputBox.Text = "other";
-        window.SubmitSearchAsync().GetAwaiter().GetResult();
+        window.InputBox.Text = "other";
+        window.SearchScreen.SubmitAsync().GetAwaiter().GetResult();
         int count = fake.Queries.Count;
         Pump(260, () => false);
         check(
-            fake.Queries.Count == count && window._tracks.Single().Title == "other",
+            fake.Queries.Count == count && window.Tracks.Single().Title == "other",
             "Enter prevents a second automatic query"
         );
-        window._inputBox.Text = "b";
-        window._inputBox.Clear();
+        window.InputBox.Text = "b";
+        window.InputBox.Clear();
         Pump(260, () => false);
         check(
-            fake.Queries.Count == count && window._tracks.Count == 0 && !window._isLoadingTracks,
+            fake.Queries.Count == count && window.Tracks.Count == 0 && !window.IsLoadingTracks,
             "clearing the box sends no empty query"
         );
-        window._inputBox.Text = "abandoned";
+        window.InputBox.Text = "abandoned";
         window.Navigate(Page.Home);
         Pump(260, () => false);
         check(
-            fake.Queries.Count == count && !window._searchTimer.Enabled,
+            fake.Queries.Count == count && !window.SearchScreen.Timer.Enabled,
             "leaving Search stops the pending query"
         );
-        window._currentTrack = new(
+        window.Player.CurrentTrack = new(
             "spotify:track:largo",
             "On the long way back along the coast · Extended test edition",
             "April Moon",
             189000
         );
-        window._animationsEnabled = true;
-        window._positionMs = 73000;
-        window._positionUpdatedAt = NowMs;
+        window.Motion.IsEnabled = true;
+        window.Player.PositionMs = 73000;
+        window.Player.PositionUpdatedAt = NowMs;
         using var bmp = new Bitmap(1170, 758);
         using var canvas = Graphics.FromImage(bmp);
         window.DrawWindow(canvas);
@@ -123,19 +123,19 @@ internal sealed partial class MainWindow
             "initial pause followed by movement to the left"
         );
         check(GetMarqueeOffset(10000, 70, 120, 15).shift == 0, "a short name stays still");
-        window._trackChangedAt = NowMs - 5000;
+        window.TrackChangedAt = NowMs - 5000;
         foreach (TitleMarquee marquee in window._titleMarquees)
             marquee.StartedAt = NowMs - 3700;
         window.DrawWindow(canvas);
         bmp.Save(Path.Combine(dir, "long-title.png"), System.Drawing.Imaging.ImageFormat.Png);
-        window._animationsEnabled = false;
+        window.Motion.IsEnabled = false;
         window.DrawWindow(canvas);
         check(
             !player.IsScrolling && !window._titleTimer.Enabled,
             "respect the Windows reduced motion setting"
         );
         window.Navigate(Page.NowPlaying);
-        window._lyrics = Lyrics.Parse(
+        window.NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(
             string.Join(
                 "\n",
                 Enumerable
@@ -145,20 +145,28 @@ internal sealed partial class MainWindow
         );
         window.DrawWindow(canvas);
         check(
-            window._followLyrics && window._lastLyricLine == 14 && window._scroll > 0,
+            window.NowPlayingScreen.FollowLyrics
+                && window.NowPlayingScreen.LastLyricLine == 14
+                && window.ScrollTarget > 0,
             "follow the current line when lyrics open"
         );
         TestLyricsStart(check, dir);
+        LyricsReaderTests.RunAsync(check).GetAwaiter().GetResult();
+        ItemListTests.RunAsync(check).GetAwaiter().GetResult();
+        PlayerTests.RunAsync(check).GetAwaiter().GetResult();
         TestMiniLyrics(check, dir);
         TestPalette(check, dir);
         TestSearchBoxAndKeys(check, dir);
         TestFullScreen(check, dir);
         window.ScrollRows(-2);
-        check(!window._followLyrics && window._lyricsTimer.Enabled, "temporary manual scroll");
-        window._resumeFollowAt = NowMs - 1;
+        check(
+            !window.NowPlayingScreen.FollowLyrics && window.NowPlayingScreen.LyricsTimer.Enabled,
+            "temporary manual scroll"
+        );
+        window.NowPlayingScreen.ResumeFollowAt = NowMs - 1;
         window.DrawWindow(canvas);
         check(
-            window._followLyrics && window._lastLyricLine == 14,
+            window.NowPlayingScreen.FollowLyrics && window.NowPlayingScreen.LastLyricLine == 14,
             "return to the current line without any button"
         );
         window.ScrollRows(2);
@@ -166,25 +174,29 @@ internal sealed partial class MainWindow
         window.Navigate(Page.NowPlaying);
         window.DrawWindow(canvas);
         check(
-            window._followLyrics && window._lastLyricLine == 14,
+            window.NowPlayingScreen.FollowLyrics && window.NowPlayingScreen.LastLyricLine == 14,
             "reopening lyrics resumes following"
         );
-        window._isSuspended = true;
+        window.Player.IsSuspended = true;
         window.ScrollRows(-1);
-        window.SeekAsync(95300).GetAwaiter().GetResult();
-        window.DrawWindow(canvas);
-        check(window._followLyrics && window._lastLyricLine == 19, "seeking recalculates the line");
-        window._lyrics = Lyrics.Parse("Text without times");
+        window.Player.SeekAsync(95300).GetAwaiter().GetResult();
         window.DrawWindow(canvas);
         check(
-            !window._lyricsTimer.Enabled && window._lyrics.Times.Length == 0,
+            window.NowPlayingScreen.FollowLyrics && window.NowPlayingScreen.LastLyricLine == 19,
+            "seeking recalculates the line"
+        );
+        window.NowPlayingScreen.SongLyrics.Current = Lyrics.Parse("Text without times");
+        window.DrawWindow(canvas);
+        check(
+            !window.NowPlayingScreen.LyricsTimer.Enabled
+                && window.NowPlayingScreen.SongLyrics.Current.Times.Length == 0,
             "text without timestamps is never followed"
         );
         window.Navigate(Page.Home);
-        window._streamTimer.Dispose();
-        window._searchTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
+        window.SearchScreen.Timer.Dispose();
         window._titleTimer.Dispose();
-        window._lyricsTimer.Dispose();
+        window.NowPlayingScreen.LyricsTimer.Dispose();
         window.DisposeGraphics();
     }
 }

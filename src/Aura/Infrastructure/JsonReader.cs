@@ -21,4 +21,8 @@ internal static class JsonReader
             ", ",
             (node?["artists"] as JsonArray ?? new()).Select(artist => GetText(artist, "name"))
         );
+
+    /// <summary>Whether it can go in an address without changing it.</summary>
+    internal static bool IsValidId(string id) =>
+        !string.IsNullOrEmpty(id) && Regex.IsMatch(id, "^[a-zA-Z0-9]+$");
 }

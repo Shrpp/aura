@@ -2,19 +2,49 @@ namespace Aura;
 
 internal sealed partial class MainWindow : Form
 {
-    private readonly SpotifyClient _spotify;
-    private readonly List<Song> _tracks = [];
-    private readonly List<Song> _upcoming = [];
-    private readonly List<MediaItem> _playlists = [];
+    internal DjPanel DjPanel { get; }
+    internal QueuePanel QueuePanel { get; }
+    internal TrackFader Fader { get; }
+    internal Dj Dj { get; }
+    internal Player Player { get; }
+    internal AudioOutput Output { get; }
+    internal PlayerBar PlayerBar { get; }
+    internal TopBar TopBar { get; }
+    internal Backdrop Backdrop { get; }
+    internal CoverStore CoverStore { get; }
+    internal Updates Updates { get; }
+    internal Notices Notices { get; }
+    internal QuickPalette QuickPalette { get; }
+    internal CreditsPanel CreditsPanel { get; }
+    internal GuideScreen GuideScreen { get; }
+    internal SoloistReceiver Receiver { get; }
+    internal SoloistScreen SoloistScreen { get; }
+    internal SettingsScreen SettingsScreen { get; }
+    internal MiniPlayer MiniPlayer { get; }
+    internal NowPlayingScreen NowPlayingScreen { get; }
+    internal PlaylistEditor PlaylistEditor { get; }
+    internal TrackListScreen TrackListScreen { get; }
+    internal CollectionScreen CollectionScreen { get; }
+    internal DevicesScreen DevicesScreen { get; }
+    internal HomeScreen HomeScreen { get; }
+    internal SearchScreen SearchScreen { get; }
+    internal ArtistScreen ArtistScreen { get; }
+    internal StreamCountsScreen StreamCountsScreen { get; }
+    internal ReportScreen ReportScreen { get; }
+    internal SpotifyClient Spotify { get; }
+    internal List<Song> Tracks { get; } = [];
+    internal GenreReader GenreReader { get; }
+    internal Library Library { get; }
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
-    private readonly TextBox _inputBox = new()
-    {
-        BackColor = ToColor(FieldColor),
-        ForeColor = ToColor(InkColor),
-        BorderStyle = BorderStyle.None,
-        MaxLength = 100,
-    };
-    private bool _isTestMode;
+    internal TextBox InputBox { get; } =
+        new()
+        {
+            BackColor = ToColor(FieldColor),
+            ForeColor = ToColor(InkColor),
+            BorderStyle = BorderStyle.None,
+            MaxLength = 100,
+        };
+    internal bool IsTestMode { get; set; }
     private readonly float _systemScale;
 
     internal MainWindow(
@@ -25,11 +55,46 @@ internal sealed partial class MainWindow : Form
         bool playsOnStart = false
     )
     {
-        _spotify = testApi ?? new();
-        _receiver = testReceiver ?? new();
-        _isTestMode = verify;
+        Spotify = testApi ?? new();
+        Receiver = testReceiver ?? new();
+        IsTestMode = verify;
+        Motion = new(() => CanAnimate, () => ShouldShowLoader, DrawFrame);
+        Widgets = new(Canvas, Motion, () => Backdrop.AccentColor, DescribeIcon);
+        LikedSongs = CreateLikedSongs();
+        Library = new(Spotify);
+        Library.Changed += Invalidate;
+        GenreReader = new(Spotify, !IsTestMode);
+        DjPanel = new(this);
+        QueuePanel = new(this);
+        Player = new(this);
+        Dj = new(this, Player);
+        Fader = new(this, Player);
+        Output = new(this);
+        PlayerBar = new(this);
+        TopBar = new(this);
+        Backdrop = new(this);
+        CoverStore = new(this);
+        Updates = new(this);
+        Notices = new(this);
+        QuickPalette = new(this);
+        CreditsPanel = new(this);
+        GuideScreen = new(this);
+        SoloistScreen = new(this);
+        SettingsScreen = new(this);
+        MiniPlayer = new(this);
+        NowPlayingScreen = new(this);
+        PlaylistEditor = new(this);
+        TrackListScreen = new(this);
+        CollectionScreen = new(this);
+        DevicesScreen = new(this);
+        HomeScreen = new(this);
+        SearchScreen = new(this);
+        ArtistScreen = new(this);
+        StreamCountsScreen = new(this);
+        ReportScreen = new(this);
+        FollowServices();
         if (playsOnStart)
-            _playOnStartUntil = NowMs + MaxPlayOnStartMs;
+            Updates.PlayOnStartUntil = NowMs + Updates.MaxPlayOnStartMs;
         Text = "Aura";
         BackColor = ToColor(BackgroundColor);
         FormBorderStyle = FormBorderStyle.None;
@@ -41,89 +106,94 @@ internal sealed partial class MainWindow : Form
         _systemScale = verify ? 1 : DeviceDpi / 96f;
         LoadSettings();
         Size = new(
-            Math.Min(work.Width - 12, ToPixels(1170)),
-            Math.Min(work.Height - 12, ToPixels(758))
+            Math.Min(work.Width - 12, Canvas.ToPixels(1170)),
+            Math.Min(work.Height - 12, Canvas.ToPixels(758))
         );
         MaximizedBounds = work;
         RestoreWindowPlace();
         Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath);
-        InitializeReceiver();
+        SoloistScreen.Initialize();
         InitializeMotion();
-        InitializeStreamCounts();
-        InitializeReport();
-        Controls.Add(_inputBox);
-        _inputBox.Visible = false;
-        InitializeSearch();
+        StreamCountsScreen.Initialize();
+        ReportScreen.Initialize();
+        Controls.Add(InputBox);
+        InputBox.Visible = false;
+        SearchScreen.Initialize();
         InitializeTitles();
-        InitializeLyrics();
-        _inputBox.KeyDown += (s, e) =>
+        NowPlayingScreen.InitializeLyrics();
+        InputBox.KeyDown += (s, e) =>
         {
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
-                if (_overlay == Overlay.Welcome)
-                    RunAndReport(RequestSignInAsync);
-                else if (_overlay == Overlay.NewPlaylist)
-                    RunAndReport(CreatePlaylistAsync);
-                else if (_overlay == Overlay.Palette)
-                    RunPaletteRow(_paletteIndex);
-                else if (_page == Page.Search)
+                if (OpenOverlay == Overlay.Welcome)
+                    RunAndReport(GuideScreen.RequestSignInAsync);
+                else if (OpenOverlay == Overlay.NewPlaylist)
+                    RunAndReport(PlaylistEditor.CreatePlaylistAsync);
+                else if (OpenOverlay == Overlay.Palette)
+                    QuickPalette.RunPaletteRow(QuickPalette.PaletteIndex);
+                else if (Page == Page.Search)
                     RunAndReport(async () =>
                     {
-                        await SubmitSearchAsync();
-                        RememberSearch();
+                        await SearchScreen.SubmitAsync();
+                        SearchScreen.Remember();
                     });
             }
         };
-        _inputBox.TextChanged += (s, e) =>
+        InputBox.TextChanged += (s, e) =>
         {
-            if (_overlay is Overlay.Welcome or Overlay.NewPlaylist)
+            if (OpenOverlay is Overlay.Welcome or Overlay.NewPlaylist)
                 return;
-            if (_overlay == Overlay.Palette)
-                FindInPalette();
-            else if (_page == Page.Search)
-                OnSearchTextChanged();
-            else if (_isFilteringList)
+            if (OpenOverlay == Overlay.Palette)
+                QuickPalette.FindInPalette();
+            else if (Page == Page.Search)
+                SearchScreen.OnTextChanged();
+            else if (TrackListScreen.IsFilteringList)
             {
-                _listView = _listView with { Text = _inputBox.Text.Trim() };
-                _scroll = 0;
+                TrackListScreen.ListView = TrackListScreen.ListView with
+                {
+                    Text = InputBox.Text.Trim(),
+                };
+                ScrollTarget = 0;
                 Invalidate();
             }
         };
         _clockTimer.Tick += (s, e) => OnClockTick();
-        _fadeTimer.Tick += (s, e) => OnFadeTick();
-        if (!_isTestMode)
+        Fader.Timer.Tick += (s, e) => Fader.OnTick();
+        if (!IsTestMode)
             Shown += (s, e) =>
             {
                 ExecuteAndReport(() =>
                 {
-                    _spotify.Load();
+                    Spotify.Load();
                 });
-                if (_spotify.Connected)
-                    RestoreSession();
+                if (Spotify.Connected)
+                    Player.RestoreSession();
                 // Show the first picture now. Windows takes a while to prepare what follows.
                 Update();
                 InitializeMediaControls();
                 RunningCopy.Listen(this, ShowFromTray, ExitCompletely);
                 ApplyGlobalShortcuts();
-                ApplyEqualizer();
-                _streamApiKey = ServiceSecret.Read(ServiceSecret.GetFile(StreamCountsService));
+                SettingsScreen.ApplyEqualizer();
+                StreamCountsScreen.ApiKey = ServiceSecret.Read(
+                    ServiceSecret.GetFile(StreamCountsScreen.Service)
+                );
                 _clockTimer.Start();
-                if (_spotify.Connected)
+                if (Spotify.Connected)
                 {
-                    RestoreReceiver();
+                    SoloistScreen.RestoreReceiver();
                     RunAndReport(LoadLibraryAsync);
-                    RunAndReport(() => SyncPlaybackAsync(true));
+                    RunAndReport(() => Player.SyncAsync(true));
                     if (showPc)
-                        OpenLocalAudio();
+                        SoloistScreen.Open();
                 }
-                OfferWelcome();
+                GuideScreen.OfferWelcome();
             };
         // The window that gets the attention is known once this event ends.
         Deactivate += (s, e) => BeginInvoke(CloseForgottenMenu);
         FormClosing += (s, e) =>
         {
-            SaveSession(true);
+            Player.SaveSession(true);
             SaveWindowPlace();
             if (!StaysOpenOnClose(e.CloseReason))
                 return;
@@ -132,23 +202,24 @@ internal sealed partial class MainWindow : Form
         };
         FormClosed += (s, e) =>
         {
-            CancelPendingSearch();
-            _searchTimer.Dispose();
+            SearchScreen.CancelPending();
+            SearchScreen.Timer.Dispose();
             _titleTimer.Dispose();
-            _lyricsTimer.Dispose();
-            DisableStreamCounts();
-            _streamTimer.Dispose();
+            NowPlayingScreen.LyricsTimer.Dispose();
+            StreamCountsScreen.Disable();
+            StreamCountsScreen.Timer.Dispose();
+            LikedSongs.Dispose();
             _likeLogin?.Cancel();
-            _loginRequest?.Cancel();
-            _lyricsRequest?.Cancel();
+            LoginRequest?.Cancel();
+            NowPlayingScreen.SongLyrics.Dispose();
             _clockTimer.Stop();
-            _fadeTimer.Dispose();
+            Fader.Timer.Dispose();
             _mediaControls?.Dispose();
             _taskbarButtons.Dispose();
             _tooltipTimer.Dispose();
-            _menu?.Dispose();
+            OpenMenu?.Dispose();
             DisposeTray();
-            _receiver.Dispose();
+            Receiver.Dispose();
             DisposeGraphics();
         };
         Resize += (s, e) =>
@@ -163,79 +234,78 @@ internal sealed partial class MainWindow : Form
         };
     }
 
-    private int ToPixels(float value) => (int)Math.Round(value * _uiScale);
-
-    private void LayoutInputs()
+    internal void LayoutInputs()
     {
-        LayoutReceiverKey();
-        LayoutStreamKey();
-        LayoutReport();
-        bool isWelcome = IsGuideAt(GuideStep.Account);
-        bool isNaming = _overlay == Overlay.NewPlaylist;
-        bool isInPalette = _overlay == Overlay.Palette;
-        bool isTyping = _overlay == Overlay.None && (_page == Page.Search || _isFilteringList);
-        bool isShown = !_isMiniPlayer && (isWelcome || isNaming || isInPalette || isTyping);
-        _inputBox.Visible = isShown;
+        SoloistScreen.Layout();
+        StreamCountsScreen.Layout();
+        ReportScreen.Layout();
+        bool isWelcome = GuideScreen.IsGuideAt(GuideScreen.GuideStep.Account);
+        bool isNaming = OpenOverlay == Overlay.NewPlaylist;
+        bool isInPalette = OpenOverlay == Overlay.Palette;
+        bool isTyping =
+            OpenOverlay == Overlay.None && (Page == Page.Search || TrackListScreen.IsFilteringList);
+        bool isShown = !IsMiniPlayer && (isWelcome || isNaming || isInPalette || isTyping);
+        InputBox.Visible = isShown;
         if (!isShown)
             return;
         if (isWelcome)
             PlaceField(
-                _inputBox,
-                _welcomeFieldX + 14,
-                _welcomeFieldY,
-                Math.Max(1, _welcomeFieldWidth - 28),
+                InputBox,
+                GuideScreen.WelcomeFieldX + 14,
+                GuideScreen.WelcomeFieldY,
+                Math.Max(1, GuideScreen.WelcomeFieldWidth - 28),
                 43,
                 16
             );
         else if (isNaming)
         {
-            var field = NewPlaylistField;
-            PlaceField(_inputBox, field.X + 14, field.Y, field.Width - 28, field.Height - 1, 16);
+            var field = PlaylistEditor.NewPlaylistField;
+            PlaceField(InputBox, field.X + 14, field.Y, field.Width - 28, field.Height - 1, 16);
         }
         else if (isInPalette)
         {
-            var field = PaletteField;
+            var field = QuickPalette.PaletteField;
             PlaceField(
-                _inputBox,
-                field.X + PaletteTextLeft,
+                InputBox,
+                field.X + QuickPalette.PaletteTextLeft,
                 field.Y,
-                field.Width - PaletteTextLeft - 14,
+                field.Width - QuickPalette.PaletteTextLeft - 14,
                 field.Height - 1,
                 16
             );
         }
-        else if (_page == Page.Search)
+        else if (Page == Page.Search)
             PlaceField(
-                _inputBox,
-                _searchTextArea.X,
-                _searchTextArea.Y,
-                _searchTextArea.Width,
-                _searchTextArea.Height,
+                InputBox,
+                TopBar.SearchTextArea.X,
+                TopBar.SearchTextArea.Y,
+                TopBar.SearchTextArea.Width,
+                TopBar.SearchTextArea.Height,
                 15
             );
         else
-            PlaceField(_inputBox, ClientSize.Width / _uiScale - 454, 12, 226, 35, 15);
+            PlaceField(InputBox, ClientSize.Width / Canvas.Scale - 454, 12, 226, 35, 15);
     }
 
     private void ApplyInterfaceSize()
     {
-        float scale = _systemScale * _settings.InterfacePercent / 100f;
-        if (!_isTestMode)
+        float scale = _systemScale * Settings.InterfacePercent / 100f;
+        if (!IsTestMode)
         {
             // The whole window must fit, even on a small screen.
             var work = Screen.PrimaryScreen.WorkingArea;
             scale = Math.Min(scale, Math.Min(work.Width / 910f, work.Height / 650f));
         }
-        if (scale == _uiScale && MinimumSize.Width > 0)
+        if (scale == Canvas.Scale && MinimumSize.Width > 0)
             return;
-        _uiScale = scale;
-        if (_isMiniPlayer)
-            ToggleMiniPlayer();
-        MinimumSize = new Size(ToPixels(880), ToPixels(610));
+        Canvas.Scale = scale;
+        if (IsMiniPlayer)
+            MiniPlayer.Toggle();
+        MinimumSize = new Size(Canvas.ToPixels(880), Canvas.ToPixels(610));
         LayoutInputs();
     }
 
-    private async void RunAndReport(Func<Task> action)
+    internal async void RunAndReport(Func<Task> action)
     {
         try
         {
@@ -243,17 +313,17 @@ internal sealed partial class MainWindow : Form
         }
         catch (Exception ex)
         {
-            ShowError(ex);
+            Notices.ShowError(ex);
         }
         if (!IsDisposed)
         {
-            RefreshGuide();
+            GuideScreen.RefreshGuide();
             LayoutInputs();
             Invalidate();
         }
     }
 
-    private void ExecuteAndReport(Action action)
+    internal void ExecuteAndReport(Action action)
     {
         try
         {
@@ -262,45 +332,52 @@ internal sealed partial class MainWindow : Form
         }
         catch (Exception ex)
         {
-            ShowError(ex);
+            Notices.ShowError(ex);
         }
     }
 
     private void OnClockTick()
     {
         long now = NowMs;
-        PollReceiver(now);
-        LookForSoloist();
-        RefreshGuide();
-        CheckSleepTimer();
-        CheckPendingQueue();
+        SoloistScreen.PollReceiver(now);
+        SoloistScreen.LookForSoloist();
+        GuideScreen.RefreshGuide();
+        Player.CheckSleepTimer();
+        Player.CheckPendingQueue();
         CloseForgottenMenu();
         ShowTaskbarButtons();
-        CheckFade();
-        CheckSound(now);
-        CheckForUpdate(now);
-        CheckRenewal(now);
+        Fader.Check();
+        SoloistScreen.CheckSound(now);
+        Updates.Check(now);
+        SoloistScreen.CheckRenewal(now);
         CheckFullScreen(now);
-        PlayOnStart(now);
+        Updates.PlayOnStart(now);
         CheckPageLimits();
-        _mediaControls?.Show(_currentTrack, _isPlaying);
-        if (_isPlaying && !_isSendingCommand)
-            SaveSession();
-        if (now >= _toastUntil)
-            HideToast();
-        if (_spotify.Connected && now >= _nextPollAt && !_isPolling && !_isSendingCommand)
-            RunAndReport(() => SyncPlaybackAsync(false));
+        _mediaControls?.Show(Player.CurrentTrack, Player.IsPlaying);
+        if (Player.IsPlaying && !Player.IsSendingCommand)
+            Player.SaveSession();
+        if (now >= Notices.Until)
+            Notices.Hide();
         if (
-            _coverRetryAt.Count > 0
+            Spotify.Connected
+            && now >= Player.NextPollAt
+            && !Player.IsPolling
+            && !Player.IsSendingCommand
+        )
+            RunAndReport(() => Player.SyncAsync(false));
+        if (
+            CoverStore.CoverRetryAt.Count > 0
             && WindowState != FormWindowState.Minimized
-            && _visibleCovers.Any(url => _coverRetryAt.TryGetValue(url, out long due) && due <= now)
+            && CoverStore.VisibleCovers.Any(url =>
+                CoverStore.CoverRetryAt.TryGetValue(url, out long due) && due <= now
+            )
         )
             Invalidate();
-        if (ShouldShowLoader && !_isAnimating && WindowState != FormWindowState.Minimized)
-            Animate(160);
-        if (_isPlaying && WindowState != FormWindowState.Minimized)
+        if (ShouldShowLoader && !Motion.IsRunning && WindowState != FormWindowState.Minimized)
+            Motion.Animate(160);
+        if (Player.IsPlaying && WindowState != FormWindowState.Minimized)
         {
-            int height = ToPixels(PlayerHeight + 8);
+            int height = Canvas.ToPixels(PlayerHeight + 8);
             Invalidate(new Rectangle(0, ClientSize.Height - height, ClientSize.Width, height));
         }
     }

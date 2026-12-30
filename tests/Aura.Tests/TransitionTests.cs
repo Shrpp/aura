@@ -29,9 +29,9 @@ internal sealed partial class MainWindow
             );
         }
 
-        window.ShowToast("One");
-        window.HideToast();
-        check(window._toast == null, "without motion a notice closes at once");
+        window.Notices.Show("One");
+        window.Notices.Hide();
+        check(window.Notices.Current == null, "without motion a notice closes at once");
         window.StartCrossfade();
         window.ShiftRows(1, 3);
         check(
@@ -39,25 +39,27 @@ internal sealed partial class MainWindow
             "without motion pages and rows change at once"
         );
 
-        window._animationsEnabled = true;
-        window.ShowToast("Two");
-        window._toastShownAt = NowMs - 1000;
-        window.HideToast();
-        window._toastLeftAt = NowMs - 60;
-        long leftAt = window._toastLeftAt;
-        window.HideToast();
+        window.Motion.IsEnabled = true;
+        window.Notices.Show("Two");
+        window.Notices.ShownAt = NowMs - 1000;
+        // The first drawing takes longer, and the notice only needs a moment to leave.
+        Save();
+        window.Notices.Hide();
+        window.Notices.LeftAt = NowMs - 60;
+        long leftAt = window.Notices.LeftAt;
+        window.Notices.Hide();
         Save("motion-toast-leaving");
         check(
-            window._toast != null && window._toastLeftAt == leftAt,
+            window.Notices.Current != null && window.Notices.LeftAt == leftAt,
             "a notice slides out and a second call does not restart it"
         );
-        window._toastLeftAt = NowMs - 1000;
+        window.Notices.LeftAt = NowMs - 1000;
         Save();
-        check(window._toast == null, "the notice is gone when it has left");
-        window.HideToast();
-        window.ShowToast("Three");
-        check(window._toastLeftAt == 0, "a new notice replaces the one that leaves");
-        window._toast = null;
+        check(window.Notices.Current == null, "the notice is gone when it has left");
+        window.Notices.Hide();
+        window.Notices.Show("Three");
+        check(window.Notices.LeftAt == 0, "a new notice replaces the one that leaves");
+        window.Notices.Current = null;
 
         window.ShiftRows(1, 3);
         window._shiftedAt = NowMs - 10;
@@ -79,35 +81,35 @@ internal sealed partial class MainWindow
             "only the rows that make room slide, and they end in their place"
         );
 
-        window._page = Page.Playlist;
-        window._currentItem = new MediaItem("mine", "Mia", OwnerId: "me");
-        window._ownUserId = "me";
-        window._tracks.AddRange(window._demoSongs.Take(9));
-        window._trackOffset = window._trackTotal = window._tracks.Count;
-        window._draggedListRow = 2;
-        window._pointer = new(500, 560);
-        window._poppedHeartId = window._tracks[0].Id;
+        window.Page = Page.Playlist;
+        window.CurrentItem = new MediaItem("mine", "Mia", OwnerId: "me");
+        window.PlaylistEditor.OwnUserId = "me";
+        window.Tracks.AddRange(window._demoSongs.Take(9));
+        window.TrackOffset = window.TrackListScreen.TrackTotal = window.Tracks.Count;
+        window.TrackListScreen.DraggedListRow = 2;
+        window.Widgets.Pointer = new(500, 560);
+        window._poppedHeartId = window.Tracks[0].Id;
         window._heartPoppedAt = NowMs - 150;
         Save("motion-drag-row");
-        window._draggedListRow = -1;
-        window._pointer = new(-1, -1);
+        window.TrackListScreen.DraggedListRow = -1;
+        window.Widgets.Pointer = new(-1, -1);
 
-        window._isPlaying = true;
-        window._upcoming.Clear();
-        window._upcoming.AddRange(window._demoSongs.Take(5));
+        window.Player.IsPlaying = true;
+        window.Player.Upcoming.Clear();
+        window.Player.Upcoming.AddRange(window._demoSongs.Take(5));
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
-        window._pointer = new(900, 420);
-        window._draggedQueueRow = 1;
-        window._currentTrack = window._demoSongs[5];
+        window.Widgets.Pointer = new(900, 420);
+        window.QueuePanel.DraggedRow = 1;
+        window.Player.CurrentTrack = window._demoSongs[5];
         Save();
-        window._playerCoverAt = NowMs - 70;
+        window.PlayerBar.PlayerCoverAt = NowMs - 70;
         window._poppedHeartId = window._demoSongs[3].Id;
-        window._currentTrack = window._currentTrack with { Id = window._poppedHeartId };
+        window.Player.CurrentTrack = window.Player.CurrentTrack with { Id = window._poppedHeartId };
         window._heartPoppedAt = NowMs - 120;
         Save("motion-queue-heart-cover");
-        window._draggedQueueRow = -1;
-        window._pointer = new(-1, -1);
+        window.QueuePanel.DraggedRow = -1;
+        window.Widgets.Pointer = new(-1, -1);
 
         // The previous page needs a real window to be copied.
         window.StartPosition = FormStartPosition.Manual;
@@ -127,7 +129,7 @@ internal sealed partial class MainWindow
             "one picture serves the whole click and is freed when it has faded"
         );
         window.Hide();
-        window._animationsEnabled = false;
+        window.Motion.IsEnabled = false;
         window.DisposeGraphics();
     }
 }

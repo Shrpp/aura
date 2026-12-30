@@ -6,14 +6,14 @@ namespace Aura;
 /// </summary>
 internal sealed partial class MainWindow
 {
-    private const string ArtistAlbumsKind = "artists/*/albums";
+    internal const string ArtistAlbumsKind = "artists/*/albums";
 
     // What this page is waiting for. Navigating forgets it, because each page asks when it opens.
     private readonly HashSet<string> _awaitedKinds = [];
 
     /// <summary>The kinds of request that fill the current page.</summary>
-    private string[] PageRequestKinds =>
-        _page switch
+    internal string[] PageRequestKinds =>
+        Page switch
         {
             Page.Home => ["me/player/recently-played", "me/tracks", ArtistAlbumsKind],
             Page.Liked => ["me/tracks"],
@@ -30,46 +30,41 @@ internal sealed partial class MainWindow
     /// <summary>Called every second.</summary>
     private void CheckPageLimits()
     {
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
             return;
         foreach (string kind in PageRequestKinds)
         {
-            if (_spotify.IsLimited(kind))
+            if (Spotify.IsLimited(kind))
                 _awaitedKinds.Add(kind);
             else if (_awaitedKinds.Remove(kind))
                 RetryPage(kind);
         }
         // The notice counts down.
-        if (_awaitedKinds.Count > 0 && _page != Page.Home && !_isMiniPlayer)
+        if (_awaitedKinds.Count > 0 && Page != Page.Home && !IsMiniPlayer)
             Invalidate();
     }
 
     private void RetryPage(string kind)
     {
         // Lets a page that does not fill the window ask for the same rows again.
-        _prefetchGeneration = -1;
-        if (_page == Page.Home)
+        PrefetchGeneration = -1;
+        if (Page == Page.Home)
         {
-            _homeLoadedAt = 0;
-            RefreshHome();
+            HomeScreen.HomeLoadedAt = 0;
+            HomeScreen.Refresh();
         }
-        else if (_page == Page.Artist && kind != ArtistAlbumsKind)
+        else if (Page == Page.Artist && kind != ArtistAlbumsKind)
         {
-            if (_tracks.Count < FeaturedTrackCount)
-                RunAndReport(LoadArtistTracksAsync);
+            if (Tracks.Count < ArtistScreen.FeaturedTrackCount)
+                RunAndReport(ArtistScreen.LoadTracksAsync);
         }
-        else if (_page == Page.Artist && _releases.Count == 0)
-            RunAndReport(LoadAlbumsAsync);
-        else if (_page == Page.Search && _searchOffsets.All(offset => offset == 0))
-            RunAndReport(() => FetchSearchAsync(true));
-        else if (_page == Page.Playlists && _playlists.Count == 0)
-            RunAndReport(ReloadPlaylistsAsync);
-        else if (
-            _page == Page.SavedAlbums && _savedAlbums.Count == 0
-            || _page == Page.FollowedArtists && _followedArtists.Count == 0
-        )
-            RunAndReport(ReloadCollectionAsync);
-        else if (CanFilterList && _tracks.Count == 0)
+        else if (Page == Page.Artist && ArtistScreen.Releases.Count == 0)
+            RunAndReport(ArtistScreen.LoadAlbumsAsync);
+        else if (Page == Page.Search && SearchScreen.Offsets.All(offset => offset == 0))
+            RunAndReport(() => SearchScreen.FetchAsync(true));
+        else if (PageItems?.Items.Count == 0)
+            RunAndReport(ReloadPageItemsAsync);
+        else if (TrackListScreen.CanFilterList && Tracks.Count == 0)
             RunAndReport(LoadTrackPageAsync);
         else
             LoadMoreRows();
@@ -78,11 +73,11 @@ internal sealed partial class MainWindow
 
     /// <summary>Takes the place of an empty list when a limit is the reason.</summary>
     /// <returns>False when there is no limit, so the page can show its own text.</returns>
-    private bool DrawLimitNotice(string kind, float y)
+    internal bool DrawLimitNotice(string kind, float y)
     {
-        if (!_spotify.IsLimited(kind))
+        if (!Spotify.IsLimited(kind))
             return false;
-        var until = _spotify.GetLimit(kind);
+        var until = Spotify.GetLimit(kind);
         string title = string.Format(
             Translate("Spotify has limited {0}"),
             RateLimitedException.GetContentName(kind)
@@ -91,8 +86,8 @@ internal sealed partial class MainWindow
             Translate("Back {0}. It will load by itself."),
             RateLimitedException.DescribeWait(until)
         );
-        DrawLabel(title, _contentLeft, y, _contentWidth, 26, 17, InkColor, 1);
-        DrawLabel(detail, _contentLeft, y + 28, _contentWidth, 24, 14, MutedColor);
+        Canvas.DrawLabel(title, ContentLeft, y, ContentWidth, 26, 17, InkColor, 1);
+        Canvas.DrawLabel(detail, ContentLeft, y + 28, ContentWidth, 24, 14, MutedColor);
         return true;
     }
 }

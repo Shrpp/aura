@@ -33,6 +33,7 @@ internal static class ItalianTexts
         ["Queue"] = "Coda",
         ["Now playing"] = "In riproduzione",
         ["Devices"] = "Dispositivi",
+        ["Active"] = "Attivo",
         ["Audio on this PC"] = "Audio su questo PC",
         ["Switching…"] = "Cambio…",
         ["Nothing playing"] = "Nessuna riproduzione",

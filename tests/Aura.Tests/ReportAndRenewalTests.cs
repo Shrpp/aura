@@ -22,18 +22,18 @@ internal sealed partial class MainWindow
             "the end of Soloist is 90 days after its build"
         );
         using var window = new MainWindow(true);
-        window._receiverInstalled = window._receiverConfigured = true;
-        window._soloistExpiresAt = DateTime.UtcNow.AddDays(30);
-        window.OfferRenewal();
-        check(window._toast == null, "Soloist is not renewed too early");
-        window._soloistExpiresAt = DateTime.UtcNow.AddDays(6);
-        window.OfferRenewal();
+        window.SoloistScreen.ReceiverInstalled = window.SoloistScreen.ReceiverConfigured = true;
+        window.SoloistScreen.SoloistExpiresAt = DateTime.UtcNow.AddDays(30);
+        window.SoloistScreen.OfferRenewal();
+        check(window.Notices.Current == null, "Soloist is not renewed too early");
+        window.SoloistScreen.SoloistExpiresAt = DateTime.UtcNow.AddDays(6);
+        window.SoloistScreen.OfferRenewal();
         check(
-            window._toast is { ActionLabel: "Renew", Action: not null },
+            window.Notices.Current is { ActionLabel: "Renew", Action: not null },
             "Aura offers the renewal some days before"
         );
         window.Navigate(Page.LocalAudio);
-        window._receiverInstalled = window._receiverConfigured = true;
+        window.SoloistScreen.ReceiverInstalled = window.SoloistScreen.ReceiverConfigured = true;
         SaveReportSnapshot(window, dir, "soloist-renewal-compact", new(880, 610));
     }
 
@@ -41,25 +41,25 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true);
         window.Navigate(Page.Settings);
-        window.OpenSettings(SettingsSection.Data);
-        window._updateCheckedAt = new DateTime(2026, 12, 30, 16, 55, 0);
+        window.SettingsScreen.Open(SettingsScreen.SettingsSection.Data);
+        window.Updates.UpdateCheckedAt = new DateTime(2026, 12, 30, 16, 55, 0);
         SaveReportSnapshot(window, dir, "version-latest", new(1170, 758));
         SetLanguage("fr");
         SaveReportSnapshot(window, dir, "version-latest-fr-compact", new(880, 610));
-        window._newVersion = new(0, 28, 0, 0);
+        window.Updates.NewVersion = new(0, 28, 0, 0);
         SaveReportSnapshot(window, dir, "version-ready-fr-compact", new(880, 610));
         SetLanguage("en");
         SaveReportSnapshot(window, dir, "version-ready", new(1170, 758));
-        window._newVersion = null;
-        window._isLookingForUpdate = true;
+        window.Updates.NewVersion = null;
+        window.Updates.IsLookingForUpdate = true;
         SaveReportSnapshot(window, dir, "version-looking", new(1170, 758));
-        window._isLookingForUpdate = false;
-        window._upToDateAt = NowMs - 400;
+        window.Updates.IsLookingForUpdate = false;
+        window.Updates.UpToDateAt = NowMs - 400;
         SaveReportSnapshot(window, dir, "version-check", new(1170, 758));
-        window._upToDateAt = 0;
-        window.ChangeSetting(() => window._settings.Theme = Theme.Light);
+        window.Updates.UpToDateAt = 0;
+        window.ChangeSetting(() => window.Settings.Theme = Theme.Light);
         SaveReportSnapshot(window, dir, "version-latest-light", new(1170, 758));
-        window.ChangeSetting(() => window._settings.Theme = Theme.Dark);
+        window.ChangeSetting(() => window.Settings.Theme = Theme.Dark);
     }
 
     private static void TestReport(Action<bool, string> check, string dir)
@@ -90,11 +90,11 @@ internal sealed partial class MainWindow
             "an error is described without its message"
         );
         using var window = new MainWindow(true);
-        window._outputName = "Private phone";
-        window._soundProblem = SoundProblem.Muted;
-        window.ShowError(Fail(new FormatException("private name")));
-        check(window._toast.ActionLabel == "Report", "an unknown error can be reported");
-        string details = string.Join("\n", window.DescribeAura());
+        window.Output.Name = "Private phone";
+        window.SoloistScreen.SoundProblem = SoundProblem.Muted;
+        window.Notices.ShowError(Fail(new FormatException("private name")));
+        check(window.Notices.Current.ActionLabel == "Report", "an unknown error can be reported");
+        string details = string.Join("\n", window.ReportScreen.DescribeAura());
         check(
             details.Contains("output: another device")
                 && details.Contains("Sound: Muted")
@@ -102,19 +102,19 @@ internal sealed partial class MainWindow
                 && !details.Contains("rivate"),
             "the details have no names of devices or messages"
         );
-        window.HideToast();
-        window.OpenReport();
+        window.Notices.Hide();
+        window.ReportScreen.Open();
         check(
-            window._page == Page.Report && window._reportBox.Multiline,
+            window.Page == Page.Report && window.ReportScreen.Box.Multiline,
             "the form opens with room to write"
         );
-        window.OpenEmail();
+        window.ReportScreen.OpenEmail();
         check(
-            window._toast.Message == "Write what happened first.",
+            window.Notices.Current.Message == "Write what happened first.",
             "an empty report opens no email"
         );
-        window._reportBox.Text = "Se paró la música & no volvió\r\nLuego sí";
-        var (address, fits) = ProblemReport.CreateEmail(window.GetReport());
+        window.ReportScreen.Box.Text = "Se paró la música & no volvió\r\nLuego sí";
+        var (address, fits) = ProblemReport.CreateEmail(window.ReportScreen.GetReport());
         string[] parts = Uri.UnescapeDataString(address).Split("&body=");
         check(
             fits
@@ -129,7 +129,7 @@ internal sealed partial class MainWindow
             !longFits && shorter.Length <= 2000 && !shorter.Contains("&body="),
             "a long report is left out of the address"
         );
-        window.HideToast();
+        window.Notices.Hide();
         SaveReportSnapshot(window, dir, "report-compact", new(880, 610));
         SaveReportSnapshot(window, dir, "report", new(1170, 758));
     }

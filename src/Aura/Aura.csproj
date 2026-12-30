@@ -6,10 +6,12 @@
     <PlatformTarget>x64</PlatformTarget>
     <ImplicitUsings>enable</ImplicitUsings>
     <DebugType>none</DebugType>
+    <!-- Only the visual designer of Windows Forms needs it, and Aura does not use it. -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <!-- Both save memory, and Aura keeps too little alive to notice the difference in speed. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
-    <Version>0.29.0</Version>
+    <Version>0.30.0</Version>
     <!-- The setup brings its own .NET next to the app. Without it, Aura uses the installed one. -->
     <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
     <AppHostRelativeDotNet>../dotnet</AppHostRelativeDotNet>
