@@ -35,7 +35,8 @@ internal sealed partial class SoloistReceiver : IDisposable
 
     /// <summary>The build that was running is too old, and Spotify asks for a new one.</summary>
     internal bool HasExpired =>
-        _process is { HasExited: true } && _process.ExitCode == ExpiredExitCode;
+        _hasExpiredInSetup
+        || _process is { HasExited: true } && _process.ExitCode == ExpiredExitCode;
     internal bool Configured => File.Exists(ConfiguredMarker);
     internal bool Preferred => File.Exists(PreferenceMarker);
     internal event Action Exited;
@@ -171,7 +172,8 @@ internal sealed partial class SoloistReceiver : IDisposable
             await setup.StandardInput.WriteLineAsync(value.AsMemory(), timer.Token);
             setup.StandardInput.Close();
             await setup.WaitForExitAsync(timer.Token);
-            if (setup.ExitCode == ExpiredExitCode)
+            _hasExpiredInSetup = setup.ExitCode == ExpiredExitCode;
+            if (_hasExpiredInSetup)
                 throw new InvalidOperationException(ExpiredText);
             if (setup.ExitCode != 0)
                 throw new InvalidOperationException(

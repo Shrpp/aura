@@ -22,7 +22,7 @@ Encryption uses DPAPI, the Windows protection tied to your user. It does not pro
 
 ## What it sends, and to whom
 
-- **Spotify.** Your searches, playback commands and the changes you make to your library. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
+- **Spotify.** Your searches, playback commands and the changes you make to your library. If you press **Install Soloist**, Aura downloads that program from Spotify's server. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
 - **LRCLIB.** Title, artist, album and length of the song, only while the lyrics view is open. You can turn it off in **Settings → Lyrics**.
 - **GitHub.** Aura asks for the number of the latest version when it opens and every six hours, and downloads it if you press **Update**. It sends no data about you or your music. GitHub applies [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - **Spotontrack.** The ISRC code of the songs, only if you add your key.

@@ -136,8 +136,27 @@ internal static class SpanishTexts
             "Pulsa Iniciar Soloist para volver a escuchar aquí.",
         ["In Spotify on your phone, choose Aura PC and check the connection again."] =
             "En Spotify del móvil, elige Aura PC y vuelve a comprobar la conexión.",
-        ["Install the official Windows x64 version and open Aura again."] =
-            "Instala la versión oficial para Windows x64 y vuelve a abrir Aura.",
+        ["Install it with one click"] = "Instálalo con un clic",
+        ["Aura takes Soloist from Spotify and checks its signature. It's about 10 MB."] =
+            "Aura lo baja de Spotify y comprueba su firma. Son unos 10 MB.",
+        ["Downloading…"] = "Descargando…",
+        ["Or do it from Spotify's page"] = "O hazlo desde la página de Spotify",
+        ["Waiting for the download…"] = "Esperando la descarga…",
+        ["Choose x86_64 Windows and return. Aura finds it in Downloads."] =
+            "Elige x86_64 Windows y vuelve. Aura lo encuentra en Descargas.",
+        ["Open the page"] = "Abrir la página",
+        ["Soloist couldn't be downloaded. Try again or use Spotify's page."] =
+            "No se pudo descargar Soloist. Inténtalo de nuevo o usa la página de Spotify.",
+        ["Install Soloist"] = "Instalar Soloist",
+        ["Choose the file"] = "Elegir el archivo",
+        ["Choose the Soloist file"] = "Elige el archivo de Soloist",
+        ["Soloist is installed. Now add your key."] =
+            "Soloist está instalado. Ahora añade tu clave.",
+        ["Soloist is up to date."] = "Soloist está al día.",
+        ["Soloist has expired. A new version is needed"] =
+            "Soloist ha caducado. Hace falta una versión nueva",
+        ["That file isn't Soloist for Windows. Choose x86_64 Windows on the page."] =
+            "Ese archivo no es Soloist para Windows. Elige x86_64 Windows en la página.",
         ["Download Soloist"] = "Descargar Soloist",
         ["The Spotify player is missing"] = "Falta el reproductor de Spotify",
         ["Soloist closed. Check your key and start it again."] =
@@ -349,9 +368,6 @@ internal static class SpanishTexts
             "Se pide una sola vez. La sesión se guarda cifrada en tu PC.",
         ["Granted"] = "Concedido",
         ["Missing"] = "Falta",
-        ["Your personal Spotify app"] = "Tu app personal de Spotify",
-        ["Create it with Web API and this address. Paste its Client ID here:"] =
-            "Créala con Web API y esta dirección. Pega aquí su Client ID:",
         ["Open dashboard"] = "Abrir panel",
         ["Copy address"] = "Copiar dirección",
         ["Address copied."] = "Dirección copiada.",
@@ -633,5 +649,49 @@ internal static class SpanishTexts
         ["Terms of use"] = "Términos de uso",
         ["Privacy"] = "Privacidad",
         ["Also delete my session and my settings"] = "Borrar también mi sesión y mis ajustes",
+        ["Welcome to Aura"] = "Te damos la bienvenida",
+        ["This is what it will ask Spotify for, and why."] =
+            "Esto le pedirá a Spotify, y para qué.",
+        ["Spotify asks each person for a free app of their own."] =
+            "Spotify pide que cada persona cree su app gratuita.",
+        ["Install the player"] = "Instala el reproductor",
+        ["Soloist, by Spotify, plays the music on this PC."] =
+            "Soloist, de Spotify, reproduce la música en este PC.",
+        ["Add your key"] = "Añade tu clave",
+        ["It lets Soloist play with your account. It's free."] =
+            "Permite que Soloist use tu cuenta. Es gratis.",
+        ["Link your phone"] = "Enlaza tu móvil",
+        ["Only this once. Then you can close Spotify there."] =
+            "Solo esta vez. Después puedes cerrar Spotify en él.",
+        ["Choose a song and it will sound here."] = "Elige una canción y sonará aquí.",
+        ["Choose music"] = "Elegir música",
+        ["Your Spotify"] = "Tu Spotify",
+        ["The player"] = "El reproductor",
+        ["Your key"] = "Tu clave",
+        ["Your phone"] = "Tu móvil",
+        ["Create an app"] = "Crea una app",
+        ["Any name and description will do."] = "Sirven cualquier nombre y descripción.",
+        ["Paste this in Redirect URIs"] = "Pega esto en Redirect URIs",
+        ["Press Add, tick Web API and save"] = "Pulsa Add, marca Web API y guarda",
+        ["Leave everything else as it is."] = "Deja lo demás como está.",
+        ["Copy its Client ID and paste it here"] = "Copia su Client ID y pégalo aquí",
+        ["Not the Client Secret, which nobody should see."] =
+            "No el Client Secret, que nadie debe ver.",
+        ["Create a key"] = "Crea una clave",
+        ["Use the same Premium account."] = "Usa la misma cuenta Premium.",
+        ["Paste it here"] = "Pégala aquí",
+        ["It's private. Soloist stores it on this PC."] =
+            "Es privada. Soloist la guarda en este PC.",
+        ["Use the same Wi-Fi as this PC"] = "Usa la misma red Wi-Fi que este PC",
+        ["If Windows asks about Soloist, allow it."] =
+            "Si Windows pregunta por Soloist, permítelo.",
+        ["Open Spotify on your phone"] = "Abre Spotify en el móvil",
+        ["Play any song and tap the devices icon."] =
+            "Pon una canción y toca el icono de dispositivos.",
+        ["Choose Aura PC"] = "Elige Aura PC",
+        ["Aura notices by itself. It can take a moment."] =
+            "Aura lo detecta sola. Puede tardar un momento.",
+        ["Start Soloist first, so that it appears."] = "Primero inicia Soloist, para que aparezca.",
+        ["You can finish in Audio on this PC."] = "Puedes terminar en Audio en este PC.",
     };
 }

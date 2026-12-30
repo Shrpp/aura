@@ -21,7 +21,7 @@ Aura uses no NuGet packages.
 | [VB-CABLE](https://vb-audio.com/Cable/) | Equalizer | No |
 | [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) | Equalizer | No |
 
-Spotify forbids redistributing Soloist. Do not include it in a copy of Aura: link to its official page.
+Spotify forbids redistributing Soloist. Do not include it in a copy of Aura. When the user asks for it, Aura downloads it from Spotify's own server to that PC.
 
 ## Services
 

@@ -164,6 +164,10 @@ internal sealed partial class MainWindow
         OpenWelcome();
         Snapshot("welcome");
         Snapshot("welcome-compact", 880, 610);
+        StartGuide();
+        Check(IsGuideAt(GuideStep.Account), "the guide explains the permissions before asking");
+        Snapshot("guide-1-account");
+        Snapshot("guide-1-account-compact", 880, 610);
         CloseOverlay();
         float sent = -1;
         using (var image = new Bitmap(1170, 758))
@@ -195,6 +199,12 @@ internal sealed partial class MainWindow
         _pointer = new(-1, -1);
         Navigate(Page.LocalAudio);
         _receiverRunning = _receiverConfigured = false;
+        _receiverInstalled = false;
+        Snapshot("soloist-missing", 880, 610);
+        _isInstallingReceiver = true;
+        _soloistProgress = .45f;
+        Snapshot("soloist-downloading", 880, 610);
+        _isInstallingReceiver = false;
         _receiverInstalled = true;
         Snapshot("soloist");
         Snapshot("soloist-compact", 880, 610);

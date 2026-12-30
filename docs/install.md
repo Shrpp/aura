@@ -19,36 +19,41 @@ Aura checks for new versions by itself. When there is one, **Update** appears in
 
 To remove it, open **Installed apps** in the Windows settings and choose **Aura → Uninstall**. You decide whether your session and settings are deleted too.
 
-## 2. Connect your account
+## 2. Follow the guide
+
+The first time, Aura explains what it asks Spotify for and then guides you through four steps. It marks each one when it is done. You can stop with **Not now** and finish later in **Settings → Playback → Audio on this PC**.
+
+### Your Spotify
 
 Each person creates their own **Client ID**. It is free. Do not use someone else's: you would also share Spotify's request limit.
 
-1. When Aura opens you see **Connect your Spotify**, with the permissions it asks for and what they are for. Press **Copy address** and then **Open dashboard**.
-2. In the [Spotify dashboard](https://developer.spotify.com/dashboard), choose **Create app**. Give it any name you like. If it asks for the type of integration, choose **Web API**.
-3. In **Redirect URIs** add exactly `http://127.0.0.1:43821/callback`, with no trailing slash. Read Spotify's terms and save.
+1. Press **Open dashboard** and choose **Create app**. Any name and description will do.
+2. Press **Copy address** and paste it in **Redirect URIs**. It must be exactly `http://127.0.0.1:43821/callback`, with no trailing slash. Press **Add**.
+3. Tick **Web API**, read Spotify's terms and save.
 4. Copy the **Client ID** and paste it into Aura. Do not use the **Client Secret**.
 5. Press **Continue with Spotify**, authorise it in the browser and return to Aura.
 
 During sign-in, Aura listens only on your PC for up to four minutes. If you see an address error, check port 43821 and the `/callback` path.
 
-If you come from an earlier version, Aura shows **Spotify permissions** once. With **Not now** everything else keeps working, and you can grant them later in **Settings → Account → Permissions**.
+### The player
 
-## 3. Hear the music on this PC
+**Soloist** is Spotify's official receiver, and it plays the music on this PC. Without it, Aura can control the music of another device.
 
-This step installs **Soloist**, Spotify's official receiver. Without it, Aura can control the music of another device.
+Press **Install Soloist**. Aura downloads it from Spotify, checks that Spotify signed it and installs it. If the download fails, press **Open the page** and choose **x86_64 Windows** on [Spotify's page](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates). Return to Aura without unzipping the file: it finds it in your Downloads folder. If you saved it somewhere else, press **Choose the file**.
 
-1. Download the **x86_64 Windows** version from the [official Soloist page](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
-2. Unzip it into `%LOCALAPPDATA%\Programs\AuraSoloist`, so that `soloist.exe` is directly inside. Open Aura again.
-3. In **Settings → Playback → Audio on this PC**, press **Get a key**. Create the key in the [Soloist dashboard](https://developer.spotify.com/dashboard/soloist) with the same Premium account.
-4. Paste it into Aura's hidden field and press **Save and start**. It is not the Client ID. Do not share it.
-5. With your phone on the same network, open Spotify, go to the device picker and choose **Aura PC**. Spotify for desktop also works.
-6. When **Linked and chosen as the output** appears, you can close Spotify and choose a song in Aura.
+### Your key
+
+Press **Get a key** and create it in the [Soloist dashboard](https://developer.spotify.com/dashboard/soloist) with the same Premium account. Paste it into Aura and press **Save and start**. It is not the Client ID. Do not share it.
+
+### Your phone
+
+With your phone on the same network, open Spotify, go to the device picker and choose **Aura PC**. Spotify for desktop also works. When Aura says that it is ready, you can close Spotify and choose a song.
 
 You only need the phone the first time, or if you change the key or the account.
 
 ### Renewing Soloist
 
-Spotify makes each version of Soloist **expire 90 days after it was built**. Aura will tell you when that happens. Download the new one from the same page and replace the files in `%LOCALAPPDATA%\Programs\AuraSoloist` with Aura closed. The key and the link are kept.
+Spotify makes each version of Soloist **expire 90 days after it was built**. Aura will tell you when that happens. Open **Audio on this PC** and press **Install Soloist** again. The key and the link are kept.
 
 ## If something goes wrong
 

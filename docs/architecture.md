@@ -95,12 +95,13 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Installing and uninstalling | `src/Setup/Installer.cs`, `src/Setup/SetupWindow.cs`, `scripts/setup.ps1` |
 | Following artists and saving albums | `SavedItems.cs` |
 | Icon next to the clock and full exit | `Tray.cs`, `src/Aura/Infrastructure/RunningCopy.cs` |
+| Guide of the first day | `Guide.cs`, `SoloistSetup.cs` |
 | Settings and permissions window | `Settings.cs`, `Welcome.cs` |
 | Search, artists and continuous scrolling | `Search.cs`, `RecentSearches.cs`, `Artist.cs`, `src/Aura/UI/ArtistPhoto.cs`, `Paging.cs` |
 | Lyrics and the Now playing view | `Lyrics.cs`, `NowPlaying.cs` |
 | Synchronisation with Spotify and controls | `Playback.cs`, `PlaybackControls.cs` |
 | Queue, shuffle, DJ and its panel | `Queue.cs`, `PendingQueue.cs`, `QueueEditing.cs`, `Dj.cs`, `DjPanel.cs`, `Overlay.cs` |
 | Liked Songs and covers | `Likes.cs`, `Covers.cs` |
-| Audio output and Soloist | `Output.cs`, `LocalAudio.cs`, `src/Aura/Spotify/SoloistReceiver.Control.cs`, `src/Aura/Infrastructure/CodeSignature.cs` |
+| Audio output and Soloist | `Output.cs`, `LocalAudio.cs`, `SoloistSetup.cs`, `src/Aura/Spotify/SoloistReceiver.Install.cs`, `src/Aura/Spotify/SoloistReceiver.Control.cs`, `src/Aura/Infrastructure/CodeSignature.cs` |
 | Account and last session | `Account.cs`, `Session.cs` |
 | Global play counts | `StreamCounts.cs` |
