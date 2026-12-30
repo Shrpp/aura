@@ -716,5 +716,25 @@ internal static class GermanTexts
         ] =
             "Zeigt auf der Künstlerseite die weltweiten Wiedergaben jedes Songs. Dafür brauchst du einen API-Tarif von Spotontrack, unabhängig von Spotify Premium, und jeder sichtbare Song kann dein Kontingent verbrauchen.",
         ["Previous"] = "Zurück",
+        ["Soloist stops working on {0}"] = "Soloist läuft am {0} ab",
+        ["Renew it now. It doesn't cut the music."] = "Jetzt erneuern. Die Musik läuft weiter.",
+        ["Renew"] = "Erneuern",
+        ["Renewing Soloist…"] = "Soloist wird erneuert…",
+        ["This version of Soloist works until {0}."] = "Diese Version von Soloist läuft bis {0}.",
+        ["What happened?"] = "Was ist passiert?",
+        ["Write what happened first."] = "Schreib zuerst, was passiert ist.",
+        ["Report copied."] = "Bericht kopiert.",
+        ["Report a problem"] = "Problem melden",
+        ["Copy"] = "Kopieren",
+        ["Aura adds this"] = "Das fügt Aura hinzu",
+        ["Report"] = "Melden",
+        ["Report sent. Thank you."] = "Bericht gesendet. Danke.",
+        ["The report couldn't be sent"] = "Der Bericht konnte nicht gesendet werden",
+        ["Try again later, or copy it."] = "Versuch es später oder kopiere ihn.",
+        ["Sending…"] = "Wird gesendet…",
+        ["Send"] = "Senden",
+        ["It reaches the author of Aura. Add your email if you want a reply."] =
+            "Geht an den Autor von Aura. Für eine Antwort gib deine E-Mail an.",
+        ["Tell the author of Aura what went wrong"] = "Sag dem Autor von Aura, was schiefging",
     };
 }

@@ -53,7 +53,7 @@ You only need the phone the first time, or if you change the key or the account.
 
 ### Renewing Soloist
 
-Spotify makes each version of Soloist **expire 90 days after it was built**. Aura will tell you when that happens. Open **Audio on this PC** and press **Install Soloist** again. The key and the link are kept.
+Spotify makes each version of Soloist **expire 90 days after it was built**. From ten days before, Aura shows a notice once a day. Press **Renew** there or in **Audio on this PC**. If music is playing it goes on, and the new version starts the next time Soloist does. If it has already expired, press **Install Soloist** in the same page. The key and the link are kept.
 
 ## If something goes wrong
 

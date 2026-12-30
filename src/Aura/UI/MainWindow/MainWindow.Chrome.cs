@@ -54,7 +54,7 @@ internal sealed partial class MainWindow
             Translate("Settings"),
             x,
             iconSize,
-            _page is Page.Settings or Page.LocalAudio or Page.StreamCounts,
+            _page is Page.Settings or Page.LocalAudio or Page.StreamCounts or Page.Report,
             Page.Settings,
             out float hover
         );
@@ -142,6 +142,7 @@ internal sealed partial class MainWindow
         _page switch
         {
             Page.StreamCounts => Translate("Play counts"),
+            Page.Report => Translate("Report a problem"),
             Page.Artist => _currentItem?.Name ?? Translate("Artist"),
             Page.Search => Translate("Search"),
             Page.Liked => Translate("Liked Songs"),

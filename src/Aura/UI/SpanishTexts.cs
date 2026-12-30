@@ -707,5 +707,26 @@ internal static class SpanishTexts
         ["Light"] = "Claro",
         ["Sound settings"] = "Ajustes de sonido",
         ["Previous"] = "Anterior",
+        ["Soloist stops working on {0}"] = "Soloist deja de funcionar el {0}",
+        ["Renew it now. It doesn't cut the music."] = "Renuévalo ahora. No corta la música.",
+        ["Renew"] = "Renovar",
+        ["Renewing Soloist…"] = "Renovando Soloist…",
+        ["This version of Soloist works until {0}."] =
+            "Esta versión de Soloist funciona hasta el {0}.",
+        ["What happened?"] = "¿Qué ha pasado?",
+        ["Write what happened first."] = "Escribe primero qué ha pasado.",
+        ["Report copied."] = "Informe copiado.",
+        ["Report a problem"] = "Informar de un problema",
+        ["Copy"] = "Copiar",
+        ["Aura adds this"] = "Aura añade esto",
+        ["Report"] = "Informar",
+        ["Report sent. Thank you."] = "Informe enviado. Gracias.",
+        ["The report couldn't be sent"] = "No se pudo enviar el informe",
+        ["Try again later, or copy it."] = "Inténtalo más tarde o cópialo.",
+        ["Sending…"] = "Enviando…",
+        ["Send"] = "Enviar",
+        ["It reaches the author of Aura. Add your email if you want a reply."] =
+            "Le llega al autor de Aura. Añade tu correo si quieres respuesta.",
+        ["Tell the author of Aura what went wrong"] = "Cuéntale al autor de Aura qué ha fallado",
     };
 }

@@ -705,5 +705,26 @@ internal static class ItalianTexts
         ] =
             "Mostra il totale globale di ogni brano nella pagina dell'artista. Serve un piano API di Spotontrack, separato da Spotify Premium, e ogni brano visibile può consumare la tua quota.",
         ["Previous"] = "Precedente",
+        ["Soloist stops working on {0}"] = "Soloist smette di funzionare il {0}",
+        ["Renew it now. It doesn't cut the music."] = "Rinnovalo ora. La musica non si ferma.",
+        ["Renew"] = "Rinnova",
+        ["Renewing Soloist…"] = "Rinnovo di Soloist…",
+        ["This version of Soloist works until {0}."] =
+            "Questa versione di Soloist funziona fino al {0}.",
+        ["What happened?"] = "Che cosa è successo?",
+        ["Write what happened first."] = "Scrivi prima che cosa è successo.",
+        ["Report copied."] = "Segnalazione copiata.",
+        ["Report a problem"] = "Segnala un problema",
+        ["Copy"] = "Copia",
+        ["Aura adds this"] = "Aura aggiunge questo",
+        ["Report"] = "Segnala",
+        ["Report sent. Thank you."] = "Segnalazione inviata. Grazie.",
+        ["The report couldn't be sent"] = "Impossibile inviare la segnalazione",
+        ["Try again later, or copy it."] = "Riprova più tardi o copiala.",
+        ["Sending…"] = "Invio…",
+        ["Send"] = "Invia",
+        ["It reaches the author of Aura. Add your email if you want a reply."] =
+            "Arriva all’autore di Aura. Aggiungi la tua email per una risposta.",
+        ["Tell the author of Aura what went wrong"] = "Racconta all’autore di Aura che cosa non va",
     };
 }

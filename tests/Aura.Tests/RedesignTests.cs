@@ -39,6 +39,8 @@ internal sealed partial class MainWindow
         SaveSnapshots(dir, check, Theme.Light);
         TestTheme(check);
         TestTaskbar(check);
+        TestRenewalNotice(check, dir);
+        TestReport(check, dir);
     }
 
     private static void TestLyricsLookup(Action<bool, string> check)

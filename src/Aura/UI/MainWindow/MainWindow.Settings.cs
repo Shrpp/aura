@@ -542,6 +542,14 @@ internal sealed partial class MainWindow
         DrawActionSetting(
             x,
             width,
+            Translate("Report a problem"),
+            Translate("Tell the author of Aura what went wrong"),
+            Translate("Report"),
+            OpenReport
+        );
+        DrawActionSetting(
+            x,
+            width,
             "Aura " + Application.ProductVersion.Split('+')[0],
             Translate("Windows x64, with a Blood engine"),
             "",

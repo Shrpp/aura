@@ -75,7 +75,6 @@ internal sealed partial class MainWindow
         });
         try
         {
-            _receiver.Stop();
             if (file == null)
                 await DownloadSoloistAsync(progress);
             else
@@ -84,11 +83,22 @@ internal sealed partial class MainWindow
                 return;
             _soloistDownload = null;
             _receiverFailed = false;
+            // The one that is playing goes on. The new one starts after it.
+            bool keepsPlaying = _isPlaying && _receiver.Running;
+            if (!keepsPlaying)
+            {
+                _receiver.Stop();
+                _receiverDeviceId = "";
+                _isReceiverLoggedIn = false;
+            }
             ReadReceiverState();
+            await ReadSoloistExpiryAsync();
+            if (IsDisposed)
+                return;
             if (_receiverConfigured)
             {
                 ShowToast(Translate("Soloist is up to date."));
-                if (_prefersLocalOutput)
+                if (_prefersLocalOutput && !_receiver.Running)
                     StartReceiver();
                 return;
             }

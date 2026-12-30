@@ -147,6 +147,9 @@ internal sealed partial class MainWindow
             case Page.StreamCounts:
                 DrawStreamCountsPage();
                 break;
+            case Page.Report:
+                DrawReportPage();
+                break;
         }
     }
 

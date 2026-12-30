@@ -36,7 +36,11 @@ internal sealed partial class SoloistReceiver : IDisposable
     /// <summary>The build that was running is too old, and Spotify asks for a new one.</summary>
     internal bool HasExpired =>
         _hasExpiredInSetup
-        || _process is { HasExited: true } && _process.ExitCode == ExpiredExitCode;
+        || !WasReplaced && _process is { HasExited: true } && _process.ExitCode == ExpiredExitCode;
+
+    /// <summary>A newer build waits in its place while the earlier one keeps playing.</summary>
+    internal bool WasReplaced { get; private set; }
+
     internal bool Configured => File.Exists(ConfiguredMarker);
     internal bool Preferred => File.Exists(PreferenceMarker);
     internal event Action Exited;
@@ -201,6 +205,7 @@ internal sealed partial class SoloistReceiver : IDisposable
         // A receiver that was killed leaves its old port behind.
         File.Delete(PortFile);
         var process = Launch(false);
+        WasReplaced = false;
         _process = process;
         process.Exited += (_, _) =>
         {

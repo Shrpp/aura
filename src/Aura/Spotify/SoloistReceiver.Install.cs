@@ -9,6 +9,14 @@ namespace Aura;
 internal sealed partial class SoloistReceiver
 {
     private const string ProgramName = "soloist.exe";
+    private const string ReplacedExtension = ".old";
+
+    /// <summary>
+    /// Counted from the day it was built.
+    /// https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates
+    /// </summary>
+    private const int LifeDays = 90;
+    private const int VersionLimitMs = 5000;
     private const long MaxPackageBytes = 300_000_000;
     private const string PackageAddress =
         "https://soloist-builds.spotifycdn.com/soloist_release_windows_x86_64.zip";
@@ -133,14 +141,103 @@ internal sealed partial class SoloistReceiver
                 );
             Directory.CreateDirectory(folder);
             foreach (string name in PackageFiles)
-                if (File.Exists(Path.Combine(incoming, name)))
+                if (name != ProgramName && File.Exists(Path.Combine(incoming, name)))
                     File.Move(Path.Combine(incoming, name), Path.Combine(folder, name), true);
+            ReplaceProgram(Path.Combine(incoming, ProgramName));
+            WasReplaced = Running;
             _hasExpiredInSetup = false;
         }
         finally
         {
             DeleteFolder(incoming);
         }
+    }
+
+    /// <summary>
+    /// Windows does not let anyone overwrite a program that is running, but it can be renamed.
+    /// The music goes on with the earlier one until Soloist starts again.
+    /// </summary>
+    private void ReplaceProgram(string incoming)
+    {
+        string folder = Path.GetDirectoryName(_executablePath);
+        if (!Installed)
+        {
+            File.Move(incoming, _executablePath);
+            return;
+        }
+        string aside = Path.Combine(folder, Guid.NewGuid().ToString("N") + ReplacedExtension);
+        File.Move(_executablePath, aside);
+        try
+        {
+            File.Move(incoming, _executablePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            File.Move(aside, _executablePath);
+            throw;
+        }
+        foreach (string old in Directory.GetFiles(folder, "*" + ReplacedExtension))
+            try
+            {
+                File.Delete(old);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // It is still playing. The next renewal deletes it.
+            }
+    }
+
+    /// <summary>When Spotify stops accepting the installed build, or null if it does not say.</summary>
+    internal DateTime? ReadExpiry()
+    {
+        if (!Installed)
+            return null;
+        try
+        {
+            using var file = File.Open(
+                _executablePath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read
+            );
+            if (!CodeSignature.IsSignedBy(_executablePath, Signer))
+                return null;
+            using var process = Process.Start(
+                new ProcessStartInfo(_executablePath, "--version")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                }
+            );
+            var output = process.StandardOutput.ReadToEndAsync();
+            if (!process.WaitForExit(VersionLimitMs))
+            {
+                process.Kill();
+                return null;
+            }
+            return ParseExpiry(output.GetAwaiter().GetResult());
+        }
+        catch (Exception ex)
+            when (ex
+                    is IOException
+                        or UnauthorizedAccessException
+                        or System.ComponentModel.Win32Exception
+            )
+        {
+            return null;
+        }
+    }
+
+    /// <param name="version">For example "soloist 2.1.1.20 build 1798567283 (20261229)".</param>
+    internal static DateTime? ParseExpiry(string version)
+    {
+        var build = Regex.Match(version, @"\bbuild (\d{9,11})\b");
+        return build.Success
+            ? DateTimeOffset
+                .FromUnixTimeSeconds(long.Parse(build.Groups[1].Value))
+                .UtcDateTime.AddDays(LifeDays)
+            : null;
     }
 
     private static void Unpack(string package, string folder)

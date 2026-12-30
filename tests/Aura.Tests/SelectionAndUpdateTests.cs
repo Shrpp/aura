@@ -376,6 +376,7 @@ internal sealed partial class MainWindow
                 && receiver.FindDownload(downloads) == null,
             "the download is installed without unzipping it, and not offered twice"
         );
+        TestSoloistRenewal(check, receiver, installed, real);
         Directory.Delete(Path.GetDirectoryName(installed), true);
         float progress = 0;
         Task.Run(() =>
@@ -391,6 +392,48 @@ internal sealed partial class MainWindow
         );
         Directory.Delete(Path.GetDirectoryName(installed), true);
         File.Delete(real);
+    }
+
+    /// <summary>A small program of Windows plays the part of the Soloist that is running.</summary>
+    private static void TestSoloistRenewal(
+        Action<bool, string> check,
+        SoloistReceiver receiver,
+        string installed,
+        string package
+    )
+    {
+        check(
+            receiver.ReadExpiry() is DateTime end && end.Year >= 2026,
+            "the real Soloist says when it expires"
+        );
+        string system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        File.Copy(Path.Combine(system, "PING.EXE"), installed, true);
+        check(receiver.ReadExpiry() == null, "a program that Spotify did not sign is not opened");
+        using var playing = Process.Start(
+            new ProcessStartInfo(installed, "-n 60 127.0.0.1")
+            {
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+            }
+        );
+        string folder = Path.GetDirectoryName(installed);
+        try
+        {
+            receiver.Install(package);
+            check(
+                !playing.HasExited
+                    && CodeSignature.IsSignedBy(installed, "Spotify AB")
+                    && Directory.GetFiles(folder, "*.old").Length == 1,
+                "Soloist is renewed while the earlier one keeps playing"
+            );
+        }
+        finally
+        {
+            playing.Kill();
+            playing.WaitForExit();
+        }
+        receiver.Install(package);
+        check(Directory.GetFiles(folder, "*.old").Length == 0, "the next renewal cleans up");
     }
 
     private static void TestUpdate(Action<bool, string> check, string dir)

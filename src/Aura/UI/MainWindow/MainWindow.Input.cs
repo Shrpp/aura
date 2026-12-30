@@ -32,6 +32,7 @@ internal sealed partial class MainWindow
                 _inputBox.Visible ? _inputBox
                 : _receiverKeyBox.Visible ? _receiverKeyBox
                 : _streamKeyBox.Visible ? _streamKeyBox
+                : _reportBox.Visible ? _reportBox
                 : null;
             int step = key == Keys.Tab ? 1 : -1;
             if (
@@ -404,22 +405,19 @@ internal sealed partial class MainWindow
             case Keys.Control | Keys.Left:
                 RunAndReport(() => SkipTrackAsync(-1));
                 break;
-            case Keys.Space
-                when !_inputBox.Focused && !_receiverKeyBox.Focused && !_streamKeyBox.Focused:
+            case Keys.Space when !IsTyping:
                 RunAndReport(TogglePlaybackAsync);
                 break;
-            case Keys.PageDown when !_streamKeyBox.Focused:
+            case Keys.PageDown when !_streamKeyBox.Focused && !_reportBox.Focused:
                 ScrollRows(5);
                 break;
-            case Keys.PageUp when !_streamKeyBox.Focused:
+            case Keys.PageUp when !_streamKeyBox.Focused && !_reportBox.Focused:
                 ScrollRows(-5);
                 break;
-            case Keys.Up
-                when !_inputBox.Focused && !_receiverKeyBox.Focused && !_streamKeyBox.Focused:
+            case Keys.Up when !IsTyping:
                 ScrollRows(-1);
                 break;
-            case Keys.Down
-                when !_inputBox.Focused && !_receiverKeyBox.Focused && !_streamKeyBox.Focused:
+            case Keys.Down when !IsTyping:
                 ScrollRows(1);
                 break;
             default:
