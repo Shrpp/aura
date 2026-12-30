@@ -161,7 +161,7 @@ internal sealed partial class MainWindow : Form
     {
         LayoutReceiverKey();
         LayoutStreamKey();
-        bool isWelcome = _overlay == Overlay.Welcome && !_spotify.Connected;
+        bool isWelcome = IsGuideAt(GuideStep.Account);
         bool isNaming = _overlay == Overlay.NewPlaylist;
         bool isTyping = _overlay == Overlay.None && (_page == Page.Search || _isFilteringList);
         bool isShown = !_isMiniPlayer && (isWelcome || isNaming || isTyping);
@@ -225,6 +225,7 @@ internal sealed partial class MainWindow : Form
         }
         if (!IsDisposed)
         {
+            RefreshGuide();
             LayoutInputs();
             Invalidate();
         }
@@ -248,6 +249,7 @@ internal sealed partial class MainWindow : Form
         long now = NowMs;
         PollReceiver(now);
         LookForSoloist();
+        RefreshGuide();
         CheckSleepTimer();
         CheckPendingQueue();
         CheckFade();

@@ -48,11 +48,13 @@ internal sealed partial class MainWindow
         if (_overlay == Overlay.Welcome)
             return;
         ToggleOverlay(Overlay.Welcome);
+        _isGuideOpen = !_spotify.Connected || _settings.IsGuidePending;
+        ReadReceiverState();
+        _guideStep = FindGuideStep();
         _inputBox.PlaceholderText = Translate("32-character Client ID");
         _inputBox.Text = _spotify.ClientId;
         LayoutInputs();
-        if (_inputBox.Visible)
-            _inputBox.Focus();
+        FocusGuideField();
     }
 
     /// <summary>At startup, unless the user already declined these same permissions.</summary>
@@ -60,17 +62,21 @@ internal sealed partial class MainWindow
     {
         string missing = string.Join(' ', _spotify.MissingPermissions);
         bool isNewRequest = missing != "" && missing != _settings.DeclinedPermissions;
-        if (!_spotify.Connected || isNewRequest)
+        if (!_spotify.Connected || _settings.IsGuidePending || isNewRequest)
             OpenWelcome();
     }
 
     private void DeclinePermissions()
     {
+        if (_isGuideOpen)
+        {
+            LeaveGuide();
+            return;
+        }
         _loginRequest?.Cancel();
-        if (_spotify.Connected)
-            ChangeSetting(() =>
-                _settings.DeclinedPermissions = string.Join(' ', _spotify.MissingPermissions)
-            );
+        ChangeSetting(() =>
+            _settings.DeclinedPermissions = string.Join(' ', _spotify.MissingPermissions)
+        );
         CloseOverlay();
     }
 
@@ -92,17 +98,18 @@ internal sealed partial class MainWindow
         _overlayBounds = new RectangleF(0, 0, _windowWidth, _windowHeight);
         FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
         float pictureWidth = _windowWidth * .42f;
-        DrawWelcomePicture(pictureWidth);
-        DrawWindowButtons();
         float x = pictureWidth + Math.Clamp(_windowWidth * .05f, 40, 84);
         float width = Math.Min(_windowWidth - x - 44, 520);
-        bool needsClientId = !_spotify.Connected;
-        float height = 128 + Permissions.Length * WelcomeRowHeight + (needsClientId ? 224 : 110);
+        if (_isGuideOpen)
+        {
+            DrawGuide(pictureWidth, x, width);
+            return;
+        }
+        DrawWelcomePicture(pictureWidth);
+        DrawWindowButtons();
+        float height = 238 + Permissions.Length * WelcomeRowHeight;
         float y = Math.Max(52, (_windowHeight - height) / 2);
-        string title = needsClientId
-            ? Translate("Connect your Spotify")
-            : Translate("Spotify permissions");
-        DrawLabel(title, x - 2, y, width + 20, 54, 42, InkColor, 2);
+        DrawLabel(Translate("Spotify permissions"), x - 2, y, width + 20, 54, 42, InkColor, 2);
         DrawLabel(
             Translate("Asked only once. The session is stored encrypted on your PC."),
             x,
@@ -120,10 +127,8 @@ internal sealed partial class MainWindow
         }
         DrawRule(x, y, width);
         y += 18;
-        if (needsClientId)
-            y = DrawClientIdStep(x, y, width);
         DrawConsent(x, y);
-        DrawWelcomeActions(x, y + 34, needsClientId);
+        DrawWelcomeActions(x, y + 34);
     }
 
     /// <summary>Spotify asks for both documents to be in sight before signing in.</summary>
@@ -182,41 +187,6 @@ internal sealed partial class MainWindow
         DrawLogo(_graphics, (width - size) / 2, (_windowHeight - size) / 2, size);
     }
 
-    private float DrawClientIdStep(float x, float y, float width)
-    {
-        DrawLabel(Translate("Your personal Spotify app"), x, y, width, 24, 15, InkColor, 1);
-        DrawLabel(
-            Translate("Create it with Web API and this address. Paste its Client ID here:"),
-            x,
-            y + 24,
-            width,
-            20,
-            13,
-            MutedColor
-        );
-        string panel = Translate("Open dashboard");
-        string copy = Translate("Copy address");
-        float panelX = x + width - MeasureText(panel, 13, 1);
-        float copyX = panelX - MeasureText(copy, 13, 1) - 22;
-        DrawTextLink(panel, panelX, y, () => OpenUrl("https://developer.spotify.com/dashboard"));
-        DrawTextLink(copy, copyX, y, () =>
-        {
-            Clipboard.SetText(SpotifyClient.RedirectUri);
-            ShowToast(Translate("Address copied."), 3);
-        });
-        DrawLabel(SpotifyClient.RedirectUri, x, y + 44, width, 22, 13, InkColor, 1);
-        float fieldY = y + 74;
-        DrawField(_inputBox, x, fieldY, width, 44);
-        if (_welcomeFieldX != x || _welcomeFieldY != fieldY || _welcomeFieldWidth != width)
-        {
-            (_welcomeFieldX, _welcomeFieldY, _welcomeFieldWidth) = (x, fieldY, width);
-            // The text box is a Windows control and cannot move while the window paints.
-            if (IsHandleCreated)
-                BeginInvoke(LayoutInputs);
-        }
-        return y + 132;
-    }
-
     private void DrawTextLink(string text, float x, float y, Action action)
     {
         float width = MeasureText(text, 13, 1);
@@ -225,10 +195,10 @@ internal sealed partial class MainWindow
         FillGlass(x, y + 21, width, 1, isHovered ? 1 : .4f);
     }
 
-    private void DrawWelcomeActions(float x, float y, bool needsClientId)
+    private void DrawWelcomeActions(float x, float y)
     {
         bool isWaiting = _loginRequest != null;
-        bool isComplete = !needsClientId && _spotify.MissingPermissions.Length == 0;
+        bool isComplete = _spotify.MissingPermissions.Length == 0;
         string label =
             isComplete ? Translate("Done")
             : isWaiting ? Translate("Cancel")

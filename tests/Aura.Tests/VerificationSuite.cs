@@ -164,6 +164,10 @@ internal sealed partial class MainWindow
         OpenWelcome();
         Snapshot("welcome");
         Snapshot("welcome-compact", 880, 610);
+        StartGuide();
+        Check(IsGuideAt(GuideStep.Account), "the guide explains the permissions before asking");
+        Snapshot("guide-1-account");
+        Snapshot("guide-1-account-compact", 880, 610);
         CloseOverlay();
         float sent = -1;
         using (var image = new Bitmap(1170, 758))

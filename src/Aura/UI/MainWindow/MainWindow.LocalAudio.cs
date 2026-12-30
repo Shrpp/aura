@@ -95,17 +95,27 @@ internal sealed partial class MainWindow
 
     private void LayoutReceiverKey()
     {
+        bool isGuide = IsGuideAt(GuideStep.Key);
         bool show =
-            _overlay == Overlay.None
+            (isGuide || _overlay == Overlay.None && _page == Page.LocalAudio)
             && !_isMiniPlayer
-            && _page == Page.LocalAudio
             && NeedsReceiverKey
             && !NeedsSoloist;
         _receiverKeyBox.Visible = show;
         if (!show)
             return;
         _receiverKeyBox.ReadOnly = _isConfiguringReceiver;
-        PlaceField(_receiverKeyBox, PageMargin + 14, 256, ReceiverFieldWidth - 28, 43, 16);
+        if (isGuide)
+            PlaceField(
+                _receiverKeyBox,
+                _welcomeFieldX + 14,
+                _welcomeFieldY,
+                Math.Max(1, _welcomeFieldWidth - 28),
+                43,
+                16
+            );
+        else
+            PlaceField(_receiverKeyBox, PageMargin + 14, 256, ReceiverFieldWidth - 28, 43, 16);
     }
 
     private float ReceiverFieldWidth =>
@@ -221,6 +231,9 @@ internal sealed partial class MainWindow
 
     private void PollReceiver(long now)
     {
+        // Whoever has the guide open may still be looking for the phone.
+        if (IsGuideAt(GuideStep.Phone) && _receiver.Running && now > _receiverScanUntil)
+            WatchForReceiver();
         if (
             !_spotify.Connected
             || !_prefersLocalOutput
@@ -297,7 +310,18 @@ internal sealed partial class MainWindow
         bool isReady = IsReceiverReady;
         DrawReceiverState(isReady);
         if (NeedsSoloist)
-            DrawSoloistInstallation();
+        {
+            DrawStep(
+                Translate("Install it with one click"),
+                Translate(
+                    "Aura takes Soloist from Spotify and checks its signature. It's about 10 MB."
+                ),
+                _contentLeft,
+                188,
+                _contentWidth
+            );
+            DrawSoloistInstallation(_contentLeft, 258, _contentWidth);
+        }
         else if (NeedsReceiverKey)
             DrawReceiverKeyStep();
         else
@@ -355,11 +379,26 @@ internal sealed partial class MainWindow
             DrawButton(Translate("Cancel"), _contentLeft, 446, 112, CancelKeyChange, false);
     }
 
+    private void CheckReceiver()
+    {
+        WatchForReceiver();
+        RunAndReport(RefreshDevicesAsync);
+    }
+
+    private void EditReceiverKey()
+    {
+        _isEditingReceiverKey = true;
+        RefreshGuide();
+        LayoutReceiverKey();
+        _receiverKeyBox.Focus();
+    }
+
     private void CancelKeyChange()
     {
         _isEditingReceiverKey = false;
         _receiverKeyBox.Clear();
         _receiverKeyBox.ClearUndo();
+        RefreshGuide();
         LayoutReceiverKey();
     }
 
@@ -387,11 +426,7 @@ internal sealed partial class MainWindow
                 212
             );
             label = _isScanningDevices ? Translate("Checking…") : Translate("Check now");
-            action = () =>
-            {
-                WatchForReceiver();
-                RunAndReport(RefreshDevicesAsync);
-            };
+            action = CheckReceiver;
         }
         else
         {
@@ -405,17 +440,7 @@ internal sealed partial class MainWindow
         float x = DrawReceiverButton(label, _contentLeft, action, true);
         if (_receiverRunning)
             x = DrawReceiverButton(Translate("Stop Soloist"), x, StopReceiver, false);
-        DrawReceiverButton(
-            Translate("Change key"),
-            x,
-            () =>
-            {
-                _isEditingReceiverKey = true;
-                LayoutReceiverKey();
-                _receiverKeyBox.Focus();
-            },
-            false
-        );
+        DrawReceiverButton(Translate("Change key"), x, EditReceiverKey, false);
         DrawHintText(
             _prefersLocalOutput
                 ? Translate("Soloist starts with Aura and closes when you exit.")

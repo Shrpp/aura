@@ -18,7 +18,7 @@ internal sealed partial class MainWindow
     {
         if (
             _isTestMode
-            || _page != Page.LocalAudio
+            || _page != Page.LocalAudio && !IsGuideAt(GuideStep.Player)
             || !NeedsSoloist
             || _isInstallingReceiver
             || _isLookingForSoloist
@@ -137,58 +137,53 @@ internal sealed partial class MainWindow
             RunAndReport(() => InstallSoloistAsync(dialog.FileName));
     }
 
-    private void DrawSoloistInstallation()
+    /// <summary>The page of the settings and the guide of the first day share these controls.</summary>
+    private void DrawSoloistInstallation(float x, float y, float width)
     {
-        DrawStep(
-            Translate("Install it with one click"),
-            Translate(
-                "Aura takes Soloist from Spotify and checks its signature. It's about 10 MB."
-            ),
-            188
-        );
         if (_isInstallingReceiver)
         {
-            DrawSoloistProgress(268);
+            DrawSoloistProgress(x, y + 6, Math.Min(width, 440));
             return;
         }
         string file = _soloistDownload;
-        DrawReceiverButton(
-            Translate("Install Soloist"),
-            _contentLeft,
-            () => RunAndReport(() => InstallSoloistAsync(file)),
-            true
+        float right = DrawGuideAction(Translate("Install Soloist"), x, y, () =>
+            RunAndReport(() => InstallSoloistAsync(file))
         );
+        if (IsGuideAt(GuideStep.Player))
+            DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
+        y += 76;
         DrawStep(
             _awaitsSoloist
                 ? Translate("Waiting for the download…")
                 : Translate("Or do it from Spotify's page"),
             Translate("Choose x86_64 Windows and return. Aura finds it in Downloads."),
-            342
+            x,
+            y,
+            width
         );
         string page = Translate("Open the page");
-        DrawTextLink(page, _contentLeft, 416, OpenSoloistPage);
+        DrawTextLink(page, x, y + 60, OpenSoloistPage);
         DrawTextLink(
             Translate("Choose the file"),
-            _contentLeft + MeasureText(page, 13, 1) + 24,
-            416,
+            x + MeasureText(page, 13, 1) + 24,
+            y + 60,
             ChooseSoloist
         );
     }
 
     /// <summary>A bar in the colours of Aura, like the one of the setup.</summary>
-    private void DrawSoloistProgress(float y)
+    private void DrawSoloistProgress(float x, float y, float width)
     {
         const float height = 6;
-        float width = Math.Min(_contentWidth, 440);
-        FillRoundedRect(_contentLeft, y, width, height, FieldColor, height / 2);
+        FillRoundedRect(x, y, width, height, FieldColor, height / 2);
         // A bar narrower than its own height would not be round.
         float done = Math.Max(height, width * _soloistProgress);
-        using var bar = CreateRoundedRect(_contentLeft, y, done, height, height / 2);
-        using var brush = CreateHaloBrush(new(_contentLeft, y, width, height));
+        using var bar = CreateRoundedRect(x, y, done, height, height / 2);
+        using var brush = CreateHaloBrush(new(x, y, width, height));
         _graphics.FillPath(brush, bar);
         DrawLabel(
             _soloistProgress < 1 ? Translate("Downloading…") : Translate("Installing…"),
-            _contentLeft,
+            x,
             y + 16,
             width,
             24,
@@ -197,9 +192,9 @@ internal sealed partial class MainWindow
         );
     }
 
-    private void DrawStep(string title, string hint, float y)
+    private void DrawStep(string title, string hint, float x, float y, float width)
     {
-        DrawLabel(title, _contentLeft, y, _contentWidth, 30, 17, InkColor, 1);
-        DrawHintText(hint, y + 32);
+        DrawLabel(title, x, y, width, 26, 16, InkColor, 1);
+        DrawLabel(hint, x, y + 27, width, 22, 14, MutedColor);
     }
 }

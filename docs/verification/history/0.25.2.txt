@@ -16,6 +16,9 @@ OK   startup preference
 OK   home
 OK   welcome
 OK   welcome-compact
+OK   the guide explains the permissions before asking
+OK   guide-1-account
+OK   guide-1-account-compact
 OK   dragging previews without sending commands
 OK   releasing the slider commits the value
 OK   no animation timer while idle
@@ -223,6 +226,8 @@ OK   demo-menu-song
 OK   demo-menu-playlist
 OK   demo-menu-add
 OK   demo-menu-filter
+OK   the guide follows what is already done and ends by itself
+OK   leaving the guide halfway says where to finish, and does not insist
 OK   pause shows before Spotify answers
 OK   a rejected pause goes back to playing
 OK   volume shows before Spotify answers

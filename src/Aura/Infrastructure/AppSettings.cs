@@ -6,7 +6,7 @@ internal sealed class AppSettings
     internal const string SystemLanguage = "";
 
     /// <summary>"es", "en" or empty to follow Windows.</summary>
-    public string Language { get; set; } = "es";
+    public string Language { get; set; } = SystemLanguage;
     public bool UsesCoverLight { get; set; } = true;
     public int LightPercent { get; set; } = 100;
     public bool UsesAnimations { get; set; } = true;
@@ -35,6 +35,9 @@ internal sealed class AppSettings
 
     /// <summary>Permissions the user chose not to grant, so that Aura does not insist.</summary>
     public string DeclinedPermissions { get; set; } = "";
+
+    /// <summary>The guide of the first day stopped halfway, so the next start continues it.</summary>
+    public bool IsGuidePending { get; set; }
 
     internal static string DefaultFile => Path.Combine(DataFolder, "settings.json");
 

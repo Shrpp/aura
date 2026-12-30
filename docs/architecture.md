@@ -95,6 +95,7 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Installing and uninstalling | `src/Setup/Installer.cs`, `src/Setup/SetupWindow.cs`, `scripts/setup.ps1` |
 | Following artists and saving albums | `SavedItems.cs` |
 | Icon next to the clock and full exit | `Tray.cs`, `src/Aura/Infrastructure/RunningCopy.cs` |
+| Guide of the first day | `Guide.cs`, `SoloistSetup.cs` |
 | Settings and permissions window | `Settings.cs`, `Welcome.cs` |
 | Search, artists and continuous scrolling | `Search.cs`, `RecentSearches.cs`, `Artist.cs`, `src/Aura/UI/ArtistPhoto.cs`, `Paging.cs` |
 | Lyrics and the Now playing view | `Lyrics.cs`, `NowPlaying.cs` |

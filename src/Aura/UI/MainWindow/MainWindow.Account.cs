@@ -13,6 +13,7 @@ internal sealed partial class MainWindow
         }
         _loginRequest = new(TimeSpan.FromMinutes(4));
         Invalidate();
+        bool isFirstTime = !_spotify.Connected;
         try
         {
             await _spotify.LoginAsync(_inputBox.Text.Trim(), _loginRequest.Token);
@@ -24,6 +25,13 @@ internal sealed partial class MainWindow
                 CloseOverlay();
             ResetHome();
             Navigate(Page.Home);
+            ReadReceiverState();
+            if (isFirstTime && FindGuideStep() is GuideStep.Player or GuideStep.Key)
+            {
+                // The panel closed with the change of page, and the guide goes on in it.
+                ChangeSetting(() => _settings.IsGuidePending = true);
+                OpenWelcome();
+            }
             ShowToast(
                 _spotify.MissingPermissions.Length == 0
                     ? Translate("Spotify connected.")

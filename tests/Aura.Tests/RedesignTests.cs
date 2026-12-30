@@ -203,6 +203,81 @@ internal sealed partial class MainWindow
         check(missing.Length == 0, "every interface text has a Spanish version");
     }
 
+    /// <summary>The guide of the first day advances with what is done, and only then.</summary>
+    private static void TestGuide(
+        Action<bool, string> check,
+        MainWindow window,
+        Action<string, int, int> save
+    )
+    {
+        var before = (
+            window._receiverInstalled,
+            window._receiverConfigured,
+            window._receiverRunning,
+            window._isReceiverLoggedIn
+        );
+        void Set(bool isInstalled, bool isConfigured, bool isRunning, bool isLinked)
+        {
+            window._receiverInstalled = isInstalled;
+            window._receiverConfigured = isConfigured;
+            window._receiverRunning = isRunning;
+            window._isReceiverLoggedIn = isLinked;
+            window.RefreshGuide();
+        }
+        void SaveStep(string name)
+        {
+            save("guide-" + name, 1170, 758);
+            window.ChangeSetting(() => window._settings.Language = "es");
+            save("guide-" + name + "-compact-es", 880, 610);
+            window.ChangeSetting(() => window._settings.Language = "en");
+        }
+
+        var seen = new List<GuideStep>();
+        window._settings.IsGuidePending = true;
+        window.OfferWelcome();
+        bool isOffered = window._overlay == Overlay.Welcome && window._isGuideOpen;
+        Set(false, false, false, false);
+        seen.Add(window._guideStep);
+        SaveStep("2-player");
+        Set(true, false, false, false);
+        seen.Add(window._guideStep);
+        SaveStep("3-key");
+        Set(true, true, true, false);
+        seen.Add(window._guideStep);
+        SaveStep("4-phone");
+        window.EditReceiverKey();
+        seen.Add(window._guideStep);
+        window.CancelKeyChange();
+        Set(true, true, true, true);
+        seen.Add(window._guideStep);
+        SaveStep("5-done");
+        check(
+            isOffered
+                && seen.SequenceEqual([
+                    GuideStep.Player,
+                    GuideStep.Key,
+                    GuideStep.Phone,
+                    GuideStep.Key,
+                    GuideStep.Done,
+                ])
+                && !window._settings.IsGuidePending,
+            "the guide follows what is already done and ends by itself"
+        );
+        window.CloseOverlay();
+        window._settings.IsGuidePending = true;
+        window.OpenWelcome();
+        Set(false, false, false, false);
+        window.LeaveGuide();
+        check(
+            window._overlay == Overlay.None
+                && !window._settings.IsGuidePending
+                && window.ToastText != "",
+            "leaving the guide halfway says where to finish, and does not insist"
+        );
+        window.HideToast();
+        Set(before.Item1, before.Item2, before.Item3, before.Item4);
+    }
+
     private static string FindRepository()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
@@ -417,6 +492,7 @@ internal sealed partial class MainWindow
         window.OpenWelcome();
         Save("demo-permissions");
         window.CloseOverlay();
+        TestGuide(check, window, Save);
         window._page = Page.NowPlaying;
         window._lyrics = LyricsFile.Parse(TimedLyricsFile);
         window._positionMs = 1700;
