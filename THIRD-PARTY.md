@@ -8,9 +8,10 @@ The [MIT license](LICENSE.md) covers Aura's code. Everything below has its own t
 | --- | --- | --- |
 | [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | Interface typeface, inside `Aura.dll` | [SIL Open Font License 1.1](src/Aura/Assets/Fonts/OFL.txt) |
 | [Blood](https://github.com/anomalyco/blood) | Compiles the `AuraEngine.dll` engine | MIT. Its notices are in the folder where Blood is installed |
-| .NET | `Aura.exe` is the standard .NET launcher | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) |
+| .NET 10 | Runs Aura. `Aura.exe` is its standard launcher, and the setup brings the runtime unmodified | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) and the [.NET Library License](https://dotnet.microsoft.com/dotnet_library_license.htm). Both notices are in the `dotnet` folder |
+| Microsoft Visual C++ runtime | `vcruntime140.dll`, which the engine needs, in the setup | [Microsoft Software License Terms](https://visualstudio.microsoft.com/license-terms/) |
 
-Aura uses no NuGet packages. .NET Desktop 10 is installed separately.
+Aura uses no NuGet packages.
 
 ## Installed separately
 

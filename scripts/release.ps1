@@ -5,21 +5,28 @@ Packs and signs the version in dist/Aura-update, and publishes it only with -Pub
 .DESCRIPTION
 First use:
   1. Run release.ps1 -NewKey. It prints the public key.
-  2. Create a public GitHub repository only for downloads.
-  3. In src/Aura/Infrastructure/UpdateFeed.cs, set PublicKey and
+  2. In src/Aura/Infrastructure/UpdateFeed.cs, set PublicKey and
      Address = "https://github.com/<owner>/<repository>/releases/latest/download/".
-Each version: publish-update.ps1, then release.ps1, and release.ps1 -Publish to send it.
+Each version: publish-update.ps1, then release.ps1 to look at it, and release.ps1 -Publish to
+send it. It leaves three files:
+  AuraSetup.exe  For people. Installs Aura with its own .NET.
+  Aura.zip       For the copies that are already installed, which only change the app.
+  aura.json      Version and signature of Aura.zip.
 
 The private key is encrypted for this Windows user and never leaves this PC. Without it, installed
 copies reject new versions, so -BackupKey saves a copy protected with a password.
 .PARAMETER Repository
-GitHub repository of the downloads, as owner/name.
+GitHub repository of the downloads, as owner/name. Push the source first: the tag of the version
+goes on its main branch.
+.PARAMETER NotesFile
+Text that people read on the page of the version.
 #>
 param(
     [switch] $NewKey,
     [string] $BackupKey,
     [switch] $Publish,
     [string] $Repository,
+    [string] $NotesFile,
     [string] $KeyFile = (Join-Path $env:LOCALAPPDATA 'AuraPublisher\signing.dat'),
     [string] $Output
 )
@@ -86,10 +93,12 @@ $signature = (Open-SigningKey).SignData($text, [Security.Cryptography.HashAlgori
 $description = Join-Path $Output 'aura.json'
 [ordered]@{ version = $version; sha256 = $hash; signature = [Convert]::ToBase64String($signature) } |
     ConvertTo-Json | Set-Content $description
+& (Join-Path $PSScriptRoot 'setup.ps1') -Output $Output
 Write-Host "Packed: $short in $Output"
 
 if ($Publish) {
     if (-not $Repository) { throw 'Say where with -Repository owner/name.' }
-    gh release create "v$short" $package $description --repo $Repository --title "Aura $short" --notes "Aura $short"
+    if (-not $NotesFile) { throw 'Say what is new with -NotesFile.' }
+    gh release create "v$short" (Join-Path $Output 'AuraSetup.exe') $package $description --repo $Repository --title "Aura $short" --notes-file $NotesFile
     if ($LASTEXITCODE) { throw 'GitHub did not accept the version.' }
 }

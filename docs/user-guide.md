@@ -165,7 +165,9 @@ If music is playing on Aura PC, it continues and Aura stays next to the clock. C
 
 ### Updating
 
-When a new version is ready on this PC, **Update** appears in the top bar. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays in `dist/Aura-previous`. Aura does not download anything from the internet for this.
+When Aura opens, and every six hours, it asks GitHub whether there is a new version. If there is, **Update** appears in the top bar. Nothing is downloaded until you press it. One click downloads the version, checks that its author signed it, closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
+
+Updates change Aura, but not the .NET that the setup installed. To renew .NET too, download and open the latest `AuraSetup.exe`.
 
 ### Covers
 

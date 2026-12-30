@@ -185,7 +185,7 @@ internal sealed partial class MainWindow
     /// <summary>Every text passed to Translate needs its Spanish version.</summary>
     private static void TestTranslations(Action<bool, string> check)
     {
-        string source = Path.Combine(FindRepository(), "src", "Aura");
+        string source = Path.Combine(FindRepository(), "src");
         var missing = Directory
             .EnumerateFiles(source, "*.cs", SearchOption.AllDirectories)
             .SelectMany(file =>

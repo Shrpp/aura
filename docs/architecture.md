@@ -11,6 +11,19 @@ Aura ── Spotify Web API ── library, searches, playlists and queue
 
 Aura does not handle the audio. With another device, every command goes through the Web API. On Aura PC they go straight to Soloist, which uses up no Spotify requests.
 
+## How it is installed
+
+```text
+%LOCALAPPDATA%\Programs\Aura
+  app/              The app. An update only replaces its five files
+  app-update/       New version that waits to be installed
+  app-previous/     Version before the last update
+  dotnet/           Private .NET 10, which Aura.exe looks for in ..\dotnet
+  Uninstall.exe
+```
+
+If there is no `..\dotnet`, as in `dist/Aura`, Aura uses the .NET installed on the PC.
+
 ## Folders
 
 ```text
@@ -26,9 +39,11 @@ src/
     UI/                  Typeface, language, icons, cover light and main window
       MainWindow/        One piece per feature (Search, Queue, Playback…)
   engine/aura.blood      Engine in Blood
+  Setup/                 Setup and uninstaller, for the .NET Framework of Windows
 tests/Aura.Tests/        Offline checks and screenshots
 scripts/build.ps1        Builds and tests
 scripts/publish-update.ps1  Leaves a new version ready to install from Aura
+scripts/setup.ps1        Creates AuraSetup.exe with the app and .NET 10
 scripts/release.ps1      Packs and signs a version. It only goes to GitHub with -Publish
 scripts/precompile.ps1   Prepares the code to open sooner. Downloads Crossgen the first time
 docs/                    User guide and verification reports
@@ -76,7 +91,8 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Adding to playlists, creating and ordering them | `PlaylistEditing.cs`, `PlaylistOrder.cs` |
 | Selecting several songs | `Selection.cs` |
 | One-click update | `Update.cs`, `src/Aura/Infrastructure/AppUpdate.cs` |
-| Versions over the internet, off until there is an address and a key | `src/Aura/Infrastructure/UpdateFeed.cs`, `scripts/release.ps1` |
+| Versions over the internet | `src/Aura/Infrastructure/UpdateFeed.cs`, `scripts/release.ps1` |
+| Installing and uninstalling | `src/Setup/Installer.cs`, `src/Setup/SetupWindow.cs`, `scripts/setup.ps1` |
 | Following artists and saving albums | `SavedItems.cs` |
 | Icon next to the clock and full exit | `Tray.cs`, `src/Aura/Infrastructure/RunningCopy.cs` |
 | Settings and permissions window | `Settings.cs`, `Welcome.cs` |

@@ -2,11 +2,14 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private const float WelcomeRowHeight = 58;
+    private const string DocumentsAddress = "https://github.com/Shrpp/aura/blob/main/";
 
     private float _welcomeFieldX;
     private float _welcomeFieldY;
     private float _welcomeFieldWidth;
+
+    /// <summary>In the smallest window, the rows give up room for the buttons.</summary>
+    private float WelcomeRowHeight => _windowHeight < 660 ? 48 : 58;
 
     /// <summary>What Aura asks Spotify for, in plain words, with the scopes behind each one.</summary>
     private static (string Name, string Reason, string[] Scopes)[] Permissions =>
@@ -94,7 +97,7 @@ internal sealed partial class MainWindow
         float x = pictureWidth + Math.Clamp(_windowWidth * .05f, 40, 84);
         float width = Math.Min(_windowWidth - x - 44, 520);
         bool needsClientId = !_spotify.Connected;
-        float height = 128 + Permissions.Length * WelcomeRowHeight + (needsClientId ? 190 : 76);
+        float height = 128 + Permissions.Length * WelcomeRowHeight + (needsClientId ? 224 : 110);
         float y = Math.Max(52, (_windowHeight - height) / 2);
         string title = needsClientId
             ? Translate("Connect your Spotify")
@@ -119,7 +122,20 @@ internal sealed partial class MainWindow
         y += 18;
         if (needsClientId)
             y = DrawClientIdStep(x, y, width);
-        DrawWelcomeActions(x, y, needsClientId);
+        DrawConsent(x, y);
+        DrawWelcomeActions(x, y + 34, needsClientId);
+    }
+
+    /// <summary>Spotify asks for both documents to be in sight before signing in.</summary>
+    private void DrawConsent(float x, float y)
+    {
+        string consent = Translate("By continuing you accept:");
+        string terms = Translate("Terms of use");
+        DrawLabel(consent, x, y, 300, 24, 13, MutedColor);
+        x += MeasureText(consent, 13) + 10;
+        DrawTextLink(terms, x, y, () => OpenUrl(DocumentsAddress + "TERMS.md"));
+        x += MeasureText(terms, 13, 1) + 18;
+        DrawTextLink(Translate("Privacy"), x, y, () => OpenUrl(DocumentsAddress + "PRIVACY.md"));
     }
 
     private void DrawPermission(
@@ -132,8 +148,9 @@ internal sealed partial class MainWindow
     )
     {
         DrawRule(x, y, width);
-        DrawLabel(name, x, y + 9, width - 90, 21, 15, InkColor, 1);
-        DrawLabel(reason, x, y + 30, width - 90, 19, 13, MutedColor);
+        float top = y + (WelcomeRowHeight - 40) / 2;
+        DrawLabel(name, x, top, width - 90, 21, 15, InkColor, 1);
+        DrawLabel(reason, x, top + 21, width - 90, 19, 13, MutedColor);
         if (!_spotify.Connected)
             return;
         bool isGranted = !scopes.Intersect(_spotify.MissingPermissions).Any();

@@ -606,5 +606,32 @@ internal static class SpanishTexts
         ] =
             "Los compositores y productores solo se ven en Spotify, que no los comparte con otras aplicaciones.",
         ["Aura DJ"] = "DJ de Aura",
+        ["Install Aura"] = "Instalar Aura",
+        ["Uninstall Aura"] = "Desinstalar Aura",
+        ["It includes everything it needs. It takes about 180 MB on this PC."] =
+            "Incluye todo lo que necesita. Ocupa unos 180 MB en este PC.",
+        ["Installing…"] = "Instalando…",
+        ["If Aura was open, it closes first."] = "Si Aura estaba abierta, se cierra antes.",
+        ["Aura is ready"] = "Aura está lista",
+        ["It is on your desktop and in the Start menu."] =
+            "La tienes en el escritorio y en el menú Inicio.",
+        ["Aura and its shortcuts leave this PC."] =
+            "Se quitan de este PC Aura y sus accesos directos.",
+        ["Uninstalling…"] = "Desinstalando…",
+        ["Aura is gone"] = "Aura se ha desinstalado",
+        ["You can install it again whenever you want."] =
+            "Puedes volver a instalarla cuando quieras.",
+        ["It could not finish"] = "No se pudo terminar",
+        ["Close Aura, check that there is free space and try again."] =
+            "Cierra Aura, comprueba que hay espacio libre e inténtalo de nuevo.",
+        ["Try again"] = "Reintentar",
+        ["Close"] = "Cerrar",
+        ["Install"] = "Instalar",
+        ["Uninstall"] = "Desinstalar",
+        ["By installing it you accept:"] = "Al instalarla aceptas:",
+        ["By continuing you accept:"] = "Al continuar aceptas:",
+        ["Terms of use"] = "Términos de uso",
+        ["Privacy"] = "Privacidad",
+        ["Also delete my session and my settings"] = "Borrar también mi sesión y mis ajustes",
     };
 }

@@ -17,10 +17,12 @@ One person maintains Aura in their spare time, so there is no guaranteed respons
 - **Sign-in.** OAuth with PKCE, without a Client Secret. Aura never sees your password.
 - **Credentials.** Encrypted with DPAPI for your Windows user.
 - **Soloist.** Aura checks that the program is signed by Spotify before opening it. The key goes through standard input, so that it does not appear in the process list or in logs.
+- **Updates.** Each version is signed with a key that only the author has. Aura rejects any other, even if someone takes over the download page.
 - **Network.** The sign-in callback and Soloist's control only listen on `127.0.0.1`.
 
 ## Known risks
 
 - Soloist does not protect its local connection with a password. Another program on your PC could control the music while Aura is open.
 - DPAPI does not protect against a malicious program running under your own Windows account.
-- `Aura.exe` has no paid certificate, so Windows may show a warning the first time. Download it only from the link its author gives you.
+- `AuraSetup.exe` has no paid certificate, so Windows may show a warning. Download it only from [the releases of this repository](https://github.com/Shrpp/aura/releases). The signature of the updates does not cover this first download.
+- The setup brings its own copy of .NET, which Windows Update does not renew. Opening the latest `AuraSetup.exe` does.
