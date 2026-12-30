@@ -65,7 +65,7 @@ internal sealed partial class MainWindow
             MeasureText(_toast.Detail, 13)
         );
         float room =
-            (_overlay == Overlay.None ? _windowWidth : _overlayBounds.X)
+            (_overlay is Overlay.None or Overlay.Palette ? _windowWidth : _overlayBounds.X)
             - pictureWidth
             - 2 * ToastMargin
             - actionWidth

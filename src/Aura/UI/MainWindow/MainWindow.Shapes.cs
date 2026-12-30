@@ -18,6 +18,7 @@ internal sealed partial class MainWindow
 
     private const int RoundCornersAttribute = 33;
     private const int RoundCorners = 2;
+    private const int SquareCorners = 1;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(
@@ -28,9 +29,9 @@ internal sealed partial class MainWindow
     );
 
     /// <summary>Windows 11 rounds and shades the window. Windows 10 ignores the request.</summary>
-    private static void RoundWindow(IntPtr window)
+    private static void RoundWindow(IntPtr window, bool isRounded = true)
     {
-        int corners = RoundCorners;
+        int corners = isRounded ? RoundCorners : SquareCorners;
         _ = DwmSetWindowAttribute(window, RoundCornersAttribute, ref corners, sizeof(int));
     }
 

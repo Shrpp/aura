@@ -186,11 +186,15 @@ internal sealed partial class MainWindow
             FillViewport();
             if (ShouldShowLoader)
                 DrawLoadingIndicator(_playerTop - 14);
-            DrawTopBar();
+            if (!_isFullScreen)
+                DrawTopBar();
             _pointer = actualPointer;
             DrawOverlay();
             DrawCrossfade();
-            DrawPlayerBar();
+            if (_isFullScreen)
+                DrawFullScreenControls();
+            else
+                DrawPlayerBar();
             if (_overlay == Overlay.Welcome)
                 DrawWelcome();
             DrawToast();

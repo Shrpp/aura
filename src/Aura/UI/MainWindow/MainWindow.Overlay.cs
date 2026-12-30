@@ -21,6 +21,7 @@ internal sealed partial class MainWindow
         Welcome,
         NewPlaylist,
         Credits,
+        Palette,
     }
 
     private void CloseOverlay()
@@ -31,11 +32,15 @@ internal sealed partial class MainWindow
             _djTicket++;
             _isBuildingDj = false;
         }
-        bool wasTyping = _overlay == Overlay.NewPlaylist;
+        bool wasTyping = _overlay is Overlay.NewPlaylist or Overlay.Palette;
+        ForgetPalette();
         _overlay = Overlay.None;
         // The page shares the text box with this panel.
         if (wasTyping)
+        {
+            _inputBox.PlaceholderText = _pagePlaceholder;
             _inputBox.Text = _page == Page.Search ? _searchText : _listView.Text;
+        }
         _focusedHitArea = -1;
         _hitAreas.Clear();
         _menuTargets.Clear();
@@ -53,6 +58,8 @@ internal sealed partial class MainWindow
         }
         if (_overlay != Overlay.None)
             CloseOverlay();
+        if (kind is Overlay.NewPlaylist or Overlay.Palette)
+            _pagePlaceholder = _inputBox.PlaceholderText;
         _overlay = kind;
         _overlayOpenedAt = NowMs;
         _overlayScroll = _overlayScrollLimit = 0;
@@ -103,6 +110,11 @@ internal sealed partial class MainWindow
         };
         float x = _windowWidth - width - FloatingMargin;
         float y = _playerTop - height - FloatingMargin;
+        if (_overlay == Overlay.Palette)
+        {
+            var place = GetPaletteBounds();
+            (x, y, width, height) = (place.X, place.Y, place.Width, place.Height);
+        }
         _overlayBounds = new(x, y, width, height);
         void PanelBody()
         {
@@ -114,6 +126,8 @@ internal sealed partial class MainWindow
                 DrawCreditsOverlay(x, y, width, height);
             else if (_overlay == Overlay.NewPlaylist)
                 DrawNewPlaylistOverlay(x, y);
+            else if (_overlay == Overlay.Palette)
+                DrawPalette(x, y, width);
             else
                 DrawQueueOverlay(x, y, width, rows);
             DrawIconButton(Icons.Close, x + width - 30, y + 33, CloseOverlay, 10);

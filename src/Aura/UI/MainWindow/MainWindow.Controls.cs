@@ -31,6 +31,8 @@ internal sealed partial class MainWindow
                 Icons.MiniPlayer => _isMiniPlayer
                     ? Translate("Expand")
                     : Translate("Mini   ·   Ctrl M"),
+                Icons.FullScreen => Translate("Full screen   ·   F11"),
+                Icons.ExitFullScreen => Translate("Leave full screen   ·   Esc"),
                 Icons.Muted => Translate("Unmute"),
                 Icons.Volume => Translate("Mute"),
                 Icons.Add => Translate("Add to queue"),

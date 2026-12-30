@@ -18,6 +18,7 @@ internal static class IconShapes
         // It is drawn small, where the usual line looks too thin.
         [Icons.Back] = new Shape(3.2f).Line(20, 12, 4, 12).Line(11, 5, 4, 12, 11, 19),
         [Icons.CheckMark] = new Shape().Line(4, 12.5f, 9.5f, 18, 20, 6.5f),
+        [Icons.Contrast] = new Shape().Halo(12, 12, 8.5f).HalfDisc(12, 12, 8.5f),
         [Icons.Computer] = new Shape()
             .Line(3.5f, 5, 20.5f, 5, 20.5f, 16, 3.5f, 16, 3.5f, 5, 20.5f, 5)
             .Line(8, 20.5f, 16, 20.5f),
@@ -26,12 +27,25 @@ internal static class IconShapes
             .Halo(12, 14.5f, 3)
             .Dot(12, 7.3f, 1.4f),
         [Icons.Exit] = new Shape().Line(5.5f, 5.5f, 18.5f, 18.5f).Line(18.5f, 5.5f, 5.5f, 18.5f),
+        [Icons.ExitFullScreen] = new Shape()
+            .Line(9, 4, 9, 9, 4, 9)
+            .Line(15, 4, 15, 9, 20, 9)
+            .Line(9, 20, 9, 15, 4, 15)
+            .Line(15, 20, 15, 15, 20, 15),
         [Icons.Forward] = new Shape().Line(4, 12, 20, 12).Line(13, 5, 20, 12, 13, 19),
+        [Icons.FullScreen] = new Shape()
+            .Line(4, 9, 4, 4, 9, 4)
+            .Line(15, 4, 20, 4, 20, 9)
+            .Line(4, 15, 4, 20, 9, 20)
+            .Line(15, 20, 20, 20, 20, 15),
         [Icons.Grid] = new Shape()
             .Solid(4.5f, 4.5f, 9, 4.5f, 9, 9, 4.5f, 9)
             .Solid(15, 4.5f, 19.5f, 4.5f, 19.5f, 9, 15, 9)
             .Solid(4.5f, 15, 9, 15, 9, 19.5f, 4.5f, 19.5f)
             .Solid(15, 15, 19.5f, 15, 19.5f, 19.5f, 15, 19.5f),
+        [Icons.Home] = new Shape()
+            .Line(3.5f, 11.5f, 12, 4, 20.5f, 11.5f)
+            .Line(6, 10, 6, 20, 18, 20, 18, 10),
         // Two open halos joined by a bar.
         [Icons.Link] = new Shape()
             .Arc(7.5f, 12, 4.5f, 50, 260)
@@ -147,6 +161,13 @@ internal static class IconShapes
         public Shape Halo(float x, float y, float radius)
         {
             Outline.AddEllipse(x - radius, y - radius, 2 * radius, 2 * radius);
+            return this;
+        }
+
+        public Shape HalfDisc(float centerX, float centerY, float radius)
+        {
+            Filled.AddArc(centerX - radius, centerY - radius, 2 * radius, 2 * radius, -90, 180);
+            Filled.CloseFigure();
             return this;
         }
 

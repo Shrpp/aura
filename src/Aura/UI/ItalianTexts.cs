@@ -729,5 +729,13 @@ internal static class ItalianTexts
         ["Open the email"] = "Apri l’email",
         ["Your email app opens with this written. You only have to send it."] =
             "Si apre la tua app di posta con questo testo. Devi solo inviarlo.",
+        ["Quick palette"] = "Tavolozza rapida",
+        ["Full screen"] = "Schermo intero",
+        ["Full screen   ·   F11"] = "Schermo intero   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Esci da schermo intero   ·   Esc",
+        ["Song, playlist or setting"] = "Brano, playlist o impostazione",
+        ["Search Spotify for “{0}”"] = "Cerca “{0}” su Spotify",
+        ["Use the light theme"] = "Usa il tema chiaro",
+        ["Use the dark theme"] = "Usa il tema scuro",
     };
 }

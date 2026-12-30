@@ -392,11 +392,12 @@ internal sealed partial class MainWindow
         [
             (Translate("Play or pause"), Translate("Space")),
             (Translate("Previous or next"), "Ctrl ←  /  Ctrl →"),
-            (Translate("Search"), "Ctrl K"),
+            (Translate("Quick palette"), "Ctrl K"),
             (Translate("Queue"), "Ctrl Q"),
             (Translate("Lyrics"), "Ctrl L"),
             (Translate("Go to the current song"), "Ctrl J"),
             (Translate("Mini player"), "Ctrl M"),
+            (Translate("Full screen"), "F11"),
             (Translate("Volume"), "Ctrl ↑  /  Ctrl ↓"),
             (Translate("Back or close"), "Esc  /  Alt ←"),
         ];

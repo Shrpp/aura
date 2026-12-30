@@ -43,6 +43,8 @@ internal sealed partial class MainWindow
             CloseOverlay();
         if (_isMiniPlayer)
             ToggleMiniPlayer();
+        if (_isFullScreen && target != Page.NowPlaying)
+            LeaveFullScreen();
         if (_page == Page.Search)
         {
             CancelPendingSearch();

@@ -65,6 +65,8 @@ internal sealed partial class MainWindow : Form
                     RunAndReport(RequestSignInAsync);
                 else if (_overlay == Overlay.NewPlaylist)
                     RunAndReport(CreatePlaylistAsync);
+                else if (_overlay == Overlay.Palette)
+                    RunPaletteRow(_paletteIndex);
                 else if (_page == Page.Search)
                     RunAndReport(async () =>
                     {
@@ -77,7 +79,9 @@ internal sealed partial class MainWindow : Form
         {
             if (_overlay is Overlay.Welcome or Overlay.NewPlaylist)
                 return;
-            if (_page == Page.Search)
+            if (_overlay == Overlay.Palette)
+                FindInPalette();
+            else if (_page == Page.Search)
                 OnSearchTextChanged();
             else if (_isFilteringList)
             {
@@ -168,8 +172,9 @@ internal sealed partial class MainWindow : Form
         LayoutReport();
         bool isWelcome = IsGuideAt(GuideStep.Account);
         bool isNaming = _overlay == Overlay.NewPlaylist;
+        bool isInPalette = _overlay == Overlay.Palette;
         bool isTyping = _overlay == Overlay.None && (_page == Page.Search || _isFilteringList);
-        bool isShown = !_isMiniPlayer && (isWelcome || isNaming || isTyping);
+        bool isShown = !_isMiniPlayer && (isWelcome || isNaming || isInPalette || isTyping);
         _inputBox.Visible = isShown;
         if (!isShown)
             return;
@@ -186,6 +191,18 @@ internal sealed partial class MainWindow : Form
         {
             var field = NewPlaylistField;
             PlaceField(_inputBox, field.X + 14, field.Y, field.Width - 28, field.Height - 1, 16);
+        }
+        else if (isInPalette)
+        {
+            var field = PaletteField;
+            PlaceField(
+                _inputBox,
+                field.X + PaletteTextLeft,
+                field.Y,
+                field.Width - PaletteTextLeft - 14,
+                field.Height - 1,
+                16
+            );
         }
         else if (_page == Page.Search)
             PlaceField(
@@ -263,6 +280,7 @@ internal sealed partial class MainWindow : Form
         CheckSound(now);
         CheckForUpdate(now);
         CheckRenewal(now);
+        CheckFullScreen(now);
         PlayOnStart(now);
         CheckPageLimits();
         _mediaControls?.Show(_currentTrack, _isPlaying);

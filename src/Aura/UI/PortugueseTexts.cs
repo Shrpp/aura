@@ -733,5 +733,13 @@ internal static class PortugueseTexts
         ["Open the email"] = "Abrir o e-mail",
         ["Your email app opens with this written. You only have to send it."] =
             "Seu app de e-mail abre com isto escrito. É só enviar.",
+        ["Quick palette"] = "Paleta rápida",
+        ["Full screen"] = "Tela cheia",
+        ["Full screen   ·   F11"] = "Tela cheia   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Sair da tela cheia   ·   Esc",
+        ["Song, playlist or setting"] = "Música, playlist ou configuração",
+        ["Search Spotify for “{0}”"] = "Buscar “{0}” no Spotify",
+        ["Use the light theme"] = "Usar o tema claro",
+        ["Use the dark theme"] = "Usar o tema escuro",
     };
 }

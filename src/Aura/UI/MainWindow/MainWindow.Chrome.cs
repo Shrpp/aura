@@ -419,6 +419,8 @@ internal sealed partial class MainWindow
     {
         if (_overlay != Overlay.None)
             CloseOverlay();
+        if (_isFullScreen)
+            LeaveFullScreen();
         if (!_isMiniPlayer)
         {
             if (WindowState == FormWindowState.Maximized)

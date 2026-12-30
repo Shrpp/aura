@@ -731,5 +731,13 @@ internal static class SpanishTexts
         ["Open the email"] = "Abrir el correo",
         ["Your email app opens with this written. You only have to send it."] =
             "Se abre tu programa de correo con esto escrito. Solo tienes que enviarlo.",
+        ["Quick palette"] = "Paleta rápida",
+        ["Full screen"] = "Pantalla completa",
+        ["Full screen   ·   F11"] = "Pantalla completa   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Salir de pantalla completa   ·   Esc",
+        ["Song, playlist or setting"] = "Canción, playlist o ajuste",
+        ["Search Spotify for “{0}”"] = "Buscar “{0}” en Spotify",
+        ["Use the light theme"] = "Usar el tema claro",
+        ["Use the dark theme"] = "Usar el tema oscuro",
     };
 }

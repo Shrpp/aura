@@ -739,5 +739,13 @@ internal static class GermanTexts
         ["Open the email"] = "E-Mail öffnen",
         ["Your email app opens with this written. You only have to send it."] =
             "Deine E-Mail-App öffnet sich mit diesem Text. Du musst nur senden.",
+        ["Quick palette"] = "Schnellpalette",
+        ["Full screen"] = "Vollbild",
+        ["Full screen   ·   F11"] = "Vollbild   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Vollbild verlassen   ·   Esc",
+        ["Song, playlist or setting"] = "Song, Playlist oder Einstellung",
+        ["Search Spotify for “{0}”"] = "“{0}” auf Spotify suchen",
+        ["Use the light theme"] = "Helles Design verwenden",
+        ["Use the dark theme"] = "Dunkles Design verwenden",
     };
 }

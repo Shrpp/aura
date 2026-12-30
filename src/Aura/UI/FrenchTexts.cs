@@ -737,5 +737,13 @@ internal static class FrenchTexts
         ["Open the email"] = "Ouvrir l’e-mail",
         ["Your email app opens with this written. You only have to send it."] =
             "Votre application d’e-mail s’ouvre avec ce texte. Il suffit d’envoyer.",
+        ["Quick palette"] = "Palette rapide",
+        ["Full screen"] = "Plein écran",
+        ["Full screen   ·   F11"] = "Plein écran   ·   F11",
+        ["Leave full screen   ·   Esc"] = "Quitter le plein écran   ·   Esc",
+        ["Song, playlist or setting"] = "Titre, playlist ou réglage",
+        ["Search Spotify for “{0}”"] = "Rechercher “{0}” sur Spotify",
+        ["Use the light theme"] = "Utiliser le thème clair",
+        ["Use the dark theme"] = "Utiliser le thème sombre",
     };
 }

@@ -13,10 +13,13 @@ internal static class Icons
     internal const string ChevronUp = "\uE70E";
     internal const string Clock = "\uE917";
     internal const string Close = "\uE8BB";
+    internal const string Contrast = "\uE793";
     internal const string Computer = "\uE7F8";
     internal const string Devices = "\uE772";
     internal const string Exit = "\uE711";
+    internal const string ExitFullScreen = "\uE73F";
     internal const string Forward = "\uE72A";
+    internal const string FullScreen = "\uE740";
     internal const string Grid = "\uF0E2";
     internal const string Heart = "\uEB51";
     internal const string HeartFilled = "\uEB52";
