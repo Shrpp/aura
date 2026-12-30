@@ -167,7 +167,7 @@ If music is playing on Aura PC, it continues and Aura stays next to the clock. C
 
 ### Reporting a problem
 
-In **Settings → Data and version**, press **Report**, write what happened and press **Send**. It reaches the author of Aura by email, and you need no account. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. Add your email if you want a reply. **Copy** lets you send it another way.
+In **Settings → Data and version**, press **Report**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way.
 
 ### Updating
 

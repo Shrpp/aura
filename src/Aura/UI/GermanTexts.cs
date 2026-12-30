@@ -725,13 +725,6 @@ internal static class GermanTexts
         ["Copy"] = "Kopieren",
         ["Aura adds this"] = "Das fügt Aura hinzu",
         ["Report"] = "Melden",
-        ["Report sent. Thank you."] = "Bericht gesendet. Danke.",
-        ["The report couldn't be sent"] = "Der Bericht konnte nicht gesendet werden",
-        ["Try again later, or copy it."] = "Versuch es später oder kopiere ihn.",
-        ["Sending…"] = "Wird gesendet…",
-        ["Send"] = "Senden",
-        ["It reaches the author of Aura. Add your email if you want a reply."] =
-            "Geht an den Autor von Aura. Für eine Antwort gib deine E-Mail an.",
         ["Tell the author of Aura what went wrong"] = "Sag dem Autor von Aura, was schiefging",
         ["Looking for a new version…"] = "Suche nach einer neuen Version…",
         ["Couldn't look for a new version. Try again later."] =
@@ -739,5 +732,12 @@ internal static class GermanTexts
         ["You have the latest version. Checked at {0}."] =
             "Du hast die neueste Version. Geprüft um {0}.",
         ["Aura looks for new versions by itself"] = "Aura sucht selbst nach neuen Versionen",
+        ["The report is long, so it's copied. Paste it in the email."] =
+            "Der Bericht ist lang und wurde kopiert. Füge ihn in die E-Mail ein.",
+        ["Windows has no email app. Copy the report instead."] =
+            "Windows hat keine E-Mail-App. Kopiere den Bericht.",
+        ["Open the email"] = "E-Mail öffnen",
+        ["Your email app opens with this written. You only have to send it."] =
+            "Deine E-Mail-App öffnet sich mit diesem Text. Du musst nur senden.",
     };
 }

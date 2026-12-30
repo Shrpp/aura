@@ -717,13 +717,6 @@ internal static class SpanishTexts
         ["Copy"] = "Copiar",
         ["Aura adds this"] = "Aura añade esto",
         ["Report"] = "Informar",
-        ["Report sent. Thank you."] = "Informe enviado. Gracias.",
-        ["The report couldn't be sent"] = "No se pudo enviar el informe",
-        ["Try again later, or copy it."] = "Inténtalo más tarde o cópialo.",
-        ["Sending…"] = "Enviando…",
-        ["Send"] = "Enviar",
-        ["It reaches the author of Aura. Add your email if you want a reply."] =
-            "Le llega al autor de Aura. Añade tu correo si quieres respuesta.",
         ["Tell the author of Aura what went wrong"] = "Cuéntale al autor de Aura qué ha fallado",
         ["Looking for a new version…"] = "Buscando una versión nueva…",
         ["Couldn't look for a new version. Try again later."] =
@@ -731,5 +724,12 @@ internal static class SpanishTexts
         ["You have the latest version. Checked at {0}."] =
             "Tienes la última versión. Comprobado a las {0}.",
         ["Aura looks for new versions by itself"] = "Aura busca versiones nuevas por su cuenta",
+        ["The report is long, so it's copied. Paste it in the email."] =
+            "El informe es largo y lo he copiado. Pégalo en el correo.",
+        ["Windows has no email app. Copy the report instead."] =
+            "Windows no tiene programa de correo. Copia el informe.",
+        ["Open the email"] = "Abrir el correo",
+        ["Your email app opens with this written. You only have to send it."] =
+            "Se abre tu programa de correo con esto escrito. Solo tienes que enviarlo.",
     };
 }

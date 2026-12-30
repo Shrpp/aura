@@ -1,18 +1,18 @@
 namespace Aura;
 
 /// <summary>
-/// Sends what the person wrote to the maintainer, through a script that turns it into an email.
-/// See docs/reports.md.
+/// Prepares an email for the maintainer. Aura never sends it: it opens in the email app of the
+/// person, who reads it and sends it.
 /// </summary>
 internal static class ProblemReport
 {
     internal const int MaxTextLength = 1500;
 
-    /// <summary>Without it, the report can only be copied.</summary>
-    private const string Address = "";
+    private const string Recipient = "me@shrpp.dev";
 
-    /// <summary>The script refuses anything that does not start like this.</summary>
-    private const string FirstLine = "Aura report";
+    /// <summary>Windows may refuse to open longer addresses.</summary>
+    private const int MaxAddressLength = 2000;
+    private const int MaxTitleLength = 70;
     private const int MaxErrors = 5;
 
     private static readonly List<string> _errors = [];
@@ -56,27 +56,14 @@ internal static class ProblemReport
         return "";
     }
 
-    internal static bool CanSend => Address != "";
-
-    /// <returns>False when the report did not arrive.</returns>
-    internal static async Task<bool> SendAsync(string report, HttpMessageHandler handler = null)
+    /// <returns>The address that opens the email, and whether the report fits in it.</returns>
+    internal static (string Address, bool Fits) CreateEmail(string report)
     {
-        using var http = new HttpClient(handler ?? new HttpClientHandler())
-        {
-            Timeout = TimeSpan.FromSeconds(25),
-            MaxResponseContentBufferSize = 1024 * 1024,
-        };
-        try
-        {
-            using var content = new StringContent(FirstLine + "\n" + report);
-            string address = handler == null ? Address : "https://reports.invalid/";
-            using var answer = await http.PostAsync(address, content);
-            // Google also answers with a page when the script fails, so only its own word counts.
-            return answer.IsSuccessStatusCode && await answer.Content.ReadAsStringAsync() == "sent";
-        }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
-        {
-            return false;
-        }
+        string title = report.Split('\n')[0].Trim();
+        if (title.Length > MaxTitleLength)
+            title = title[..MaxTitleLength].TrimEnd() + "…";
+        string basic = $"mailto:{Recipient}?subject=" + Uri.EscapeDataString("Aura: " + title);
+        string full = basic + "&body=" + Uri.EscapeDataString(report);
+        return full.Length <= MaxAddressLength ? (full, true) : (basic, false);
     }
 }

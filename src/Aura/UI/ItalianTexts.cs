@@ -715,13 +715,6 @@ internal static class ItalianTexts
         ["Copy"] = "Copia",
         ["Aura adds this"] = "Aura aggiunge questo",
         ["Report"] = "Segnala",
-        ["Report sent. Thank you."] = "Segnalazione inviata. Grazie.",
-        ["The report couldn't be sent"] = "Impossibile inviare la segnalazione",
-        ["Try again later, or copy it."] = "Riprova più tardi o copiala.",
-        ["Sending…"] = "Invio…",
-        ["Send"] = "Invia",
-        ["It reaches the author of Aura. Add your email if you want a reply."] =
-            "Arriva all’autore di Aura. Aggiungi la tua email per una risposta.",
         ["Tell the author of Aura what went wrong"] = "Racconta all’autore di Aura che cosa non va",
         ["Looking for a new version…"] = "Ricerca di una nuova versione…",
         ["Couldn't look for a new version. Try again later."] =
@@ -729,5 +722,12 @@ internal static class ItalianTexts
         ["You have the latest version. Checked at {0}."] =
             "Hai l’ultima versione. Controllato alle {0}.",
         ["Aura looks for new versions by itself"] = "Aura cerca da sola le nuove versioni",
+        ["The report is long, so it's copied. Paste it in the email."] =
+            "La segnalazione è lunga ed è stata copiata. Incollala nell’email.",
+        ["Windows has no email app. Copy the report instead."] =
+            "Windows non ha un’app di posta. Copia la segnalazione.",
+        ["Open the email"] = "Apri l’email",
+        ["Your email app opens with this written. You only have to send it."] =
+            "Si apre la tua app di posta con questo testo. Devi solo inviarlo.",
     };
 }

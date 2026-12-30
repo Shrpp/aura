@@ -262,9 +262,9 @@ OK   an error is described without its message
 OK   an unknown error can be reported
 OK   the details have no names of devices or messages
 OK   the form opens with room to write
-OK   an empty report is not sent
-OK   a report that does not arrive keeps its text
-OK   the report carries the text and the details
+OK   an empty report opens no email
+OK   the email carries the text and the details
+OK   a long report is left out of the address
 OK   pause shows before Spotify answers
 OK   a rejected pause goes back to playing
 OK   volume shows before Spotify answers

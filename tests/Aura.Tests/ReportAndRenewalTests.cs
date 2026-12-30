@@ -82,56 +82,29 @@ internal sealed partial class MainWindow
             window._page == Page.Report && window._reportBox.Multiline,
             "the form opens with room to write"
         );
-        var server = new FakeReports();
-        window._reportServer = server;
-        void Send()
-        {
-            // The text box belongs to this thread.
-            var sending = window.SendReportAsync();
-            while (!sending.IsCompleted)
-                Application.DoEvents();
-            sending.GetAwaiter().GetResult();
-        }
-        Send();
-        check(server.Received == null, "an empty report is not sent");
-        window._reportBox.Text = "Se paró la música\r\nLuego volvió";
-        server.Answer = "<html>";
-        Send();
+        window.OpenEmail();
         check(
-            window._reportBox.Text != "" && window._toast is { IsError: true, ActionLabel: "Copy" },
-            "a report that does not arrive keeps its text"
+            window._toast.Message == "Write what happened first.",
+            "an empty report opens no email"
         );
-        server.Answer = "sent";
-        Send();
+        window._reportBox.Text = "Se paró la música & no volvió\r\nLuego sí";
+        var (address, fits) = ProblemReport.CreateEmail(window.GetReport());
+        string[] parts = Uri.UnescapeDataString(address).Split("&body=");
         check(
-            server.Received.StartsWith(
-                "Aura report\nSe paró la música\r\nLuego volvió\r\n\r\nAura "
-            )
-                && server.Received.Contains("Sound: Muted")
-                && window._reportBox.Text == "",
-            "the report carries the text and the details"
+            fits
+                && parts[0] == "mailto:me@shrpp.dev?subject=Aura: Se paró la música & no volvió"
+                && parts[1].StartsWith("Se paró la música & no volvió\r\nLuego sí\r\n\r\nAura ")
+                && parts[1].Contains("Sound: Muted")
+                && address.Count(letter => letter == '&') == 1,
+            "the email carries the text and the details"
+        );
+        var (shorter, longFits) = ProblemReport.CreateEmail(new string('ñ', 1500));
+        check(
+            !longFits && shorter.Length <= 2000 && !shorter.Contains("&body="),
+            "a long report is left out of the address"
         );
         window.HideToast();
         SaveReportSnapshot(window, dir, "report-compact", new(880, 610));
         SaveReportSnapshot(window, dir, "report", new(1170, 758));
-    }
-
-    /// <summary>Stands for the script that sends the emails.</summary>
-    private sealed class FakeReports : HttpMessageHandler
-    {
-        public string Received;
-        public string Answer = "sent";
-
-        protected override async Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken
-        )
-        {
-            Received = await request.Content.ReadAsStringAsync(cancellationToken);
-            return new() { Content = new StringContent(Answer) };
-        }
-
-        /// <summary>The window closes its connection after each report. This one goes on.</summary>
-        protected override void Dispose(bool disposing) { }
     }
 }

@@ -721,13 +721,6 @@ internal static class FrenchTexts
         ["Copy"] = "Copier",
         ["Aura adds this"] = "Aura ajoute ceci",
         ["Report"] = "Signaler",
-        ["Report sent. Thank you."] = "Rapport envoyé. Merci.",
-        ["The report couldn't be sent"] = "Le rapport n’a pas pu être envoyé",
-        ["Try again later, or copy it."] = "Réessayez plus tard ou copiez-le.",
-        ["Sending…"] = "Envoi…",
-        ["Send"] = "Envoyer",
-        ["It reaches the author of Aura. Add your email if you want a reply."] =
-            "L’auteur d’Aura le reçoit. Ajoutez votre e-mail pour une réponse.",
         ["Tell the author of Aura what went wrong"] =
             "Dites à l’auteur d’Aura ce qui n’a pas marché",
         ["Looking for a new version…"] = "Recherche d’une nouvelle version…",
@@ -737,5 +730,12 @@ internal static class FrenchTexts
             "Vous avez la dernière version. Vérifié à {0}.",
         ["Aura looks for new versions by itself"] =
             "Aura cherche les nouvelles versions toute seule",
+        ["The report is long, so it's copied. Paste it in the email."] =
+            "Le rapport est long, il est copié. Collez-le dans l’e-mail.",
+        ["Windows has no email app. Copy the report instead."] =
+            "Windows n’a pas d’application d’e-mail. Copiez le rapport.",
+        ["Open the email"] = "Ouvrir l’e-mail",
+        ["Your email app opens with this written. You only have to send it."] =
+            "Votre application d’e-mail s’ouvre avec ce texte. Il suffit d’envoyer.",
     };
 }

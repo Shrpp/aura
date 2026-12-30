@@ -1,6 +1,6 @@
 namespace Aura;
 
-/// <summary>A form that sends a problem to the maintainer by email.</summary>
+/// <summary>A form that prepares an email about a problem for the maintainer.</summary>
 internal sealed partial class MainWindow
 {
     private const float ReportFieldY = 176;
@@ -19,11 +19,6 @@ internal sealed partial class MainWindow
     /// <summary>The keys that control the music or move the page belong to the text meanwhile.</summary>
     private bool IsTyping =>
         _inputBox.Focused || _receiverKeyBox.Focused || _streamKeyBox.Focused || _reportBox.Focused;
-
-    private bool _isSendingReport;
-
-    /// <summary>Only the tests change it.</summary>
-    private HttpMessageHandler _reportServer;
 
     private float ReportWidth => Math.Min(ClientSize.Width / _uiScale - 2 * PageMargin, 720);
 
@@ -101,48 +96,29 @@ internal sealed partial class MainWindow
             )
         );
 
-    private async Task SendReportAsync()
+    private void OpenEmail()
     {
-        if (_isSendingReport)
-            return;
         if (_reportBox.Text.Trim() == "")
         {
             ShowToast(Translate("Write what happened first."));
             _reportBox.Focus();
             return;
         }
-        _isSendingReport = _reportBox.ReadOnly = true;
-        Invalidate();
-        bool hasArrived;
+        string report = GetReport();
+        var (address, fits) = ProblemReport.CreateEmail(report);
+        if (!fits)
+        {
+            Clipboard.SetText(report);
+            ShowToast(Translate("The report is long, so it's copied. Paste it in the email."), 12);
+        }
         try
         {
-            hasArrived = await ProblemReport.SendAsync(GetReport(), _reportServer);
+            OpenUrl(address);
         }
-        finally
+        catch (System.ComponentModel.Win32Exception)
         {
-            _isSendingReport = false;
-            if (!IsDisposed)
-                _reportBox.ReadOnly = false;
+            ShowToast(Translate("Windows has no email app. Copy the report instead."), 8);
         }
-        if (IsDisposed)
-            return;
-        if (hasArrived)
-        {
-            _reportBox.Clear();
-            ShowToast(Translate("Report sent. Thank you."));
-        }
-        else
-            // The text stays, so nobody has to write it again.
-            ShowToast(
-                new Toast(
-                    Translate("The report couldn't be sent"),
-                    Translate("Try again later, or copy it."),
-                    ActionLabel: Translate("Copy"),
-                    Action: CopyReport,
-                    IsError: true
-                ),
-                12
-            );
     }
 
     private void CopyReport()
@@ -158,18 +134,20 @@ internal sealed partial class MainWindow
         DrawLabel(Translate("What happened?"), _contentLeft, 140, ReportWidth, 26, 16, InkColor, 1);
         DrawField(_reportBox, _contentLeft, ReportFieldY, ReportWidth, ReportFieldHeight);
         float y = ReportFieldY + ReportFieldHeight + 14;
-        float x = _contentLeft;
-        if (ProblemReport.CanSend || _isTestMode)
-        {
-            string send = _isSendingReport ? Translate("Sending…") : Translate("Send");
-            float width = MeasureText(send, 14, 1) + 40;
-            DrawButton(send, x, y, width, () => RunAndReport(SendReportAsync));
-            x += width + 10;
-        }
+        string write = Translate("Open the email");
+        float width = MeasureText(write, 14, 1) + 40;
+        DrawButton(write, _contentLeft, y, width, OpenEmail);
         string copy = Translate("Copy");
-        DrawButton(copy, x, y, MeasureText(copy, 14, 1) + 40, CopyReport, false);
+        DrawButton(
+            copy,
+            _contentLeft + width + 10,
+            y,
+            MeasureText(copy, 14, 1) + 40,
+            CopyReport,
+            false
+        );
         DrawHintText(
-            Translate("It reaches the author of Aura. Add your email if you want a reply."),
+            Translate("Your email app opens with this written. You only have to send it."),
             y + 48
         );
         y += 84;
