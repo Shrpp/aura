@@ -8,46 +8,50 @@ internal sealed partial class MainWindow
     /// <summary>After this time, Previous returns to the start of the same song.</summary>
     private const int RestartTrackMs = 2500;
 
-    private int _repeatMode;
-    private int _volume = 70;
-    private int _lastVolume = 70;
+    internal int RepeatMode { get; set; }
+    internal int Volume { get; set; } = 70;
+    internal int LastVolume { get; set; } = 70;
     private int _volumeTicket;
-    private RectangleF _volumeArea;
-    private bool _spotifyShuffle;
+    internal RectangleF VolumeArea { get; set; }
+    internal bool SpotifyShuffle { get; set; }
 
-    private async Task PlayFromListAsync(Song track, List<Song> source, int index)
+    internal async Task PlayFromListAsync(Song track, List<Song> source, int index)
     {
-        if (source == _upcoming)
+        if (source == Upcoming)
         {
             await PlayFromQueueAsync(track, index);
             return;
         }
-        RememberSearch();
-        string context = _page is Page.Playlist or Page.Album
-            ? "spotify:" + (_page == Page.Playlist ? "playlist" : "album") + ":" + _currentItem.Id
+        SearchScreen.Remember();
+        string context = Page is Page.Playlist or Page.Album
+            ? "spotify:" + (Page == Page.Playlist ? "playlist" : "album") + ":" + CurrentItem.Id
             : null;
-        PlaybackSource playback = new PlaybackSource(GetPageCaption(), context, source.ToList());
+        PlaybackSource playback = new PlaybackSource(
+            TopBar.GetPageCaption(),
+            context,
+            source.ToList()
+        );
         if (
-            _settings.ContinuesWithRecommendations
-            && _page is Page.Search or Page.Artist
-            && _prefersLocalOutput
-            && IsReceiverRunning
+            Settings.ContinuesWithRecommendations
+            && Page is Page.Search or Page.Artist
+            && SoloistScreen.PrefersLocalOutput
+            && DevicesScreen.IsReceiverRunning
         )
             await PlayWithRecommendationsAsync(playback, index);
         else
             await PlaySourceAsync(playback, index);
     }
 
-    private async Task SkipTrackAsync(int direction)
+    internal async Task SkipTrackAsync(int direction)
     {
-        if (_isSuspended)
+        if (IsSuspended)
         {
-            if (direction > 0 && _upcoming.Count > 0)
-                await PlaySourceAsync(new(Translate("Last session"), null, _upcoming.ToList()), 0);
+            if (direction > 0 && Upcoming.Count > 0)
+                await PlaySourceAsync(new(Translate("Last session"), null, Upcoming.ToList()), 0);
             else if (direction < 0)
                 await SeekAsync(0);
             else
-                ShowToast(Translate("No songs left in the saved queue."));
+                Notices.Show(Translate("No songs left in the saved queue."));
             return;
         }
         if (direction < 0 && HasPendingQueue && ProgressMs >= RestartTrackMs)
@@ -56,7 +60,7 @@ internal sealed partial class MainWindow
             await SeekAsync(0);
             return;
         }
-        var skipped = _currentTrack;
+        var skipped = CurrentTrack;
         int skippedAtMs = ProgressMs;
         if (direction > 0 && skipped != null)
         {
@@ -74,33 +78,33 @@ internal sealed partial class MainWindow
         await SendPlayerCommandAsync(direction < 0 ? "/previous" : "/next", "POST");
     }
 
-    private async Task TogglePlaybackAsync()
+    internal async Task TogglePlaybackAsync()
     {
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
-        if (_isSendingCommand || _isResuming || IsWaitingForTrack)
+        if (IsSendingCommand || _isResuming || IsWaitingForTrack)
             return;
-        if (_currentTrack == null && !ShowSession())
+        if (CurrentTrack == null && !ShowSession())
         {
             Navigate(Page.Playlists);
             return;
         }
-        if (_isSuspended)
+        if (IsSuspended)
         {
             await ResumeSessionAsync();
             return;
         }
-        bool wasPlaying = _isPlaying;
+        bool wasPlaying = IsPlaying;
         // The button answers at once. Spotify takes a moment to confirm.
         ShowPlaying(!wasPlaying);
         try
         {
             await SendPlayerCommandAsync(wasPlaying ? "/pause" : "/play");
         }
-        catch (PlaybackDeniedException) when (!wasPlaying && _currentTrack != null)
+        catch (PlaybackDeniedException) when (!wasPlaying && CurrentTrack != null)
         {
             ShowPlaying(false);
             SuspendSession();
@@ -119,22 +123,22 @@ internal sealed partial class MainWindow
     {
         _positionMs = ProgressMs;
         _positionUpdatedAt = NowMs;
-        _isPlaying = isPlaying;
+        IsPlaying = isPlaying;
         Invalidate();
     }
 
-    private async Task SeekAsync(int targetMs)
+    internal async Task SeekAsync(int targetMs)
     {
-        if (_currentTrack == null)
+        if (CurrentTrack == null)
             return;
-        targetMs = Math.Clamp(targetMs, 0, Math.Max(0, _currentTrack.Duration - 1));
+        targetMs = Math.Clamp(targetMs, 0, Math.Max(0, CurrentTrack.Duration - 1));
         int previousMs = ProgressMs;
         _positionMs = targetMs;
         _positionUpdatedAt = NowMs;
         Invalidate();
         try
         {
-            if (!_isSuspended)
+            if (!IsSuspended)
                 await SendPlayerCommandAsync("/seek?position_ms=" + targetMs);
         }
         catch
@@ -143,17 +147,17 @@ internal sealed partial class MainWindow
             _positionUpdatedAt = NowMs;
             throw;
         }
-        ResumeLyricsFollow();
+        NowPlayingScreen.ResumeLyricsFollow();
         SaveSession(true);
     }
 
     /// <summary>The wheel sends many small changes, so Spotify only receives the last one.</summary>
     private async Task ChangeVolumeAsync(int change)
     {
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
             return;
-        int target = Math.Clamp(_volume + change, 0, 100);
-        _volume = target;
+        int target = Math.Clamp(Volume + change, 0, 100);
+        Volume = target;
         Invalidate();
         int ticket = ++_volumeTicket;
         await Task.Delay(180);
@@ -168,9 +172,9 @@ internal sealed partial class MainWindow
     /// Changes the volume while the slider moves. Only on this PC, because on other devices every
     /// step would spend a request to Spotify.
     /// </summary>
-    private void FollowVolume(int percent)
+    internal void FollowVolume(int percent)
     {
-        if (!CanControlLocally || percent == _volume && _volumeFollower.IsCompleted)
+        if (!CanControlLocally || percent == Volume && _volumeFollower.IsCompleted)
             return;
         _wantedVolume = percent;
         if (_volumeFollower.IsCompleted)
@@ -182,12 +186,12 @@ internal sealed partial class MainWindow
     {
         try
         {
-            while (_wantedVolume >= 0 && _wantedVolume != _volume && !IsDisposed)
+            while (_wantedVolume >= 0 && _wantedVolume != Volume && !IsDisposed)
             {
                 int percent = _wantedVolume;
-                if (!await _receiver.TryControlActiveAsync("/volume?volume_percent=" + percent))
+                if (!await Receiver.TryControlActiveAsync("/volume?volume_percent=" + percent))
                     return;
-                _volume = percent;
+                Volume = percent;
             }
         }
         catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException)
@@ -196,19 +200,19 @@ internal sealed partial class MainWindow
         }
     }
 
-    private async Task SetVolumeAsync(int percent)
+    internal async Task SetVolumeAsync(int percent)
     {
         // An older value must not arrive after this one.
         _wantedVolume = -1;
         await _volumeFollower;
         percent = Math.Clamp(percent, 0, 100);
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
-        int previous = _volume;
-        _volume = percent;
+        int previous = Volume;
+        Volume = percent;
         Invalidate();
         try
         {
@@ -216,23 +220,23 @@ internal sealed partial class MainWindow
         }
         catch
         {
-            _volume = previous;
+            Volume = previous;
             throw;
         }
         if (percent > 0)
-            _lastVolume = percent;
+            LastVolume = percent;
     }
 
-    private async Task CycleRepeatModeAsync()
+    internal async Task CycleRepeatModeAsync()
     {
-        int nextMode = (_repeatMode + 1) % 3;
-        if (!_spotify.Connected)
+        int nextMode = (RepeatMode + 1) % 3;
+        if (!Spotify.Connected)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
-        int previousMode = _repeatMode;
-        _repeatMode = nextMode;
+        int previousMode = RepeatMode;
+        RepeatMode = nextMode;
         Invalidate();
         try
         {
@@ -242,7 +246,7 @@ internal sealed partial class MainWindow
         }
         catch
         {
-            _repeatMode = previousMode;
+            RepeatMode = previousMode;
             throw;
         }
     }

@@ -4,16 +4,16 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private const float OverlayWidth = 478;
+    internal const float OverlayWidth = 478;
 
-    private Overlay _overlay;
-    private RectangleF _overlayBounds;
-    private bool _showingSourceList;
+    internal Overlay OpenOverlay { get; set; }
+    internal RectangleF OverlayBounds { get; set; }
+    internal bool ShowingSourceList { get; set; }
     private int _overlayScroll;
     private int _overlayScrollLimit;
     private long _overlayOpenedAt;
 
-    private enum Overlay
+    internal enum Overlay
     {
         None,
         Queue,
@@ -24,58 +24,59 @@ internal sealed partial class MainWindow
         Palette,
     }
 
-    private void CloseOverlay()
+    internal void CloseOverlay()
     {
         StartCrossfade();
-        if (_overlay == Overlay.Dj)
+        if (OpenOverlay == Overlay.Dj)
         {
             _djTicket++;
-            _isBuildingDj = false;
+            IsBuildingDj = false;
         }
-        bool wasTyping = _overlay is Overlay.NewPlaylist or Overlay.Palette;
-        ForgetPalette();
-        _overlay = Overlay.None;
+        bool wasTyping = OpenOverlay is Overlay.NewPlaylist or Overlay.Palette;
+        QuickPalette.Forget();
+        OpenOverlay = Overlay.None;
         // The page shares the text box with this panel.
         if (wasTyping)
         {
-            _inputBox.PlaceholderText = _pagePlaceholder;
-            _inputBox.Text = _page == Page.Search ? _searchText : _listView.Text;
+            InputBox.PlaceholderText = QuickPalette.PagePlaceholder;
+            InputBox.Text =
+                Page == Page.Search ? SearchScreen.SearchText : TrackListScreen.ListView.Text;
         }
-        _widgets.FocusedArea = -1;
-        _widgets.Clear();
-        _menuTargets.Clear();
+        Widgets.FocusedArea = -1;
+        Widgets.Clear();
+        MenuTargets.Clear();
         LayoutInputs();
         Invalidate();
     }
 
-    private void ToggleOverlay(Overlay kind, bool refresh = true)
+    internal void ToggleOverlay(Overlay kind, bool refresh = true)
     {
-        if (_overlay == kind)
+        if (OpenOverlay == kind)
         {
             CloseOverlay();
             return;
         }
-        if (_overlay != Overlay.None)
+        if (OpenOverlay != Overlay.None)
             CloseOverlay();
         if (kind is Overlay.NewPlaylist or Overlay.Palette)
-            _pagePlaceholder = _inputBox.PlaceholderText;
-        _overlay = kind;
+            QuickPalette.PagePlaceholder = InputBox.PlaceholderText;
+        OpenOverlay = kind;
         _overlayOpenedAt = NowMs;
         _overlayScroll = _overlayScrollLimit = 0;
-        _showingSourceList = false;
-        _widgets.FocusedArea = -1;
-        _widgets.Clear();
-        _menuTargets.Clear();
+        ShowingSourceList = false;
+        Widgets.FocusedArea = -1;
+        Widgets.Clear();
+        MenuTargets.Clear();
         ActiveControl = null;
-        _motion.Animate(205);
+        Motion.Animate(205);
         LayoutInputs();
         Invalidate();
         if (
             kind == Overlay.Queue
             && refresh
-            && !_isTestMode
-            && _spotify.Connected
-            && !_isShuffling
+            && !IsTestMode
+            && Spotify.Connected
+            && !IsShuffling
             && _pendingShuffle == null
             && !_isLoadingQueue
         )
@@ -84,39 +85,39 @@ internal sealed partial class MainWindow
 
     private void DrawOverlay()
     {
-        if (_overlay is Overlay.None or Overlay.Welcome)
+        if (OpenOverlay is Overlay.None or Overlay.Welcome)
             return;
-        _widgets.Clear();
-        _menuTargets.Clear();
-        _widgets.TooltipText = "";
-        float fade = _motion.GetProgress(_overlayOpenedAt, 195);
+        Widgets.Clear();
+        MenuTargets.Clear();
+        Widgets.TooltipText = "";
+        float fade = Motion.GetProgress(_overlayOpenedAt, 195);
         using (
             var dim = new SolidBrush(
                 Color.FromArgb((int)((IsLight ? 90 : 150) * fade), Color.Black)
             )
         )
-            _canvas.Graphics.FillRectangle(dim, 0, 0, _windowWidth, _playerTop);
-        int rows = Math.Clamp((int)((_playerTop - FloatingMargin - 233) / 56), 4, 7);
+            Canvas.Graphics.FillRectangle(dim, 0, 0, WindowWidth, PlayerTop);
+        int rows = Math.Clamp((int)((PlayerTop - FloatingMargin - 233) / 56), 4, 7);
         float width = OverlayWidth;
-        float height = _overlay switch
+        float height = OpenOverlay switch
         {
             Overlay.Dj => DjOverlayHeight,
-            Overlay.NewPlaylist => NewPlaylistHeight,
-            Overlay.Credits => GetCreditsHeight(),
+            Overlay.NewPlaylist => PlaylistEditor.NewPlaylistHeight,
+            Overlay.Credits => CreditsPanel.GetHeight(),
             _ => 180 + 56 * rows,
         };
-        float x = _windowWidth - width - FloatingMargin;
-        float y = _playerTop - height - FloatingMargin;
-        if (_overlay == Overlay.Palette)
+        float x = WindowWidth - width - FloatingMargin;
+        float y = PlayerTop - height - FloatingMargin;
+        if (OpenOverlay == Overlay.Palette)
         {
-            var place = GetPaletteBounds();
+            var place = QuickPalette.GetBounds();
             (x, y, width, height) = (place.X, place.Y, place.Width, place.Height);
         }
-        _overlayBounds = new(x, y, width, height);
+        OverlayBounds = new(x, y, width, height);
         void PanelBody()
         {
-            _canvas.FillRoundedRect(x, y, width, height, Shade(0x303030), PanelRadius);
-            _canvas.FillRoundedRect(
+            Canvas.FillRoundedRect(x, y, width, height, Shade(0x303030), PanelRadius);
+            Canvas.FillRoundedRect(
                 x + 1,
                 y + 1,
                 width - 2,
@@ -124,17 +125,17 @@ internal sealed partial class MainWindow
                 PanelColor,
                 PanelRadius - 1
             );
-            if (_overlay == Overlay.Dj)
+            if (OpenOverlay == Overlay.Dj)
                 DrawDjOverlay(x, y, width);
-            else if (_overlay == Overlay.Credits)
-                DrawCreditsOverlay(x, y, width, height);
-            else if (_overlay == Overlay.NewPlaylist)
-                DrawNewPlaylistOverlay(x, y);
-            else if (_overlay == Overlay.Palette)
-                DrawPalette(x, y, width);
+            else if (OpenOverlay == Overlay.Credits)
+                CreditsPanel.Draw(x, y, width, height);
+            else if (OpenOverlay == Overlay.NewPlaylist)
+                PlaylistEditor.DrawNewPlaylistOverlay(x, y);
+            else if (OpenOverlay == Overlay.Palette)
+                QuickPalette.Draw(x, y, width);
             else
                 DrawQueueOverlay(x, y, width, rows);
-            _widgets.DrawIconButton(Icons.Close, x + width - 30, y + 33, CloseOverlay, 10);
+            Widgets.DrawIconButton(Icons.Close, x + width - 30, y + 33, CloseOverlay, 10);
         }
         if (fade >= .999f)
         {
@@ -142,19 +143,19 @@ internal sealed partial class MainWindow
             return;
         }
         using var layer = new Bitmap(
-            _canvas.ToPixels(width) + 2,
-            _canvas.ToPixels(height) + 2,
+            Canvas.ToPixels(width) + 2,
+            Canvas.ToPixels(height) + 2,
             PixelFormat.Format32bppPArgb
         );
         using var graphics = Graphics.FromImage(layer);
-        _canvas.DrawOn(graphics, () =>
+        Canvas.DrawOn(graphics, () =>
         {
             graphics.TranslateTransform(-(int)x, -(int)y);
             PanelBody();
         });
         using var alpha = new ImageAttributes();
         alpha.SetColorMatrix(new ColorMatrix { Matrix33 = fade });
-        _canvas.Graphics.DrawImage(
+        Canvas.Graphics.DrawImage(
             layer,
             new Rectangle((int)x, (int)(y + 12 * (1 - fade)), (int)width, (int)height),
             0,

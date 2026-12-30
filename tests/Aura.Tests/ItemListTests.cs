@@ -13,7 +13,8 @@ internal static class ItemListTests
             answers.Enqueue(new());
             return answers.Last().Task;
         });
-        static MediaItem[] Name(params string[] ids) => [.. ids.Select(id => new MediaItem(id, id))];
+        static MediaItem[] Name(params string[] ids) =>
+            [.. ids.Select(id => new MediaItem(id, id))];
         string Ids() => string.Concat(list.Items.Select(item => item.Id));
 
         var old = list.ReloadAsync();

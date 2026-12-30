@@ -10,24 +10,24 @@ internal sealed partial class MainWindow
     private bool _isExiting;
 
     private bool StaysOpenOnClose(CloseReason reason) =>
-        _settings.KeepsPlayingOnClose
+        Settings.KeepsPlayingOnClose
         && !_isExiting
         && reason == CloseReason.UserClosing
-        && _isPlaying
+        && IsPlaying
         && CanControlLocally;
 
     private void HideToTray()
     {
-        if (_overlay != Overlay.None)
+        if (OpenOverlay != Overlay.None)
             CloseOverlay();
-        _menu?.Close();
+        OpenMenu?.Close();
         _trayIcon ??= CreateTrayIcon();
         _trayIcon.Visible = true;
         Hide();
         ReleaseDrawings();
-        if (_settings.KnowsTray)
+        if (Settings.KnowsTray)
             return;
-        ChangeSetting(() => _settings.KnowsTray = true);
+        ChangeSetting(() => Settings.KnowsTray = true);
         _trayIcon.ShowBalloonTip(
             6000,
             Translate("The music goes on"),
@@ -48,9 +48,9 @@ internal sealed partial class MainWindow
                     new(Translate("Open Aura"), ShowFromTray, Icons.Forward),
                     MenuEntry.Separator,
                     new(
-                        _isPlaying ? Translate("Pause") : Translate("Play"),
+                        IsPlaying ? Translate("Pause") : Translate("Play"),
                         () => RunAndReport(TogglePlaybackAsync),
-                        _isPlaying ? Icons.Pause : Icons.Play
+                        IsPlaying ? Icons.Pause : Icons.Play
                     ),
                     new(Translate("Next"), () => RunAndReport(() => SkipTrackAsync(1)), Icons.Next),
                     MenuEntry.Separator,
@@ -84,7 +84,7 @@ internal sealed partial class MainWindow
         Invalidate();
     }
 
-    private void ExitCompletely()
+    internal void ExitCompletely()
     {
         _isExiting = true;
         Close();

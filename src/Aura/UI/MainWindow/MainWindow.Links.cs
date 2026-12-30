@@ -19,18 +19,18 @@ internal sealed partial class MainWindow
             : null;
     }
 
-    private async Task OpenLinkAsync(string kind, string id)
+    internal async Task OpenLinkAsync(string kind, string id)
     {
-        int generation = _pageGeneration;
+        int generation = PageGeneration;
         if (kind == "playlist")
         {
             var playlist = await ReadPlaylistAsync(id);
-            if (generation == _pageGeneration)
+            if (generation == PageGeneration)
                 Navigate(Page.Playlist, playlist);
             return;
         }
-        var result = await _spotify.SendAsync(kind + "s/" + id);
-        if (generation != _pageGeneration || IsDisposed)
+        var result = await Spotify.SendAsync(kind + "s/" + id);
+        if (generation != PageGeneration || IsDisposed)
             return;
         if (kind == "track")
         {
@@ -54,7 +54,7 @@ internal sealed partial class MainWindow
     {
         try
         {
-            var result = await _spotify.SendAsync("playlists/" + id);
+            var result = await Spotify.SendAsync("playlists/" + id);
             return new(
                 id,
                 GetText(result, "name"),

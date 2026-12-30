@@ -10,14 +10,14 @@ internal sealed partial class MainWindow
         window.FillWithDemoMusic();
         foreach (float scale in new[] { 1f, 1.25f })
         {
-            window._canvas.Scale = scale;
-            window._canvas.Release();
+            window.Canvas.Scale = scale;
+            window.Canvas.Release();
             using var fresh = DrawToBitmap(window);
             DrawToBitmap(window).Dispose();
             using var kept = DrawToBitmap(window);
             check(
-                window._canvas.KeptBytes.Texts > 0
-                    && window._canvas.KeptBytes.Pictures > 0
+                window.Canvas.KeptBytes.Texts > 0
+                    && window.Canvas.KeptBytes.Pictures > 0
                     && GetMeanDifference(fresh, kept) < .35,
                 $"kept texts and covers look the same at {scale * 100:0} %"
             );
@@ -51,18 +51,18 @@ internal sealed partial class MainWindow
         );
         cache.Clear();
 
-        window._covers["unused"] = new Bitmap(224, 224);
-        window._visibleCovers.Add(window._currentTrack.Cover);
+        window.CoverStore.Pictures["unused"] = new Bitmap(224, 224);
+        window.CoverStore.VisibleCovers.Add(window.CurrentTrack.Cover);
         window.ReleaseDrawings();
         check(
-            !window._covers.ContainsKey("unused")
-                && window._covers.ContainsKey(window._currentTrack.Cover)
-                && window._canvas.KeptBytes.Texts == 0,
+            !window.CoverStore.Pictures.ContainsKey("unused")
+                && window.CoverStore.Pictures.ContainsKey(window.CurrentTrack.Cover)
+                && window.Canvas.KeptBytes.Texts == 0,
             "minimizing releases what is not on screen"
         );
         DrawToBitmap(window).Dispose();
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static Bitmap DrawToBitmap(MainWindow window)

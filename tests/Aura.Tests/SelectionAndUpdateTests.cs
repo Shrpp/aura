@@ -20,43 +20,43 @@ internal sealed partial class MainWindow
     {
         var window = new MainWindow(true, testApi: new SpotifyClient(server));
         var mine = new MediaItem("mine", "Mia", Count: ids.Length, OwnerId: "me");
-        window._ownUserId = "me";
-        window._library.Playlists.Items.Add(mine);
-        window._page = Page.Playlist;
-        window._currentItem = mine;
-        window._tracks.AddRange(ids.Select(id => CreateListSong(id.ToString(), "T" + id)));
-        window._trackOffset = window._trackTotal = ids.Length;
+        window.PlaylistEditor.OwnUserId = "me";
+        window.Library.Playlists.Items.Add(mine);
+        window.Page = Page.Playlist;
+        window.CurrentItem = mine;
+        window.Tracks.AddRange(ids.Select(id => CreateListSong(id.ToString(), "T" + id)));
+        window.TrackOffset = window.TrackListScreen.TrackTotal = ids.Length;
         return window;
     }
 
     private static void TestSelection(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = CreatePlaylistWindow(server, "abcdef");
-        window.ClickShownTrack(1, Keys.Control);
-        window.ClickShownTrack(3, Keys.Shift);
-        window.ClickShownTrack(5, Keys.None);
-        window.ClickShownTrack(2, Keys.Control);
+        window.TrackListScreen.ClickShownTrack(1, Keys.Control);
+        window.TrackListScreen.ClickShownTrack(3, Keys.Shift);
+        window.TrackListScreen.ClickShownTrack(5, Keys.None);
+        window.TrackListScreen.ClickShownTrack(2, Keys.Control);
         check(
-            JoinIds(window.SelectedTracks) == "bdf" && server.Requests.Count == 0,
+            JoinIds(window.TrackListScreen.SelectedTracks) == "bdf" && server.Requests.Count == 0,
             "Ctrl, Shift and plain clicks choose songs without playing them"
         );
         Message message = default;
         window.ProcessCmdKey(ref message, Keys.Escape);
         check(
-            window._selectedIds.Count == 0 && window._page == Page.Playlist,
+            window.TrackListScreen.SelectedIds.Count == 0 && window.Page == Page.Playlist,
             "Esc leaves the selection before the page"
         );
         window.ProcessCmdKey(ref message, Keys.Control | Keys.A);
-        check(window.SelectedTracks.Count == 6, "Ctrl A chooses the whole list");
-        window._currentTrack = CreateListSong("x", "X");
-        window._upcoming.AddRange(window._tracks.Take(2));
-        window._playbackSource = new("Aura DJ", null, []);
-        window.SaveQueueAsPlaylist();
+        check(window.TrackListScreen.SelectedTracks.Count == 6, "Ctrl A chooses the whole list");
+        window.CurrentTrack = CreateListSong("x", "X");
+        window.Upcoming.AddRange(window.Tracks.Take(2));
+        window.Source = new("Aura DJ", null, []);
+        window.PlaylistEditor.SaveQueueAsPlaylist();
         check(
-            window._overlay == Overlay.NewPlaylist
-                && JoinIds(window._newPlaylistTracks) == "xab"
-                && window._inputBox.Text.StartsWith("Aura DJ · "),
+            window.OpenOverlay == Overlay.NewPlaylist
+                && JoinIds(window.PlaylistEditor.NewPlaylistTracks) == "xab"
+                && window.InputBox.Text.StartsWith("Aura DJ · "),
             "the mix can be saved as a playlist, with a name ready"
         );
         window.DisposeGraphics();
@@ -64,41 +64,41 @@ internal sealed partial class MainWindow
 
     private static void TestPlaylistOrder(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = CreatePlaylistWindow(server, "abcd");
-        window._listRowsTop = 0;
-        window._playerTop = 700;
-        window.StartListDrag(0);
-        window.DragListRow(ScrollStep * 2.5f);
-        window.FinishListDrag();
+        window.TrackListScreen.ListRowsTop = 0;
+        window.PlayerTop = 700;
+        window.TrackListScreen.StartListDrag(0);
+        window.TrackListScreen.DragListRow(ScrollStep * 2.5f);
+        window.TrackListScreen.FinishListDrag();
         check(
-            JoinIds(window._tracks) == "bcad" && !window.CanReorder,
+            JoinIds(window.Tracks) == "bcad" && !window.TrackListScreen.CanReorder,
             "a dragged song shows its new place at once"
         );
         server.Reply("""{"items":[{"item":{"uri":"spotify:track:a","name":"Ta"}}]}""");
         Eventually(() => server.Requests.Count == 2);
         server.Reply("""{"snapshot_id":"x"}""");
         check(
-            Eventually(() => window.CanReorder)
+            Eventually(() => window.TrackListScreen.CanReorder)
                 && server.Requests[0].Path == "/v1/playlists/mine/items?limit=1&offset=0"
                 && server.Requests[1].Body
                     == """{"range_start":0,"insert_before":3,"range_length":1}""",
             "Spotify moves the same song"
         );
-        window.MoveTrackBy(window._tracks[3], -1);
+        window.TrackListScreen.MoveTrackBy(window.Tracks[3], -1);
         server.Reply("""{"items":[{"item":{"uri":"spotify:track:z","name":"Tz"}}]}""");
         check(
-            Eventually(() => window.CanReorder)
-                && JoinIds(window._tracks) == "bcad"
+            Eventually(() => window.TrackListScreen.CanReorder)
+                && JoinIds(window.Tracks) == "bcad"
                 && server.Requests.Count == 3,
             "a playlist that changed elsewhere is not disordered"
         );
-        window._listView = new(Sort: ListSort.Title);
-        bool allowsSorted = window.CanReorder;
-        window._listView = DefaultListView;
-        window._trackOffset++;
+        window.TrackListScreen.ListView = new(Sort: ListSort.Title);
+        bool allowsSorted = window.TrackListScreen.CanReorder;
+        window.TrackListScreen.ListView = TrackListScreen.DefaultListView;
+        window.TrackOffset++;
         check(
-            !allowsSorted && !window.CanReorder,
+            !allowsSorted && !window.TrackListScreen.CanReorder,
             "only a complete list in its own order can be moved by position"
         );
         window.DisposeGraphics();
@@ -106,20 +106,20 @@ internal sealed partial class MainWindow
 
     private static void TestRemovingCopies(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = CreatePlaylistWindow(server, "abcad");
-        var playlist = window._currentItem;
-        var chosen = window._tracks.Take(2).ToList();
-        window.RunAndReport(() => window.RemoveFromPlaylistAsync(playlist, chosen));
+        var playlist = window.CurrentItem;
+        var chosen = window.Tracks.Take(2).ToList();
+        window.RunAndReport(() => window.PlaylistEditor.RemoveFromPlaylistAsync(playlist, chosen));
         server.Reply("{}");
-        bool wasRemoved = Eventually(() => window._tracks.Count == 2);
-        window._toast.Action();
+        bool wasRemoved = Eventually(() => window.Tracks.Count == 2);
+        window.Notices.Current.Action();
         server.Reply("{}", HttpStatusCode.Created);
         Eventually(() => server.Requests.Count == 3);
         server.Reply("{}", HttpStatusCode.Created);
         check(
             wasRemoved
-                && Eventually(() => JoinIds(window._tracks) == "abcad")
+                && Eventually(() => JoinIds(window.Tracks) == "abcad")
                 && server.Requests[1].Body
                     == """{"uris":["spotify:track:a","spotify:track:b"],"position":0}"""
                 && server.Requests[2].Body == """{"uris":["spotify:track:a"],"position":3}""",
@@ -130,22 +130,22 @@ internal sealed partial class MainWindow
 
     private static void TestLikedEditions(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._likedSongs.Editions = LikedSongs.GetEditions([
+        window.LikedSongs.Editions = LikedSongs.GetEditions([
             CreateListSong("a", "One") with
             {
                 Isrc = "ONE",
             },
         ]);
         var unknown = CreateListSong("b", "Two") with { Isrc = "TWO" };
-        window._likedSongs.CheckOtherEditionsAsync(unknown).Wait();
+        window.LikedSongs.CheckOtherEditionsAsync(unknown).Wait();
         check(
             server.Requests.Count == 0 && window.FindSavedEdition(unknown) == null,
             "a song that is not in the saved Liked needs no search"
         );
         var edition = CreateListSong("c", "One") with { Isrc = "ONE" };
-        window.RunAndReport(() => window._likedSongs.CheckOtherEditionsAsync(edition));
+        window.RunAndReport(() => window.LikedSongs.CheckOtherEditionsAsync(edition));
         server.Reply("[true]");
         check(
             Eventually(() => window.FindSavedEdition(edition) == "spotify:track:a")
@@ -177,7 +177,7 @@ internal sealed partial class MainWindow
     {
         using var author = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         using var stranger = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var server = new FakeFeed();
+        FakeFeed server = new FakeFeed();
         var feed = new UpdateFeed(
             server,
             "https://example.test/",
@@ -251,11 +251,11 @@ internal sealed partial class MainWindow
         );
         using (var window = new MainWindow(true))
         {
-            window._updateFeed = feed;
+            window.Updates.Feed = feed;
             // Last, because from here on this thread waits for its window.
             void Look()
             {
-                var looking = window.LookForUpdateAsync();
+                var looking = window.Updates.LookAsync();
                 while (!looking.IsCompleted)
                     Application.DoEvents();
                 looking.GetAwaiter().GetResult();
@@ -263,23 +263,23 @@ internal sealed partial class MainWindow
             Describe("3.0.0.0", stranger);
             Look();
             check(
-                window.DescribeUpdate().StartsWith("Couldn't look")
-                    && window._updateCheckedAt == null
-                    && window._upToDateAt == 0,
+                window.Updates.DescribeUpdate().StartsWith("Couldn't look")
+                    && window.Updates.UpdateCheckedAt == null
+                    && window.Updates.UpToDateAt == 0,
                 "a false version counts as a failed check"
             );
             Describe("0.0.0.1", author);
             Look();
             check(
-                window.DescribeUpdate().StartsWith("You have the latest")
-                    && window._newVersion == null
-                    && window._upToDateAt != 0
-                    && window._nextFeedCheckAt > NowMs + 60 * 60 * 1000,
+                window.Updates.DescribeUpdate().StartsWith("You have the latest")
+                    && window.Updates.NewVersion == null
+                    && window.Updates.UpToDateAt != 0
+                    && window.Updates.NextFeedCheckAt > NowMs + 60 * 60 * 1000,
                 "the settings say that the version is the latest"
             );
-            window._newVersion = new(9, 1, 0, 0);
+            window.Updates.NewVersion = new(9, 1, 0, 0);
             check(
-                window.DescribeUpdate().StartsWith("Aura 9.1.0 is ready"),
+                window.Updates.DescribeUpdate().StartsWith("Aura 9.1.0 is ready"),
                 "the settings offer the version that is ready"
             );
         }

@@ -12,7 +12,7 @@ internal sealed partial class MainWindow
     // Tells Windows that someone is looking at the screen.
     private const uint DisplayRequired = 2;
 
-    private bool _isFullScreen;
+    internal bool IsFullScreen { get; set; }
     private bool _wasMaximized;
 
     /// <summary>Full screen opened the lyrics, so leaving it returns to the earlier page.</summary>
@@ -26,30 +26,30 @@ internal sealed partial class MainWindow
     [DllImport("kernel32.dll")]
     private static extern uint SetThreadExecutionState(uint state);
 
-    private void ToggleFullScreen()
+    internal void ToggleFullScreen()
     {
-        if (_overlay == Overlay.Welcome)
+        if (OpenOverlay == Overlay.Welcome)
             return;
-        if (_isFullScreen)
+        if (IsFullScreen)
         {
             LeaveFullScreen();
             if (_returnsFromFullScreen)
                 NavigateBack();
             return;
         }
-        if (_isMiniPlayer)
-            ToggleMiniPlayer();
-        if (_overlay != Overlay.None)
+        if (IsMiniPlayer)
+            MiniPlayer.Toggle();
+        if (OpenOverlay != Overlay.None)
             CloseOverlay();
-        _returnsFromFullScreen = _page != Page.NowPlaying;
+        _returnsFromFullScreen = Page != Page.NowPlaying;
         if (_returnsFromFullScreen)
             Navigate(Page.NowPlaying);
         // Windows may move the window to another screen once it is no longer maximized.
         var screen = Screen.FromControl(this).Bounds;
         _wasMaximized = WindowState == FormWindowState.Maximized;
         WindowState = FormWindowState.Normal;
-        _restoredBounds = Bounds;
-        _isFullScreen = true;
+        RestoredBounds = Bounds;
+        IsFullScreen = true;
         RoundWindow(Handle, false);
         Bounds = screen;
         _lastPointerPlace = Cursor.Position;
@@ -57,12 +57,12 @@ internal sealed partial class MainWindow
         FinishScreenChange();
     }
 
-    private void LeaveFullScreen()
+    internal void LeaveFullScreen()
     {
-        _isFullScreen = false;
+        IsFullScreen = false;
         ShowPointer();
         RoundWindow(Handle);
-        Bounds = _restoredBounds;
+        Bounds = RestoredBounds;
         if (_wasMaximized)
             WindowState = FormWindowState.Maximized;
         FinishScreenChange();
@@ -70,7 +70,7 @@ internal sealed partial class MainWindow
 
     private void FinishScreenChange()
     {
-        _widgets.FocusedArea = -1;
+        Widgets.FocusedArea = -1;
         LayoutInputs();
         Invalidate();
     }
@@ -83,7 +83,7 @@ internal sealed partial class MainWindow
             return;
         _showsControls = true;
         _controlsChangedAt = NowMs;
-        _motion.Animate(ControlsSlideMs);
+        Motion.Animate(ControlsSlideMs);
     }
 
     private void ShowPointer()
@@ -101,23 +101,23 @@ internal sealed partial class MainWindow
     {
         bool hasMoved = Cursor.Position != _lastPointerPlace;
         _lastPointerPlace = Cursor.Position;
-        if (hasMoved && _isFullScreen)
+        if (hasMoved && IsFullScreen)
             ShowControls();
-        return !hasMoved && (_isFullScreen || _overlay == Overlay.Palette);
+        return !hasMoved && (IsFullScreen || OpenOverlay == Overlay.Palette);
     }
 
     private void CheckFullScreen(long now)
     {
-        if (!_isFullScreen || WindowState == FormWindowState.Minimized)
+        if (!IsFullScreen || WindowState == FormWindowState.Minimized)
             return;
-        if (_isPlaying)
+        if (IsPlaying)
             _ = SetThreadExecutionState(DisplayRequired);
         bool isInUse =
-            _overlay != Overlay.None
-            || _currentTrack == null
-            || _widgets.IsDragging
-            || _widgets.FocusedArea >= 0
-            || _menu is { IsDisposed: false, Visible: true };
+            OpenOverlay != Overlay.None
+            || CurrentTrack == null
+            || Widgets.IsDragging
+            || Widgets.FocusedArea >= 0
+            || OpenMenu is { IsDisposed: false, Visible: true };
         if (isInUse)
             ShowControls();
         else if (_showsControls && now >= _controlsUntil)
@@ -129,37 +129,37 @@ internal sealed partial class MainWindow
         _showsControls = false;
         _controlsChangedAt = NowMs;
         // The line under a hidden pointer must not stay lit.
-        _widgets.Pointer = new(-1, -1);
+        Widgets.Pointer = new(-1, -1);
         UpdateHover(-1);
-        if (Bounds.Contains(Cursor.Position) && !_isTestMode && !_isPointerHidden)
+        if (Bounds.Contains(Cursor.Position) && !IsTestMode && !_isPointerHidden)
         {
             Cursor.Hide();
             _isPointerHidden = true;
         }
-        _motion.Animate(ControlsSlideMs);
+        Motion.Animate(ControlsSlideMs);
         Invalidate();
     }
 
     /// <summary>The player and the way out, which slide in from the edges.</summary>
     private void DrawFullScreenControls()
     {
-        float progress = _motion.GetProgress(_controlsChangedAt, ControlsSlideMs);
+        float progress = Motion.GetProgress(_controlsChangedAt, ControlsSlideMs);
         float shown = _showsControls ? progress : 1 - progress;
         if (shown <= 0)
         {
             // The wheel must not change the volume where the player was.
-            _volumeArea = default;
+            VolumeArea = default;
             AnimateTrackChange();
             return;
         }
-        float playerTop = _playerTop;
-        _playerTop = _windowHeight - PlayerHeight * shown;
-        DrawPlayerBar();
-        _playerTop = playerTop;
-        if (_overlay == Overlay.None)
-            _widgets.DrawIconButton(
+        float playerTop = PlayerTop;
+        PlayerTop = WindowHeight - PlayerHeight * shown;
+        PlayerBar.Draw();
+        PlayerTop = playerTop;
+        if (OpenOverlay == Overlay.None)
+            Widgets.DrawIconButton(
                 Icons.ExitFullScreen,
-                _windowWidth - 34,
+                WindowWidth - 34,
                 34 - TopBarHeight * (1 - shown),
                 ToggleFullScreen,
                 18

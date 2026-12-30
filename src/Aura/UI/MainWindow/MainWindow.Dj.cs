@@ -2,30 +2,30 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private const string DjSourceName = "Aura DJ";
+    internal const string DjSourceName = "Aura DJ";
     private const int DjPastTracks = 10;
     private const int DjTracksBeforeExtending = 4;
 
     private int _djTicket;
-    private bool _isBuildingDj;
+    internal bool IsBuildingDj { get; set; }
     private bool _isExtendingDj;
-    private int _djPoolSize;
+    internal int DjPoolSize { get; set; }
     private DjMixer _djMixer;
     private DjLevel _djLevel;
     private ListeningTaste _taste;
 
-    private ListeningTaste Taste =>
-        _taste ??= _isTestMode
+    internal ListeningTaste Taste =>
+        _taste ??= IsTestMode
             ? new()
-            : ListeningTaste.Load(_spotify.ClientId, ListeningTaste.DefaultFile);
+            : ListeningTaste.Load(Spotify.ClientId, ListeningTaste.DefaultFile);
 
     private void SaveTaste()
     {
-        if (_isTestMode || !_spotify.Connected)
+        if (IsTestMode || !Spotify.Connected)
             return;
         try
         {
-            Taste.Save(_spotify.ClientId, ListeningTaste.DefaultFile);
+            Taste.Save(Spotify.ClientId, ListeningTaste.DefaultFile);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -33,11 +33,11 @@ internal sealed partial class MainWindow
         }
     }
 
-    private void ForgetDj()
+    internal void ForgetDj()
     {
         _djMixer = null;
         _taste = null;
-        if (_isTestMode)
+        if (IsTestMode)
             return;
         try
         {
@@ -45,51 +45,51 @@ internal sealed partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ShowToast(Translate("Windows couldn't delete what the DJ learned."));
+            Notices.Show(Translate("Windows couldn't delete what the DJ learned."));
         }
     }
 
     /// <summary>Each press should start differently from what was already coming next.</summary>
     private void AvoidNextTrack(List<Song> order)
     {
-        if (order.Count > 1 && order[0].Id == _upcoming.FirstOrDefault()?.Id)
+        if (order.Count > 1 && order[0].Id == Upcoming.FirstOrDefault()?.Id)
             (order[0], order[1]) = (order[1], order[0]);
     }
 
     /// <summary>The track that will sound first if the user starts the DJ now.</summary>
-    private Song GetNextOpener()
+    internal Song GetNextOpener()
     {
-        var order = _dailyMix.Where(track => track.Id != _currentTrack?.Id).Take(2).ToList();
+        var order = DailyMix.Where(track => track.Id != CurrentTrack?.Id).Take(2).ToList();
         AvoidNextTrack(order);
         return order.FirstOrDefault();
     }
 
-    private async Task StartDjAsync(bool likedOnly)
+    internal async Task StartDjAsync(bool likedOnly)
     {
-        if (_isBuildingDj)
+        if (IsBuildingDj)
             return;
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
         int ticket = ++_djTicket;
-        bool startedFromHome = _overlay == Overlay.None;
-        int sessionEpoch = _spotify.SessionEpoch;
+        bool startedFromHome = OpenOverlay == Overlay.None;
+        int sessionEpoch = Spotify.SessionEpoch;
         bool IsCurrent() =>
             !IsDisposed
-            && sessionEpoch == _spotify.SessionEpoch
+            && sessionEpoch == Spotify.SessionEpoch
             && ticket == _djTicket
-            && (_overlay == Overlay.Dj || startedFromHome);
-        _djPoolSize = 0;
-        _isBuildingDj = true;
+            && (OpenOverlay == Overlay.Dj || startedFromHome);
+        DjPoolSize = 0;
+        IsBuildingDj = true;
         Invalidate();
         try
         {
             var level = likedOnly ? DjLevel.Familiar : Taste.Level;
             // Home already prepared this mix and shows its first track.
             var order = likedOnly ? [] : TakeDailyMix();
-            var mixer = _dailyMixer;
+            var mixer = DailyMixer;
             if (order.Count == 0)
             {
                 mixer = await BuildDjMixerAsync(likedOnly, IsCurrent);
@@ -100,20 +100,20 @@ internal sealed partial class MainWindow
                     Taste,
                     DjMixer.SessionLength,
                     DateTimeOffset.UtcNow,
-                    excluded: new[] { _currentTrack }.OfType<Song>()
+                    excluded: new[] { CurrentTrack }.OfType<Song>()
                 );
             }
             AvoidNextTrack(order);
             if (order.Count == 0)
             {
-                ShowToast(Translate("Like more songs or try another mix."));
+                Notices.Show(Translate("Like more songs or try another mix."));
                 return;
             }
-            if (_overlay != Overlay.None)
+            if (OpenOverlay != Overlay.None)
                 CloseOverlay();
-            if (_spotifyShuffle)
+            if (SpotifyShuffle)
                 await SendPlayerCommandAsync("/shuffle?state=false");
-            _spotifyShuffle = false;
+            SpotifyShuffle = false;
             ClearShuffle();
             var opener = order[0];
             await SendPlayerCommandAsync("/play", selected: opener, transmit: async () =>
@@ -127,12 +127,12 @@ internal sealed partial class MainWindow
                     GetContinueCommand(opener, order.Skip(1).ToList(), openerPositionMs)
                 );
             });
-            if (sessionEpoch != _spotify.SessionEpoch || IsDisposed)
+            if (sessionEpoch != Spotify.SessionEpoch || IsDisposed)
                 return;
             _djMixer = mixer;
             _djLevel = level;
             ShowDjQueue(order, opener);
-            ShowToast(
+            Notices.Show(
                 new Toast(
                     Translate("Mix ready"),
                     FormatTrackCount(order.Count),
@@ -140,7 +140,7 @@ internal sealed partial class MainWindow
                     Translate("View queue"),
                     () =>
                     {
-                        if (_overlay != Overlay.Queue)
+                        if (OpenOverlay != Overlay.Queue)
                             ToggleOverlay(Overlay.Queue);
                     }
                 ),
@@ -151,7 +151,7 @@ internal sealed partial class MainWindow
         finally
         {
             if (ticket == _djTicket)
-                _isBuildingDj = false;
+                IsBuildingDj = false;
         }
     }
 
@@ -168,12 +168,12 @@ internal sealed partial class MainWindow
         var opener = order[0];
         int? positionMs = null;
         var sincePosition = new Stopwatch();
-        if (_prefersLocalOutput && IsReceiverRunning)
+        if (SoloistScreen.PrefersLocalOutput && DevicesScreen.IsReceiverRunning)
         {
-            ShowToast(Translate("Finding songs for you…"), 8);
+            Notices.Show(Translate("Finding songs for you…"), 8);
             try
             {
-                (var recommended, positionMs) = await _receiver.PlayAndRecommendAsync(opener.Id);
+                (var recommended, positionMs) = await Receiver.PlayAndRecommendAsync(opener.Id);
                 sincePosition.Start();
                 mixer.AddRecommended(recommended);
                 Taste.RecordRelated(opener, recommended);
@@ -187,7 +187,7 @@ internal sealed partial class MainWindow
         }
         if (!mixer.HasNewTracks)
             await AddArtistTracksAsync(mixer);
-        HideToast();
+        Notices.Hide();
         order =
         [
             opener,
@@ -197,7 +197,7 @@ internal sealed partial class MainWindow
                 DjMixer.SessionLength - 1,
                 DateTimeOffset.UtcNow,
                 [opener],
-                new[] { _previousTrack }.OfType<Song>()
+                new[] { PreviousTrack }.OfType<Song>()
             ),
         ];
         return (
@@ -214,7 +214,7 @@ internal sealed partial class MainWindow
         var artists = mixer.PickArtists(3);
         var results = await Task.WhenAll(
             artists.Select(artist =>
-                _spotify.TrySendAsync(BuildArtistTracksPath(artist.PrimaryArtist))
+                Spotify.TrySendAsync(ArtistScreen.BuildArtistTracksPath(artist.PrimaryArtist))
             )
         );
         for (int i = 0; i < artists.Count; i++)
@@ -228,11 +228,11 @@ internal sealed partial class MainWindow
 
     private void ShowDjQueue(List<Song> items, Song current)
     {
-        _playbackSource = new(DjSourceName, null, items);
-        if (_currentTrack?.Id != current.Id)
+        Source = new(DjSourceName, null, items);
+        if (CurrentTrack?.Id != current.Id)
             return;
-        _upcoming.Clear();
-        _upcoming.AddRange(items.Skip(items.IndexOf(current) + 1));
+        Upcoming.Clear();
+        Upcoming.AddRange(items.Skip(items.IndexOf(current) + 1));
         _queueOwnerId = current.Id;
         Invalidate();
     }
@@ -243,12 +243,12 @@ internal sealed partial class MainWindow
     /// </summary>
     private async Task<bool> TryReplanDjAsync(Song skipped)
     {
-        PlaybackSource source = _playbackSource;
+        PlaybackSource source = Source;
         if (
             source?.Name != DjSourceName
             || _djMixer == null
-            || _spotifyShuffle
-            || _upcoming.Count == 0
+            || SpotifyShuffle
+            || Upcoming.Count == 0
             || _queueOwnerId != skipped.Id
         )
             return false;
@@ -256,7 +256,7 @@ internal sealed partial class MainWindow
         if (index < 0)
             return false;
         // Keep the visible next track unless it is by the artist that was just skipped.
-        var next = _upcoming[0];
+        var next = Upcoming[0];
         List<Song> opening = next.PrimaryArtist == skipped.PrimaryArtist ? [] : [next];
         var rest = _djMixer.Build(
             _djLevel,
@@ -279,31 +279,31 @@ internal sealed partial class MainWindow
     private bool IsDjEnding()
     {
         if (
-            _playbackSource?.Name != DjSourceName
-            || !_isPlaying
+            Source?.Name != DjSourceName
+            || !IsPlaying
             || _isExtendingDj
-            || _spotify.IsPlayerLimited
-            || _spotifyShuffle
+            || Spotify.IsPlayerLimited
+            || SpotifyShuffle
             || _shuffledTrackId != ""
         )
             return false;
-        int index = _playbackSource.Items.FindIndex(track => track.Id == _currentTrack?.Id);
-        return index >= 0 && _playbackSource.Items.Count - index - 1 <= DjTracksBeforeExtending;
+        int index = Source.Items.FindIndex(track => track.Id == CurrentTrack?.Id);
+        return index >= 0 && Source.Items.Count - index - 1 <= DjTracksBeforeExtending;
     }
 
     /// <summary>Adds more tracks when few remain, right after a track starts.</summary>
     private async Task ExtendDjAsync()
     {
         _isExtendingDj = true;
-        PlaybackSource source = _playbackSource;
-        var current = _currentTrack;
-        int sessionEpoch = _spotify.SessionEpoch;
+        PlaybackSource source = Source;
+        var current = CurrentTrack;
+        int sessionEpoch = Spotify.SessionEpoch;
         bool IsCurrent() =>
             !IsDisposed
-            && sessionEpoch == _spotify.SessionEpoch
-            && _playbackSource == source
-            && _currentTrack?.Id == current.Id
-            && _isPlaying;
+            && sessionEpoch == Spotify.SessionEpoch
+            && Source == source
+            && CurrentTrack?.Id == current.Id
+            && IsPlaying;
         try
         {
             if (_djMixer == null)
@@ -345,7 +345,7 @@ internal sealed partial class MainWindow
         }
     }
 
-    private static (DjLevel Level, string Name)[] DjLevels =>
+    internal static (DjLevel Level, string Name)[] DjLevels =>
         [
             (DjLevel.Familiar, Translate("My music")),
             (DjLevel.Balanced, Translate("Balanced")),

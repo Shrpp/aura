@@ -34,91 +34,91 @@ internal sealed partial class MainWindow
                 && ParseLink($"https://open.spotify.com/playlist/{id}/../x") == null,
             "recognise Spotify links and leave other text alone"
         );
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         window.Navigate(Page.Search);
-        window._inputBox.Text = $"https://open.spotify.com/album/{id}";
-        check(window._inputBox.Text == "", "a pasted link is not searched");
+        window.InputBox.Text = $"https://open.spotify.com/album/{id}";
+        check(window.InputBox.Text == "", "a pasted link is not searched");
         server.Reply("""{"name":"Record","artists":[{"name":"Sail"}]}""");
         check(
-            Eventually(() => window._page == Page.Album)
-                && window._currentItem.Name == "Record"
+            Eventually(() => window.Page == Page.Album)
+                && window.CurrentItem.Name == "Record"
                 && server.Requests[0].Path == "/v1/albums/" + id,
             "a pasted link opens its page"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void TestHistory(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         var list = new MediaItem("list", "List");
         window.Navigate(Page.Playlist, list);
-        window._tracks.Add(window.CreateTestSong());
-        window._scroll = 7;
+        window.Tracks.Add(window.CreateTestSong());
+        window.ScrollTarget = 7;
         window.Navigate(Page.Album, new("album", "Album"));
         window.OpenArtist(new("first", "First"));
-        window._tracks.Add(window.CreateTestSong());
-        window._releases.Add(new("release", "Release"));
-        window._scroll = 2;
+        window.Tracks.Add(window.CreateTestSong());
+        window.ArtistScreen.Releases.Add(new("release", "Release"));
+        window.ScrollTarget = 2;
         window.OpenArtist(new("second", "Second"));
         window.NavigateBack();
         check(
-            window._currentItem.Id == "first"
-                && window._releases.Count == 1
-                && window._tracks.Count == 1
-                && window._scroll == 2,
+            window.CurrentItem.Id == "first"
+                && window.ArtistScreen.Releases.Count == 1
+                && window.Tracks.Count == 1
+                && window.ScrollTarget == 2,
             "go back from one artist to another"
         );
         window.NavigateBack();
-        check(window._page == Page.Album, "go back from the artist to the album");
+        check(window.Page == Page.Album, "go back from the artist to the album");
         window.OnMouseDown(new(MouseButtons.XButton1, 1, 0, 0, 0));
         check(
-            window._page == Page.Playlist
-                && window._currentItem.Id == "list"
-                && window._tracks.Count == 1
-                && window._scroll == 7,
+            window.Page == Page.Playlist
+                && window.CurrentItem.Id == "list"
+                && window.Tracks.Count == 1
+                && window.ScrollTarget == 7,
             "the side button of the mouse returns to the same row of the list"
         );
         window.NavigateBack();
         window.NavigateBack();
-        check(window._page == Page.Home && !window.CanGoBack, "the way back ends in Home");
+        check(window.Page == Page.Home && !window.CanGoBack, "the way back ends in Home");
         window.Navigate(Page.Queue);
         window.Navigate(Page.Queue);
-        check(window._history.Count == 1, "opening the same page twice counts once");
+        check(window.History.Count == 1, "opening the same page twice counts once");
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void TestSleepTimer(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._currentTrack = new("spotify:track:a", "A", "Artist", 180000);
-        window._isPlaying = true;
+        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 180000);
+        window.IsPlaying = true;
         window._positionUpdatedAt = NowMs;
         window.SetSleepTimer(15);
         window.CheckSleepTimer();
-        check(window._isPlaying, "the sleep timer waits for its time");
+        check(window.IsPlaying, "the sleep timer waits for its time");
         window._sleepAt = NowMs - 1;
         window.CheckSleepTimer();
-        check(!window._isPlaying && window._sleepMinutes == 0, "the sleep timer pauses once");
+        check(!window.IsPlaying && window.SleepMinutes == 0, "the sleep timer pauses once");
         server.Reply("");
-        Eventually(() => !window._isSendingCommand);
-        window._isPlaying = true;
+        Eventually(() => !window.IsSendingCommand);
+        window.IsPlaying = true;
         window.SetSleepTimer(SleepAfterTrack);
         window.CheckSleepTimer();
-        bool waited = window._isPlaying;
+        bool waited = window.IsPlaying;
         window._positionMs = 179500;
         window._positionUpdatedAt = NowMs;
         window.CheckSleepTimer();
-        check(waited && !window._isPlaying, "the sleep timer can wait for the end of the song");
+        check(waited && !window.IsPlaying, "the sleep timer can wait for the end of the song");
         server.Reply("");
-        Eventually(() => !window._isSendingCommand);
+        Eventually(() => !window.IsSendingCommand);
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void TestMenus(Action<bool, string> check)
@@ -128,11 +128,11 @@ internal sealed partial class MainWindow
         window.ClientSize = new(1170, 758);
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
-        window._page = Page.Playlist;
-        window._currentItem = window._library.Playlists.Items[0];
-        window._tracks.AddRange(window._demoSongs);
+        window.Page = Page.Playlist;
+        window.CurrentItem = window.Library.Playlists.Items[0];
+        window.Tracks.AddRange(window._demoSongs);
         window.DrawWindow(graphics);
-        var row = window.FindMenuTarget(new(300, 460));
+        MenuTarget row = window.FindMenuTarget(new(300, 460));
         check(
             row?.Track != null
                 && window
@@ -153,40 +153,40 @@ internal sealed partial class MainWindow
                 "the menu names its song and separates its groups once"
             );
         }
-        var player = window.FindMenuTarget(new(90, 715));
-        check(player?.Track == window._currentTrack, "the right button works on the player");
+        MenuTarget player = window.FindMenuTarget(new(90, 715));
+        check(player?.Track == window.CurrentTrack, "the right button works on the player");
         check(window.FindMenuTarget(new(600, 30)) == null, "no menu over empty places");
-        window._page = Page.Home;
+        window.Page = Page.Home;
         window.DrawWindow(graphics);
-        var list = window._menuTargets.Find(entry => entry.Target.Item != null).Target;
+        MenuTarget list = window.MenuTargets.Find(entry => entry.Target.Item != null).Target;
         check(
             window.GetMenuActions(list)[0].Text == Translate("Play"),
             "a playlist plays from its menu"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void TestVolumeWheel(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._prefersLocalOutput = false;
-        window._volume = 50;
-        window._volumeArea = new(0, 0, 100, 40);
+        window.SoloistScreen.PrefersLocalOutput = false;
+        window.Volume = 50;
+        window.VolumeArea = new(0, 0, 100, 40);
         for (int i = 0; i < 4; i++)
             window.OnMouseWheel(new(MouseButtons.None, 0, 10, 10, 120));
-        check(window._volume == 70 && window._scroll == 0, "the wheel changes the volume");
+        check(window.Volume == 70 && window.ScrollTarget == 0, "the wheel changes the volume");
         check(
             Eventually(() => server.Requests.Count > 0)
                 && server.Requests[0].Path.Contains("volume_percent=70"),
             "Spotify receives the final volume"
         );
         server.Reply("");
-        Eventually(() => !window._isSendingCommand);
+        Eventually(() => !window.IsSendingCommand);
         check(server.Requests.Count == 1, "Spotify receives only one volume order");
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private const string CableId = "{11111111-2222-3333-4444-555555555555}";
@@ -280,26 +280,26 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true);
         window.ClientSize = new(1170, 758);
         window.Navigate(Page.Settings);
-        window.OpenSettings(SettingsSection.Equalizer);
-        window._equalizerFolder = folder;
-        window._cable = new(CableId, true);
+        window.SettingsScreen.Open(SettingsScreen.SettingsSection.Equalizer);
+        window.SettingsScreen.EqualizerFolder = folder;
+        window.SettingsScreen.InstalledCable = new(CableId, true);
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
         window.DrawWindow(graphics);
-        var area = window._equalizerArea;
+        var area = window.SettingsScreen.EqualizerArea;
         void Mouse(Action<MouseEventArgs> send, float y) =>
             send(new(MouseButtons.Left, 1, (int)area.X + 20, (int)y, 0));
         Mouse(window.OnMouseDown, area.Y + area.Height / 2);
         Mouse(window.OnMouseMove, area.Y - 40);
         Mouse(window.OnMouseUp, area.Y - 40);
         check(
-            window.EqualizerGains[0] == SystemEqualizer.MaxGain
-                && window.EqualizerGains[1] == 0
-                && window._draggedBand == -1,
+            window.SettingsScreen.EqualizerGains[0] == SystemEqualizer.MaxGain
+                && window.SettingsScreen.EqualizerGains[1] == 0
+                && window.SettingsScreen.DraggedBand == -1,
             "dragging a band changes only that one and stops at its limit"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void TestIconSizes(Action<bool, string> check)

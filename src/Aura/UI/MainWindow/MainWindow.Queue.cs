@@ -4,9 +4,9 @@ internal sealed partial class MainWindow
 {
     private const int MaxListTracks = 80;
 
-    private PlaybackSource _playbackSource;
+    internal PlaybackSource Source { get; set; }
     private int _shuffleTicket;
-    private bool _isShuffling;
+    internal bool IsShuffling { get; set; }
     private bool _queueConfirmed;
     private string _shuffledTrackId = "";
     private long _shuffleGraceUntil;
@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
     private int _queueTicket;
     private HashSet<string> _recommendedIds = [];
 
-    private sealed record PlaybackSource(
+    internal sealed record PlaybackSource(
         string Name,
         string ContextUri,
         List<Song> Items,
@@ -32,16 +32,16 @@ internal sealed partial class MainWindow
         _shuffledTrackId = "";
         _shuffleGraceUntil = 0;
         _shuffleTicket++;
-        _isShuffling = false;
+        IsShuffling = false;
         _isQueueEdited = false;
     }
 
-    private async Task PlaySourceAsync(PlaybackSource source, int index)
+    internal async Task PlaySourceAsync(PlaybackSource source, int index)
     {
         if (index < 0 || index >= source.Items.Count)
             return;
         var track = source.Items[index];
-        int sessionEpoch = _spotify.SessionEpoch;
+        int sessionEpoch = Spotify.SessionEpoch;
         ClearShuffle();
         if (source.ContextUri != null)
             await SendPlayerCommandAsync(
@@ -52,31 +52,31 @@ internal sealed partial class MainWindow
             );
         else
             await SendPlayerCommandAsync("/play", "PUT", GetTrackListCommand(source, index), track);
-        if (sessionEpoch == _spotify.SessionEpoch && !IsDisposed)
-            _playbackSource = source;
+        if (sessionEpoch == Spotify.SessionEpoch && !IsDisposed)
+            Source = source;
     }
 
     /// <summary>
     /// Plays only the chosen track. Spotify then fills the queue with its own recommendations.
     /// </summary>
-    private async Task PlayWithRecommendationsAsync(PlaybackSource source, int index)
+    internal async Task PlayWithRecommendationsAsync(PlaybackSource source, int index)
     {
         if (index < 0 || index >= source.Items.Count)
             return;
         var track = source.Items[index];
-        int sessionEpoch = _spotify.SessionEpoch;
+        int sessionEpoch = Spotify.SessionEpoch;
         bool usesRecommendations = false;
         ClearShuffle();
         await SendPlayerCommandAsync("/play", selected: track, transmit: async () =>
         {
-            usesRecommendations = await _receiver.TryPlayAsync(track.Id);
+            usesRecommendations = await Receiver.TryPlayAsync(track.Id);
             if (!usesRecommendations)
                 await TransmitCommandAsync("/play", "PUT", GetTrackListCommand(source, index));
         });
-        if (sessionEpoch != _spotify.SessionEpoch || IsDisposed)
+        if (sessionEpoch != Spotify.SessionEpoch || IsDisposed)
             return;
-        _playbackSource = usesRecommendations ? null : source;
-        if (usesRecommendations && !_isTestMode)
+        Source = usesRecommendations ? null : source;
+        if (usesRecommendations && !IsTestMode)
             RunAndReport(() => WaitForRecommendationsAsync(track.Id));
     }
 
@@ -86,7 +86,7 @@ internal sealed partial class MainWindow
         foreach (int delayMs in new[] { 700, 1500, 3500 })
         {
             await Task.Delay(delayMs);
-            if (IsDisposed || _currentTrack?.Id != trackId || _shuffledTrackId != "")
+            if (IsDisposed || CurrentTrack?.Id != trackId || _shuffledTrackId != "")
                 return;
             // Soloist tells when they arrive. Only then is it worth asking Spotify.
             if ((await ReadRecommendedAsync()).Count == 0)
@@ -113,7 +113,7 @@ internal sealed partial class MainWindow
         // Spotify ignores the position when the current track comes first in the new list. The
         // earlier track goes before it, which also lets Previous return to it. It must be another
         // track: with two copies of the current one, Spotify would play it again afterwards.
-        var before = _previousTrack?.Id != current.Id ? _previousTrack : null;
+        var before = PreviousTrack?.Id != current.Id ? PreviousTrack : null;
         before ??= rest.LastOrDefault(track => track.Id != current.Id);
         List<Song> tracks = before == null ? [current, .. rest] : [before, current, .. rest];
         return new
@@ -144,17 +144,17 @@ internal sealed partial class MainWindow
     /// </summary>
     private void CompleteQueue(string current, List<Song> result)
     {
-        if (_playbackSource == null || current == null || _spotifyShuffle || _shuffledTrackId != "")
+        if (Source == null || current == null || SpotifyShuffle || _shuffledTrackId != "")
             return;
         // Without a playlist or album, Spotify only received the first tracks of a long list.
         bool playsWholeList =
-            _playbackSource.ContextUri != null
-            || _playbackSource.Name == DjSourceName
-            || _playbackSource.Items.Count <= MaxListTracks;
-        int index = _playbackSource.Items.FindIndex(track => track.Id == current);
+            Source.ContextUri != null
+            || Source.Name == DjSourceName
+            || Source.Items.Count <= MaxListTracks;
+        int index = Source.Items.FindIndex(track => track.Id == current);
         if (!playsWholeList || index < 0)
             return;
-        var tail = _playbackSource.Items.Skip(index + 1).ToList();
+        var tail = Source.Items.Skip(index + 1).ToList();
         if (IsStartOf(result, tail))
             result.AddRange(tail.Skip(result.Count));
     }
@@ -162,8 +162,8 @@ internal sealed partial class MainWindow
     /// <summary>The tracks of the list can arrive after the queue was read.</summary>
     private void CompleteShownQueue()
     {
-        if (_currentTrack != null && _queueOwnerId == _currentTrack.Id)
-            CompleteQueue(_currentTrack.Id, _upcoming);
+        if (CurrentTrack != null && _queueOwnerId == CurrentTrack.Id)
+            CompleteQueue(CurrentTrack.Id, Upcoming);
     }
 
     private bool IsRecommended(Song track) => _recommendedIds.Contains(track.Id);
@@ -171,17 +171,17 @@ internal sealed partial class MainWindow
     /// <summary>Where the recommended tail of the queue starts, or the queue length if none.</summary>
     private int FindRecommendedStart()
     {
-        int start = _upcoming.Count;
-        while (start > 0 && IsRecommended(_upcoming[start - 1]))
+        int start = Upcoming.Count;
+        while (start > 0 && IsRecommended(Upcoming[start - 1]))
             start--;
         return start;
     }
 
     private async Task PlayFromQueueAsync(Song track, int queueIndex)
     {
-        if (queueIndex < 0 || queueIndex >= _upcoming.Count || _upcoming[queueIndex].Id != track.Id)
+        if (queueIndex < 0 || queueIndex >= Upcoming.Count || Upcoming[queueIndex].Id != track.Id)
             return;
-        PlaybackSource source = _playbackSource;
+        PlaybackSource source = Source;
         if (
             (source?.Name == DjSourceName || source?.FollowsQueue == true)
             && source.Items.FindIndex(t => t.Id == track.Id) is int djAt
@@ -191,7 +191,7 @@ internal sealed partial class MainWindow
             await PlaySourceAsync(source, djAt);
             return;
         }
-        var snapshot = _upcoming.Skip(queueIndex).ToList();
+        var snapshot = Upcoming.Skip(queueIndex).ToList();
         if (
             _shuffledTrackId == ""
             && source?.ContextUri != null
@@ -246,18 +246,18 @@ internal sealed partial class MainWindow
         var paths = new List<string> { "me/tracks?limit=50&offset=0" };
         if (!favorites)
             paths.AddRange(
-                _library
+                Library
                     .Playlists.Items.OrderBy(_ => Random.Shared.Next())
                     .Take(3)
                     .Select(item => "playlists/" + item.Id + "/items?limit=50&offset=0")
             );
         foreach (var path in paths)
         {
-            if (IsDisposed || sessionEpoch != _spotify.SessionEpoch)
+            if (IsDisposed || sessionEpoch != Spotify.SessionEpoch)
                 throw new OperationCanceledException();
             try
             {
-                pool.AddRange(SpotifyClient.ParseTracks(await _spotify.SendAsync(path)));
+                pool.AddRange(SpotifyClient.ParseTracks(await Spotify.SendAsync(path)));
             }
             catch (InvalidOperationException) when (path.StartsWith("playlists/")) { }
         }
@@ -270,13 +270,13 @@ internal sealed partial class MainWindow
         _queueTicket++;
         _shuffledTrackId = _queueOwnerId = id;
         _shuffleGraceUntil = NowMs + 5000;
-        _upcoming.Clear();
-        _upcoming.AddRange(order);
-        _showingSourceList = false;
+        Upcoming.Clear();
+        Upcoming.AddRange(order);
+        ShowingSourceList = false;
         if (!_isQueueEdited)
             _overlayScroll = 0;
         foreach (var track in order.Take(3))
-            RequestCover(track.Cover);
+            CoverStore.Request(track.Cover);
         Invalidate();
     }
 
@@ -288,7 +288,7 @@ internal sealed partial class MainWindow
             if (
                 IsDisposed
                 || ticket != _shuffleTicket
-                || _currentTrack?.Id != id
+                || CurrentTrack?.Id != id
                 || _shuffledTrackId != id
                 || _pendingShuffle != null
             )
@@ -299,32 +299,32 @@ internal sealed partial class MainWindow
         }
     }
 
-    private async Task ShuffleQueueAsync()
+    internal async Task ShuffleQueueAsync()
     {
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
         int ticket = ++_shuffleTicket;
-        int sessionEpoch = _spotify.SessionEpoch;
-        string id = _currentTrack?.Id;
+        int sessionEpoch = Spotify.SessionEpoch;
+        string id = CurrentTrack?.Id;
         bool usePage =
-            _tracks.Count > 0
+            Tracks.Count > 0
             && (
-                _page is Page.Playlist or Page.Album or Page.Liked or Page.Artist
-                || _page == Page.Search && SearchCategory == 1
+                Page is Page.Playlist or Page.Album or Page.Liked or Page.Artist
+                || Page == Page.Search && SearchScreen.SearchCategory == 1
             );
         PlaybackSource source = usePage
             ? new PlaybackSource(
-                GetPageCaption(),
+                TopBar.GetPageCaption(),
                 null,
-                (CanFilterList ? ShownTracks : _tracks).ToList()
+                (TrackListScreen.CanFilterList ? TrackListScreen.ShownTracks : Tracks).ToList()
             )
-            : _playbackSource;
-        var pool = source?.Items.Count > 0 ? source.Items.ToList() : _upcoming.ToList();
-        var previous = _upcoming.ToList();
-        _isShuffling = true;
+            : Source;
+        var pool = source?.Items.Count > 0 ? source.Items.ToList() : Upcoming.ToList();
+        var previous = Upcoming.ToList();
+        IsShuffling = true;
         _isQueueEdited = false;
         Invalidate();
         try
@@ -333,18 +333,18 @@ internal sealed partial class MainWindow
                 pool.AddRange(await LoadShufflePoolAsync(false, sessionEpoch));
             if (
                 ticket != _shuffleTicket
-                || sessionEpoch != _spotify.SessionEpoch
+                || sessionEpoch != Spotify.SessionEpoch
                 || IsDisposed
-                || _currentTrack?.Id != id
+                || CurrentTrack?.Id != id
             )
                 return;
-            var order = ShuffleTracks(pool, id, _upcoming.FirstOrDefault()?.Id);
+            var order = ShuffleTracks(pool, id, Upcoming.FirstOrDefault()?.Id);
             if (order.Count == 0)
             {
-                ShowToast(Translate("Choose a list with more songs to shuffle."));
+                Notices.Show(Translate("Choose a list with more songs to shuffle."));
                 return;
             }
-            if (_overlay != Overlay.Queue)
+            if (OpenOverlay != Overlay.Queue)
                 ToggleOverlay(Overlay.Queue, false);
             if (id == null)
             {
@@ -353,18 +353,18 @@ internal sealed partial class MainWindow
             }
             await HoldQueueAsync(id, order);
             if (ticket == _shuffleTicket)
-                _playbackSource = new(source?.Name ?? Translate("Shuffle"), null, pool);
+                Source = new(source?.Name ?? Translate("Shuffle"), null, pool);
         }
         catch
         {
-            if (ticket != _shuffleTicket || sessionEpoch != _spotify.SessionEpoch)
+            if (ticket != _shuffleTicket || sessionEpoch != Spotify.SessionEpoch)
                 return;
-            if (_currentTrack?.Id == id)
+            if (CurrentTrack?.Id == id)
             {
-                _upcoming.Clear();
-                _upcoming.AddRange(previous);
+                Upcoming.Clear();
+                Upcoming.AddRange(previous);
                 ClearShuffle();
-                if (!_isTestMode)
+                if (!IsTestMode)
                     RunAndReport(() => ReadQueueAsync(false));
             }
             throw;
@@ -372,7 +372,7 @@ internal sealed partial class MainWindow
         finally
         {
             if (ticket == _shuffleTicket)
-                _isShuffling = false;
+                IsShuffling = false;
         }
     }
 
@@ -391,50 +391,56 @@ internal sealed partial class MainWindow
 
     private void DrawQueueOverlay(float x, float y, float w, int rows)
     {
-        PlaybackSource source = _playbackSource;
+        PlaybackSource source = Source;
         if (source == null || source.Items.Count == 0)
         {
-            _showingSourceList = false;
+            ShowingSourceList = false;
             source = null;
         }
         void ShowList(bool sourceList)
         {
-            _showingSourceList = sourceList;
+            ShowingSourceList = sourceList;
             _overlayScroll = 0;
         }
-        float tabX = _widgets.DrawTab(
+        float tabX = Widgets.DrawTab(
             Translate("Queue"),
             x + 24,
             y + 14,
-            !_showingSourceList,
+            !ShowingSourceList,
             () => ShowList(false),
             17
         );
         if (source != null)
-            _widgets.DrawTab(
+            Widgets.DrawTab(
                 Translate("List"),
                 tabX,
                 y + 14,
-                _showingSourceList,
+                ShowingSourceList,
                 () => ShowList(true),
                 17
             );
-        _widgets.DrawIconButton(
+        Widgets.DrawIconButton(
             Icons.Shuffle,
             x + w - 72,
             y + 33,
             () => RunAndReport(ShuffleQueueAsync),
             16,
-            _isShuffling || IsQueueShuffled
+            IsShuffling || IsQueueShuffled
         );
-        var current = _currentTrack;
+        var current = CurrentTrack;
         if (current != null)
-            _widgets.DrawIconButton(Icons.SaveList, x + w - 114, y + 33, SaveQueueAsPlaylist, 16);
-        _canvas.DrawRule(x + 1, y + 66, w - 2);
+            Widgets.DrawIconButton(
+                Icons.SaveList,
+                x + w - 114,
+                y + 33,
+                PlaylistEditor.SaveQueueAsPlaylist,
+                16
+            );
+        Canvas.DrawRule(x + 1, y + 66, w - 2);
         if (current != null)
         {
-            _widgets.AddHitArea(x + 1, y + 67, w - 2, 74, () => RunAndReport(TogglePlaybackAsync));
-            DrawCover(current.Cover, x + 24, y + 78, 52);
+            Widgets.AddHitArea(x + 1, y + 67, w - 2, 74, () => RunAndReport(TogglePlaybackAsync));
+            CoverStore.Draw(current.Cover, x + 24, y + 78, 52);
             DrawSongTitle(
                 MarqueeSlot.Overlay,
                 current,
@@ -443,13 +449,13 @@ internal sealed partial class MainWindow
                 w - 160,
                 24,
                 16,
-                AccentColor
+                Backdrop.AccentColor
             );
-            _canvas.DrawLabel(current.Artist, x + 92, y + 105, w - 160, 20, 13, MutedColor);
+            Canvas.DrawLabel(current.Artist, x + 92, y + 105, w - 160, 20, 13, MutedColor);
             DrawEqualizer(x + w - 38, y + 110);
         }
         else
-            _canvas.DrawLabel(
+            Canvas.DrawLabel(
                 IsWaitingForTrack ? Translate("Switching…") : Translate("Nothing playing"),
                 x + 24,
                 y + 67,
@@ -459,27 +465,27 @@ internal sealed partial class MainWindow
                 MutedColor,
                 1
             );
-        _canvas.DrawRule(x + 1, y + 141, w - 2);
-        var list = _showingSourceList ? source.Items : _upcoming;
+        Canvas.DrawRule(x + 1, y + 141, w - 2);
+        var list = ShowingSourceList ? source.Items : Upcoming;
         // Extra row that separates the user's queue from Spotify's recommendations.
-        int recommendedStart = _showingSourceList ? list.Count : FindRecommendedStart();
+        int recommendedStart = ShowingSourceList ? list.Count : FindRecommendedStart();
         bool hasDivider = recommendedStart > 0 && recommendedStart < list.Count;
         int rowCount = list.Count + (hasDivider ? 1 : 0);
         string section =
-            _showingSourceList ? source.Name
+            ShowingSourceList ? source.Name
             : _pendingShuffle != null ? Translate("When you resume")
-            : _isShuffling ? Translate("Shuffling…")
+            : IsShuffling ? Translate("Shuffling…")
             : _isLoadingQueue && list.Count == 0 ? Translate("Syncing queue…")
             : list.Count > 0 && _overlayScroll >= recommendedStart
                 ? Translate("Recommended for you")
             : Translate("Up next");
-        _canvas.DrawLabel(section, x + 24, y + 143, w - 104, 33, 13, MutedColor, 1);
-        _canvas.DrawLabel(list.Count.ToString(), x + w - 82, y + 143, 56, 33, 13, MutedColor, 0, 2);
+        Canvas.DrawLabel(section, x + 24, y + 143, w - 104, 33, 13, MutedColor, 1);
+        Canvas.DrawLabel(list.Count.ToString(), x + w - 82, y + 143, 56, 33, 13, MutedColor, 0, 2);
         _overlayScrollLimit = Math.Max(0, rowCount - rows);
         _overlayScroll = Math.Clamp(_overlayScroll, 0, _overlayScrollLimit);
-        if (list.Count == 0 && !_isLoadingQueue && !_isShuffling)
+        if (list.Count == 0 && !_isLoadingQueue && !IsShuffling)
         {
-            _canvas.DrawLabel(
+            Canvas.DrawLabel(
                 Translate("Your queue is empty"),
                 x + 24,
                 y + 188,
@@ -489,19 +495,19 @@ internal sealed partial class MainWindow
                 InkColor,
                 2
             );
-            _widgets.DrawButton(
+            Widgets.DrawButton(
                 Translate("View playlists"),
                 x + 24,
                 y + 244,
                 165,
-                () => Navigate(_spotify.Connected ? Page.Playlists : Page.Settings),
+                () => Navigate(Spotify.Connected ? Page.Playlists : Page.Settings),
                 false
             );
         }
         _queueRowsTop = y + 172;
         int lastRow = Math.Min(rowCount, _overlayScroll + rows);
         int draggedRow =
-            _draggedQueueRow < 0 || _showingSourceList ? -1
+            _draggedQueueRow < 0 || ShowingSourceList ? -1
             : hasDivider && _draggedQueueRow >= recommendedStart ? _draggedQueueRow + 1
             : _draggedQueueRow;
         // The dragged row goes last, above the rest.
@@ -513,7 +519,7 @@ internal sealed partial class MainWindow
             float top = y + 172 + 56 * (i - _overlayScroll);
             if (hasDivider && i == recommendedStart)
             {
-                _canvas.DrawLabel(
+                Canvas.DrawLabel(
                     Translate("Recommended for you"),
                     x + 24,
                     top + 16,
@@ -527,18 +533,14 @@ internal sealed partial class MainWindow
             }
             int index = hasDivider && i > recommendedStart ? i - 1 : i;
             var track = list[index];
-            bool fromList = _showingSourceList;
+            bool fromList = ShowingSourceList;
             bool isDragged = !fromList && index == _draggedQueueRow;
             if (!fromList)
                 top += GetRowShift(index);
             if (isDragged)
             {
-                top = Math.Clamp(
-                    GetDraggedRowTop(top),
-                    y + 150,
-                    _overlayBounds.Bottom - ScrollStep
-                );
-                _canvas.FillRoundedRect(
+                top = Math.Clamp(GetDraggedRowTop(top), y + 150, OverlayBounds.Bottom - ScrollStep);
+                Canvas.FillRoundedRect(
                     x + 12,
                     top,
                     w - 30,
@@ -547,19 +549,19 @@ internal sealed partial class MainWindow
                     ControlRadius
                 );
             }
-            bool isHovered = _widgets.AddHitArea(x + 1, top, w - 14, ScrollStep, () =>
+            bool isHovered = Widgets.AddHitArea(x + 1, top, w - 14, ScrollStep, () =>
             {
                 CloseOverlay();
                 RunAndReport(() =>
                     fromList ? PlaySourceAsync(source, index) : PlayFromQueueAsync(track, index)
                 );
             });
-            var row = _widgets.HitAreas[^1].Bounds;
+            var row = Widgets.HitAreas[^1].Bounds;
             OfferMenu(track, fromList ? -1 : index);
-            float highlight = isDragged ? 2 : _widgets.GetHoverAmount(isHovered);
-            _canvas.FillGlass(x + 12, top, w - 30, ScrollStep, .08f * highlight, ControlRadius);
-            bool showsTools = !fromList && (isDragged || row.Contains(_widgets.Pointer));
-            DrawCover(track.Cover, x + 24, top + 7, 42);
+            float highlight = isDragged ? 2 : Widgets.GetHoverAmount(isHovered);
+            Canvas.FillGlass(x + 12, top, w - 30, ScrollStep, .08f * highlight, ControlRadius);
+            bool showsTools = !fromList && (isDragged || row.Contains(Widgets.Pointer));
+            CoverStore.Draw(track.Cover, x + 24, top + 7, 42);
             if (isHovered)
                 DrawPlayOverlay(x + 24, top + 7, 42);
             DrawSongTitle(
@@ -570,15 +572,15 @@ internal sealed partial class MainWindow
                 w - 170,
                 22,
                 15,
-                fromList && track.Id == current?.Id ? AccentColor : InkColor,
+                fromList && track.Id == current?.Id ? Backdrop.AccentColor : InkColor,
                 1,
                 isHovered
             );
-            _canvas.DrawLabel(track.Artist, x + 82, top + 29, w - 170, 19, 13, MutedColor);
+            Canvas.DrawLabel(track.Artist, x + 82, top + 29, w - 170, 19, 13, MutedColor);
             if (showsTools)
                 DrawQueueRowTools(index, x + w - 14, top);
             else
-                _canvas.DrawLabel(
+                Canvas.DrawLabel(
                     FormatClock(track.Duration),
                     x + w - 80,
                     top,
@@ -597,7 +599,7 @@ internal sealed partial class MainWindow
     private void DrawOverlayScrollbar(float x, float y, float height, int rows, int rowCount)
     {
         float thumbHeight = Math.Max(25, height * rows / rowCount);
-        _canvas.FillGlass(
+        Canvas.FillGlass(
             x,
             y + (height - thumbHeight) * _overlayScroll / _overlayScrollLimit,
             3,
@@ -605,20 +607,20 @@ internal sealed partial class MainWindow
             .35f,
             1.5f
         );
-        _widgets.AddHitArea(x - 6, y, 15, height, () =>
+        Widgets.AddHitArea(x - 6, y, 15, height, () =>
         {
-            float fraction = (_widgets.Pointer.Y - y - thumbHeight / 2) / (height - thumbHeight);
+            float fraction = (Widgets.Pointer.Y - y - thumbHeight / 2) / (height - thumbHeight);
             _overlayScroll = (int)Math.Round(_overlayScrollLimit * Math.Clamp(fraction, 0, 1));
         });
     }
 
     private async Task<List<Song>> ReadRecommendedAsync()
     {
-        if (!_prefersLocalOutput || !IsReceiverRunning)
+        if (!SoloistScreen.PrefersLocalOutput || !DevicesScreen.IsReceiverRunning)
             return [];
         try
         {
-            return await _receiver.GetRecommendedAsync();
+            return await Receiver.GetRecommendedAsync();
         }
         catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException)
         {
@@ -635,10 +637,10 @@ internal sealed partial class MainWindow
 
     private void AddDetails(Song described)
     {
-        if (described == null || _currentTrack.Isrc != "")
+        if (described == null || CurrentTrack.Isrc != "")
             return;
-        string otherId = described.Id != _currentTrack.Id ? described.Id : described.Original;
-        _currentTrack = _currentTrack with
+        string otherId = described.Id != CurrentTrack.Id ? described.Id : described.Original;
+        CurrentTrack = CurrentTrack with
         {
             Isrc = described.Isrc,
             Original = otherId,
@@ -650,72 +652,75 @@ internal sealed partial class MainWindow
 
     private async Task ReadQueueAsync(bool report)
     {
-        if (_isSuspended || _currentTrack == null)
+        if (IsSuspended || CurrentTrack == null)
             return;
         int ticket = ++_queueTicket;
-        string wanted = _currentTrack?.Id;
+        string wanted = CurrentTrack?.Id;
         try
         {
-            var result = await _spotify.SendAsync("me/player/queue");
+            var result = await Spotify.SendAsync("me/player/queue");
             var recommended = await ReadRecommendedAsync();
             if (
                 IsDisposed
                 || ticket != _queueTicket
-                || wanted != _currentTrack?.Id
-                || _isSuspended
+                || wanted != CurrentTrack?.Id
+                || IsSuspended
                 || result?["queue"] is not JsonArray
             )
                 return;
             var current = Song.Parse(result?["currently_playing"]);
-            if (current != null && !IsSameTrack(current, _currentTrack))
+            if (current != null && !IsSameTrack(current, CurrentTrack))
                 return;
             AddDetails(current);
             var queue = new List<Song>();
             foreach (var row in result?["queue"] as JsonArray ?? new())
                 if (Song.Parse(row) is Song track)
                     queue.Add(track);
-            if (_pendingShuffle != null || _isShuffling || _draggedQueueRow >= 0)
+            if (_pendingShuffle != null || IsShuffling || _draggedQueueRow >= 0)
                 return;
             if (_shuffledTrackId == wanted)
             {
                 _queueConfirmed = queue
                     .Take(3)
                     .Select(t => t.Id)
-                    .SequenceEqual(_upcoming.Take(3).Select(t => t.Id));
+                    .SequenceEqual(Upcoming.Take(3).Select(t => t.Id));
                 if (!_queueConfirmed && NowMs < _shuffleGraceUntil)
                     return;
                 if (!_queueConfirmed && !_isLoadingQueue && !_queueMismatchReported)
                 {
                     _queueMismatchReported = true;
-                    ShowToast(Translate("Spotify changed the order. This is the device queue."), 4);
+                    Notices.Show(
+                        Translate("Spotify changed the order. This is the device queue."),
+                        4
+                    );
                 }
             }
-            if (_keepsRestoredQueue && _upcoming.Count > 0 && queue.Count == 0)
+            if (_keepsRestoredQueue && Upcoming.Count > 0 && queue.Count == 0)
                 return;
             if (current == null && wanted != null)
                 return;
-            if ((_keepsRestoredQueue || _shuffledTrackId == wanted) && IsStartOf(queue, _upcoming))
-                queue.AddRange(_upcoming.Skip(queue.Count));
+            if ((_keepsRestoredQueue || _shuffledTrackId == wanted) && IsStartOf(queue, Upcoming))
+                queue.AddRange(Upcoming.Skip(queue.Count));
             else
                 _keepsRestoredQueue = false;
             CompleteQueue(wanted, queue);
-            _upcoming.Clear();
-            _upcoming.AddRange(queue);
+            Upcoming.Clear();
+            Upcoming.AddRange(queue);
             _recommendedIds = recommended.Select(track => track.Id).ToHashSet();
             if (recommended.Count > 0)
             {
-                Taste.RecordRelated(_currentTrack, recommended);
+                Taste.RecordRelated(CurrentTrack, recommended);
                 SaveTaste();
             }
             foreach (var t in queue.Take(3))
-                RequestCover(t.Cover);
+                CoverStore.Request(t.Cover);
             // Predict the next track only once Spotify has confirmed the exact source.
             _queueOwnerId = current == null ? "" : wanted;
             SaveSession(true);
-            if (_page is Page.Queue or Page.Home || _overlay == Overlay.Queue)
+            if (Page is Page.Queue or Page.Home || OpenOverlay == Overlay.Queue)
                 Invalidate();
-            if (!_isTestMode && _page == Page.Queue)
-                RunAndReport(() => _likedSongs.LoadAsync(queue));
+            if (!IsTestMode && Page == Page.Queue)
+                RunAndReport(() => LikedSongs.LoadAsync(queue));
         }
         catch (Exception) when (!report) { }
     }

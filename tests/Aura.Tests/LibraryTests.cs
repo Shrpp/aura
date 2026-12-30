@@ -90,8 +90,8 @@ internal sealed partial class MainWindow
             ArtistId: "a0",
             Isrc: "AA1112223333"
         );
-        window._currentTrack = edition;
-        window._likedSongs.LoadAsync([edition]).GetAwaiter().GetResult();
+        window.CurrentTrack = edition;
+        window.LikedSongs.LoadAsync([edition]).GetAwaiter().GetResult();
         check(
             window.FindSavedEdition(edition) == "spotify:track:album",
             "heart from another edition of the same recording"
@@ -101,10 +101,10 @@ internal sealed partial class MainWindow
             "equal titles with different ISRCs stay separate"
         );
         window.Navigate(Page.Liked);
-        window._scrollLimit = 43;
-        window._scroll = 30;
+        window.ScrollLimit = 43;
+        window.ScrollTarget = 30;
         check(
-            window._tracks.Count == 50 && window._hasMoreTracks && window._trackOffset == 50,
+            window.Tracks.Count == 50 && window.HasMoreTracks && window.TrackOffset == 50,
             "first page of Liked"
         );
         mock.WaitPage = new();
@@ -112,52 +112,52 @@ internal sealed partial class MainWindow
         window.ScrollRows(2);
         window.ScrollRows(1);
         check(
-            window._isLoadingTracks && mock.MoreRequests == 1 && window._scroll == 40,
+            window.IsLoadingTracks && mock.MoreRequests == 1 && window.ScrollTarget == 40,
             "a single request during continuous scrolling"
         );
         window.ClientSize = new(1170, 758);
         using (var shot = new Bitmap(1170, 758))
         {
             using var surface = Graphics.FromImage(shot);
-            window._motion.IsEnabled = true;
+            window.Motion.IsEnabled = true;
             window._loadingStartedAt = NowMs - 360;
             window.DrawWindow(surface);
-            window._motion.IsEnabled = false;
+            window.Motion.IsEnabled = false;
             shot.Save(Path.Combine(dir, "liked.png"), System.Drawing.Imaging.ImageFormat.Png);
             check(
-                window._scroll == 40 && window._isLoadingTracks,
+                window.ScrollTarget == 40 && window.IsLoadingTracks,
                 "animated indicator while preloading Liked"
             );
         }
         mock.WaitPage.SetResult(FakeLibraryServer.PageResult(50));
         long deadline = NowMs + 2000;
-        while (window._isLoadingTracks && NowMs < deadline)
+        while (window.IsLoadingTracks && NowMs < deadline)
         {
             Application.DoEvents();
             Thread.Sleep(1);
         }
         check(
-            window._tracks.Count == 100 && window._trackOffset == 100 && window._scroll == 40,
+            window.Tracks.Count == 100 && window.TrackOffset == 100 && window.ScrollTarget == 40,
             "append 50 liked tracks without moving the row"
         );
         mock.WaitPage = new();
-        window._scrollLimit = 93;
+        window.ScrollLimit = 93;
         window.ScrollRows(50);
         window.OpenArtist(new("a0", "Band"));
         mock.WaitPage.SetResult(FakeLibraryServer.PageResult(100));
         mock.WaitPage = null;
         Application.DoEvents();
         check(
-            window._tracks.Count == 1
-                && window._tracks[0].ArtistId == "a0"
-                && window._releases.Count == 1,
+            window.Tracks.Count == 1
+                && window.Tracks[0].ArtistId == "a0"
+                && window.ArtistScreen.Releases.Count == 1,
             "filter artists with the same name and ignore a late Liked page"
         );
-        window.OpenRelease(window._releases[0]);
-        check(window._tracks[0].Album == "First record", "open an album from the artist");
+        window.OpenRelease(window.ArtistScreen.Releases[0]);
+        check(window.Tracks[0].Album == "First record", "open an album from the artist");
         window.NavigateBack();
         check(
-            window._page == Page.Artist && window._currentItem.Id == "a0",
+            window.Page == Page.Artist && window.CurrentItem.Id == "a0",
             "return from the album to the artist"
         );
         var mixer = window.BuildDjMixerAsync(true, () => true).GetAwaiter().GetResult();
@@ -173,7 +173,7 @@ internal sealed partial class MainWindow
                 && mixer.Count == 250,
             "the DJ picks 40 distinct tracks from five pages"
         );
-        window._playbackSource = new("Aura DJ", null, order);
+        window.Source = new("Aura DJ", null, order);
         var shortQueue = order.Skip(1).Take(4).ToList();
         window.CompleteQueue(order[0].Id, shortQueue);
         check(shortQueue.Count == 39, "complete Spotify's partial four-track DJ preview");

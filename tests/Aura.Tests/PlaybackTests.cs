@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
         var track = Track("a");
         var b = Track("b");
         var c = Track("c");
-        window._currentTrack = track;
+        window.CurrentTrack = track;
         window._positionMs = 6000;
         window._positionUpdatedAt = NowMs;
         fixture.Delayed = new();
@@ -83,8 +83,8 @@ internal sealed partial class MainWindow
         fixture.Reports = new(new[] { "a", "b" });
         window.PlayFromListAsync(b, new() { track, b, c }, 1).GetAwaiter().GetResult();
         check(
-            window._currentTrack?.Id == b.Id
-                && window._isPlaying
+            window.CurrentTrack?.Id == b.Id
+                && window.IsPlaying
                 && fixture.Reads == 3
                 && fixture.Commands == 1,
             "accepts a control reply of OK and a stale state before the chosen track"
@@ -97,22 +97,22 @@ internal sealed partial class MainWindow
             Thread.Sleep(1);
         }
         check(
-            pending.IsCompletedSuccessfully && window._currentTrack?.Id == b.Id,
+            pending.IsCompletedSuccessfully && window.CurrentTrack?.Id == b.Id,
             "an earlier read does not overwrite the current track"
         );
         window._queueOwnerId = b.Id;
-        window._upcoming.Add(c);
+        window.Upcoming.Add(c);
         fixture.Reports = new(new[] { "b", "b", "c" });
         window.SkipTrackAsync(1).GetAwaiter().GetResult();
         check(
-            window._currentTrack?.Id == c.Id
-                && window._pendingChange == null
+            window.CurrentTrack?.Id == c.Id
+                && window.PendingChange == null
                 && window._positionMs == 372,
             "skip with two stale replies"
         );
         fixture.Reports = new(new[] { "c", "b" });
         window.SkipTrackAsync(-1).GetAwaiter().GetResult();
-        check(window._currentTrack?.Id == b.Id && window._isPlaying, "previous after next");
+        check(window.CurrentTrack?.Id == b.Id && window.IsPlaying, "previous after next");
         fixture.Reject = true;
         try
         {
@@ -120,7 +120,7 @@ internal sealed partial class MainWindow
         }
         catch (InvalidOperationException) { }
         check(
-            window._currentTrack?.Id == b.Id && !window._isSendingCommand,
+            window.CurrentTrack?.Id == b.Id && !window.IsSendingCommand,
             "a Spotify rejection restores the previous title"
         );
         check(

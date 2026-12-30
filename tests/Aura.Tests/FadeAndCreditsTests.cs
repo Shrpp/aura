@@ -139,31 +139,34 @@ internal sealed partial class MainWindow
             "a moment of silence shows that the sound card works"
         );
         using var form = new MainWindow(true);
-        form.NoteSoundLook(SoundProblem.Broken);
-        check(form._toast == null, "one failed look is not a problem yet");
-        form.NoteSoundLook(SoundProblem.Broken);
+        form.SoloistScreen.NoteSoundLook(SoundProblem.Broken);
+        check(form.Notices.Current == null, "one failed look is not a problem yet");
+        form.SoloistScreen.NoteSoundLook(SoundProblem.Broken);
         check(
-            form._toast is { IsError: true, Action: not null }
-                && form._soundProblem == SoundProblem.Broken,
+            form.Notices.Current is { IsError: true, Action: not null }
+                && form.SoloistScreen.SoundProblem == SoundProblem.Broken,
             "a sound card that fails twice is explained"
         );
-        form._toast = null;
-        form.NoteSoundLook(SoundProblem.Broken);
-        check(form._toast == null, "the same problem is told once");
-        form.NoteSoundLook(SoundProblem.None);
-        check(form._soundProblem == SoundProblem.None, "the notice ends when the sound returns");
-        form.NoteSoundLook(SoundProblem.Muted);
-        form.NoteSoundLook(SoundProblem.Muted);
+        form.Notices.Current = null;
+        form.SoloistScreen.NoteSoundLook(SoundProblem.Broken);
+        check(form.Notices.Current == null, "the same problem is told once");
+        form.SoloistScreen.NoteSoundLook(SoundProblem.None);
         check(
-            form._toast?.ActionLabel == Translate("Unmute"),
+            form.SoloistScreen.SoundProblem == SoundProblem.None,
+            "the notice ends when the sound returns"
+        );
+        form.SoloistScreen.NoteSoundLook(SoundProblem.Muted);
+        form.SoloistScreen.NoteSoundLook(SoundProblem.Muted);
+        check(
+            form.Notices.Current?.ActionLabel == Translate("Unmute"),
             "a muted Soloist can be unmuted from the notice"
         );
         form.FillWithDemoMusic();
-        form._motion.IsEnabled = false;
+        form.Motion.IsEnabled = false;
         foreach (var problem in new[] { SoundProblem.Broken, SoundProblem.Muted })
         {
-            form.ReportSound(SoundProblem.None);
-            form.ReportSound(problem);
+            form.SoloistScreen.ReportSound(SoundProblem.None);
+            form.SoloistScreen.ReportSound(problem);
             form.ClientSize = new(880, 610);
             using var image = new Bitmap(880, 610);
             using (var graphics = Graphics.FromImage(image))
@@ -209,10 +212,10 @@ internal sealed partial class MainWindow
             "credits show as much of the date as Spotify knows"
         );
 
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         window.FillWithDemoMusic();
-        window._page = Page.NowPlaying;
+        window.Page = Page.NowPlaying;
         void Save(string name, int width, int height)
         {
             window.ClientSize = new(width, height);
@@ -221,25 +224,25 @@ internal sealed partial class MainWindow
                 window.DrawWindow(graphics);
             image.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
         }
-        window._creditedSong = song;
+        window.CreditsPanel.CreditedSong = song;
         window.ToggleOverlay(Overlay.Credits);
         Save("credits-waiting", 1170, 758);
-        var loading = window.LoadCreditsAsync(song);
+        var loading = window.CreditsPanel.LoadCreditsAsync(song);
         server.Reply(album);
         Eventually(() => loading.IsCompleted);
         check(
-            window._credits.ContainsKey(song.Id)
-                && !window._isLoadingCredits
+            window.CreditsPanel.Credits.ContainsKey(song.Id)
+                && !window.CreditsPanel.IsLoadingCredits
                 && server.Requests.Count == 1
-                && window.GetCreditRows(song).Count == 8,
+                && window.CreditsPanel.GetCreditRows(song).Count == 8,
             "one request brings every credit"
         );
         Save("credits", 1170, 758);
         Save("credits-compact", 880, 610);
         window.CloseOverlay();
-        window._settings.FadeSeconds = 4;
-        window._page = Page.Settings;
-        window.OpenSettings(SettingsSection.Playback);
+        window.Settings.FadeSeconds = 4;
+        window.Page = Page.Settings;
+        window.SettingsScreen.Open(SettingsScreen.SettingsSection.Playback);
         Save("fade-settings", 1170, 758);
         window.DisposeGraphics();
     }

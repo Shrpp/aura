@@ -5,29 +5,29 @@ internal sealed partial class MainWindow
 {
     /// <summary>The address of the album or artist in this page, or an empty text.</summary>
     private string PageItemUri =>
-        _page is Page.Album or Page.Artist && IsValidId(_currentItem?.Id)
-            ? $"spotify:{GetLinkKind(_page)}:{_currentItem.Id}"
+        Page is Page.Album or Page.Artist && IsValidId(CurrentItem?.Id)
+            ? $"spotify:{GetLinkKind(Page)}:{CurrentItem.Id}"
             : "";
 
-    private bool IsPageItemSaved => _library.Saved.GetValueOrDefault(PageItemUri);
+    internal bool IsPageItemSaved => Library.Saved.GetValueOrDefault(PageItemUri);
 
-    private async Task TogglePageItemAsync()
+    internal async Task TogglePageItemAsync()
     {
         string uri = PageItemUri;
-        var page = _page;
-        var item = _currentItem;
-        if (uri == "" || _library.IsSaving)
+        var page = Page;
+        var item = CurrentItem;
+        if (uri == "" || Library.IsSaving)
             return;
-        if (page == Page.Artist ? !_spotify.CanFollow : !_spotify.CanLike)
+        if (page == Page.Artist ? !Spotify.CanFollow : !Spotify.CanLike)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
         bool save = !IsPageItemSaved;
-        await _library.SetSavedAsync(uri, item, page == Page.Artist, save);
+        await Library.SetSavedAsync(uri, item, page == Page.Artist, save);
         if (IsDisposed)
             return;
-        ShowToast(
+        Notices.Show(
             new Toast(
                 (page, save) switch
                 {

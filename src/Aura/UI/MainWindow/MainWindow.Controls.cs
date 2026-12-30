@@ -5,22 +5,20 @@ internal sealed partial class MainWindow
     private readonly System.Windows.Forms.Timer _tooltipTimer = new() { Interval = 390 };
 
     /// <summary>What an icon does now. Some change with the music.</summary>
-    private string DescribeIcon(string icon) =>
+    internal string DescribeIcon(string icon) =>
         icon switch
         {
             Icons.Back => Translate("Back   ·   Esc"),
-            Icons.Shuffle => _spotifyShuffle || IsQueueShuffled
+            Icons.Shuffle => SpotifyShuffle || IsQueueShuffled
                 ? Translate("Create another queue")
                 : Translate("Shuffle queue"),
             Icons.Previous => Translate("Previous   ·   Ctrl ←"),
             Icons.Next => Translate("Next   ·   Ctrl →"),
             Icons.RepeatOne => Translate("Repeat one"),
-            Icons.Repeat => _repeatMode == 0 ? Translate("Repeat") : Translate("Repeat all"),
+            Icons.Repeat => RepeatMode == 0 ? Translate("Repeat") : Translate("Repeat all"),
             Icons.Microphone => Translate("Now playing   ·   Ctrl L"),
             Icons.Devices => Translate("Devices"),
-            Icons.MiniPlayer => _isMiniPlayer
-                ? Translate("Expand")
-                : Translate("Mini   ·   Ctrl M"),
+            Icons.MiniPlayer => IsMiniPlayer ? Translate("Expand") : Translate("Mini   ·   Ctrl M"),
             Icons.FullScreen => Translate("Full screen   ·   F11"),
             Icons.ExitFullScreen => Translate("Leave full screen   ·   Esc"),
             Icons.Muted => Translate("Unmute"),
@@ -35,52 +33,52 @@ internal sealed partial class MainWindow
             Icons.List => Translate("Show names"),
             Icons.Locate => Translate("Go to the current song   ·   Ctrl J"),
             Icons.Queue => Translate("Queue   ·   Ctrl Q"),
-            "play" => _isSuspended ? Translate("Resume last session")
-            : _isPlaying ? Translate("Pause   ·   Space")
+            "play" => IsSuspended ? Translate("Resume last session")
+            : IsPlaying ? Translate("Pause   ·   Space")
             : Translate("Play   ·   Space"),
             _ => "",
         };
 
-    private void DrawField(TextBox field, float x, float y, float width, float height)
+    internal void DrawField(TextBox field, float x, float y, float width, float height)
     {
-        _canvas.FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
-        _canvas.DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
+        Canvas.FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
+        Canvas.DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
     }
 
     /// <summary>Places a text box inside the frame that DrawField paints.</summary>
-    private void PlaceField(TextBox field, float x, float y, float width, float height, float size)
+    internal void PlaceField(TextBox field, float x, float y, float width, float height, float size)
     {
-        float fontSize = size * _canvas.Scale;
+        float fontSize = size * Canvas.Scale;
         if (Math.Abs(field.Font.Size - fontSize) > .01)
-            field.Font = _canvas.GetFont(fontSize, 0);
+            field.Font = Canvas.GetFont(fontSize, 0);
         // The height that Windows prefers cuts the lower part of letters such as "y" in this font.
         field.AutoSize = false;
         int fieldHeight = (int)MathF.Ceiling(fontSize * 1.45f);
         // Windows leaves empty space above the text, so the box goes a little higher.
         int centredHeight = (int)(fontSize * 1.65f);
         field.SetBounds(
-            _canvas.ToPixels(x),
-            _canvas.ToPixels(y) + (_canvas.ToPixels(height) - centredHeight) / 2,
-            _canvas.ToPixels(width),
+            Canvas.ToPixels(x),
+            Canvas.ToPixels(y) + (Canvas.ToPixels(height) - centredHeight) / 2,
+            Canvas.ToPixels(width),
             fieldHeight
         );
     }
 
     /// <summary>Three bars that move while the music plays.</summary>
-    private void DrawEqualizer(float x, float y, float height = 12, bool isOnCover = false)
+    internal void DrawEqualizer(float x, float y, float height = 12, bool isOnCover = false)
     {
-        bool isMoving = _isPlaying && _motion.IsEnabled;
+        bool isMoving = IsPlaying && Motion.IsEnabled;
         for (int i = 0; i < 3; i++)
         {
             float level = isMoving
                 ? .3f + .7f * Math.Abs(MathF.Sin(NowMs / 330f + i * 1.9f))
                 : .35f + i % 2 * .4f;
-            _canvas.FillRoundedRect(
+            Canvas.FillRoundedRect(
                 x + 4 * i,
                 y - height * level,
                 2,
                 height * level,
-                isOnCover && IsLight ? OnCoverColor : AccentColor,
+                isOnCover && IsLight ? OnCoverColor : Backdrop.AccentColor,
                 1
             );
         }
@@ -89,19 +87,19 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>Darkens a cover and shows the play symbol over it.</summary>
-    private void DrawPlayOverlay(float x, float y, float size)
+    internal void DrawPlayOverlay(float x, float y, float size)
     {
-        _canvas.FillShape(x, y, size, size, Color.FromArgb(150, Color.Black), GetCoverRadius(size));
-        _canvas.DrawPlayPauseIcon(x + size / 2, y + size / 2, false, OnCoverColor);
+        Canvas.FillShape(x, y, size, size, Color.FromArgb(150, Color.Black), GetCoverRadius(size));
+        Canvas.DrawPlayPauseIcon(x + size / 2, y + size / 2, false, OnCoverColor);
     }
 
-    private void DrawPageTitle(string text) =>
-        _canvas.DrawTitle(text, _contentLeft, 72, _contentWidth, 52, 38);
+    internal void DrawPageTitle(string text) =>
+        Canvas.DrawTitle(text, ContentLeft, 72, ContentWidth, 52, 38);
 
-    private void DrawHintText(string text, float y) =>
-        _canvas.DrawLabel(text, _contentLeft, y, _contentWidth, 29, 15, MutedColor);
+    internal void DrawHintText(string text, float y) =>
+        Canvas.DrawLabel(text, ContentLeft, y, ContentWidth, 29, 15, MutedColor);
 
-    private void DrawEmptyState(
+    internal void DrawEmptyState(
         string title,
         string hint,
         string action,
@@ -109,15 +107,15 @@ internal sealed partial class MainWindow
         float start = 152
     )
     {
-        float y = start + (_playerTop - start) / 2 - 78;
-        _canvas.DrawLabel(title, _contentLeft, y, _contentWidth, 48, 34, InkColor, 2);
-        _canvas.DrawLabel(hint, _contentLeft, y + 52, _contentWidth, 28, 15, MutedColor);
+        float y = start + (PlayerTop - start) / 2 - 78;
+        Canvas.DrawLabel(title, ContentLeft, y, ContentWidth, 48, 34, InkColor, 2);
+        Canvas.DrawLabel(hint, ContentLeft, y + 52, ContentWidth, 28, 15, MutedColor);
         if (click != null)
-            _widgets.DrawButton(
+            Widgets.DrawButton(
                 action,
-                _contentLeft,
+                ContentLeft,
                 y + 100,
-                _canvas.MeasureText(action, 14, 1) + 44,
+                Canvas.MeasureText(action, 14, 1) + 44,
                 click
             );
     }
@@ -126,28 +124,28 @@ internal sealed partial class MainWindow
     private void DrawLoadingIndicator(float y)
     {
         const float width = 128;
-        float x = _contentLeft + (_contentWidth - width) / 2;
-        float cycle = _motion.IsEnabled ? (NowMs - _loadingStartedAt) % 1100 / 1100f : .5f;
+        float x = ContentLeft + (ContentWidth - width) / 2;
+        float cycle = Motion.IsEnabled ? (NowMs - _loadingStartedAt) % 1100 / 1100f : .5f;
         float eased = cycle * cycle * (3 - 2 * cycle);
-        _canvas.FillGlass(x, y - .5f, width, 1, .2f);
+        Canvas.FillGlass(x, y - .5f, width, 1, .2f);
         float radius = 3.5f * Math.Min(1, 6 * Math.Min(cycle, 1 - cycle));
-        _canvas.FillRoundedRect(
+        Canvas.FillRoundedRect(
             x + width * eased - radius,
             y - radius,
             2 * radius,
             2 * radius,
-            AccentColor,
+            Backdrop.AccentColor,
             radius
         );
     }
 
-    private void DrawSkeletonRows(float top, int count)
+    internal void DrawSkeletonRows(float top, int count)
     {
-        for (int i = 0; i < count && top + 52 < _playerTop; i++, top += ScrollStep)
+        for (int i = 0; i < count && top + 52 < PlayerTop; i++, top += ScrollStep)
         {
-            float title = Math.Min(_contentWidth * .3f, 154 + i % 3 * 41);
-            _canvas.FillGlass(_contentLeft + 44, top + 17, title, 9, .09f, 4);
-            _canvas.FillGlass(_contentLeft + 44, top + 34, title * .6f, 7, .06f, 3);
+            float title = Math.Min(ContentWidth * .3f, 154 + i % 3 * 41);
+            Canvas.FillGlass(ContentLeft + 44, top + 17, title, 9, .09f, 4);
+            Canvas.FillGlass(ContentLeft + 44, top + 34, title * .6f, 7, .06f, 3);
         }
     }
 }

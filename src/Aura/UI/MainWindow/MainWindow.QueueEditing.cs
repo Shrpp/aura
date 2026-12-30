@@ -14,23 +14,23 @@ internal sealed partial class MainWindow
     private string _dragStartTrackId;
     private float _queueRowsTop;
 
-    private bool IsQueueShuffled => _shuffledTrackId != "" && !_isQueueEdited;
+    internal bool IsQueueShuffled => _shuffledTrackId != "" && !_isQueueEdited;
 
     private void RemoveFromQueue(int index)
     {
-        if (index < 0 || index >= _upcoming.Count)
+        if (index < 0 || index >= Upcoming.Count)
             return;
         StartCrossfade();
-        var order = _upcoming.ToList();
+        var order = Upcoming.ToList();
         order.RemoveAt(index);
         RunAndReport(() => ApplyQueueAsync(order));
     }
 
     private void PlayNext(int index)
     {
-        if (index <= 0 || index >= _upcoming.Count)
+        if (index <= 0 || index >= Upcoming.Count)
             return;
-        var order = _upcoming.ToList();
+        var order = Upcoming.ToList();
         var track = order[index];
         order.RemoveAt(index);
         order.Insert(0, track);
@@ -40,10 +40,10 @@ internal sealed partial class MainWindow
     private void StartQueueDrag(int index)
     {
         // The Enter key also runs the actions of the window, and it cannot drag.
-        if (_currentTrack == null || !_isTestMode && MouseButtons != MouseButtons.Left)
+        if (CurrentTrack == null || !IsTestMode && MouseButtons != MouseButtons.Left)
             return;
         _draggedQueueRow = _dragStartRow = index;
-        _dragStartTrackId = _currentTrack.Id;
+        _dragStartTrackId = CurrentTrack.Id;
         Capture = true;
         Invalidate();
     }
@@ -51,7 +51,7 @@ internal sealed partial class MainWindow
     /// <summary>The song takes its new place while the pointer moves.</summary>
     private void DragQueueRow(float y)
     {
-        if (_draggedQueueRow >= _upcoming.Count)
+        if (_draggedQueueRow >= Upcoming.Count)
             return;
         int row = (int)MathF.Floor((y - _queueRowsTop) / ScrollStep);
         if (row < 0)
@@ -59,14 +59,14 @@ internal sealed partial class MainWindow
         int target = Math.Max(0, row) + _overlayScroll;
         // The title of the recommendations takes one row.
         int recommended = FindRecommendedStart();
-        if (recommended > 0 && recommended < _upcoming.Count && target > recommended)
+        if (recommended > 0 && recommended < Upcoming.Count && target > recommended)
             target--;
-        target = Math.Clamp(target, 0, _upcoming.Count - 1);
+        target = Math.Clamp(target, 0, Upcoming.Count - 1);
         if (target != _draggedQueueRow)
         {
-            var track = _upcoming[_draggedQueueRow];
-            _upcoming.RemoveAt(_draggedQueueRow);
-            _upcoming.Insert(target, track);
+            var track = Upcoming[_draggedQueueRow];
+            Upcoming.RemoveAt(_draggedQueueRow);
+            Upcoming.Insert(target, track);
             ShiftRows(_draggedQueueRow, target);
             _draggedQueueRow = target;
         }
@@ -84,27 +84,27 @@ internal sealed partial class MainWindow
         if (!hasMoved)
             return;
         // A song that ended meanwhile changes the queue, so the old order no longer applies.
-        if (_currentTrack?.Id == _dragStartTrackId)
-            RunAndReport(() => ApplyQueueAsync(_upcoming.ToList()));
+        if (CurrentTrack?.Id == _dragStartTrackId)
+            RunAndReport(() => ApplyQueueAsync(Upcoming.ToList()));
         else
             RunAndReport(() => ReadQueueAsync(false));
     }
 
     private async Task ApplyQueueAsync(List<Song> order)
     {
-        string id = _currentTrack?.Id;
+        string id = CurrentTrack?.Id;
         if (id == null)
             return;
         order = CompleteWithSource(order);
         _shuffleTicket++;
         _isQueueEdited = true;
-        var source = _playbackSource;
+        PlaybackSource source = Source;
         if (source != null)
         {
             // Without the address of the playlist, a removed song does not return when the user
             // jumps to another one. The DJ goes on from this same list.
             int current = source.Items.FindIndex(track => track.Id == id);
-            _playbackSource = source with
+            Source = source with
             {
                 ContextUri = null,
                 Items = [.. source.Items.Take(current + 1), .. order],
@@ -120,11 +120,11 @@ internal sealed partial class MainWindow
     /// </summary>
     private List<Song> CompleteWithSource(List<Song> order)
     {
-        int current = _playbackSource?.Items.FindIndex(track => track.Id == _currentTrack.Id) ?? -1;
-        if (current >= 0 && _shuffledTrackId == "" && !_spotifyShuffle)
+        int current = Source?.Items.FindIndex(track => track.Id == CurrentTrack.Id) ?? -1;
+        if (current >= 0 && _shuffledTrackId == "" && !SpotifyShuffle)
         {
-            var visible = _upcoming.Select(track => track.RecordingKey).ToHashSet();
-            var hidden = _playbackSource
+            var visible = Upcoming.Select(track => track.RecordingKey).ToHashSet();
+            var hidden = Source
                 .Items.Skip(current + 1)
                 .Where(track => !visible.Contains(track.RecordingKey));
             order = [.. order, .. hidden];
@@ -136,7 +136,7 @@ internal sealed partial class MainWindow
     private void DrawQueueRowTools(int index, float right, float top)
     {
         float middle = top + ScrollStep / 2;
-        _widgets.DrawIconButton(
+        Widgets.DrawIconButton(
             Icons.Close,
             right - 30,
             middle,
@@ -146,9 +146,9 @@ internal sealed partial class MainWindow
             30
         );
         float x = right - 64;
-        bool isHovered = _widgets.AddHitArea(x - 15, top + 8, 30, 40, () => StartQueueDrag(index));
+        bool isHovered = Widgets.AddHitArea(x - 15, top + 8, 30, 40, () => StartQueueDrag(index));
         if (isHovered)
-            _widgets.SetTooltip(Translate("Drag to move"), x, middle);
-        DrawDragHandle(x - 7, middle, isHovered);
+            Widgets.SetTooltip(Translate("Drag to move"), x, middle);
+        TrackListScreen.DrawDragHandle(x - 7, middle, isHovered);
     }
 }

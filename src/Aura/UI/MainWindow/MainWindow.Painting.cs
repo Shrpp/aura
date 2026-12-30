@@ -32,7 +32,7 @@ internal sealed partial class MainWindow
                 DrawWindow(e.Graphics);
                 _showingFallbackFrame = false;
             }
-            catch (ArgumentException ex) when (_page == Page.LocalAudio)
+            catch (ArgumentException ex) when (Page == Page.LocalAudio)
             {
                 // A transient GDI+ surface error must not block the window message loop.
                 _paintRecoveries++;
@@ -56,7 +56,7 @@ internal sealed partial class MainWindow
                 }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
-                _motion.IsEnabled = false;
+                Motion.IsEnabled = false;
                 e.Graphics.Restore(state);
                 state = e.Graphics.Save();
                 if (!_showingFallbackFrame)
@@ -72,23 +72,23 @@ internal sealed partial class MainWindow
                         )
                     );
                 }
-                _widgets.Clear();
-                _menuTargets.Clear();
+                Widgets.Clear();
+                MenuTargets.Clear();
                 e.Graphics.Clear(ToColor(BackgroundColor));
                 TextRenderer.DrawText(
                     e.Graphics,
                     "Aura   ·   " + Translate("Press Esc to go Home"),
                     SystemFonts.MessageBoxFont,
-                    new Point(_canvas.ToPixels(24), _canvas.ToPixels(24)),
+                    new Point(Canvas.ToPixels(24), Canvas.ToPixels(24)),
                     ToColor(InkColor)
                 );
-                _widgets.HitAreas.Add(
+                Widgets.HitAreas.Add(
                     (
                         new RectangleF(
                             0,
                             0,
-                            ClientSize.Width / _canvas.Scale,
-                            ClientSize.Height / _canvas.Scale
+                            ClientSize.Width / Canvas.Scale,
+                            ClientSize.Height / Canvas.Scale
                         ),
                         NavigateBack
                     )
@@ -98,54 +98,54 @@ internal sealed partial class MainWindow
         finally
         {
             e.Graphics.Restore(state);
-            _canvas.Graphics = null;
+            Canvas.Graphics = null;
             _isPainting = false;
         }
     }
 
     private void DrawPage()
     {
-        switch (_page)
+        switch (Page)
         {
             case Page.Home:
-                DrawHomePage();
+                HomeScreen.Draw();
                 break;
             case Page.Search:
-                DrawSearchPage();
+                SearchScreen.Draw();
                 break;
             case Page.Playlists:
             case Page.SavedAlbums:
             case Page.FollowedArtists:
-                DrawCollectionPage();
+                CollectionScreen.Draw();
                 break;
             case Page.Playlist:
             case Page.Liked:
             case Page.Album:
-                DrawTrackListPage();
+                TrackListScreen.Draw();
                 break;
             case Page.Queue:
                 DrawQueuePage();
                 break;
             case Page.Devices:
-                DrawDevicesPage();
+                DevicesScreen.Draw();
                 break;
             case Page.Artist:
-                DrawArtistPage();
+                ArtistScreen.Draw();
                 break;
             case Page.NowPlaying:
-                DrawNowPlayingPage();
+                NowPlayingScreen.Draw();
                 break;
             case Page.Settings:
-                DrawSettingsPage();
+                SettingsScreen.Draw();
                 break;
             case Page.LocalAudio:
-                DrawLocalAudioPage();
+                SoloistScreen.Draw();
                 break;
             case Page.StreamCounts:
-                DrawStreamCountsPage();
+                StreamCountsScreen.Draw();
                 break;
             case Page.Report:
-                DrawReportPage();
+                ReportScreen.Draw();
                 break;
         }
     }
@@ -153,49 +153,49 @@ internal sealed partial class MainWindow
     private void DrawWindow(Graphics graphics)
     {
         BeginTitleFrame();
-        _visibleCovers.Clear();
-        _widgets.TooltipText = "";
-        _widgets.Clear();
-        _menuTargets.Clear();
-        _windowWidth = ClientSize.Width / _canvas.Scale;
-        _widgets.Width = _windowWidth;
-        _windowHeight = ClientSize.Height / _canvas.Scale;
-        _contentRight = _windowWidth - PageMargin;
-        _contentWidth = _contentRight - _contentLeft;
-        _playerTop = _windowHeight - PlayerHeight;
-        _canvas.Begin(graphics);
-        _canvas.Graphics.Clear(ToColor(BackgroundColor));
-        _scrollLimit = 0;
-        if (_isMiniPlayer)
-            DrawMiniPlayer();
+        CoverStore.VisibleCovers.Clear();
+        Widgets.TooltipText = "";
+        Widgets.Clear();
+        MenuTargets.Clear();
+        WindowWidth = ClientSize.Width / Canvas.Scale;
+        Widgets.Width = WindowWidth;
+        WindowHeight = ClientSize.Height / Canvas.Scale;
+        ContentRight = WindowWidth - PageMargin;
+        ContentWidth = ContentRight - ContentLeft;
+        PlayerTop = WindowHeight - PlayerHeight;
+        Canvas.Begin(graphics);
+        Canvas.Graphics.Clear(ToColor(BackgroundColor));
+        ScrollLimit = 0;
+        if (IsMiniPlayer)
+            MiniPlayer.Draw();
         else
         {
-            var actualPointer = _widgets.Pointer;
-            if (_overlay != Overlay.None)
-                _widgets.Pointer = new(-1, -1);
+            var actualPointer = Widgets.Pointer;
+            if (OpenOverlay != Overlay.None)
+                Widgets.Pointer = new(-1, -1);
             UpdateScrollPosition();
-            DrawLight();
+            Backdrop.Draw();
             DrawPage();
             FillViewport();
             if (ShouldShowLoader)
-                DrawLoadingIndicator(_playerTop - 14);
-            if (!_isFullScreen)
-                DrawTopBar();
-            _widgets.Pointer = actualPointer;
+                DrawLoadingIndicator(PlayerTop - 14);
+            if (!IsFullScreen)
+                TopBar.Draw();
+            Widgets.Pointer = actualPointer;
             DrawOverlay();
             DrawCrossfade();
-            if (_isFullScreen)
+            if (IsFullScreen)
                 DrawFullScreenControls();
             else
-                DrawPlayerBar();
-            if (_overlay == Overlay.Welcome)
-                DrawWelcome();
-            DrawToast();
+                PlayerBar.Draw();
+            if (OpenOverlay == Overlay.Welcome)
+                GuideScreen.DrawWelcome();
+            Notices.Draw();
         }
-        _widgets.DrawFocus();
-        if (!_isMiniPlayer)
-            _widgets.DrawTooltip();
+        Widgets.DrawFocus();
+        if (!IsMiniPlayer)
+            Widgets.DrawTooltip();
         EndTitleFrame();
-        _canvas.Graphics.ResetTransform();
+        Canvas.Graphics.ResetTransform();
     }
 }

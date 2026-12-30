@@ -2,7 +2,7 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private readonly LikedSongs _likedSongs;
+    internal LikedSongs LikedSongs { get; }
     private CancellationTokenSource _likeLogin;
     private const int HeartPopMs = 420;
 
@@ -12,19 +12,19 @@ internal sealed partial class MainWindow
     private LikedSongs CreateLikedSongs()
     {
         var likedSongs = new LikedSongs(
-            _spotify,
-            !_isTestMode,
-            () => _currentTrack,
-            () => _tracks.TakeLast(100).Concat(_upcoming)
+            Spotify,
+            !IsTestMode,
+            () => CurrentTrack,
+            () => Tracks.TakeLast(100).Concat(Upcoming)
         );
         likedSongs.Changed += Invalidate;
         return likedSongs;
     }
 
-    private string FindSavedEdition(Song track) =>
-        _page == Page.Liked && _tracks.Any(known => known.Id == track.Id)
+    internal string FindSavedEdition(Song track) =>
+        Page == Page.Liked && Tracks.Any(known => known.Id == track.Id)
             ? track.Id
-            : _likedSongs.FindSavedEdition(track);
+            : LikedSongs.FindSavedEdition(track);
 
     /// <summary>Signs in again so that Spotify can grant permissions added in newer versions.</summary>
     private async Task RequestPermissionAsync(string prompt)
@@ -32,19 +32,19 @@ internal sealed partial class MainWindow
         _likeLogin = new(TimeSpan.FromMinutes(4));
         try
         {
-            ShowToast(prompt, 240);
-            await _spotify.LoginAsync(_spotify.ClientId, _likeLogin.Token);
+            Notices.Show(prompt, 240);
+            await Spotify.LoginAsync(Spotify.ClientId, _likeLogin.Token);
             if (IsDisposed)
                 return;
-            _likedSongs.Reset();
-            RunAndReport(_library.Playlists.ReloadAsync);
+            LikedSongs.Reset();
+            RunAndReport(Library.Playlists.ReloadAsync);
             _nextPollAt = 0;
-            if (_page == Page.Liked)
+            if (Page == Page.Liked)
                 Navigate(Page.Liked);
-            else if (_tracks.Count > 0)
-                RunAndReport(() => _likedSongs.LoadAsync(_tracks.ToArray()));
-            if (_currentTrack != null)
-                RunAndReport(() => _likedSongs.LoadAsync([_currentTrack]));
+            else if (Tracks.Count > 0)
+                RunAndReport(() => LikedSongs.LoadAsync(Tracks.ToArray()));
+            if (CurrentTrack != null)
+                RunAndReport(() => LikedSongs.LoadAsync([CurrentTrack]));
         }
         finally
         {
@@ -55,9 +55,9 @@ internal sealed partial class MainWindow
 
     private async Task ToggleLikeAsync(Song track)
     {
-        if (!_spotify.Connected)
+        if (!Spotify.Connected)
         {
-            OpenWelcome();
+            GuideScreen.OpenWelcome();
             return;
         }
         if (_likeLogin != null)
@@ -65,33 +65,33 @@ internal sealed partial class MainWindow
             _likeLogin.Cancel();
             return;
         }
-        if (!_spotify.CanLike)
+        if (!Spotify.CanLike)
         {
             await RequestPermissionAsync(
                 Translate("Allow Liked Songs in Spotify. Press the heart again to cancel.")
             );
             if (!IsDisposed)
-                ShowToast(
-                    _spotify.CanLike
+                Notices.Show(
+                    Spotify.CanLike
                         ? Translate("Permission granted. Press the heart to confirm the change.")
                         : Translate("Spotify didn't grant permission to change Liked Songs."),
                     7
                 );
             return;
         }
-        if (await _likedSongs.ToggleAsync(track) is not LikeChange change)
+        if (await LikedSongs.ToggleAsync(track) is not LikeChange change)
             return;
         if (change.IsSaved)
         {
             _poppedHeartId = track.Id;
             _heartPoppedAt = NowMs;
-            _motion.Animate(HeartPopMs);
+            Motion.Animate(HeartPopMs);
         }
         Taste.RecordLike(track, change.IsSaved, DateTimeOffset.UtcNow);
         SaveTaste();
-        if (_page == Page.Liked)
+        if (Page == Page.Liked)
             UpdateLikedPage(track, change);
-        ShowToast(
+        Notices.Show(
             new Toast(
                 change.IsSaved
                     ? Translate("Added to Liked Songs")
@@ -108,19 +108,19 @@ internal sealed partial class MainWindow
     /// <summary>Liked Songs shows the change without reading the list again.</summary>
     private void UpdateLikedPage(Song track, LikeChange change)
     {
-        if (_isLoadingTracks)
+        if (IsLoadingTracks)
             Navigate(Page.Liked);
         else if (!change.IsSaved)
         {
-            int removed = _tracks.RemoveAll(known => known.Id == change.TrackId);
-            _trackOffset = Math.Max(0, _trackOffset - removed);
-            if (_tracks.Count == 0 && _hasMoreTracks)
+            int removed = Tracks.RemoveAll(known => known.Id == change.TrackId);
+            TrackOffset = Math.Max(0, TrackOffset - removed);
+            if (Tracks.Count == 0 && HasMoreTracks)
                 RunAndReport(LoadTrackPageAsync);
         }
-        else if (!_tracks.Any(known => known.Id == track.Id))
+        else if (!Tracks.Any(known => known.Id == track.Id))
         {
-            _tracks.Insert(0, track);
-            _trackOffset++;
+            Tracks.Insert(0, track);
+            TrackOffset++;
         }
     }
 
@@ -128,50 +128,50 @@ internal sealed partial class MainWindow
     /// <returns>How much larger it is now.</returns>
     private float DrawHeartPop(Song track, float x, float y)
     {
-        if (track.Id != _poppedHeartId || !_motion.IsEnabled)
+        if (track.Id != _poppedHeartId || !Motion.IsEnabled)
             return 0;
         float progress = (NowMs - _heartPoppedAt) / (float)HeartPopMs;
         if (progress is < 0 or >= 1)
             return 0;
         float radius = 8 + 13 * EaseOut(progress);
         int opacity = (int)(200 * (1 - progress));
-        using var ring = new Pen(Color.FromArgb(opacity, ToColor(AccentColor)), 2);
-        _canvas.Graphics.DrawEllipse(ring, x - radius, y - radius, 2 * radius, 2 * radius);
+        using var ring = new Pen(Color.FromArgb(opacity, ToColor(Backdrop.AccentColor)), 2);
+        Canvas.Graphics.DrawEllipse(ring, x - radius, y - radius, 2 * radius, 2 * radius);
         return 7 * MathF.Sin(progress * MathF.PI) * (1 - progress);
     }
 
-    private void DrawHeart(Song track, float x, float y)
+    internal void DrawHeart(Song track, float x, float y)
     {
         bool isSaved = FindSavedEdition(track) != null;
-        bool isHovered = _widgets.AddHitArea(x - 17, y - 17, 34, 34, () =>
+        bool isHovered = Widgets.AddHitArea(x - 17, y - 17, 34, 34, () =>
             RunAndReport(() => ToggleLikeAsync(track))
         );
         if (isHovered)
-            _widgets.SetTooltip(
+            Widgets.SetTooltip(
                 _likeLogin != null ? Translate("Cancel permission")
-                    : !_spotify.CanLike ? Translate("Allow Liked Songs in Spotify")
+                    : !Spotify.CanLike ? Translate("Allow Liked Songs in Spotify")
                     : !isSaved ? Translate("Add to Liked Songs")
                     : FindSavedEdition(track) != track.Id ? Translate("Remove the saved edition")
                     : Translate("Remove from Liked Songs"),
                 x,
                 y
             );
-        if (_likedSongs.IsSaving(track))
+        if (LikedSongs.IsSaving(track))
         {
-            _canvas.DrawLabel("…", x - 16, y - 20, 32, 34, 18, AccentColor, 1, 1);
+            Canvas.DrawLabel("…", x - 16, y - 20, 32, 34, 18, Backdrop.AccentColor, 1, 1);
             return;
         }
         float size =
             17
-            + 1.5f * _widgets.GetHoverAmount(isHovered)
-            - 3 * _widgets.GetPressAmount()
+            + 1.5f * Widgets.GetHoverAmount(isHovered)
+            - 3 * Widgets.GetPressAmount()
             + DrawHeartPop(track, x, y);
-        _canvas.DrawIcon(
+        Canvas.DrawIcon(
             isSaved ? Icons.HeartFilled : Icons.Heart,
             x,
             y,
             size,
-            isSaved ? AccentColor
+            isSaved ? Backdrop.AccentColor
                 : isHovered ? InkColor
                 : Shade(0xc4c4c4)
         );

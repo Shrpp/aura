@@ -60,22 +60,23 @@ internal sealed partial class MainWindow
             "filters by artist, decade and genre work together with the text"
         );
         using var window = new MainWindow(true);
-        window._page = Page.Liked;
-        window._tracks.AddRange(tracks);
-        window.SortListBy(ListSort.Title);
-        bool isAscending = JoinIds(window.ShownTracks) == "bac";
-        window.SortListBy(ListSort.Title);
-        bool isDescending = JoinIds(window.ShownTracks) == "cab";
-        window.SortListBy(ListSort.Title);
+        window.Page = Page.Liked;
+        window.Tracks.AddRange(tracks);
+        window.TrackListScreen.SortListBy(ListSort.Title);
+        bool isAscending = JoinIds(window.TrackListScreen.ShownTracks) == "bac";
+        window.TrackListScreen.SortListBy(ListSort.Title);
+        bool isDescending = JoinIds(window.TrackListScreen.ShownTracks) == "cab";
+        window.TrackListScreen.SortListBy(ListSort.Title);
         check(
-            isAscending && isDescending && JoinIds(window.ShownTracks) == "abc",
+            isAscending && isDescending && JoinIds(window.TrackListScreen.ShownTracks) == "abc",
             "a third click returns to the order of the list"
         );
         var today = new DateTime(2026, 5, 10);
         check(
-            FormatAdded("", today) == ""
-                && FormatAdded("2026-05-10T12:00:00Z", today) == Translate("Today")
-                && FormatAdded("2026-05-09T12:00:00Z", today) == Translate("Yesterday"),
+            TrackListScreen.FormatAdded("", today) == ""
+                && TrackListScreen.FormatAdded("2026-05-10T12:00:00Z", today) == Translate("Today")
+                && TrackListScreen.FormatAdded("2026-05-09T12:00:00Z", today)
+                    == Translate("Yesterday"),
             "the date added is written in words when it is recent"
         );
         window.DisposeGraphics();
@@ -99,25 +100,25 @@ internal sealed partial class MainWindow
 
     private static void TestGenres(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._page = Page.Liked;
-        window._tracks.Add(CreateListSong("a", "One", "artist1"));
-        window._tracks.Add(CreateListSong("b", "Two", "artist2"));
-        window.RunAndReport(window.LoadGenresAsync);
+        window.Page = Page.Liked;
+        window.Tracks.Add(CreateListSong("a", "One", "artist1"));
+        window.Tracks.Add(CreateListSong("b", "Two", "artist2"));
+        window.RunAndReport(window.TrackListScreen.LoadGenresAsync);
         server.Reply("""{"artists":[{"id":"artist1","genres":["latin rock"]},{"id":"artist2"}]}""");
         check(
-            Eventually(() => window.GetGenreChoices().Count == 1)
-                && window.GetGenreChoices()[0].Text.StartsWith("Latin rock")
-                && !window._genreReader.IsUnavailable
+            Eventually(() => window.TrackListScreen.GetGenreChoices().Count == 1)
+                && window.TrackListScreen.GetGenreChoices()[0].Text.StartsWith("Latin rock")
+                && !window.GenreReader.IsUnavailable
                 && server.Requests[0].Path == "/v1/artists?ids=artist1,artist2",
             "genres come from the artists of the list"
         );
-        window._genreReader.Forget();
-        window.RunAndReport(window.LoadGenresAsync);
+        window.GenreReader.Forget();
+        window.RunAndReport(window.TrackListScreen.LoadGenresAsync);
         server.Reply("""{"artists":[{"id":"artist1"},{"id":"artist2"}]}""");
         check(
-            Eventually(() => window._genreReader.IsUnavailable) && window.ToastText != "",
+            Eventually(() => window.GenreReader.IsUnavailable) && window.Notices.Text != "",
             "the genre filter goes away and says why when Spotify sends none"
         );
         window.DisposeGraphics();
@@ -126,36 +127,36 @@ internal sealed partial class MainWindow
     private static void TestRecentSearches(Action<bool, string> check)
     {
         using var window = new MainWindow(true);
-        window._page = Page.Search;
-        window._recentSearches = [];
-        for (int i = 0; i < MaxRecentSearches + 2; i++)
+        window.Page = Page.Search;
+        window.SearchScreen.Recent = [];
+        for (int i = 0; i < SearchScreen.MaxRecentSearches + 2; i++)
         {
-            window._submittedQuery = "search " + i;
-            window.RememberSearch();
+            window.SearchScreen.SubmittedQuery = "search " + i;
+            window.SearchScreen.Remember();
         }
-        window._submittedQuery = "SEARCH 5";
-        window.RememberSearch();
+        window.SearchScreen.SubmittedQuery = "SEARCH 5";
+        window.SearchScreen.Remember();
         check(
-            window.RecentSearches.Count == MaxRecentSearches
-                && window.RecentSearches[0] == "SEARCH 5"
-                && !window.RecentSearches.Contains("search 5"),
+            window.SearchScreen.RecentSearches.Count == SearchScreen.MaxRecentSearches
+                && window.SearchScreen.RecentSearches[0] == "SEARCH 5"
+                && !window.SearchScreen.RecentSearches.Contains("search 5"),
             "recent searches are few, without copies and with the last one first"
         );
-        window.ForgetSearches();
-        check(window.RecentSearches.Count == 0, "signing out forgets the searches");
+        window.SearchScreen.ForgetRecent();
+        check(window.SearchScreen.RecentSearches.Count == 0, "signing out forgets the searches");
         window.DisposeGraphics();
     }
 
     private static void TestClosingToTray(Action<bool, string> check)
     {
         using var window = new MainWindow(true);
-        window._settings.KeepsPlayingOnClose = true;
-        window._isPlaying = false;
+        window.Settings.KeepsPlayingOnClose = true;
+        window.IsPlaying = false;
         check(
             !window.StaysOpenOnClose(CloseReason.UserClosing),
             "closing without music closes Aura"
         );
-        window._isPlaying = true;
+        window.IsPlaying = true;
         check(
             !window.StaysOpenOnClose(CloseReason.WindowsShutDown),
             "Aura never delays turning off the PC"
@@ -165,57 +166,57 @@ internal sealed partial class MainWindow
 
     private static void TestPlaylistEditing(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         var mine = new MediaItem("mine", "Mia", Count: 2, OwnerId: "me");
         var other = new MediaItem("other", "Foreign", OwnerId: "someone");
-        window._ownUserId = "me";
-        window._library.Playlists.Items.AddRange([mine, other]);
+        window.PlaylistEditor.OwnUserId = "me";
+        window.Library.Playlists.Items.AddRange([mine, other]);
         check(
-            window.CanEdit(mine)
-                && !window.CanEdit(other)
-                && window.CanEdit(other with { IsCollaborative = true }),
+            window.PlaylistEditor.CanEdit(mine)
+                && !window.PlaylistEditor.CanEdit(other)
+                && window.PlaylistEditor.CanEdit(other with { IsCollaborative = true }),
             "only own and shared playlists can change"
         );
         Song first = CreateListSong("a", "One");
         Song second = CreateListSong("b", "Two");
-        window.RunAndReport(() => window.AddToPlaylistAsync(mine, [first]));
+        window.RunAndReport(() => window.PlaylistEditor.AddToPlaylistAsync(mine, [first]));
         server.Reply("""{"snapshot_id":"x"}""", HttpStatusCode.Created);
         check(
-            Eventually(() => window._library.Playlists.Items[0].Count == 3)
+            Eventually(() => window.Library.Playlists.Items[0].Count == 3)
                 && server.Requests[^1].Path == "/v1/playlists/mine/items"
                 && server.Requests[^1].Body == """{"uris":["spotify:track:a"]}""",
             "add a song to a playlist"
         );
-        window._page = Page.Playlist;
-        window._currentItem = mine;
-        window._tracks.AddRange([first, second]);
-        window._trackOffset = window._trackTotal = 2;
-        window.RunAndReport(() => window.RemoveFromPlaylistAsync(mine, [first]));
-        check(window._tracks.Count == 2, "a song stays until Spotify confirms");
+        window.Page = Page.Playlist;
+        window.CurrentItem = mine;
+        window.Tracks.AddRange([first, second]);
+        window.TrackOffset = window.TrackListScreen.TrackTotal = 2;
+        window.RunAndReport(() => window.PlaylistEditor.RemoveFromPlaylistAsync(mine, [first]));
+        check(window.Tracks.Count == 2, "a song stays until Spotify confirms");
         server.Reply("""{"snapshot_id":"y"}""");
         check(
-            Eventually(() => window._tracks.Count == 1)
-                && window._trackTotal == 1
+            Eventually(() => window.Tracks.Count == 1)
+                && window.TrackListScreen.TrackTotal == 1
                 && server.Requests[^1].Body == """{"items":[{"uri":"spotify:track:a"}]}""",
             "remove a song from a playlist"
         );
-        window._toast.Action();
+        window.Notices.Current.Action();
         server.Reply("""{"snapshot_id":"z"}""", HttpStatusCode.Created);
         check(
-            Eventually(() => window._tracks.Count == 2)
-                && window._tracks[0] == first
+            Eventually(() => window.Tracks.Count == 2)
+                && window.Tracks[0] == first
                 && server.Requests[^1].Body == """{"uris":["spotify:track:a"],"position":0}""",
             "undo returns the song to its place"
         );
-        window._listView = window._listView with { Text = "one" };
-        window.OpenNewPlaylist([first]);
-        window._inputBox.Text = "Journey";
-        window.RunAndReport(window.CreatePlaylistAsync);
+        window.TrackListScreen.ListView = window.TrackListScreen.ListView with { Text = "one" };
+        window.PlaylistEditor.OpenNewPlaylist([first]);
+        window.InputBox.Text = "Journey";
+        window.RunAndReport(window.PlaylistEditor.CreatePlaylistAsync);
         check(
-            window._overlay == Overlay.None
-                && window._inputBox.Text == "one"
-                && window._listView.Text == "one",
+            window.OpenOverlay == Overlay.None
+                && window.InputBox.Text == "one"
+                && window.TrackListScreen.ListView.Text == "one",
             "naming a playlist does not touch the text of the page"
         );
         server.Reply(
@@ -225,8 +226,8 @@ internal sealed partial class MainWindow
         Eventually(() => server.Requests.Count == 5);
         server.Reply("""{"snapshot_id":"w"}""", HttpStatusCode.Created);
         check(
-            Eventually(() => window._library.Playlists.Items[0].Count == 1)
-                && window._library.Playlists.Items[0].Name == "Journey"
+            Eventually(() => window.Library.Playlists.Items[0].Count == 1)
+                && window.Library.Playlists.Items[0].Name == "Journey"
                 && server.Requests[3].Path == "/v1/me/playlists"
                 && server.Requests[3].Body.Contains("\"public\":false")
                 && server.Requests[4].Path == "/v1/playlists/new1/items",
@@ -235,7 +236,8 @@ internal sealed partial class MainWindow
         var limited = new SpotifyClient(new SlowServer(), "user-library-read");
         using var noPermission = new MainWindow(true, testApi: limited);
         check(
-            !noPermission.HasPlaylistPermission() && noPermission._overlay == Overlay.Welcome,
+            !noPermission.PlaylistEditor.HasPlaylistPermission()
+                && noPermission.OpenOverlay == Overlay.Welcome,
             "without the permission, Aura asks for it"
         );
         noPermission.DisposeGraphics();
@@ -244,25 +246,25 @@ internal sealed partial class MainWindow
 
     private static void TestSavedItems(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window._page = Page.Artist;
-        window._currentItem = new("artist1", "Sail");
-        window._library.Artists.Items.Add(new("artist2", "Mist"));
+        window.Page = Page.Artist;
+        window.CurrentItem = new("artist1", "Sail");
+        window.Library.Artists.Items.Add(new("artist2", "Mist"));
         window.RunAndReport(window.TogglePageItemAsync);
         check(!window.IsPageItemSaved, "following shows once Spotify confirms");
         server.Reply("");
         check(
             Eventually(() => window.IsPageItemSaved)
-                && window._library.Artists.Items[0].Name == "Sail"
+                && window.Library.Artists.Items[0].Name == "Sail"
                 && server.Requests[0].Path == "/v1/me/library?uris=spotify%3Aartist%3Aartist1",
             "follow an artist from their page"
         );
-        Eventually(() => !window._library.IsSaving);
+        Eventually(() => !window.Library.IsSaving);
         window.RunAndReport(window.TogglePageItemAsync);
         server.Reply("");
         check(
-            Eventually(() => !window.IsPageItemSaved) && window._library.Artists.Items.Count == 1,
+            Eventually(() => !window.IsPageItemSaved) && window.Library.Artists.Items.Count == 1,
             "stop following an artist"
         );
         window.DisposeGraphics();
@@ -270,27 +272,27 @@ internal sealed partial class MainWindow
 
     private static void TestQueueEditing(Action<bool, string> check)
     {
-        var server = new SlowServer();
+        SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         var tracks = "abcdefg".Select(id => CreateListSong(id.ToString(), "T" + id)).ToList();
-        window._currentTrack = tracks[0];
-        window._playbackSource = new("List", "spotify:playlist:x", tracks);
+        window.CurrentTrack = tracks[0];
+        window.Source = new("List", "spotify:playlist:x", tracks);
         // Spotify only shows a part of what follows.
-        window._upcoming.AddRange(tracks.Skip(1).Take(3));
-        window._isPlaying = true;
+        window.Upcoming.AddRange(tracks.Skip(1).Take(3));
+        window.IsPlaying = true;
         window.RemoveFromQueue(1);
         check(
-            JoinIds(window._upcoming) == "bdefg" && !window.IsQueueShuffled,
+            JoinIds(window.Upcoming) == "bdefg" && !window.IsQueueShuffled,
             "removing a song keeps the rest of the playlist and is not a shuffle"
         );
         check(
             window._pendingShuffle.Count == 5 && server.Requests.Count == 0,
             "the new queue does not interrupt the song that plays"
         );
-        window._isPlaying = false;
+        window.IsPlaying = false;
         window.PlayNext(2);
         check(
-            JoinIds(window._upcoming) == "ebdfg"
+            JoinIds(window.Upcoming) == "ebdfg"
                 && window._pendingShuffle.Count == 5
                 && server.Requests.Count == 0,
             "in pause, the change waits until the music returns"
@@ -300,16 +302,16 @@ internal sealed partial class MainWindow
         window.StartQueueDrag(0);
         window.DragQueueRow(ScrollStep * 2.5f);
         window.FinishQueueDrag();
-        check(JoinIds(window._upcoming) == "bdefg", "drag a song to another place");
+        check(JoinIds(window.Upcoming) == "bdefg", "drag a song to another place");
         window.ToggleOverlay(Overlay.Queue, false);
         window.ClientSize = new(1170, 758);
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
         window.DrawWindow(graphics);
-        window._widgets.Pointer = new(900, window._queueRowsTop + 20);
+        window.Widgets.Pointer = new(900, window._queueRowsTop + 20);
         window.DrawWindow(graphics);
         var grip = window
-            ._widgets.HitAreas.Where(area =>
+            .Widgets.HitAreas.Where(area =>
                 area.Bounds.Y >= window._queueRowsTop && area.Bounds.Width == 30
             )
             .MinBy(area => area.Bounds.X)
@@ -318,9 +320,9 @@ internal sealed partial class MainWindow
         window.OnMouseDown(At(grip.Y + 15));
         window.OnMouseMove(At(grip.Y + 15 + ScrollStep));
         window.OnMouseUp(At(grip.Y + 15 + ScrollStep));
-        check(JoinIds(window._upcoming) == "dbefg", "the handle of a row follows the mouse");
+        check(JoinIds(window.Upcoming) == "dbefg", "the handle of a row follows the mouse");
         window.StartQueueDrag(0);
-        window._upcoming.Clear();
+        window.Upcoming.Clear();
         window.DragQueueRow(100);
         window.FinishQueueDrag();
         check(window._draggedQueueRow == -1, "a queue that empties while dragging is harmless");

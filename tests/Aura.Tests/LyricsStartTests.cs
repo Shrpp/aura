@@ -7,13 +7,13 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window._isPlaying = false;
-        window._motion.IsEnabled = false;
+        window.IsPlaying = false;
+        window.Motion.IsEnabled = false;
         window.Navigate(Page.NowPlaying);
-        window._songLyrics.Current = Lyrics.Parse(
+        window.NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(
             string.Join("\n", Enumerable.Range(0, 40).Select(i => $"[00:{i:00}.00]Verse {i + 1}"))
         );
-        window._songLyrics.TrackId = window._currentTrack.Id;
+        window.NowPlayingScreen.SongLyrics.TrackId = window.CurrentTrack.Id;
         var size = new Size(1170, 758);
         float DrawAt(int second, string name = null)
         {
@@ -25,11 +25,11 @@ internal sealed partial class MainWindow
                 window.DrawWindow(graphics);
             if (name != null)
                 image.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
-            return window._lyricOffset;
+            return window.NowPlayingScreen.LyricOffset;
         }
         float start = DrawAt(0, "lyrics-start");
         check(
-            start < 0 && DrawAt(1) == start && window._lastLyricLine == 1,
+            start < 0 && DrawAt(1) == start && window.NowPlayingScreen.LastLyricLine == 1,
             "the first lines light up without moving the lyrics"
         );
         float later = DrawAt(10, "lyrics-moving");

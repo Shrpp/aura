@@ -10,12 +10,14 @@ internal sealed partial class MainWindow
     private void ReleaseDrawings()
     {
         foreach (
-            string url in _covers
-                .Keys.Where(url => url != _currentTrack?.Cover && !_visibleCovers.Contains(url))
+            string url in CoverStore
+                .Pictures.Keys.Where(url =>
+                    url != CurrentTrack?.Cover && !CoverStore.VisibleCovers.Contains(url)
+                )
                 .ToArray()
         )
-            RemoveCover(url);
-        _canvas.Release();
+            CoverStore.Remove(url);
+        Canvas.Release();
         BufferedGraphicsManager.Current.Invalidate();
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
     }

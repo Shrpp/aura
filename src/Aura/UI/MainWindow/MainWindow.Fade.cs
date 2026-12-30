@@ -16,18 +16,15 @@ internal sealed partial class MainWindow
     private int _gainProcessId;
 
     private bool FadesTracks =>
-        _settings.FadeSeconds > 0
-        && _prefersLocalOutput
-        && _receiverRunning
-        && (
-            _settings.FadesAlbums
-            || _playbackSource?.ContextUri?.StartsWith("spotify:album:") != true
-        );
+        Settings.FadeSeconds > 0
+        && SoloistScreen.PrefersLocalOutput
+        && SoloistScreen.ReceiverRunning
+        && (Settings.FadesAlbums || Source?.ContextUri?.StartsWith("spotify:album:") != true);
 
     /// <summary>Called every second. The fast timer only runs around a change of song.</summary>
     private void CheckFade()
     {
-        if (_fadeTimer.Enabled || _currentTrack == null)
+        if (_fadeTimer.Enabled || CurrentTrack == null)
             return;
         if (!FadesTracks)
         {
@@ -35,11 +32,11 @@ internal sealed partial class MainWindow
                 SendGain(1);
             return;
         }
-        if (!_isPlaying)
+        if (!IsPlaying)
             return;
         UpdateFade();
-        long remainingMs = _currentTrack.Duration - FadePositionMs;
-        if (remainingMs < _settings.FadeSeconds * 1000 + FadeLeadMs || _fade.Level < 1)
+        long remainingMs = CurrentTrack.Duration - FadePositionMs;
+        if (remainingMs < Settings.FadeSeconds * 1000 + FadeLeadMs || _fade.Level < 1)
         {
             // The speakers may have changed since the last song.
             _soloistVolume.Forget();
@@ -52,7 +49,7 @@ internal sealed partial class MainWindow
 
     private void OnFadeTick()
     {
-        if (_currentTrack == null || !FadesTracks)
+        if (CurrentTrack == null || !FadesTracks)
         {
             // The clock repeats this order if Windows is busy now.
             _fadeTimer.Stop();
@@ -60,40 +57,40 @@ internal sealed partial class MainWindow
             return;
         }
         // In pause the volume waits where it is and goes on with the music.
-        if (!_isPlaying)
+        if (!IsPlaying)
         {
             _fadeTimer.Stop();
             return;
         }
         UpdateFade();
         SendGain(_fade.Gain);
-        long remainingMs = _currentTrack.Duration - FadePositionMs;
+        long remainingMs = CurrentTrack.Duration - FadePositionMs;
         // The last order may have been left out while Windows was busy with another.
         bool isFull = _fade.Level >= 1 && _sentGain >= 1;
-        if (isFull && remainingMs > _settings.FadeSeconds * 1000 + FadeLeadMs)
+        if (isFull && remainingMs > Settings.FadeSeconds * 1000 + FadeLeadMs)
             _fadeTimer.Stop();
     }
 
     private void UpdateFade() =>
         _fade.Update(
-            _currentTrack.Id,
+            CurrentTrack.Id,
             FadePositionMs,
-            _currentTrack.Duration,
-            _settings.FadeSeconds * 1000,
+            CurrentTrack.Duration,
+            Settings.FadeSeconds * 1000,
             NowMs
         );
 
     /// <summary>Windows can take a while to answer, so the window does not wait for it.</summary>
     private void SendGain(float gain)
     {
-        int processId = _receiver.ProcessId;
+        int processId = Receiver.ProcessId;
         // Soloist starts again at full volume.
         if (processId != _gainProcessId)
         {
             _gainProcessId = processId;
             _sentGain = 1;
         }
-        if (_isTestMode || processId == 0 || gain == _sentGain)
+        if (IsTestMode || processId == 0 || gain == _sentGain)
             return;
         if (Interlocked.Exchange(ref _isSettingVolume, 1) == 1)
             return;

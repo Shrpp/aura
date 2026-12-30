@@ -2,8 +2,8 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private SavedPlayback _checkpoint;
-    private bool _isSuspended;
+    internal SavedPlayback Checkpoint { get; set; }
+    internal bool IsSuspended { get; set; }
     private bool _keepsRestoredQueue;
     private bool _isResuming;
     private bool _saveFailureReported;
@@ -12,40 +12,40 @@ internal sealed partial class MainWindow
     private void SaveSession(bool force = false)
     {
         if (
-            !_spotify.Connected
-            || _pendingChange != null
-            || !SavedPlayback.IsValidTrack(_currentTrack)
+            !Spotify.Connected
+            || PendingChange != null
+            || !SavedPlayback.IsValidTrack(CurrentTrack)
             || (!force && NowMs - _sessionSavedAt < 15000)
         )
             return;
         var queue =
-            _pendingShuffle != null && _shuffledTrackId == _currentTrack.Id
+            _pendingShuffle != null && _shuffledTrackId == CurrentTrack.Id
                 ? _pendingShuffle
-                : _upcoming;
-        if (_queueOwnerId != "" && _queueOwnerId != _currentTrack.Id)
+                : Upcoming;
+        if (_queueOwnerId != "" && _queueOwnerId != CurrentTrack.Id)
             return;
-        _checkpoint = SavedPlayback.Create(_currentTrack, ProgressMs, queue, _playbackSource?.Name);
+        Checkpoint = SavedPlayback.Create(CurrentTrack, ProgressMs, queue, Source?.Name);
         _sessionSavedAt = NowMs;
-        if (_isTestMode || _checkpoint == null)
+        if (IsTestMode || Checkpoint == null)
             return;
         try
         {
-            _checkpoint.Save(_spotify.ClientId, SavedPlayback.DefaultFile);
+            Checkpoint.Save(Spotify.ClientId, SavedPlayback.DefaultFile);
         }
         catch (Exception)
         {
             if (!_saveFailureReported && !IsDisposed)
-                ShowToast(Translate("Couldn't save the last playback on this PC."));
+                Notices.Show(Translate("Couldn't save the last playback on this PC."));
             _saveFailureReported = true;
         }
     }
 
     private void ForgetSession()
     {
-        _checkpoint = null;
-        _isSuspended = _keepsRestoredQueue = false;
+        Checkpoint = null;
+        IsSuspended = _keepsRestoredQueue = false;
         _sessionSavedAt = 0;
-        if (!_isTestMode)
+        if (!IsTestMode)
         {
             try
             {
@@ -54,80 +54,76 @@ internal sealed partial class MainWindow
             }
             catch (Exception)
             {
-                ShowToast(Translate("Windows couldn't delete the last playback."));
+                Notices.Show(Translate("Windows couldn't delete the last playback."));
             }
         }
     }
 
     private void RestoreSession()
     {
-        if (_isTestMode || !_spotify.Connected)
+        if (IsTestMode || !Spotify.Connected)
             return;
-        _checkpoint = SavedPlayback.Load(_spotify.ClientId, SavedPlayback.DefaultFile);
+        Checkpoint = SavedPlayback.Load(Spotify.ClientId, SavedPlayback.DefaultFile);
         if (ShowSession())
-            RunAndReport(() => _likedSongs.LoadAsync([_currentTrack]));
+            RunAndReport(() => LikedSongs.LoadAsync([CurrentTrack]));
     }
 
     private bool ShowSession()
     {
-        if (_checkpoint == null || !_spotify.Connected)
+        if (Checkpoint == null || !Spotify.Connected)
             return false;
-        var state = _checkpoint;
+        var state = Checkpoint;
         InvalidatePlayback();
-        _pendingChange = null;
+        PendingChange = null;
         ClearShuffle();
-        _previousTrack = null;
-        _isSuspended = _keepsRestoredQueue = true;
-        _upcoming.Clear();
-        _upcoming.AddRange(state.Next);
+        PreviousTrack = null;
+        IsSuspended = _keepsRestoredQueue = true;
+        Upcoming.Clear();
+        Upcoming.AddRange(state.Next);
         _queueOwnerId = state.Track.Id;
-        _playbackSource = new(
+        Source = new(
             string.IsNullOrEmpty(state.Source) ? Translate("Last session") : state.Source,
             null,
             [state.Track, .. state.Next]
         );
         SetPlaybackState(state.Track, state.PositionMs, false);
         foreach (var track in state.Next.Take(3))
-            RequestCover(track.Cover);
+            CoverStore.Request(track.Cover);
         return true;
     }
 
-    private void SuspendSession()
+    internal void SuspendSession()
     {
-        if (_isSuspended)
+        if (IsSuspended)
             return;
-        if (_pendingChange == null && _currentTrack != null)
+        if (PendingChange == null && CurrentTrack != null)
             SaveSession(true);
-        _pendingChange = null;
+        PendingChange = null;
         if (!ShowSession())
         {
             SetPlaybackState(null, 0, false);
-            _upcoming.Clear();
+            Upcoming.Clear();
             _queueOwnerId = "";
         }
     }
 
     private async Task ResumeSessionAsync()
     {
-        if (_isResuming || _isSendingCommand || _currentTrack == null)
+        if (_isResuming || IsSendingCommand || CurrentTrack == null)
             return;
         _isResuming = true;
-        int sessionEpoch = _spotify.SessionEpoch;
+        int sessionEpoch = Spotify.SessionEpoch;
         try
         {
-            var track = _currentTrack;
-            var tail = _upcoming.Take(SavedPlayback.MaxQueuedTracks).ToList();
+            var track = CurrentTrack;
+            var tail = Upcoming.Take(SavedPlayback.MaxQueuedTracks).ToList();
             int start = ProgressMs;
             if (track.Duration > 0 && track.Duration - start < 1000)
                 start = 0;
             await SendPlayerCommandAsync("/play", "PUT", GetContinueCommand(track, tail, start));
-            if (
-                IsDisposed
-                || sessionEpoch != _spotify.SessionEpoch
-                || _currentTrack?.Id != track.Id
-            )
+            if (IsDisposed || sessionEpoch != Spotify.SessionEpoch || CurrentTrack?.Id != track.Id)
                 return;
-            _isSuspended = false;
+            IsSuspended = false;
             _keepsRestoredQueue = true;
             _pendingShuffle = null;
             _queueOwnerId = track.Id;

@@ -21,18 +21,18 @@ internal sealed partial class MainWindow
                 DrawWindow(draw);
             image.Save(Path.Combine(dir, filename + ".png"), ImageFormat.Png);
             Check(
-                _widgets.HitAreas.Count > 2 && _widgets.HitAreas.All(t => t.Bounds.Width > 0),
+                Widgets.HitAreas.Count > 2 && Widgets.HitAreas.All(t => t.Bounds.Width > 0),
                 filename
             );
         }
         void ClickAt(float x, float y)
         {
-            _widgets.Pointer = new(x, y);
-            int k = _widgets.FindHitArea(_widgets.Pointer);
+            Widgets.Pointer = new(x, y);
+            int k = Widgets.FindHitArea(Widgets.Pointer);
             if (k < 0)
                 throw new Exception("Missing control");
-            _widgets.HitAreas[k].Action();
-            _widgets.Pointer = new(-1, -1);
+            Widgets.HitAreas[k].Action();
+            Widgets.Pointer = new(-1, -1);
         }
         Check(NativeEngine.GetProgress(1, 10, 9, true) == 9, "progress stops at the duration");
         Check(
@@ -162,13 +162,16 @@ internal sealed partial class MainWindow
             }
         }
         Artwork.WriteIcon(Path.Combine(dir, "Aura.ico"));
-        DemoCovers.AddTo(_covers);
+        DemoCovers.AddTo(CoverStore.Pictures);
         Snapshot("home");
-        OpenWelcome();
+        GuideScreen.OpenWelcome();
         Snapshot("welcome");
         Snapshot("welcome-compact", 880, 610);
-        StartGuide();
-        Check(IsGuideAt(GuideStep.Account), "the guide explains the permissions before asking");
+        GuideScreen.StartGuide();
+        Check(
+            GuideScreen.IsGuideAt(GuideScreen.GuideStep.Account),
+            "the guide explains the permissions before asking"
+        );
         Snapshot("guide-1-account");
         Snapshot("guide-1-account-compact", 880, 610);
         CloseOverlay();
@@ -176,52 +179,55 @@ internal sealed partial class MainWindow
         using (var image = new Bitmap(1170, 758))
         {
             using var draw = Graphics.FromImage(image);
-            _canvas.Graphics = draw;
-            _widgets.Clear();
-            _widgets.DrawSlider(100, 60, 200, .4f, f => sent = f);
+            Canvas.Graphics = draw;
+            Widgets.Clear();
+            Widgets.DrawSlider(100, 60, 200, .4f, f => sent = f);
             OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, 130, 60, 0));
             OnMouseMove(new MouseEventArgs(MouseButtons.Left, 0, 250, 60, 0));
             Check(
-                Math.Abs(_widgets.DragValue - .75f) < .001 && sent == -1,
+                Math.Abs(Widgets.DragValue - .75f) < .001 && sent == -1,
                 "dragging previews without sending commands"
             );
             OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, 260, 60, 0));
             Check(
-                Math.Abs(sent - .8f) < .001 && !_widgets.IsDragging,
+                Math.Abs(sent - .8f) < .001 && !Widgets.IsDragging,
                 "releasing the slider commits the value"
             );
             Check(
                 BlendRgb(0, 0xffffff, 1) == 0xffffff
                     && EaseOut(0) == 0
                     && EaseOut(1) == 1
-                    && !_motion.IsRunning,
+                    && !Motion.IsRunning,
                 "no animation timer while idle"
             );
         }
-        _widgets.Pointer = new(-1, -1);
+        Widgets.Pointer = new(-1, -1);
         Navigate(Page.LocalAudio);
-        _receiverRunning = _receiverConfigured = false;
-        _receiverInstalled = false;
+        SoloistScreen.ReceiverRunning = SoloistScreen.ReceiverConfigured = false;
+        SoloistScreen.ReceiverInstalled = false;
         Snapshot("soloist-missing", 880, 610);
-        _isInstallingReceiver = true;
-        _soloistProgress = .45f;
+        SoloistScreen.IsInstallingReceiver = true;
+        SoloistScreen.SoloistProgress = .45f;
         Snapshot("soloist-downloading", 880, 610);
-        _isInstallingReceiver = false;
-        _receiverInstalled = true;
+        SoloistScreen.IsInstallingReceiver = false;
+        SoloistScreen.ReceiverInstalled = true;
         Snapshot("soloist");
         Snapshot("soloist-compact", 880, 610);
         // Cover the connection transitions even on computers without Soloist.
-        var originalUi = _canvas.Scale;
-        _receiverRunning = _receiverConfigured = _prefersLocalOutput = true;
+        var originalUi = Canvas.Scale;
+        SoloistScreen.ReceiverRunning =
+            SoloistScreen.ReceiverConfigured =
+            SoloistScreen.PrefersLocalOutput =
+                true;
         foreach (var factor in new[] { 1f, 1.25f, 1.5f, 2f })
         {
-            _canvas.Scale = factor;
-            ClientSize = new Size(_canvas.ToPixels(916), _canvas.ToPixels(654));
+            Canvas.Scale = factor;
+            ClientSize = new Size(Canvas.ToPixels(916), Canvas.ToPixels(654));
             using var canvas = new Bitmap(ClientSize.Width, ClientSize.Height);
             using var dc = Graphics.FromImage(canvas);
             foreach (bool animate in new[] { false, true })
             {
-                _motion.IsEnabled = animate;
+                Motion.IsEnabled = animate;
                 foreach (
                     int elapsed in new[]
                     {
@@ -241,49 +247,49 @@ internal sealed partial class MainWindow
                     }
                 )
                 {
-                    _scanStartedAt = NowMs - elapsed;
-                    _isScanningDevices = elapsed < 250;
-                    _receiverDeviceId = "";
+                    ScanStartedAt = NowMs - elapsed;
+                    DevicesScreen.IsScanningDevices = elapsed < 250;
+                    SoloistScreen.ReceiverDeviceId = "";
                     using var paint = new PaintEventArgs(dc, ClientRectangle);
                     OnPaint(paint);
                     if (_paintRecoveries != 0)
                         throw new Exception("GDI+ error during detection");
                 }
-                _receiverDeviceId = "test";
+                SoloistScreen.ReceiverDeviceId = "test";
                 DrawWindow(dc);
-                _isEditingReceiverKey = true;
+                SoloistScreen.IsEditingReceiverKey = true;
                 DrawWindow(dc);
-                _isEditingReceiverKey = false;
-                _receiverRunning = false;
-                _receiverFailed = true;
+                SoloistScreen.IsEditingReceiverKey = false;
+                SoloistScreen.ReceiverRunning = false;
+                SoloistScreen.ReceiverFailed = true;
                 DrawWindow(dc);
-                _receiverFailed = false;
-                _receiverRunning = true;
+                SoloistScreen.ReceiverFailed = false;
+                SoloistScreen.ReceiverRunning = true;
             }
             Check(
-                _paintRecoveries == 0 && _canvas.Graphics != null,
+                _paintRecoveries == 0 && Canvas.Graphics != null,
                 "Soloist page at " + (factor * 100) + " % with and without animation"
             );
         }
-        _motion.IsEnabled = false;
-        _receiverDeviceId = "";
-        _prefersLocalOutput = false;
-        _canvas.Scale = originalUi;
-        _scanStartedAt = 0;
-        _isScanningDevices = false;
+        Motion.IsEnabled = false;
+        SoloistScreen.ReceiverDeviceId = "";
+        SoloistScreen.PrefersLocalOutput = false;
+        Canvas.Scale = originalUi;
+        ScanStartedAt = 0;
+        DevicesScreen.IsScanningDevices = false;
         Snapshot("soloist-waiting", 880, 610);
-        _receiverDeviceId = "test";
-        _prefersLocalOutput = true;
+        SoloistScreen.ReceiverDeviceId = "test";
+        SoloistScreen.PrefersLocalOutput = true;
         Snapshot("soloist-linked", 880, 610);
-        _receiverDeviceId = "";
-        _prefersLocalOutput = false;
-        ReadReceiverState();
-        _receiverKeyBox.Text = "valor-ficticio";
+        SoloistScreen.ReceiverDeviceId = "";
+        SoloistScreen.PrefersLocalOutput = false;
+        SoloistScreen.ReadReceiverState();
+        SoloistScreen.ReceiverKeyBox.Text = "valor-ficticio";
         Navigate(Page.Home);
-        Check(_receiverKeyBox.Text == "", "the private field is cleared on leaving");
+        Check(SoloistScreen.ReceiverKeyBox.Text == "", "the private field is cleared on leaving");
         Snapshot("home-again");
         ClickAt(316, 30);
-        Check(_page == Page.Search, "navigate to search");
+        Check(Page == Page.Search, "navigate to search");
         Snapshot("search-empty");
         Navigate(Page.Home);
         Snapshot("home-compact", 880, 610);
@@ -291,7 +297,7 @@ internal sealed partial class MainWindow
         Snapshot("settings");
         Navigate(Page.Queue);
         for (int i = 0; i < 100; i++)
-            _upcoming.Add(
+            Upcoming.Add(
                 new(
                     "spotify:track:test" + i,
                     "Test track " + (i + 1),
@@ -302,14 +308,14 @@ internal sealed partial class MainWindow
             );
         Snapshot("queue-page");
         ScrollRows(9999);
-        Check(_scroll > 80 && _scroll == _scrollLimit, "long scroll");
-        _currentTrack = _upcoming[0];
+        Check(ScrollTarget > 80 && ScrollTarget == ScrollLimit, "long scroll");
+        CurrentTrack = Upcoming[0];
         _positionMs = 68500;
         Navigate(Page.NowPlaying);
-        _songLyrics.State = LyricsState.Loading;
+        NowPlayingScreen.SongLyrics.State = LyricsState.Loading;
         Snapshot("lyrics-loading");
-        _songLyrics.State = LyricsState.Empty;
-        _songLyrics.Current = Lyrics.Parse(
+        NowPlayingScreen.SongLyrics.State = LyricsState.Empty;
+        NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(
             string.Join(
                 "\n",
                 Enumerable
@@ -319,7 +325,7 @@ internal sealed partial class MainWindow
         );
         Snapshot("lyrics");
         Snapshot("lyrics-compact", 880, 610);
-        _library.Playlists.Items.AddRange(
+        Library.Playlists.Items.AddRange(
             new[]
             {
                 new MediaItem("one", "Quiet mornings", DemoCovers.GetUrl(0), "Moon", 84),
@@ -327,48 +333,51 @@ internal sealed partial class MainWindow
                 new MediaItem("three", "On the road", DemoCovers.GetUrl(5), "Moon", 57),
             }
         );
-        _upcoming.RemoveAt(0);
-        _likedSongs.Remember(_currentTrack, true);
+        Upcoming.RemoveAt(0);
+        LikedSongs.Remember(CurrentTrack, true);
         Navigate(Page.Home);
         Snapshot("library");
         Snapshot("library-compact", 880, 610);
-        _playbackSource = new("Quiet mornings", "spotify:playlist:one", _upcoming.ToList());
-        ClickAt(694, _playerTop + 38);
-        Check(_overlay == Overlay.Queue, "queue button in the player bar");
+        Source = new("Quiet mornings", "spotify:playlist:one", Upcoming.ToList());
+        ClickAt(694, PlayerTop + 38);
+        Check(OpenOverlay == Overlay.Queue, "queue button in the player bar");
         Snapshot("queue-panel");
         Snapshot("queue-panel-compact", 880, 610);
         ScrollRows(500);
         Check(
-            _overlayScroll == _overlayScrollLimit && _overlayScrollLimit > 80 && _scroll == 0,
+            _overlayScroll == _overlayScrollLimit && _overlayScrollLimit > 80 && ScrollTarget == 0,
             "the panel scrolls independently"
         );
-        ClickAt(_overlayBounds.X + 105, _overlayBounds.Y + 30);
+        ClickAt(OverlayBounds.X + 105, OverlayBounds.Y + 30);
         Snapshot("source-panel");
-        Check(_showingSourceList && _overlayScroll == 0, "source list tab");
-        _motion.IsEnabled = true;
+        Check(ShowingSourceList && _overlayScroll == 0, "source list tab");
+        Motion.IsEnabled = true;
         _overlayOpenedAt = NowMs - 35;
         Snapshot("panel-transition");
-        _motion.IsEnabled = false;
+        Motion.IsEnabled = false;
         Message key = default;
         ProcessCmdKey(ref key, Keys.Escape);
-        Check(_overlay == Overlay.None && _page == Page.Home, "Esc closes only the panel");
+        Check(OpenOverlay == Overlay.None && Page == Page.Home, "Esc closes only the panel");
         Snapshot("panel-closed");
-        ClickAt(876, _playerTop + 38);
+        ClickAt(876, PlayerTop + 38);
         Snapshot("dj-panel");
-        Check(_overlay == Overlay.Dj, "DJ entry point");
-        ClickAt(_overlayBounds.Right - 50, _overlayBounds.Y + 222);
+        Check(OpenOverlay == Overlay.Dj, "DJ entry point");
+        ClickAt(OverlayBounds.Right - 50, OverlayBounds.Y + 222);
         bool isDiscovering = Taste.Level == DjLevel.Discover;
-        ClickAt(_overlayBounds.X + 40, _overlayBounds.Y + 240);
+        ClickAt(OverlayBounds.X + 40, OverlayBounds.Y + 240);
         Check(
-            isDiscovering && Taste.Level == DjLevel.Familiar && _overlay == Overlay.Dj,
+            isDiscovering && Taste.Level == DjLevel.Familiar && OpenOverlay == Overlay.Dj,
             "the DJ level changes on the line and on its names"
         );
         SetDjLevel(DjLevel.Balanced);
         OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, 30, 310, 0));
-        Check(_overlay == Overlay.None && _page == Page.Home, "clicking outside does not navigate");
+        Check(
+            OpenOverlay == Overlay.None && Page == Page.Home,
+            "clicking outside does not navigate"
+        );
         Snapshot("home-restored");
-        Check(HandleFocusKeys(Keys.Tab) && _widgets.FocusedArea >= 0, "keyboard focus");
-        _isMiniPlayer = true;
+        Check(HandleFocusKeys(Keys.Tab) && Widgets.FocusedArea >= 0, "keyboard focus");
+        IsMiniPlayer = true;
         MinimumSize = Size.Empty;
         Snapshot("mini-player", 418, 76);
         TestPlayback(Check);
@@ -391,8 +400,8 @@ internal sealed partial class MainWindow
         TestSelectionAndUpdates(Check, dir);
         TestTransitions(Check, dir);
         TestFadeAndCredits(Check, dir);
-        _isMiniPlayer = false;
-        _widgets.Pointer = new(-1, -1);
+        IsMiniPlayer = false;
+        Widgets.Pointer = new(-1, -1);
         Navigate(Page.Artist, new("a0", "April Moon"));
         var names = new[]
         {
@@ -407,9 +416,9 @@ internal sealed partial class MainWindow
             "North",
             "Empty house",
         };
-        DemoCovers.AddTo(_covers);
-        _artistPortraitUrl = "demo";
-        _covers[_artistPortraitUrl] = DemoCovers.Create(2, 640);
+        DemoCovers.AddTo(CoverStore.Pictures);
+        ArtistScreen.PortraitUrl = "demo";
+        CoverStore.Pictures[ArtistScreen.PortraitUrl] = DemoCovers.Create(2, 640);
         for (int i = 0; i < names.Length; i++)
         {
             var track = new Song(
@@ -421,10 +430,10 @@ internal sealed partial class MainWindow
                 ArtistId: "a0",
                 Cover: DemoCovers.GetUrl(i)
             );
-            _tracks.Add(track);
+            Tracks.Add(track);
             if (i % 3 == 1)
-                _likedSongs.Remember(track, true);
-            _releases.Add(
+                LikedSongs.Remember(track, true);
+            ArtistScreen.Releases.Add(
                 new(
                     "album" + i,
                     names[(i + 2) % names.Length],
@@ -433,24 +442,24 @@ internal sealed partial class MainWindow
                 )
             );
         }
-        _currentTrack = _tracks[1];
+        CurrentTrack = Tracks[1];
         Snapshot("artist");
         Snapshot("artist-compact", 880, 610);
-        ChangeSetting(() => _settings.Theme = Theme.Light);
+        ChangeSetting(() => Settings.Theme = Theme.Light);
         Snapshot("artist-light");
-        ChangeSetting(() => _settings.Theme = Theme.Dark);
-        _artistPortraitUrl = "demo2";
-        _covers[_artistPortraitUrl] = DemoCovers.Create(0, 640);
+        ChangeSetting(() => Settings.Theme = Theme.Dark);
+        ArtistScreen.PortraitUrl = "demo2";
+        CoverStore.Pictures[ArtistScreen.PortraitUrl] = DemoCovers.Create(0, 640);
         Snapshot("artist-warm");
-        _scroll = 7;
+        ScrollTarget = 7;
         Snapshot("albums");
         Snapshot("albums-compact", 880, 610);
         Navigate(Page.Search);
         Snapshot("search-empty-compact", 880, 610);
-        _inputBox.Text = "Moon";
-        _submittedQuery = _searchText;
-        _searchFilter = SearchFilter.All;
-        _tracks.AddRange(
+        InputBox.Text = "Moon";
+        SearchScreen.SubmittedQuery = SearchScreen.SearchText;
+        SearchScreen.Filter = SearchScreen.SearchFilter.All;
+        Tracks.AddRange(
             names.Select(
                 (name, i) =>
                     new Song(
@@ -463,28 +472,28 @@ internal sealed partial class MainWindow
                     )
             )
         );
-        _foundArtists.AddRange([
+        SearchScreen.FoundArtists.AddRange([
             new("a0", "April Moon", "demo", "Artist"),
             new("a1", "Moon Azul", "demo2", "Artist"),
             new("a2", "Moon", "demo", "Artist"),
         ]);
-        _foundPlaylists.AddRange([
+        SearchScreen.FoundPlaylists.AddRange([
             new("a3", "Under the moon", "demo2", "By Sol"),
             new("a4", "Summer night", "demo", "By Mia"),
         ]);
-        _foundArtists.AddRange(
+        SearchScreen.FoundArtists.AddRange(
             names.Take(6).Select((name, i) => new MediaItem("x" + i, name, "demo", "Artist"))
         );
-        _foundPlaylists.AddRange(
+        SearchScreen.FoundPlaylists.AddRange(
             names.Take(7).Select((name, i) => new MediaItem("y" + i, name, "demo2", "By Sol"))
         );
         Snapshot("search");
         Snapshot("search-compact", 880, 610);
-        SetSearchFilter(SearchFilter.Playlists);
+        SearchScreen.SetSearchFilter(SearchScreen.SearchFilter.Playlists);
         Snapshot("search-playlists");
-        SetSearchFilter(SearchFilter.Artists);
+        SearchScreen.SetSearchFilter(SearchScreen.SearchFilter.Artists);
         Snapshot("search-artists");
-        SetSearchFilter(SearchFilter.Songs);
+        SearchScreen.SetSearchFilter(SearchScreen.SearchFilter.Songs);
         Snapshot("search-tracks");
         report.Add("Offline checks with simulated replies. No music was played.");
         File.WriteAllLines(Path.Combine(dir, "report.txt"), report);

@@ -19,7 +19,7 @@ internal sealed partial class MainWindow
     private const float MenuHighlightRadius = 6;
 
     /// <summary>One line of a menu. Without an action it separates two groups.</summary>
-    private sealed record MenuEntry(
+    internal sealed record MenuEntry(
         string Text,
         Action Action = null,
         string Icon = "",
@@ -32,11 +32,11 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>What the menu acts on, shown above its actions.</summary>
-    private sealed record MenuHeader(string Title, string Detail, string Cover, string Icon);
+    internal sealed record MenuHeader(string Title, string Detail, string Cover, string Icon);
 
     private ContextMenuStrip CreateMenu()
     {
-        var menu = new FloatingMenu
+        FloatingMenu menu = new FloatingMenu
         {
             Renderer = new MenuRenderer(this),
             ShowImageMargin = false,
@@ -74,16 +74,16 @@ internal sealed partial class MainWindow
         float textX = entries.Any(entry => entry.HasPicture) ? 42 : 12;
         float width = MenuMinWidth;
         using (var graphics = CreateGraphics())
-            _canvas.DrawOn(graphics, () =>
+            Canvas.DrawOn(graphics, () =>
             {
-                foreach (var entry in entries)
+                foreach (MenuEntry entry in entries)
                     width = Math.Max(
                         width,
-                        textX + _canvas.MeasureText(entry.Text, MenuTextSize) + 20
+                        textX + Canvas.MeasureText(entry.Text, MenuTextSize) + 20
                     );
             });
         // The lines reach both edges, and what they draw stays inside the margin.
-        int menuWidth = _canvas.ToPixels(Math.Min(width, MenuMaxWidth) + 2 * MenuPadding);
+        int menuWidth = Canvas.ToPixels(Math.Min(width, MenuMaxWidth) + 2 * MenuPadding);
         // Windows would measure the texts by itself and cut them. No height means no limit.
         menu.MinimumSize = menu.MaximumSize = new Size(menuWidth, 0);
         if (header != null)
@@ -91,7 +91,7 @@ internal sealed partial class MainWindow
             Add(new ToolStripLabel(header.Title), MenuHeaderHeight, header);
             Add(new ToolStripSeparator(), MenuSeparatorHeight, null);
         }
-        foreach (var entry in entries)
+        foreach (MenuEntry entry in entries)
             if (entry.Action == null)
                 Add(new ToolStripSeparator(), MenuSeparatorHeight, null);
             else
@@ -103,7 +103,7 @@ internal sealed partial class MainWindow
                     new MenuRow(entry, textX)
                 );
         // Windows ignores the padding of a menu, but not the margins of its lines.
-        int edge = _canvas.ToPixels(MenuPadding - 2);
+        int edge = Canvas.ToPixels(MenuPadding - 2);
         menu.Items[0].Margin += new Padding(0, edge, 0, 0);
         menu.Items[^1].Margin += new Padding(0, 0, 0, edge);
         menu.ResumeLayout();
@@ -112,7 +112,7 @@ internal sealed partial class MainWindow
         {
             item.AutoSize = false;
             item.Margin = Padding.Empty;
-            item.Size = new Size(menuWidth, _canvas.ToPixels(height));
+            item.Size = new Size(menuWidth, Canvas.ToPixels(height));
             item.Tag = content;
             menu.Items.Add(item);
         }
@@ -123,22 +123,22 @@ internal sealed partial class MainWindow
     private void DrawMenuRow(MenuRow row, float width, bool isSelected)
     {
         if (isSelected)
-            _canvas.FillGlass(0, 1, width, MenuRowHeight - 2, .1f, MenuHighlightRadius);
+            Canvas.FillGlass(0, 1, width, MenuRowHeight - 2, .1f, MenuHighlightRadius);
         var (entry, textX) = row;
         const float middle = MenuRowHeight / 2;
         if (entry.Cover != "")
-            DrawCover(entry.Cover, 9, middle - 12, 24);
+            CoverStore.Draw(entry.Cover, 9, middle - 12, 24);
         else if (entry.Icon != "")
-            _canvas.DrawIcon(
+            Canvas.DrawIcon(
                 entry.Icon,
                 21,
                 middle,
                 15,
-                entry.Icon == Icons.HeartFilled ? AccentColor
+                entry.Icon == Icons.HeartFilled ? Backdrop.AccentColor
                     : isSelected ? InkColor
                     : MutedColor
             );
-        _canvas.DrawLabel(entry.Text, textX, 0, width - textX - 12, MenuRowHeight, MenuTextSize);
+        Canvas.DrawLabel(entry.Text, textX, 0, width - textX - 12, MenuRowHeight, MenuTextSize);
     }
 
     private void DrawMenuHeader(MenuHeader header, float width)
@@ -146,9 +146,9 @@ internal sealed partial class MainWindow
         const float coverY = (MenuHeaderHeight - MenuHeaderCover) / 2;
         const float textX = 8 + MenuHeaderCover + 12;
         float textWidth = width - textX - 10;
-        DrawCover(header.Cover, 8, coverY, MenuHeaderCover, header.Icon);
+        CoverStore.Draw(header.Cover, 8, coverY, MenuHeaderCover, header.Icon);
         bool hasDetail = !string.IsNullOrEmpty(header.Detail);
-        _canvas.DrawLabel(
+        Canvas.DrawLabel(
             header.Title,
             textX,
             hasDetail ? coverY + 2 : coverY,
@@ -159,7 +159,7 @@ internal sealed partial class MainWindow
             1
         );
         if (hasDetail)
-            _canvas.DrawLabel(header.Detail, textX, coverY + 23, textWidth, 19, 13, MutedColor);
+            Canvas.DrawLabel(header.Detail, textX, coverY + 23, textWidth, 19, 13, MutedColor);
     }
 
     private sealed class MenuRenderer(MainWindow window) : ToolStripRenderer
@@ -188,17 +188,15 @@ internal sealed partial class MainWindow
             });
 
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e) =>
-            Draw(e, width =>
-                window._canvas.DrawRule(10, MenuSeparatorHeight / 2, width - 20, .09f)
-            );
+            Draw(e, width => window.Canvas.DrawRule(10, MenuSeparatorHeight / 2, width - 20, .09f));
 
         private void Draw(ToolStripItemRenderEventArgs e, Action<float> draw) =>
-            window._canvas.DrawOn(e.Graphics, () =>
+            window.Canvas.DrawOn(e.Graphics, () =>
             {
                 // Windows moves the lines that are not actions to the right.
-                float left = MenuPadding - e.Item.Bounds.Left / window._canvas.Scale;
-                window._canvas.Graphics.TranslateTransform(left, 0);
-                draw(e.ToolStrip.Width / window._canvas.Scale - 2 * MenuPadding);
+                float left = MenuPadding - e.Item.Bounds.Left / window.Canvas.Scale;
+                window.Canvas.Graphics.TranslateTransform(left, 0);
+                draw(e.ToolStrip.Width / window.Canvas.Scale - 2 * MenuPadding);
             });
     }
 }

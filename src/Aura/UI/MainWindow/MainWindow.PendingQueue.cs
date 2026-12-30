@@ -14,9 +14,9 @@ internal sealed partial class MainWindow
     private bool _isAwaitingTrackEnd;
 
     private bool HasPendingQueue =>
-        _pendingShuffle != null && _currentTrack != null && _currentTrack.Id == _shuffledTrackId;
+        _pendingShuffle != null && CurrentTrack != null && CurrentTrack.Id == _shuffledTrackId;
 
-    private int RemainingMs => _currentTrack.Duration - ProgressMs;
+    private int RemainingMs => CurrentTrack.Duration - ProgressMs;
 
     private async Task HoldQueueAsync(string id, List<Song> order)
     {
@@ -24,11 +24,11 @@ internal sealed partial class MainWindow
         _addedToPendingQueue = 0;
         ShowShuffledQueue(id, order);
         SaveSession(true);
-        if (!_spotifyShuffle)
+        if (!SpotifyShuffle)
             return;
         // Otherwise Spotify would shuffle the new order again. This does not cut the sound.
         await SendPlayerCommandAsync("/shuffle?state=false");
-        _spotifyShuffle = false;
+        SpotifyShuffle = false;
     }
 
     /// <summary>Songs added by hand go first, in the order in which they were added.</summary>
@@ -40,7 +40,7 @@ internal sealed partial class MainWindow
         order.InsertRange(Math.Min(_addedToPendingQueue, order.Count), tracks);
         _addedToPendingQueue += tracks.Count;
         _pendingShuffle = order.Take(MaxSentTracks).ToList();
-        ShowShuffledQueue(_currentTrack.Id, _pendingShuffle);
+        ShowShuffledQueue(CurrentTrack.Id, _pendingShuffle);
         SaveSession(true);
         return true;
     }
@@ -54,13 +54,13 @@ internal sealed partial class MainWindow
 
     private bool CanSendPendingQueue(int leadMs) =>
         HasPendingQueue
-        && _isPlaying
-        && !_isSendingCommand
-        && _currentTrack.Duration > 0
+        && IsPlaying
+        && !IsSendingCommand
+        && CurrentTrack.Duration > 0
         && RemainingMs <= leadMs
-        && _repeatMode != RepeatTrack
+        && RepeatMode != RepeatTrack
         // The music stops at the end of this song, and the queue waits for its return.
-        && _sleepMinutes != SleepAfterTrack;
+        && SleepMinutes != SleepAfterTrack;
 
     private async Task SendPendingQueueAtEndAsync()
     {
@@ -71,7 +71,7 @@ internal sealed partial class MainWindow
             // The user may have paused or moved the position. The clock tries again.
             if (IsDisposed || !CanSendPendingQueue(2 * PlayCommandLatencyMs))
                 return;
-            Taste.RecordEnd(_currentTrack, _currentTrack.Duration, DateTimeOffset.UtcNow);
+            Taste.RecordEnd(CurrentTrack, CurrentTrack.Duration, DateTimeOffset.UtcNow);
             SaveTaste();
             await PlayPendingQueueAsync();
         }
@@ -84,14 +84,14 @@ internal sealed partial class MainWindow
     /// <summary>Spotify went on with the old queue before Aura could send the new one.</summary>
     private bool HasMissedTrackEnd(Song current) =>
         HasPendingQueue
-        && !IsSameTrack(current, _currentTrack)
-        && _currentTrack.Duration > 0
-        && FadePositionMs >= _currentTrack.Duration - PendingQueueLeadMs;
+        && !IsSameTrack(current, CurrentTrack)
+        && CurrentTrack.Duration > 0
+        && FadePositionMs >= CurrentTrack.Duration - PendingQueueLeadMs;
 
     private async Task PlayPendingQueueAsync()
     {
         var order = _pendingShuffle;
-        var source = _playbackSource;
+        PlaybackSource source = Source;
         bool isEdited = _isQueueEdited;
         if (order.Count == 0)
         {
@@ -106,18 +106,18 @@ internal sealed partial class MainWindow
             new(
                 source?.Name ?? Translate("Shuffle"),
                 null,
-                [_currentTrack, .. order],
+                [CurrentTrack, .. order],
                 PastTracks: 1
             ),
             1
         );
-        if (IsDisposed || _currentTrack?.Id != order[0].Id)
+        if (IsDisposed || CurrentTrack?.Id != order[0].Id)
             return;
         // The whole list stays known, so the next shuffle can choose from all of it.
-        _playbackSource = source;
+        Source = source;
         _isQueueEdited = isEdited;
         ShowShuffledQueue(order[0].Id, order.Skip(1).ToList());
-        if (!_isTestMode)
+        if (!IsTestMode)
             RunAndReport(() => ConfirmShuffledQueueAsync(_shuffleTicket, order[0].Id));
     }
 }

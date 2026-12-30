@@ -10,7 +10,7 @@ internal sealed partial class MainWindow
     private int _nextTitleFrameMs;
     private long _titleFrameAt;
 
-    private enum MarqueeSlot
+    internal enum MarqueeSlot
     {
         Player,
         Mini,
@@ -37,22 +37,22 @@ internal sealed partial class MainWindow
         _titleTimer.Tick += (s, e) =>
         {
             _titleTimer.Stop();
-            if (!_motion.IsEnabled || IsDisposed || WindowState == FormWindowState.Minimized)
+            if (!Motion.IsEnabled || IsDisposed || WindowState == FormWindowState.Minimized)
                 return;
             foreach (var b in _repaintAreas)
                 Invalidate(
                     new Rectangle(
-                        _canvas.ToPixels(b.X) - 1,
-                        _canvas.ToPixels(b.Y) - 1,
-                        _canvas.ToPixels(b.Width) + 3,
-                        _canvas.ToPixels(b.Height) + 3
+                        Canvas.ToPixels(b.X) - 1,
+                        Canvas.ToPixels(b.Y) - 1,
+                        Canvas.ToPixels(b.Width) + 3,
+                        Canvas.ToPixels(b.Height) + 3
                     )
                 );
         };
     }
 
     /// <summary>Repaints only one area after a while, for small movements that never end.</summary>
-    private void RequestRepaint(RectangleF area, int delayMs)
+    internal void RequestRepaint(RectangleF area, int delayMs)
     {
         _repaintAreas.Add(area);
         _nextTitleFrameMs = Math.Min(_nextTitleFrameMs, Math.Max(16, delayMs));
@@ -77,8 +77,8 @@ internal sealed partial class MainWindow
             }
         if (
             _nextTitleFrameMs == int.MaxValue
-            || _isTestMode
-            || !_motion.IsEnabled
+            || IsTestMode
+            || !Motion.IsEnabled
             || WindowState == FormWindowState.Minimized
         )
         {
@@ -120,7 +120,7 @@ internal sealed partial class MainWindow
 
     private static float GetMarqueeGap(float size) => Math.Max(34, size * 2.1f);
 
-    private void DrawSongTitle(
+    internal void DrawSongTitle(
         MarqueeSlot spot,
         Song track,
         float x,
@@ -137,16 +137,16 @@ internal sealed partial class MainWindow
             return;
         string text = track.Title;
         if (
-            !_motion.IsEnabled
+            !Motion.IsEnabled
             || !reveal
             || (
-                _overlay != Overlay.None
+                OpenOverlay != Overlay.None
                 && spot != MarqueeSlot.Overlay
                 && spot != MarqueeSlot.Player
             )
         )
         {
-            _canvas.DrawLabel(text, x, y, width, height, size, color, weight);
+            Canvas.DrawLabel(text, x, y, width, height, size, color, weight);
             return;
         }
         TitleMarquee marquee = _titleMarquees[(int)spot];
@@ -162,7 +162,7 @@ internal sealed partial class MainWindow
             marquee.Text = text;
             marquee.FontSize = size;
             marquee.Weight = weight;
-            marquee.TextWidth = MathF.Ceiling(_canvas.MeasureText(text, size, weight)) + 2;
+            marquee.TextWidth = MathF.Ceiling(Canvas.MeasureText(text, size, weight)) + 2;
             marquee.StartedAt = 0;
         }
         if (marquee.StartedAt == 0 || Math.Abs(marquee.Bounds.Width - width) > 12)
@@ -171,7 +171,7 @@ internal sealed partial class MainWindow
         marquee.IsScrolling = marquee.TextWidth > width;
         if (!marquee.IsScrolling)
         {
-            _canvas.DrawLabel(text, x, y, width, height, size, color, weight);
+            Canvas.DrawLabel(text, x, y, width, height, size, color, weight);
             return;
         }
         var (shift, wait) = GetMarqueeOffset(
@@ -181,27 +181,18 @@ internal sealed partial class MainWindow
             size
         );
         RequestRepaint(marquee.Bounds, wait);
-        var state = _canvas.Graphics.Save();
+        var state = Canvas.Graphics.Save();
         try
         {
-            _canvas.Graphics.SetClip(marquee.Bounds, CombineMode.Intersect);
-            _canvas.DrawLabel(text, x - shift, y, marquee.TextWidth, height, size, color, weight);
+            Canvas.Graphics.SetClip(marquee.Bounds, CombineMode.Intersect);
+            Canvas.DrawLabel(text, x - shift, y, marquee.TextWidth, height, size, color, weight);
             float next = marquee.TextWidth + GetMarqueeGap(size) - shift;
             if (next < width)
-                _canvas.DrawLabel(
-                    text,
-                    x + next,
-                    y,
-                    marquee.TextWidth,
-                    height,
-                    size,
-                    color,
-                    weight
-                );
+                Canvas.DrawLabel(text, x + next, y, marquee.TextWidth, height, size, color, weight);
         }
         finally
         {
-            _canvas.Graphics.Restore(state);
+            Canvas.Graphics.Restore(state);
         }
     }
 }

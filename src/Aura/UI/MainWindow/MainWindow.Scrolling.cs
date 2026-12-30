@@ -3,14 +3,14 @@ namespace Aura;
 internal sealed partial class MainWindow
 {
     /// <summary>Height of one scroll step, which is also the height of a track row.</summary>
-    private const float ScrollStep = 56;
+    internal const float ScrollStep = 56;
     private const float ScrollSmoothingMs = 62;
 
-    private float _scrollPosition;
+    internal float ScrollPosition { get; set; }
     private int _scrollGeneration = -1;
     private long _scrollFrameAt;
-    private GraphicsState _scrollState;
-    private float _scrollOffset;
+    internal GraphicsState ScrollState { get; set; }
+    internal float ScrollOffset { get; set; }
     private float _scrollContentHeight;
 
     /// <summary>Moves the page towards the position the user asked for.</summary>
@@ -18,84 +18,79 @@ internal sealed partial class MainWindow
     {
         float elapsedMs = Math.Clamp(NowMs - _scrollFrameAt, 0, 60);
         _scrollFrameAt = NowMs;
-        bool isNewPage = _scrollGeneration != _pageGeneration;
-        _scrollGeneration = _pageGeneration;
-        float remaining = _scroll - _scrollPosition;
-        if (isNewPage || !_motion.IsEnabled || Math.Abs(remaining) < .006f)
+        bool isNewPage = _scrollGeneration != PageGeneration;
+        _scrollGeneration = PageGeneration;
+        float remaining = ScrollTarget - ScrollPosition;
+        if (isNewPage || !Motion.IsEnabled || Math.Abs(remaining) < .006f)
         {
-            _scrollPosition = _scroll;
+            ScrollPosition = ScrollTarget;
             return;
         }
-        _scrollPosition += remaining * (1 - MathF.Exp(-elapsedMs / ScrollSmoothingMs));
-        _motion.Animate(50);
+        ScrollPosition += remaining * (1 - MathF.Exp(-elapsedMs / ScrollSmoothingMs));
+        Motion.Animate(50);
     }
 
     /// <summary>Jumps to the saved position without the movement, for example when returning.</summary>
-    private void SnapScroll() => _scrollGeneration = -1;
+    internal void SnapScroll() => _scrollGeneration = -1;
 
     /// <summary>
     /// Starts drawing content that may be taller than the window. Returns where its top goes.
     /// A fixed header stays above the content, which never shows behind it.
     /// </summary>
-    private float BeginScroll(float contentHeight, float fixedHeaderHeight = 0)
+    internal float BeginScroll(float contentHeight, float fixedHeaderHeight = 0)
     {
-        float viewportHeight = _playerTop - TopBarHeight;
+        float viewportHeight = PlayerTop - TopBarHeight;
         float overflow = Math.Max(0, contentHeight - viewportHeight);
-        _scrollLimit = (int)MathF.Ceiling(overflow / ScrollStep - .001f);
-        _scroll = Math.Clamp(_scroll, 0, _scrollLimit);
-        _scrollPosition = Math.Clamp(_scrollPosition, 0, _scrollLimit);
+        ScrollLimit = (int)MathF.Ceiling(overflow / ScrollStep - .001f);
+        ScrollTarget = Math.Clamp(ScrollTarget, 0, ScrollLimit);
+        ScrollPosition = Math.Clamp(ScrollPosition, 0, ScrollLimit);
         // Whole pixels keep texts and covers together while they move.
-        _scrollOffset =
-            MathF.Round(Math.Min(_scrollPosition * ScrollStep, overflow) * _canvas.Scale)
-            / _canvas.Scale;
+        ScrollOffset =
+            MathF.Round(Math.Min(ScrollPosition * ScrollStep, overflow) * Canvas.Scale)
+            / Canvas.Scale;
         _scrollContentHeight = contentHeight;
-        _widgets.Viewport = new RectangleF(
+        Widgets.Viewport = new RectangleF(
             0,
             TopBarHeight + fixedHeaderHeight,
-            _windowWidth,
+            WindowWidth,
             viewportHeight - fixedHeaderHeight
         );
-        _scrollState = _canvas.Graphics.Save();
-        _canvas.Graphics.SetClip(_widgets.Viewport.Value, CombineMode.Intersect);
-        return TopBarHeight - _scrollOffset + GetPageRise();
+        ScrollState = Canvas.Graphics.Save();
+        Canvas.Graphics.SetClip(Widgets.Viewport.Value, CombineMode.Intersect);
+        return TopBarHeight - ScrollOffset + GetPageRise();
     }
 
     /// <summary>Hides what is drawn from now on above a line, until the page ends.</summary>
-    private void LimitViewport(float top)
+    internal void LimitViewport(float top)
     {
-        var viewport = _widgets.Viewport.Value;
-        _widgets.Viewport = RectangleF.FromLTRB(
-            viewport.Left,
-            top,
-            viewport.Right,
-            viewport.Bottom
-        );
-        _canvas.Graphics.SetClip(_widgets.Viewport.Value, CombineMode.Intersect);
+        var viewport = Widgets.Viewport.Value;
+        Widgets.Viewport = RectangleF.FromLTRB(viewport.Left, top, viewport.Right, viewport.Bottom);
+        Canvas.Graphics.SetClip(Widgets.Viewport.Value, CombineMode.Intersect);
     }
 
-    private void EndScroll()
+    internal void EndScroll()
     {
-        _canvas.Graphics.Restore(_scrollState);
-        _widgets.Viewport = null;
-        if (_scrollLimit == 0)
+        Canvas.Graphics.Restore(ScrollState);
+        Widgets.Viewport = null;
+        if (ScrollLimit == 0)
             return;
-        float viewportHeight = _playerTop - TopBarHeight;
+        float viewportHeight = PlayerTop - TopBarHeight;
         float trackTop = TopBarHeight + 6;
         float trackHeight = viewportHeight - 12;
         float thumbHeight = Math.Max(34, trackHeight * viewportHeight / _scrollContentHeight);
-        float x = _windowWidth - 9;
-        bool isHovered = _widgets.AddHitArea(x - 7, trackTop, 16, trackHeight, () =>
+        float x = WindowWidth - 9;
+        bool isHovered = Widgets.AddHitArea(x - 7, trackTop, 16, trackHeight, () =>
         {
             float fraction =
-                (_widgets.Pointer.Y - trackTop - thumbHeight / 2)
+                (Widgets.Pointer.Y - trackTop - thumbHeight / 2)
                 / Math.Max(1, trackHeight - thumbHeight);
-            _scroll = (int)Math.Round(_scrollLimit * Math.Clamp(fraction, 0, 1));
+            ScrollTarget = (int)Math.Round(ScrollLimit * Math.Clamp(fraction, 0, 1));
             LoadMoreRows();
             Invalidate();
         });
-        float width = 3 + 3 * _widgets.GetHoverAmount(isHovered);
-        float travelled = _scrollOffset / Math.Max(1, _scrollContentHeight - viewportHeight);
-        _canvas.FillGlass(
+        float width = 3 + 3 * Widgets.GetHoverAmount(isHovered);
+        float travelled = ScrollOffset / Math.Max(1, _scrollContentHeight - viewportHeight);
+        Canvas.FillGlass(
             x + 3 - width,
             trackTop + travelled * (trackHeight - thumbHeight),
             width,
@@ -105,5 +100,5 @@ internal sealed partial class MainWindow
         );
     }
 
-    private bool IsInViewport(float y, float height) => y + height > TopBarHeight && y < _playerTop;
+    internal bool IsInViewport(float y, float height) => y + height > TopBarHeight && y < PlayerTop;
 }

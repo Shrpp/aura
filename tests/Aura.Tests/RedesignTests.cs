@@ -107,15 +107,19 @@ internal sealed partial class MainWindow
     {
         int[] covers = [0x05070a, 0x1c2f6e, 0x7a1f3d, 0x00ff00, 0xffffff, 0x303030, 0x2b0000];
         check(
-            covers.All(color => (GetLuminance(GetReadableAccent(color)) + .05) / .05 >= 4.5),
+            covers.All(color =>
+                (Backdrop.GetLuminance(Backdrop.GetReadableAccent(color)) + .05) / .05 >= 4.5
+            ),
             "the accent of any cover has enough contrast on black"
         );
         IsLight = true;
-        double background = GetLuminance(BackgroundColor) + .05;
+        double background = Backdrop.GetLuminance(BackgroundColor) + .05;
         check(
-            covers.All(color => background / (GetLuminance(GetReadableAccent(color)) + .05) >= 4.5)
+            covers.All(color =>
+                background / (Backdrop.GetLuminance(Backdrop.GetReadableAccent(color)) + .05) >= 4.5
+            )
                 && new[] { InkColor, MutedColor, FaintColor }.All(color =>
-                    background / (GetLuminance(color) + .05) >= 4.5
+                    background / (Backdrop.GetLuminance(color) + .05) >= 4.5
                 ),
             "texts and accents have enough contrast on the light background"
         );
@@ -148,10 +152,13 @@ internal sealed partial class MainWindow
             ]}
             """
         );
-        var recent = ParseRecentItems(history, [new("mia", "Mia", "https://i.scdn.co/image/y")]);
+        var recent = HomeScreen.ParseRecentItems(
+            history,
+            [new("mia", "Mia", "https://i.scdn.co/image/y")]
+        );
         check(
             recent.Select(item => item.Id).SequenceEqual(new[] { "mia", "alb" })
-                && ParseRecentItems(null, []).Count == 0,
+                && HomeScreen.ParseRecentItems(null, []).Count == 0,
             "recent items join own playlists and albums without repeating"
         );
         var albums = JsonNode.Parse(
@@ -165,7 +172,8 @@ internal sealed partial class MainWindow
             """
         );
         check(
-            ParseReleases(albums, new DateTime(2026, 12, 30)).Single().Album.Id == "nuevo",
+            HomeScreen.ParseReleases(albums, new DateTime(2026, 12, 30)).Single().Album.Id
+                == "nuevo",
             "only releases of the last weeks are new"
         );
     }
@@ -239,70 +247,70 @@ internal sealed partial class MainWindow
     )
     {
         var before = (
-            window._receiverInstalled,
-            window._receiverConfigured,
-            window._receiverRunning,
-            window._isReceiverLoggedIn
+            window.SoloistScreen.ReceiverInstalled,
+            window.SoloistScreen.ReceiverConfigured,
+            window.SoloistScreen.ReceiverRunning,
+            window.SoloistScreen.IsReceiverLoggedIn
         );
         void Set(bool isInstalled, bool isConfigured, bool isRunning, bool isLinked)
         {
-            window._receiverInstalled = isInstalled;
-            window._receiverConfigured = isConfigured;
-            window._receiverRunning = isRunning;
-            window._isReceiverLoggedIn = isLinked;
-            window.RefreshGuide();
+            window.SoloistScreen.ReceiverInstalled = isInstalled;
+            window.SoloistScreen.ReceiverConfigured = isConfigured;
+            window.SoloistScreen.ReceiverRunning = isRunning;
+            window.SoloistScreen.IsReceiverLoggedIn = isLinked;
+            window.GuideScreen.RefreshGuide();
         }
         void SaveStep(string name)
         {
             save("guide-" + name, 1170, 758);
-            window.ChangeSetting(() => window._settings.Language = "es");
+            window.ChangeSetting(() => window.Settings.Language = "es");
             save("guide-" + name + "-compact-es", 880, 610);
-            window.ChangeSetting(() => window._settings.Language = "en");
+            window.ChangeSetting(() => window.Settings.Language = "en");
         }
 
-        var seen = new List<GuideStep>();
-        window._settings.IsGuidePending = true;
-        window.OfferWelcome();
-        bool isOffered = window._overlay == Overlay.Welcome && window._isGuideOpen;
+        var seen = new List<GuideScreen.GuideStep>();
+        window.Settings.IsGuidePending = true;
+        window.GuideScreen.OfferWelcome();
+        bool isOffered = window.OpenOverlay == Overlay.Welcome && window.GuideScreen.IsGuideOpen;
         Set(false, false, false, false);
-        seen.Add(window._guideStep);
+        seen.Add(window.GuideScreen.Step);
         SaveStep("2-player");
         Set(true, false, false, false);
-        seen.Add(window._guideStep);
+        seen.Add(window.GuideScreen.Step);
         SaveStep("3-key");
         Set(true, true, true, false);
-        seen.Add(window._guideStep);
+        seen.Add(window.GuideScreen.Step);
         SaveStep("4-phone");
-        window.EditReceiverKey();
-        seen.Add(window._guideStep);
-        window.CancelKeyChange();
+        window.SoloistScreen.EditReceiverKey();
+        seen.Add(window.GuideScreen.Step);
+        window.SoloistScreen.CancelKeyChange();
         Set(true, true, true, true);
-        seen.Add(window._guideStep);
+        seen.Add(window.GuideScreen.Step);
         SaveStep("5-done");
         check(
             isOffered
                 && seen.SequenceEqual([
-                    GuideStep.Player,
-                    GuideStep.Key,
-                    GuideStep.Phone,
-                    GuideStep.Key,
-                    GuideStep.Done,
+                    GuideScreen.GuideStep.Player,
+                    GuideScreen.GuideStep.Key,
+                    GuideScreen.GuideStep.Phone,
+                    GuideScreen.GuideStep.Key,
+                    GuideScreen.GuideStep.Done,
                 ])
-                && !window._settings.IsGuidePending,
+                && !window.Settings.IsGuidePending,
             "the guide follows what is already done and ends by itself"
         );
         window.CloseOverlay();
-        window._settings.IsGuidePending = true;
-        window.OpenWelcome();
+        window.Settings.IsGuidePending = true;
+        window.GuideScreen.OpenWelcome();
         Set(false, false, false, false);
-        window.LeaveGuide();
+        window.GuideScreen.LeaveGuide();
         check(
-            window._overlay == Overlay.None
-                && !window._settings.IsGuidePending
-                && window.ToastText != "",
+            window.OpenOverlay == Overlay.None
+                && !window.Settings.IsGuidePending
+                && window.Notices.Text != "",
             "leaving the guide halfway says where to finish, and does not insist"
         );
-        window.HideToast();
+        window.Notices.Hide();
         Set(before.Item1, before.Item2, before.Item3, before.Item4);
     }
 
@@ -328,7 +336,10 @@ internal sealed partial class MainWindow
             "a menu never gets its own place in the taskbar"
         );
         window.ShowMenuAt(new(10, 10), [new("One", () => { })]);
-        check(window._menu == null, "a menu that arrives late does not open over other programs");
+        check(
+            window.OpenMenu == null,
+            "a menu that arrives late does not open over other programs"
+        );
     }
 
     [DllImport("user32.dll")]
@@ -338,12 +349,12 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true);
         bool startsDark = !IsLight && window.BackColor.ToArgb() == Color.Black.ToArgb();
-        window.ChangeSetting(() => window._settings.Theme = Theme.Light);
+        window.ChangeSetting(() => window.Settings.Theme = Theme.Light);
         bool isLight =
             IsLight
             && window.BackColor == ToColor(BackgroundColor)
-            && window._inputBox.ForeColor == ToColor(InkColor);
-        window.ChangeSetting(() => window._settings.Theme = Theme.Dark);
+            && window.InputBox.ForeColor == ToColor(InkColor);
+        window.ChangeSetting(() => window.Settings.Theme = Theme.Dark);
         check(startsDark && isLight && !IsLight, "the theme changes without restarting");
         window.ReadAccountPicture(
             JsonNode.Parse(
@@ -377,78 +388,83 @@ internal sealed partial class MainWindow
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
         bool wasUndone = false;
-        window.ShowToast(new Toast("Test", ActionLabel: "Undo", Action: () => wasUndone = true));
+        window.Notices.Show(new Toast("Test", ActionLabel: "Undo", Action: () => wasUndone = true));
         window.DrawWindow(graphics);
-        window._widgets.HitAreas[^1].Action();
-        check(wasUndone && window.ToastText == "", "the toast action runs once and closes it");
-        window.ShowToast("Test");
-        window._toastUntil = NowMs - 1;
+        window.Widgets.HitAreas[^1].Action();
+        check(wasUndone && window.Notices.Text == "", "the toast action runs once and closes it");
+        window.Notices.Show("Test");
+        window.Notices.Until = NowMs - 1;
         window.OnClockTick();
-        check(window.ToastText == "", "toasts leave on their own");
+        check(window.Notices.Text == "", "toasts leave on their own");
 
-        window.OpenWelcome();
+        window.GuideScreen.OpenWelcome();
         window.DrawWindow(graphics);
         check(
-            window._overlay == Overlay.Welcome && window._widgets.HitAreas.Count > 4,
+            window.OpenOverlay == Overlay.Welcome && window.Widgets.HitAreas.Count > 4,
             "the permissions window opens with its actions"
         );
         Message message = default;
         window.ProcessCmdKey(ref message, Keys.Escape);
         check(
-            window._overlay == Overlay.None
-                && window._settings.DeclinedPermissions
+            window.OpenOverlay == Overlay.None
+                && window.Settings.DeclinedPermissions
                     == "user-read-recently-played user-follow-read user-follow-modify "
                         + "playlist-modify-private playlist-modify-public",
             "Esc postpones the permissions and remembers it"
         );
 
-        window._tracks.Clear();
+        window.Tracks.Clear();
         window.Navigate(Page.Settings);
-        foreach (var section in Enum.GetValues<SettingsSection>())
+        foreach (
+            SettingsScreen.SettingsSection section in Enum.GetValues<SettingsScreen.SettingsSection>()
+        )
         {
-            window.OpenSettings(section);
-            window._equalizerFolder = "demo";
-            window._cable = new("demo", true);
+            window.SettingsScreen.Open(section);
+            window.SettingsScreen.EqualizerFolder = "demo";
+            window.SettingsScreen.InstalledCable = new("demo", true);
             window.DrawWindow(graphics);
-            check(window._widgets.HitAreas.Count > 12, "settings section " + section);
+            check(window.Widgets.HitAreas.Count > 12, "settings section " + section);
         }
-        window._settingsSection = SettingsSection.Appearance;
-        window.ChangeSetting(() => window._settings.InterfacePercent = 125);
+        window.SettingsScreen.Section = SettingsScreen.SettingsSection.Appearance;
+        window.ChangeSetting(() => window.Settings.InterfacePercent = 125);
         check(
-            Math.Abs(window._canvas.Scale - 1.25f) < .001 && window.MinimumSize.Width == 1100,
+            Math.Abs(window.Canvas.Scale - 1.25f) < .001 && window.MinimumSize.Width == 1100,
             "the interface size changes at once"
         );
-        window.ChangeSetting(() => window._settings.InterfacePercent = 100);
-        window.ChangeSetting(() => window._settings.Language = "en");
+        window.ChangeSetting(() => window.Settings.InterfacePercent = 100);
+        window.ChangeSetting(() => window.Settings.Language = "en");
         window.SetPlaybackState(new("spotify:track:a", "A", "Artist", 60000), 0, true);
         bool isEnglish = Translate("Settings") == "Settings" && window.Text == "Aura · Now playing";
-        window.ChangeSetting(() => window._settings.Language = "es");
+        window.ChangeSetting(() => window.Settings.Language = "es");
         check(
             isEnglish && Translate("Settings") == "Ajustes" && window.Text == "Aura · Sonando",
             "the language changes without restarting"
         );
-        window.ChangeSetting(() => window._settings.Language = "en");
-        window.ShiftLyrics(2000);
-        bool isLate = window.GetLyricsOffsetText() == "2.0 s later";
-        window.ShiftLyrics(-2300);
-        bool isEarly = window.GetLyricsOffsetText() == "0.3 s earlier";
-        window.ShiftLyrics(300);
+        window.ChangeSetting(() => window.Settings.Language = "en");
+        window.SettingsScreen.ShiftLyrics(2000);
+        bool isLate = window.SettingsScreen.GetLyricsOffsetText() == "2.0 s later";
+        window.SettingsScreen.ShiftLyrics(-2300);
+        bool isEarly = window.SettingsScreen.GetLyricsOffsetText() == "0.3 s earlier";
+        window.SettingsScreen.ShiftLyrics(300);
         check(
-            isLate && isEarly && window.GetLyricsOffsetText() == "On time",
+            isLate && isEarly && window.SettingsScreen.GetLyricsOffsetText() == "On time",
             "the timing of the lyrics is told in words"
         );
-        window._currentTrack = new("spotify:track:a", "A", "Artist", 60000);
+        window.CurrentTrack = new("spotify:track:a", "A", "Artist", 60000);
         window._positionMs = 5000;
-        window._isPlaying = false;
-        window._motion.IsEnabled = true;
-        bool isLit = window.LyricLinePositionMs == 5000 + LyricLeadMs;
-        window._motion.IsEnabled = false;
+        window.IsPlaying = false;
+        window.Motion.IsEnabled = true;
+        bool isLit =
+            window.NowPlayingScreen.LyricLinePositionMs == 5000 + NowPlayingScreen.LyricLeadMs;
+        window.Motion.IsEnabled = false;
         check(
-            isLit && window.LyricPositionMs == 5000 && window.LyricLinePositionMs == 5000,
+            isLit
+                && window.NowPlayingScreen.LyricPositionMs == 5000
+                && window.NowPlayingScreen.LyricLinePositionMs == 5000,
             "a line lights up just before it is sung and its words stay exact"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     /// <summary>Pages filled with invented music, to review how they look in use.</summary>
@@ -459,9 +475,9 @@ internal sealed partial class MainWindow
             false,
             new SpotifyClient(new FakeSpotifyServer(), EarlierScopes)
         );
-        DemoCovers.AddTo(window._covers);
+        DemoCovers.AddTo(window.CoverStore.Pictures);
         string prefix = theme == Theme.Light ? "light-" : "";
-        window.ChangeSetting(() => window._settings.Theme = theme);
+        window.ChangeSetting(() => window.Settings.Theme = theme);
         window._accountName = "Ana";
         void SaveMenu(string name, List<MenuEntry> entries, MenuHeader header = null)
         {
@@ -487,7 +503,7 @@ internal sealed partial class MainWindow
             image.Save(Path.Combine(dir, prefix + name + ".png"), ImageFormat.Png);
         }
         window.FillWithDemoMusic();
-        window._page = Page.Home;
+        window.Page = Page.Home;
         Save("demo-home");
         using (var home = new Bitmap(Path.Combine(dir, prefix + "demo-home.png")))
             check(
@@ -498,70 +514,78 @@ internal sealed partial class MainWindow
         Save("demo-home-wide", 1600, 900);
         foreach (var (_, code) in Languages.Where(_ => theme == Theme.Dark))
         {
-            window.ChangeSetting(() => window._settings.Language = code);
+            window.ChangeSetting(() => window.Settings.Language = code);
             Save("language-" + code + "-home", 880, 610);
-            window._page = Page.Settings;
-            foreach (var section in new[] { SettingsSection.Appearance, SettingsSection.Playback })
+            window.Page = Page.Settings;
+            foreach (
+                SettingsScreen.SettingsSection section in new[]
+                {
+                    SettingsScreen.SettingsSection.Appearance,
+                    SettingsScreen.SettingsSection.Playback,
+                }
+            )
             {
-                window.OpenSettings(section);
+                window.SettingsScreen.Open(section);
                 Save("language-" + code + "-" + section, 880, 610);
             }
-            window.OpenWelcome();
+            window.GuideScreen.OpenWelcome();
             Save("language-" + code + "-permissions", 880, 610);
             window.CloseOverlay();
             // German has the longest words, so it shows what no longer fits.
             if (code == "de")
                 SaveLongestTexts(window, name => Save("language-de-" + name, 880, 610));
-            window._page = Page.Home;
+            window.Page = Page.Home;
         }
-        window.ChangeSetting(() => window._settings.Language = "en");
+        window.ChangeSetting(() => window.Settings.Language = "en");
         window._accountPhoto = DemoCovers.GetUrl(1);
-        var planned = window._dailyMix.ToList();
+        var planned = window.DailyMix.ToList();
         var opener = window.GetNextOpener();
-        window._upcoming.Insert(0, opener);
+        window.Upcoming.Insert(0, opener);
         check(
-            opener.Id != window._currentTrack.Id && window.GetNextOpener().Id != opener.Id,
+            opener.Id != window.CurrentTrack.Id && window.GetNextOpener().Id != opener.Id,
             "the DJ shows a first track that is neither playing nor next"
         );
-        window._upcoming.RemoveAt(0);
+        window.Upcoming.RemoveAt(0);
         window.ToggleOverlay(Overlay.Dj);
         Save("demo-dj");
         window.Taste.Level = DjLevel.Discover;
-        window._playbackSource = new(DjSourceName, null, planned);
+        window.Source = new(DjSourceName, null, planned);
         Save("demo-dj-compact", 880, 610);
-        window._playbackSource = null;
+        window.Source = null;
         window.Taste.Level = DjLevel.Balanced;
         window.CloseOverlay();
-        window._scroll = 6;
+        window.ScrollTarget = 6;
         window.SnapScroll();
         Save("demo-home-scrolled");
         for (int i = 0; i < SpotifyLists.Featured.Length; i++)
-            window._featuredCovers[SpotifyLists.Featured[i].Id] = DemoCovers.GetUrl(i + 2);
-        window._scroll = 9;
+            window.HomeScreen.FeaturedCovers[SpotifyLists.Featured[i].Id] = DemoCovers.GetUrl(
+                i + 2
+            );
+        window.ScrollTarget = 9;
         window.SnapScroll();
         Save("demo-home-trending");
-        window._scroll = 99;
+        window.ScrollTarget = 99;
         window.SnapScroll();
         Save("demo-home-countries", 1170, 900);
-        window._scroll = 0;
-        window._page = Page.Playlist;
-        window._currentItem = window.Localize(SpotifyLists.Featured[0]);
-        window._isPlaylistBlocked = true;
+        window.ScrollTarget = 0;
+        window.Page = Page.Playlist;
+        window.CurrentItem = window.HomeScreen.Localize(SpotifyLists.Featured[0]);
+        window.IsPlaylistBlocked = true;
         Save("demo-spotify-list");
-        window._isPlaylistBlocked = false;
-        window._page = Page.Playlists;
-        window._scroll = 0;
+        window.IsPlaylistBlocked = false;
+        window.Page = Page.Playlists;
+        window.ScrollTarget = 0;
         window.SnapScroll();
         Save("demo-collection");
         Save("demo-collection-compact", 880, 610);
-        window._page = Page.Playlist;
-        window._currentItem = window._library.Playlists.Items[1];
-        window._scroll = 0;
-        window._tracks.Clear();
-        window._tracks.AddRange(window._demoSongs);
-        window._hasMoreTracks = false;
+        window.Page = Page.Playlist;
+        window.CurrentItem = window.Library.Playlists.Items[1];
+        window.ScrollTarget = 0;
+        window.Tracks.Clear();
+        window.Tracks.AddRange(window._demoSongs);
+        window.HasMoreTracks = false;
         window.SnapScroll();
-        window.ShowToast(
+        window.Notices.Show(
             new Toast(
                 Translate("Added to Liked Songs"),
                 "Night ideas",
@@ -571,17 +595,21 @@ internal sealed partial class MainWindow
             )
         );
         Save("demo-playlist");
-        window.HideToast();
-        var song = new MenuTarget(window._tracks[3]);
+        window.Notices.Hide();
+        MenuTarget song = new MenuTarget(window.Tracks[3]);
         SaveMenu("demo-menu-song", window.GetMenuActions(song), GetMenuHeader(song));
-        var playlist = new MenuTarget(null, window._library.Playlists.Items[0], Page.Playlist);
+        MenuTarget playlist = new MenuTarget(
+            null,
+            window.Library.Playlists.Items[0],
+            Page.Playlist
+        );
         SaveMenu("demo-menu-playlist", window.GetMenuActions(playlist), GetMenuHeader(playlist));
         SaveMenu(
             "demo-menu-add",
             [
                 new(Translate("New playlist…"), () => { }, Icons.Add),
                 MenuEntry.Separator,
-                .. window._library.Playlists.Items.Select(item => new MenuEntry(
+                .. window.Library.Playlists.Items.Select(item => new MenuEntry(
                     item.Name,
                     () => { },
                     Icons.MusicNote,
@@ -590,62 +618,66 @@ internal sealed partial class MainWindow
             ]
         );
         SaveMenu("demo-menu-filter", [new("1990s", () => { }), new("2000s", () => { })]);
-        window._scroll = 8;
+        window.ScrollTarget = 8;
         window.SnapScroll();
         Save("demo-playlist-scrolled");
         SaveListSnapshots(window, (name, isCompact) =>
             Save(name, isCompact ? 880 : 1170, isCompact ? 610 : 758)
         );
-        window.ShowError(new HttpRequestException());
+        window.Notices.ShowError(new HttpRequestException());
         Save("demo-error", 880, 610);
-        window.HideToast();
-        window.OpenWelcome();
+        window.Notices.Hide();
+        window.GuideScreen.OpenWelcome();
         Save("demo-permissions");
         window.CloseOverlay();
         TestGuide(check, window, Save);
-        window._page = Page.NowPlaying;
-        window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
+        window.Page = Page.NowPlaying;
+        window.NowPlayingScreen.SongLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         window._positionMs = 1700;
         window._positionUpdatedAt = NowMs;
         Save("demo-words");
         window.Navigate(Page.Settings);
-        window._settings.EqualizerGains = [6, 5, 4, 2, 0, 0, 1, 2, 3, 2];
-        window._settings.UsesEqualizer = true;
-        window.OpenSettings(SettingsSection.Equalizer);
-        window._cable = null;
+        window.Settings.EqualizerGains = [6, 5, 4, 2, 0, 0, 1, 2, 3, 2];
+        window.Settings.UsesEqualizer = true;
+        window.SettingsScreen.Open(SettingsScreen.SettingsSection.Equalizer);
+        window.SettingsScreen.InstalledCable = null;
         Save("demo-equalizer-step1", 880, 610);
         Save("demo-equalizer-steps", 1170, 1300);
-        window._cable = new("demo", false);
-        window._equalizerFolder = null;
+        window.SettingsScreen.InstalledCable = new("demo", false);
+        window.SettingsScreen.EqualizerFolder = null;
         Save("demo-equalizer-step2", 880, 610);
-        window._equalizerFolder = "demo";
+        window.SettingsScreen.EqualizerFolder = "demo";
         Save("demo-equalizer-step3", 880, 610);
-        foreach (var section in Enum.GetValues<SettingsSection>())
+        foreach (
+            SettingsScreen.SettingsSection section in Enum.GetValues<SettingsScreen.SettingsSection>()
+        )
         {
-            window.OpenSettings(section);
-            window._equalizerFolder = "demo";
-            window._cable = new("demo", true);
+            window.SettingsScreen.Open(section);
+            window.SettingsScreen.EqualizerFolder = "demo";
+            window.SettingsScreen.InstalledCable = new("demo", true);
             Save("demo-settings-" + section.ToString().ToLowerInvariant());
         }
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void SaveLongestTexts(MainWindow window, Action<string> save)
     {
-        foreach (var section in Enum.GetValues<SettingsSection>())
+        foreach (
+            SettingsScreen.SettingsSection section in Enum.GetValues<SettingsScreen.SettingsSection>()
+        )
         {
-            window.OpenSettings(section);
+            window.SettingsScreen.Open(section);
             save(section.ToString());
         }
-        window._settings.IsGuidePending = true;
-        window.OfferWelcome();
-        foreach (var step in Enum.GetValues<GuideStep>())
+        window.Settings.IsGuidePending = true;
+        window.GuideScreen.OfferWelcome();
+        foreach (GuideScreen.GuideStep step in Enum.GetValues<GuideScreen.GuideStep>())
         {
-            window._guideStep = step;
+            window.GuideScreen.Step = step;
             save("guide-" + step);
         }
-        window._settings.IsGuidePending = false;
+        window.Settings.IsGuidePending = false;
         window.CloseOverlay();
         window.ToggleOverlay(Overlay.Dj);
         window._overlayOpenedAt = 0;
@@ -657,65 +689,65 @@ internal sealed partial class MainWindow
     {
         void MoveTo(int row)
         {
-            window._scroll = row;
+            window.ScrollTarget = row;
             window.SnapScroll();
         }
-        window._ownUserId = "me";
-        window._library.Playlists.Items[1] = window._library.Playlists.Items[1] with
+        window.PlaylistEditor.OwnUserId = "me";
+        window.Library.Playlists.Items[1] = window.Library.Playlists.Items[1] with
         {
             OwnerId = "me",
         };
-        window._currentItem = window._library.Playlists.Items[1];
-        window._trackOffset = window._tracks.Count;
-        window._newVersion = new(0, 19, 0);
+        window.CurrentItem = window.Library.Playlists.Items[1];
+        window.TrackOffset = window.Tracks.Count;
+        window.Updates.NewVersion = new(0, 19, 0);
         MoveTo(2);
-        window._widgets.Pointer = new(44, 420);
+        window.Widgets.Pointer = new(44, 420);
         save("demo-reorder", false);
-        window._widgets.Pointer = new(-1, -1);
+        window.Widgets.Pointer = new(-1, -1);
         foreach (int row in new[] { 1, 2, 4 })
-            window._selectedIds.Add(window._tracks[row].Id);
+            window.TrackListScreen.SelectedIds.Add(window.Tracks[row].Id);
         save("demo-selection", false);
         save("demo-selection-compact", true);
-        window._selectedIds.Clear();
-        window._newVersion = null;
-        window._page = Page.Liked;
+        window.TrackListScreen.SelectedIds.Clear();
+        window.Updates.NewVersion = null;
+        window.Page = Page.Liked;
         MoveTo(0);
-        window._listView = new(Decade: 1990, Sort: ListSort.Artist);
+        window.TrackListScreen.ListView = new(Decade: 1990, Sort: ListSort.Artist);
         save("demo-liked-filtered", false);
         save("demo-liked-filtered-compact", true);
-        window._listView = DefaultListView;
-        window._page = Page.Album;
-        window._library.Saved["spotify:album:item1"] = true;
+        window.TrackListScreen.ListView = TrackListScreen.DefaultListView;
+        window.Page = Page.Album;
+        window.Library.Saved["spotify:album:item1"] = true;
         save("demo-album", false);
-        window._page = Page.FollowedArtists;
+        window.Page = Page.FollowedArtists;
         save("demo-followed", false);
-        window._page = Page.Playlists;
-        window._settings.UsesCollectionGrid = false;
+        window.Page = Page.Playlists;
+        window.Settings.UsesCollectionGrid = false;
         save("demo-collection-names", false);
-        window._settings.UsesCollectionGrid = true;
-        window._newPlaylistTracks = [window._demoSongs[0]];
+        window.Settings.UsesCollectionGrid = true;
+        window.PlaylistEditor.NewPlaylistTracks = [window._demoSongs[0]];
         window.ToggleOverlay(Overlay.NewPlaylist);
         window._overlayOpenedAt = 0;
         save("demo-new-playlist", false);
         window.CloseOverlay();
-        window._upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
+        window.Upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
-        window._widgets.Pointer = new(900, 380);
+        window.Widgets.Pointer = new(900, 380);
         save("demo-queue-tools", false);
-        window._widgets.Pointer = new(-1, -1);
+        window.Widgets.Pointer = new(-1, -1);
         window.CloseOverlay();
-        window._recentSearches = ["april moon", "costa norte", "rain and coffee"];
-        window._page = Page.Search;
+        window.SearchScreen.Recent = ["april moon", "costa norte", "rain and coffee"];
+        window.Page = Page.Search;
         save("demo-recent-searches", false);
-        window._page = Page.Playlist;
+        window.Page = Page.Playlist;
     }
 
     private Song[] _demoSongs;
 
     private void FillWithDemoMusic()
     {
-        DemoCovers.AddTo(_covers);
+        DemoCovers.AddTo(CoverStore.Pictures);
         string[] names =
         [
             "Quiet mornings",
@@ -745,25 +777,28 @@ internal sealed partial class MainWindow
                 Year = 1990 + 7 * (i % 5),
                 Added = DateTime.UtcNow.AddDays(-i * i).ToString("s") + "Z",
             };
-        _library.Playlists.Items.AddRange(Enumerable.Range(0, 8).Select(CreateItem));
-        _library.Artists.Items.AddRange(
+        Library.Playlists.Items.AddRange(Enumerable.Range(0, 8).Select(CreateItem));
+        Library.Artists.Items.AddRange(
             Enumerable
                 .Range(0, 5)
                 .Select(i => new MediaItem("artist" + i, artists[i], DemoCovers.GetUrl(i)))
         );
-        _recentItems.AddRange(Enumerable.Range(1, 7).Select(CreateItem));
-        _hasRecentHistory = true;
-        _newReleases.AddRange(
+        HomeScreen.RecentItems.AddRange(Enumerable.Range(1, 7).Select(CreateItem));
+        HomeScreen.HasRecentHistory = true;
+        HomeScreen.NewReleases.AddRange(
             Enumerable
                 .Range(3, 4)
-                .Select(i => new Release(CreateItem(i), DateTime.Today.AddDays(3 - 3 * i)))
+                .Select(i => new HomeScreen.Release(
+                    CreateItem(i),
+                    DateTime.Today.AddDays(3 - 3 * i)
+                ))
         );
-        _dailyMix = Enumerable.Range(2, 6).Select(CreateSong).ToList();
-        _likedSongs.Total = 1284;
-        _currentTrack = CreateSong(3);
-        _likedSongs.Remember(_currentTrack, true);
-        _outputName = SoloistReceiver.DeviceName;
-        _isPlaying = true;
+        DailyMix = Enumerable.Range(2, 6).Select(CreateSong).ToList();
+        LikedSongs.Total = 1284;
+        CurrentTrack = CreateSong(3);
+        LikedSongs.Remember(CurrentTrack, true);
+        DevicesScreen.OutputName = SoloistReceiver.DeviceName;
+        IsPlaying = true;
         _positionMs = 61000;
         _positionUpdatedAt = NowMs;
         _demoSongs = Enumerable.Range(0, 30).Select(CreateSong).ToArray();
@@ -778,10 +813,10 @@ internal sealed partial class MainWindow
             .Range(0, 40)
             .Select(i => $"[00:{i:00}.00]Test verse {i + 1} with several words")
             .ToArray();
-        _songLyrics.Current = Lyrics.Parse(string.Join("\n", lines));
-        _songLyrics.TrackId = _currentTrack.Id;
+        NowPlayingScreen.SongLyrics.Current = Lyrics.Parse(string.Join("\n", lines));
+        NowPlayingScreen.SongLyrics.TrackId = CurrentTrack.Id;
         // As if the DJ were playing, so that its record turns.
-        _playbackSource = new(DjSourceName, null, [.. _demoSongs]);
+        Source = new(DjSourceName, null, [.. _demoSongs]);
         _positionMs = 0;
         _positionUpdatedAt = NowMs;
         Invalidate();
@@ -792,16 +827,16 @@ internal sealed partial class MainWindow
         const int frames = 60;
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
-        window._tracks.AddRange(window._demoSongs);
-        window._currentItem = window._library.Playlists.Items[0];
+        window.NowPlayingScreen.SongLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
+        window.Tracks.AddRange(window._demoSongs);
+        window.CurrentItem = window.Library.Playlists.Items[0];
         window.ClientSize = new(1755, 1137);
-        window._canvas.Scale = 1.5f;
+        window.Canvas.Scale = 1.5f;
         using var image = new Bitmap(1755, 1137, PixelFormat.Format32bppPArgb);
         using var graphics = Graphics.FromImage(image);
         foreach (var page in new[] { Page.Home, Page.Playlist, Page.NowPlaying, Page.Settings })
         {
-            window._page = page;
+            window.Page = page;
             window.DrawWindow(graphics);
             long start = Stopwatch.GetTimestamp();
             for (int i = 0; i < frames; i++)

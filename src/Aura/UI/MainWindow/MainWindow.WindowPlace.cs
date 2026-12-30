@@ -5,15 +5,15 @@ internal sealed partial class MainWindow
 {
     private void RestoreWindowPlace()
     {
-        int[] saved = _settings.WindowBounds;
-        if (_isTestMode || saved?.Length != 4)
+        int[] saved = Settings.WindowBounds;
+        if (IsTestMode || saved?.Length != 4)
             return;
         var bounds = new Rectangle(saved[0], saved[1], saved[2], saved[3]);
         if (!IsReachable(bounds, Screen.AllScreens.Select(screen => screen.WorkingArea)))
             return;
         StartPosition = FormStartPosition.Manual;
         Bounds = bounds;
-        if (_settings.IsMaximized)
+        if (Settings.IsMaximized)
             WindowState = FormWindowState.Maximized;
     }
 
@@ -31,19 +31,19 @@ internal sealed partial class MainWindow
 
     private void SaveWindowPlace()
     {
-        if (_isTestMode)
+        if (IsTestMode)
             return;
         var bounds =
-            _isMiniPlayer || _isFullScreen ? _restoredBounds
+            IsMiniPlayer || IsFullScreen ? RestoredBounds
             : WindowState == FormWindowState.Normal ? Bounds
             : RestoreBounds;
-        _settings.WindowBounds = [bounds.X, bounds.Y, bounds.Width, bounds.Height];
-        _settings.IsMaximized = _isFullScreen
+        Settings.WindowBounds = [bounds.X, bounds.Y, bounds.Width, bounds.Height];
+        Settings.IsMaximized = IsFullScreen
             ? _wasMaximized
             : WindowState == FormWindowState.Maximized;
         try
         {
-            _settings.Save(AppSettings.DefaultFile);
+            Settings.Save(AppSettings.DefaultFile);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

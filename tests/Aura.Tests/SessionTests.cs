@@ -124,16 +124,16 @@ internal sealed partial class MainWindow
                 window.DrawWindow(graphics);
             bitmap.Save(Path.Combine(dir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
         }
-        window._receiverRunning = window._prefersLocalOutput = true;
-        window._checkpoint = copy;
+        window.SoloistScreen.ReceiverRunning = window.SoloistScreen.PrefersLocalOutput = true;
+        window.Checkpoint = copy;
         window.ShowSession();
         window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
         check(
-            window._currentTrack?.Id == track.Id
-                && window._isSuspended
+            window.CurrentTrack?.Id == track.Id
+                && window.IsSuspended
                 && window.ProgressMs == 62450
-                && !window._isPlaying
-                && window._upcoming.Count == 5
+                && !window.IsPlaying
+                && window.Upcoming.Count == 5
                 && fake.Plays == 0,
             "starts paused when Spotify replies with nothing"
         );
@@ -141,41 +141,43 @@ internal sealed partial class MainWindow
         window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
         fake.Paused = false;
         check(
-            window.ProgressMs == 62450 && window._upcoming.Count == 5,
+            window.ProgressMs == 62450 && window.Upcoming.Count == 5,
             "a remote pause at zero keeps the saved position"
         );
-        window._library.Playlists.Items.AddRange([
+        window.Library.Playlists.Items.AddRange([
             new("one", "Quiet mornings"),
             new("two", "April songs"),
             new("three", "Night in the city"),
         ]);
-        window.RefreshDevicesAsync().GetAwaiter().GetResult();
+        window.DevicesScreen.RefreshAsync().GetAwaiter().GetResult();
         Picture("resume");
         fake.Reject = true;
-        window.SelectOutputAsync(new("pc", "Aura PC")).GetAwaiter().GetResult();
+        window.DevicesScreen.SelectOutputAsync(new("pc", "Aura PC")).GetAwaiter().GetResult();
         check(
-            fake.Transfers == 0 && window.OutputLabel == "Aura PC",
+            fake.Transfers == 0 && window.DevicesScreen.OutputLabel == "Aura PC",
             "avoid transferring to the same output"
         );
         fake.Active = false;
         fake.Id = "pc2";
-        window.SelectOutputAsync(new("pc", "Aura PC")).GetAwaiter().GetResult();
+        window.DevicesScreen.SelectOutputAsync(new("pc", "Aura PC")).GetAwaiter().GetResult();
         check(
-            window._receiverDeviceId == "pc2" && fake.Transfers == 0 && window._upcoming.Count == 5,
+            window.SoloistScreen.ReceiverDeviceId == "pc2"
+                && fake.Transfers == 0
+                && window.Upcoming.Count == 5,
             "renew the id and choose an idle PC without transferring an empty session"
         );
         fake.Restricted = true;
-        window.RefreshDevicesAsync().GetAwaiter().GetResult();
+        window.DevicesScreen.RefreshAsync().GetAwaiter().GetResult();
         check(
-            window._isReceiverRestricted
-                && window._receiverDeviceId == ""
-                && window.OutputLabel == "Aura PC"
-                && window._devices.Count == 0,
+            window.DevicesScreen.IsReceiverRestricted
+                && window.SoloistScreen.ReceiverDeviceId == ""
+                && window.DevicesScreen.OutputLabel == "Aura PC"
+                && window.DevicesScreen.Devices.Count == 0,
             "send no commands to a restricted receiver"
         );
         fake.Restricted = false;
-        window.RefreshDevicesAsync().GetAwaiter().GetResult();
-        window._currentTrack = null;
+        window.DevicesScreen.RefreshAsync().GetAwaiter().GetResult();
+        window.CurrentTrack = null;
         try
         {
             window.TogglePlaybackAsync().GetAwaiter().GetResult();
@@ -183,18 +185,18 @@ internal sealed partial class MainWindow
         catch (PlaybackDeniedException) { }
         check(
             fake.Plays == 1
-                && window._isSuspended
-                && !window._isPlaying
-                && window._currentTrack?.Id == track.Id
-                && window._upcoming.Count == 5,
+                && window.IsSuspended
+                && !window.IsPlaying
+                && window.CurrentTrack?.Id == track.Id
+                && window.Upcoming.Count == 5,
             "a rejection keeps the saved queue and repeats no command"
         );
         fake.Reject = false;
         window.SeekAsync(67123).GetAwaiter().GetResult();
         window.TogglePlaybackAsync().GetAwaiter().GetResult();
         check(
-            window._isPlaying
-                && !window._isSuspended
+            window.IsPlaying
+                && !window.IsSuspended
                 && GetNumber(fake.Data, "position_ms") == 67123
                 && fake.Data["uris"]
                     .AsArray()
@@ -206,23 +208,21 @@ internal sealed partial class MainWindow
         window._confirmedAt = NowMs - 30000;
         window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
         check(
-            window._isSuspended
-                && window._currentTrack.Id == track.Id
-                && window._upcoming.Count == 5,
+            window.IsSuspended && window.CurrentTrack.Id == track.Id && window.Upcoming.Count == 5,
             "keep the last session after the device disappears"
         );
         fake.PlayingNow = true;
         window.SyncPlaybackAsync(true).GetAwaiter().GetResult();
         check(
-            !window._isSuspended
-                && window._currentTrack.Id == "spotify:track:live"
-                && window._isPlaying
-                && window._upcoming.Count == 0,
+            !window.IsSuspended
+                && window.CurrentTrack.Id == "spotify:track:live"
+                && window.IsPlaying
+                && window.Upcoming.Count == 0,
             "real playback has priority"
         );
         window.ForgetSession();
-        check(window._checkpoint == null, "forget the saved session when signing out");
+        check(window.Checkpoint == null, "forget the saved session when signing out");
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 }

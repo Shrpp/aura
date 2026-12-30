@@ -83,13 +83,13 @@ internal sealed partial class MainWindow
     private long _shiftedAt;
 
     /// <summary>Call it before a change, while the window still shows what there was.</summary>
-    private void StartCrossfade()
+    internal void StartCrossfade()
     {
         if (
-            !_motion.IsEnabled
+            !Motion.IsEnabled
             || !IsHandleCreated
             || !Visible
-            || _isMiniPlayer
+            || IsMiniPlayer
             || WindowState == FormWindowState.Minimized
         )
             return;
@@ -116,22 +116,22 @@ internal sealed partial class MainWindow
         _oldFrame = picture;
         _oldFrameSize = size;
         _crossfadeAt = NowMs;
-        _motion.Animate(CrossfadeMs);
+        Motion.Animate(CrossfadeMs);
     }
 
     private void DrawCrossfade()
     {
         if (_oldFrame == IntPtr.Zero)
             return;
-        float progress = _motion.GetProgress(_crossfadeAt, CrossfadeMs);
+        float progress = Motion.GetProgress(_crossfadeAt, CrossfadeMs);
         if (progress >= 1 || _oldFrameSize != ClientSize)
         {
             ReleaseOldFrame();
             return;
         }
-        int height = _canvas.ToPixels(_playerTop);
-        var blend = new BlendFunction { Opacity = (byte)(255 * (1 - progress)) };
-        IntPtr target = _canvas.Graphics.GetHdc();
+        int height = Canvas.ToPixels(PlayerTop);
+        BlendFunction blend = new BlendFunction { Opacity = (byte)(255 * (1 - progress)) };
+        IntPtr target = Canvas.Graphics.GetHdc();
         try
         {
             IntPtr memory = CreateCompatibleDC(target);
@@ -143,7 +143,7 @@ internal sealed partial class MainWindow
         }
         finally
         {
-            _canvas.Graphics.ReleaseHdc(target);
+            Canvas.Graphics.ReleaseHdc(target);
         }
     }
 
@@ -156,11 +156,11 @@ internal sealed partial class MainWindow
 
     /// <summary>A new page comes up a little while it appears.</summary>
     private float GetPageRise() =>
-        MathF.Round(PageRise * (1 - _motion.GetProgress(_pageShownAt, PageRiseMs)) * _canvas.Scale)
-        / _canvas.Scale;
+        MathF.Round(PageRise * (1 - Motion.GetProgress(_pageShownAt, PageRiseMs)) * Canvas.Scale)
+        / Canvas.Scale;
 
     /// <summary>The rows between both places slide to leave room for the one that moves.</summary>
-    private void ShiftRows(int from, int to)
+    internal void ShiftRows(int from, int to)
     {
         if (from == to)
             return;
@@ -169,15 +169,15 @@ internal sealed partial class MainWindow
         _shiftLast = goesDown ? to - 1 : from;
         _shiftFrom = goesDown ? ScrollStep : -ScrollStep;
         _shiftedAt = NowMs;
-        _motion.Animate(RowShiftMs);
+        Motion.Animate(RowShiftMs);
     }
 
-    private float GetRowShift(int index) =>
+    internal float GetRowShift(int index) =>
         index >= _shiftFirst && index <= _shiftLast
-            ? _shiftFrom * (1 - _motion.GetProgress(_shiftedAt, RowShiftMs))
+            ? _shiftFrom * (1 - Motion.GetProgress(_shiftedAt, RowShiftMs))
             : 0;
 
     /// <summary>The row that is being moved follows the pointer above the others.</summary>
-    private float GetDraggedRowTop(float top) =>
-        _motion.IsEnabled ? _widgets.Pointer.Y - ScrollStep / 2 : top;
+    internal float GetDraggedRowTop(float top) =>
+        Motion.IsEnabled ? Widgets.Pointer.Y - ScrollStep / 2 : top;
 }

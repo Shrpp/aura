@@ -1,0 +1,158 @@
+namespace Aura;
+
+/// <summary>Keeps the pictures of the covers and draws them.</summary>
+internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
+{
+    internal const int MaxCoversInMemory = 40;
+    internal HashSet<string> VisibleCovers { get; } = [];
+    private readonly HashSet<string> _loadingCovers = [];
+    internal Dictionary<string, long> CoverUsage { get; } = [];
+    internal Dictionary<string, long> CoverRetryAt { get; } = [];
+    private long _coverUsageCounter;
+    private const int CoverFadeMs = 240;
+    private readonly Dictionary<string, long> _coverArrivedAt = [];
+    internal Dictionary<string, Bitmap> Pictures { get; } = new();
+    private readonly SemaphoreSlim _coverSlots = new(6);
+
+    internal void Trim()
+    {
+        foreach (string url in Pictures.Keys.Where(IsUnusedLargeCover).ToArray())
+            Remove(url);
+        if (Pictures.Count <= MaxCoversInMemory)
+            return;
+        var victims = Pictures
+            .Keys.Where(url => url != Window.CurrentTrack?.Cover && !VisibleCovers.Contains(url))
+            .OrderBy(url => CoverUsage.GetValueOrDefault(url))
+            .Take(Pictures.Count - MaxCoversInMemory)
+            .ToArray();
+        foreach (var url in victims)
+            Remove(url);
+    }
+
+    private bool IsUnusedLargeCover(string url) =>
+        CoverCache.IsLarge(url) && !VisibleCovers.Contains(url);
+
+    internal void Remove(string url)
+    {
+        Pictures[url].Dispose();
+        Pictures.Remove(url);
+        _coverArrivedAt.Remove(url);
+        CoverUsage.Remove(url);
+    }
+
+    internal void Request(string url)
+    {
+        if (
+            IsTestMode
+            || string.IsNullOrEmpty(url)
+            || Pictures.ContainsKey(url)
+            || _loadingCovers.Count >= 42
+            || CoverRetryAt.GetValueOrDefault(url) > NowMs
+            || !_loadingCovers.Add(url)
+        )
+            return;
+        LoadCover(url);
+    }
+
+    private async void LoadCover(string url)
+    {
+        int sessionEpoch = Spotify.SessionEpoch;
+        await _coverSlots.WaitAsync();
+        try
+        {
+            if (IsDisposed || sessionEpoch != Spotify.SessionEpoch)
+                return;
+            var bitmap = await Task.Run(() => SpotifyClient.GetCoverAsync(url));
+            if (IsDisposed || Spotify.SessionEpoch != sessionEpoch)
+            {
+                bitmap?.Dispose();
+                return;
+            }
+            if (bitmap == null)
+                throw new ArgumentException();
+            Pictures[url] = bitmap;
+            CoverUsage[url] = ++_coverUsageCounter;
+            CoverRetryAt.Remove(url);
+            // A large cover replaces a small one of the same picture, which needs no fade.
+            if (Motion.IsEnabled && !CoverCache.IsLarge(url))
+            {
+                _coverArrivedAt[url] = NowMs;
+                Motion.Animate(CoverFadeMs);
+            }
+            Trim();
+        }
+        catch (Exception)
+        {
+            if (CoverRetryAt.Count > 150)
+                CoverRetryAt.Clear();
+            CoverRetryAt[url] = NowMs + 30000;
+        }
+        finally
+        {
+            _loadingCovers.Remove(url);
+            _coverSlots.Release();
+            if (!IsDisposed)
+            {
+                Invalidate();
+                Window.OpenMenu?.Invalidate();
+            }
+        }
+    }
+
+    /// <summary>Spotify serves album covers and artist photos in several sizes under related names.</summary>
+    internal static string GetLargeCover(string url) =>
+        url.Replace("/ab67616d00001e02", "/ab67616d0000b273")
+            .Replace("/ab67616d00004851", "/ab67616d0000b273")
+            .Replace("/ab67616100005174", "/ab6761610000e5eb")
+            .Replace("/ab6761610000f178", "/ab6761610000e5eb");
+
+    internal Bitmap Find(string url)
+    {
+        VisibleCovers.Add(url);
+        if (!Pictures.TryGetValue(url, out var bitmap))
+        {
+            Request(url);
+            return null;
+        }
+        CoverUsage[url] = ++_coverUsageCounter;
+        return bitmap;
+    }
+
+    private static Color GetCoverVeil(float opacity) =>
+        Color.FromArgb((int)(255 * opacity), ToColor(Shade(0x1b1b1b)));
+
+    internal void Draw(string url, float x, float y, float size, string icon = Icons.MusicNote)
+    {
+        if (!string.IsNullOrEmpty(url))
+        {
+            string largeUrl = GetLargeCover(url);
+            bool wantsLarge = largeUrl != url && size * Canvas.Scale > CoverCache.DefaultSide;
+            var bitmap = (wantsLarge ? Find(largeUrl) : null) ?? Find(url);
+            if (bitmap != null)
+            {
+                Canvas.DrawPicture(bitmap, x, y, size, size, GetCoverRadius(size));
+                float hidden =
+                    1 - Motion.GetProgress(_coverArrivedAt.GetValueOrDefault(url), CoverFadeMs);
+                if (hidden > 0)
+                    Canvas.FillShape(x, y, size, size, GetCoverVeil(hidden), GetCoverRadius(size));
+                return;
+            }
+        }
+        bool isHeart = icon == Icons.HeartFilled;
+        Canvas.FillRoundedRect(
+            x,
+            y,
+            size,
+            size,
+            isHeart ? Window.Backdrop.AccentColor : Shade(0x1b1b1b),
+            GetCoverRadius(size)
+        );
+        Canvas.DrawIcon(
+            icon,
+            x + size / 2,
+            y + size / 2,
+            Math.Max(11, size * .3f),
+            isHeart ? BackgroundColor : Shade(0x707070)
+        );
+    }
+}

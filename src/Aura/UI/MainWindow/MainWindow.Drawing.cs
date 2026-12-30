@@ -2,26 +2,24 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private const float PageMargin = 34;
+    internal const float PageMargin = 34;
 
-    private readonly Canvas _canvas = new();
-    private readonly Widgets _widgets;
-    private readonly Dictionary<string, Bitmap> _covers = new();
-    private readonly SemaphoreSlim _coverSlots = new(6);
-    private float _windowWidth;
-    private float _windowHeight;
-    private readonly float _contentLeft = PageMargin;
-    private float _contentRight;
-    private float _contentWidth;
-    private float _playerTop;
+    internal Canvas Canvas { get; } = new();
+    internal Widgets Widgets { get; }
+    internal float WindowWidth { get; set; }
+    internal float WindowHeight { get; set; }
+    internal float ContentLeft { get; } = PageMargin;
+    internal float ContentRight { get; set; }
+    internal float ContentWidth { get; set; }
+    internal float PlayerTop { get; set; }
 
     private void DisposeGraphics()
     {
         ReleaseOldFrame();
-        _light?.Dispose();
-        _previousLight?.Dispose();
-        foreach (var bitmap in _covers.Values)
+        Backdrop.Light?.Dispose();
+        Backdrop.PreviousLight?.Dispose();
+        foreach (var bitmap in CoverStore.Pictures.Values)
             bitmap?.Dispose();
-        _canvas.Dispose();
+        Canvas.Dispose();
     }
 }

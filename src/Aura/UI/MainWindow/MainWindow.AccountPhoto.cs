@@ -3,12 +3,12 @@ namespace Aura;
 /// <summary>The picture of the Spotify account, next to the output.</summary>
 internal sealed partial class MainWindow
 {
-    private const float AccountPhotoSize = 28;
+    internal const float AccountPhotoSize = 28;
 
     private string _accountName = "";
     private string _accountPhoto = "";
 
-    private void ReadAccountPicture(JsonNode account)
+    internal void ReadAccountPicture(JsonNode account)
     {
         _accountName = GetText(account, "display_name");
         _accountPhoto = GetImageUrl(account);
@@ -17,29 +17,29 @@ internal sealed partial class MainWindow
 
     /// <summary>A circle with the photo, or the first letter of the name without one.</summary>
     /// <param name="stateColor">Colour of the small dot that tells whether the output is ready.</param>
-    private void DrawAccountPhoto(float x, float middle, int stateColor)
+    internal void DrawAccountPhoto(float x, float middle, int stateColor)
     {
         const float size = AccountPhotoSize;
         const float dot = 9;
         const float ring = 2;
         float y = middle - size / 2;
-        var photo = _accountPhoto == "" ? null : FindCover(_accountPhoto);
+        var photo = _accountPhoto == "" ? null : CoverStore.Find(_accountPhoto);
         if (photo != null)
-            _canvas.DrawPicture(photo, x, y, size, size, size / 2);
+            Canvas.DrawPicture(photo, x, y, size, size, size / 2);
         else
         {
-            _canvas.FillRoundedRect(x, y, size, size, Shade(0x2b2b2b), size / 2);
+            Canvas.FillRoundedRect(x, y, size, size, Shade(0x2b2b2b), size / 2);
             string initial = StringInfo
                 .GetNextTextElement(_accountName.Trim())
                 .ToUpper(CurrentCulture);
             if (initial == "")
-                _canvas.DrawIcon(Icons.Person, x + size / 2, middle, 12, MutedColor);
+                Canvas.DrawIcon(Icons.Person, x + size / 2, middle, 12, MutedColor);
             else
-                _canvas.DrawLabel(initial, x, y, size, size, 13, InkColor, 1, 1);
+                Canvas.DrawLabel(initial, x, y, size, size, 13, InkColor, 1, 1);
         }
         float dotX = x + size - dot + 1;
         float dotY = y + size - dot + 1;
-        _canvas.FillRoundedRect(
+        Canvas.FillRoundedRect(
             dotX - ring,
             dotY - ring,
             dot + 2 * ring,
@@ -47,6 +47,6 @@ internal sealed partial class MainWindow
             BackgroundColor,
             dot / 2 + ring
         );
-        _canvas.FillRoundedRect(dotX, dotY, dot, dot, stateColor, dot / 2);
+        Canvas.FillRoundedRect(dotX, dotY, dot, dot, stateColor, dot / 2);
     }
 }

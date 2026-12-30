@@ -2,92 +2,97 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private CancellationTokenSource _loginRequest;
+    internal CancellationTokenSource LoginRequest { get; set; }
 
-    private async Task SignInAsync()
+    internal async Task SignInAsync()
     {
-        if (_loginRequest != null)
+        if (LoginRequest != null)
         {
-            _loginRequest.Cancel();
+            LoginRequest.Cancel();
             return;
         }
-        _loginRequest = new(TimeSpan.FromMinutes(4));
+        LoginRequest = new(TimeSpan.FromMinutes(4));
         Invalidate();
-        bool isFirstTime = !_spotify.Connected;
+        bool isFirstTime = !Spotify.Connected;
         try
         {
-            await _spotify.LoginAsync(_inputBox.Text.Trim(), _loginRequest.Token);
+            await Spotify.LoginAsync(InputBox.Text.Trim(), LoginRequest.Token);
             if (IsDisposed)
                 return;
-            _loginRequest.Dispose();
-            _loginRequest = null;
-            if (_overlay != Overlay.None)
+            LoginRequest.Dispose();
+            LoginRequest = null;
+            if (OpenOverlay != Overlay.None)
                 CloseOverlay();
-            ResetHome();
+            HomeScreen.Reset();
             Navigate(Page.Home);
-            ReadReceiverState();
-            if (isFirstTime && FindGuideStep() is GuideStep.Player or GuideStep.Key)
+            SoloistScreen.ReadReceiverState();
+            if (
+                isFirstTime
+                && GuideScreen.FindGuideStep()
+                    is GuideScreen.GuideStep.Player
+                        or GuideScreen.GuideStep.Key
+            )
             {
                 // The panel closed with the change of page, and the guide goes on in it.
-                ChangeSetting(() => _settings.IsGuidePending = true);
-                OpenWelcome();
+                ChangeSetting(() => Settings.IsGuidePending = true);
+                GuideScreen.OpenWelcome();
             }
-            ShowToast(
-                _spotify.MissingPermissions.Length == 0
+            Notices.Show(
+                Spotify.MissingPermissions.Length == 0
                     ? Translate("Spotify connected.")
                     : Translate("Spotify connected, but a permission is missing.")
             );
-            if (!IsReceiverRunning)
-                RestoreReceiver();
+            if (!DevicesScreen.IsReceiverRunning)
+                SoloistScreen.RestoreReceiver();
             RunAndReport(LoadLibraryAsync);
             await SyncPlaybackAsync(true);
         }
         finally
         {
-            _loginRequest?.Dispose();
-            _loginRequest = null;
+            LoginRequest?.Dispose();
+            LoginRequest = null;
         }
     }
 
     private async Task LoadLibraryAsync()
     {
-        await _library.Playlists.ReloadAsync();
-        if (!_isTestMode)
-            await ReadOwnUserAsync();
-        RefreshHome();
+        await Library.Playlists.ReloadAsync();
+        if (!IsTestMode)
+            await PlaylistEditor.ReadOwnUserAsync();
+        HomeScreen.Refresh();
     }
 
-    private void SignOut()
+    internal void SignOut()
     {
-        _searchText = "";
-        ClearSearch();
-        ForgetSearches();
+        SearchScreen.SearchText = "";
+        SearchScreen.Clear();
+        SearchScreen.ForgetRecent();
         ForgetSession();
         _likeLogin?.Cancel();
-        _likedSongs.Reset();
-        _activeDeviceId = "";
+        LikedSongs.Reset();
+        DevicesScreen.ActiveDeviceId = "";
         ForgetDj();
-        _playbackSource = null;
-        StopReceiver();
-        ClearLyrics();
-        _spotify.Forget();
+        Source = null;
+        SoloistScreen.StopReceiver();
+        NowPlayingScreen.ClearLyrics();
+        Spotify.Forget();
         ResetPlayback();
-        DisableStreamCounts();
-        _library.Reset();
-        ResetHome();
-        _ownUserId = "";
+        StreamCountsScreen.Disable();
+        Library.Reset();
+        HomeScreen.Reset();
+        PlaylistEditor.OwnUserId = "";
         _accountName = _accountPhoto = "";
-        _devices.Clear();
-        _upcoming.Clear();
-        _outputName = "";
-        _currentTrack = null;
-        _isPlaying = false;
-        foreach (var bitmap in _covers.Values)
+        DevicesScreen.Devices.Clear();
+        Upcoming.Clear();
+        DevicesScreen.OutputName = "";
+        CurrentTrack = null;
+        IsPlaying = false;
+        foreach (var bitmap in CoverStore.Pictures.Values)
             bitmap?.Dispose();
-        _covers.Clear();
-        _coverUsage.Clear();
-        _coverRetryAt.Clear();
+        CoverStore.Pictures.Clear();
+        CoverStore.CoverUsage.Clear();
+        CoverStore.CoverRetryAt.Clear();
         Navigate(Page.Home);
-        ShowToast(Translate("Session removed from this PC."));
+        Notices.Show(Translate("Session removed from this PC."));
     }
 }

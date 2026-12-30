@@ -2,15 +2,15 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private readonly Motion _motion;
-    private long _trackChangedAt;
-    private long _toastShownAt;
-    private long _scanStartedAt;
+    internal Motion Motion { get; }
+    internal long TrackChangedAt { get; set; }
+    internal long ShownAt { get; set; }
+    internal long ScanStartedAt { get; set; }
     private string _lastAnimatedTrackId;
 
     private void ReadMotionPreference()
     {
-        _motion.IsEnabled = !_isTestMode && _settings.UsesAnimations && Motion.IsAllowedByWindows();
+        Motion.IsEnabled = !IsTestMode && Settings.UsesAnimations && Motion.IsAllowedByWindows();
     }
 
     private bool CanAnimate => !IsDisposed && WindowState != FormWindowState.Minimized;
@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
             Invalidate();
         };
         ReadMotionPreference();
-        foreach (var field in new[] { _receiverKeyBox, _inputBox })
+        foreach (var field in new[] { SoloistScreen.ReceiverKeyBox, InputBox })
         {
             field.GotFocus += (s, e) => Invalidate();
             field.LostFocus += (s, e) => Invalidate();
@@ -40,21 +40,21 @@ internal sealed partial class MainWindow
 
     private void UpdateHover(int hit)
     {
-        if (!_widgets.Hover(hit))
+        if (!Widgets.Hover(hit))
             return;
         _tooltipTimer.Stop();
-        if (hit >= 0 && !_isTestMode)
+        if (hit >= 0 && !IsTestMode)
             _tooltipTimer.Start();
         Invalidate();
     }
 
-    private void AnimateTrackChange()
+    internal void AnimateTrackChange()
     {
-        string id = _currentTrack?.Id ?? "";
+        string id = CurrentTrack?.Id ?? "";
         if (id == _lastAnimatedTrackId)
             return;
         _lastAnimatedTrackId = id;
-        _trackChangedAt = NowMs;
-        _motion.Animate(255);
+        TrackChangedAt = NowMs;
+        Motion.Animate(255);
     }
 }

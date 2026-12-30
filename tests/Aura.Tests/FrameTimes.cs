@@ -43,16 +43,16 @@ internal sealed partial class MainWindow
     internal static void MeasureFrames()
     {
         var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
-        window._canvas.Scale = window.DeviceDpi / 96f;
-        window.ClientSize = new(window._canvas.ToPixels(1170), window._canvas.ToPixels(758));
+        window.Canvas.Scale = window.DeviceDpi / 96f;
+        window.ClientSize = new(window.Canvas.ToPixels(1170), window.Canvas.ToPixels(758));
         window.CenterToScreen();
         window.FillWithDemoMusic();
-        window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
+        window.NowPlayingScreen.SongLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         for (int i = 0; i < 12; i++)
-            window._tracks.AddRange(window._demoSongs);
-        window._currentItem = window._library.Playlists.Items[0];
-        window._motion.IsEnabled = true;
-        var probe = new PaintProbe();
+            window.Tracks.AddRange(window._demoSongs);
+        window.CurrentItem = window.Library.Playlists.Items[0];
+        window.Motion.IsEnabled = true;
+        PaintProbe probe = new PaintProbe();
         window.Shown += async (s, e) =>
         {
             probe.AssignHandle(window.Handle);
@@ -69,7 +69,7 @@ internal sealed partial class MainWindow
             }
             foreach (var page in new[] { Page.Home, Page.Playlist, Page.Settings, Page.Search })
             {
-                window._page = page;
+                window.Page = page;
                 long start = Stopwatch.GetTimestamp();
                 window.Invalidate();
                 window.Update();
@@ -77,37 +77,37 @@ internal sealed partial class MainWindow
                 Console.WriteLine($"{page, -22} first paint {firstMs:0} ms");
                 await Task.Delay(100);
             }
-            window._page = Page.Home;
+            window.Page = Page.Home;
             window.Invalidate();
             await Measure("Home, scrolling", () => window.ScrollRows(1));
-            window._page = Page.Playlist;
-            window._pageGeneration++;
+            window.Page = Page.Playlist;
+            window.PageGeneration++;
             window.Invalidate();
             await Measure("Playlist, scrolling", () => window.ScrollRows(3), 12);
             await Measure(
                 "Change of light",
                 () =>
                 {
-                    window._lightChangedAt = NowMs;
-                    window._previousLight ??= (Bitmap)window._light?.Clone();
-                    window._motion.Animate(ColorChangeMs);
+                    window.Backdrop.LightChangedAt = NowMs;
+                    window.Backdrop.PreviousLight ??= (Bitmap)window.Backdrop.Light?.Clone();
+                    window.Motion.Animate(Backdrop.ColorChangeMs);
                 },
                 1
             );
-            window._library.Playlists.Items.AddRange(window._library.Playlists.Items.ToArray());
+            window.Library.Playlists.Items.AddRange(window.Library.Playlists.Items.ToArray());
             var pages = new[] { Page.Playlists, Page.Home, Page.Settings };
             int turn = 0;
             await Measure("Change of page", () =>
             {
                 window.StartCrossfade();
                 window._pageShownAt = NowMs;
-                window._page = pages[turn++ % pages.Length];
-                window._pageGeneration++;
+                window.Page = pages[turn++ % pages.Length];
+                window.PageGeneration++;
                 window.Invalidate();
             });
-            window._page = Page.NowPlaying;
+            window.Page = Page.NowPlaying;
             window.Invalidate();
-            await Measure("Lyrics", () => window._motion.Animate(400));
+            await Measure("Lyrics", () => window.Motion.Animate(400));
             static void ReportMemory(string state)
             {
                 using var process = Process.GetCurrentProcess();
@@ -119,8 +119,8 @@ internal sealed partial class MainWindow
             ReportMemory("After using it");
             for (int frame = 0; frame < 4000; frame++)
             {
-                window._scroll = frame / 40 % 60;
-                window._page = frame % 800 < 400 ? Page.Playlist : Page.Home;
+                window.ScrollTarget = frame / 40 % 60;
+                window.Page = frame % 800 < 400 ? Page.Playlist : Page.Home;
                 window.Refresh();
             }
             ReportMemory("After 4000 frames");

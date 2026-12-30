@@ -68,7 +68,7 @@ internal sealed partial class MainWindow
 
     private static void TestLimits(Action<bool, string> check, string dir)
     {
-        var server = new CountingServer
+        CountingServer server = new CountingServer
         {
             IsLimited = true,
             EndsAfterFirst = true,
@@ -92,8 +92,8 @@ internal sealed partial class MainWindow
             limited.Save(Path.Combine(dir, "limited-liked.png"));
         check(
             server.Paths.Count == 1
-                && window._tracks.Count == 0
-                && window.ToastText.Contains(Translate("your liked songs")),
+                && window.Tracks.Count == 0
+                && window.Notices.Text.Contains(Translate("your liked songs")),
             "a long limit names what is missing and is not asked again before its time"
         );
         server.IsLimited = false;
@@ -104,24 +104,24 @@ internal sealed partial class MainWindow
                     System.Reflection.BindingFlags.NonPublic
                         | System.Reflection.BindingFlags.Instance
                 )
-                .GetValue(window._spotify);
+                .GetValue(window.Spotify);
         limits["me/tracks"] = DateTime.UtcNow;
         window.CheckPageLimits();
         Application.DoEvents();
         check(
-            server.Paths.Count == 2 && window._tracks.Count > 0,
+            server.Paths.Count == 2 && window.Tracks.Count > 0,
             "the page loads by itself when the limit ends"
         );
         window.DisposeGraphics();
-        window._streamTimer.Dispose();
+        window.StreamCountsScreen.Timer.Dispose();
     }
 
     private static void TestRequests(Action<bool, string> check)
     {
-        var server = new CountingServer();
+        CountingServer server = new CountingServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
-        window.ResetHome();
-        window._library.Playlists.Items.AddRange([
+        window.HomeScreen.Reset();
+        window.Library.Playlists.Items.AddRange([
             new("p1", "One"),
             new("p2", "Two"),
             new("p3", "Three"),
@@ -129,33 +129,34 @@ internal sealed partial class MainWindow
 
         Pump(window.PrepareDailyMixAsync(() => true));
         int firstTime = server.Paths.Count;
-        int songs = window._djPoolSize;
+        int songs = window.DjPoolSize;
         server.Paths.Clear();
         Pump(window.PrepareDailyMixAsync(() => true));
         check(
             firstTime == 10
                 && server.Paths.Count == 0
-                && window._djPoolSize == songs
-                && window._likedSongs.Total == 400
-                && window._dailyMix.Count == DjMixer.SessionLength,
+                && window.DjPoolSize == songs
+                && window.LikedSongs.Total == 400
+                && window.DailyMix.Count == DjMixer.SessionLength,
             "opening Aura again the same day asks nothing for the DJ"
         );
 
-        var saved = ReadSavedMusic();
+        SavedMusic saved = ReadSavedMusic();
         SaveMusic(saved with { Day = DateTime.Today.AddDays(-1) });
         server.IsLimited = true;
         Pump(window.PrepareDailyMixAsync(() => true));
         check(
-            window._djPoolSize == songs && ReadSavedMusic().Day < DateTime.Today,
+            window.DjPoolSize == songs && ReadSavedMusic().Day < DateTime.Today,
             "while Spotify limits Aura, the DJ uses the music from another day"
         );
 
         server = new CountingServer();
         using var fresh = new MainWindow(true, testApi: new SpotifyClient(server));
-        Pump(fresh.LoadNewReleasesAsync(() => true));
+        Pump(fresh.HomeScreen.LoadNewReleasesAsync(() => true));
         check(
-            server.Paths.Count(path => path.StartsWith("/v1/artists/")) == ReleaseArtistsPerDay
-                && fresh.ShowSavedReleases(),
+            server.Paths.Count(path => path.StartsWith("/v1/artists/"))
+                == HomeScreen.ReleaseArtistsPerDay
+                && fresh.HomeScreen.ShowSavedReleases(),
             "new releases ask for half of the artists each day"
         );
 
@@ -163,28 +164,28 @@ internal sealed partial class MainWindow
         var queue = MakeTracks("queue", 21, 21)
             .Select((track, i) => track with { Isrc = "ISRC" + i })
             .ToList();
-        fresh._currentTrack = queue[0];
-        fresh._upcoming.AddRange(queue.Skip(1));
-        Pump(fresh._likedSongs.RefreshAsync(queue[0], fresh._upcoming));
-        Pump(fresh._likedSongs.RefreshAsync(queue[0], fresh._upcoming));
-        fresh._currentTrack = queue[1];
-        Pump(fresh._likedSongs.RefreshAsync(queue[1], fresh._upcoming));
-        Pump(fresh._likedSongs.RefreshAsync(queue[1], fresh._upcoming));
+        fresh.CurrentTrack = queue[0];
+        fresh.Upcoming.AddRange(queue.Skip(1));
+        Pump(fresh.LikedSongs.RefreshAsync(queue[0], fresh.Upcoming));
+        Pump(fresh.LikedSongs.RefreshAsync(queue[0], fresh.Upcoming));
+        fresh.CurrentTrack = queue[1];
+        Pump(fresh.LikedSongs.RefreshAsync(queue[1], fresh.Upcoming));
+        Pump(fresh.LikedSongs.RefreshAsync(queue[1], fresh.Upcoming));
         check(
             server.Paths.Count(path => path.Contains("/contains")) == 1
                 && server.Paths.Count(path => path.Contains("/search")) == 2,
             "one request checks the hearts of the whole queue, and each edition is searched once"
         );
 
-        fresh.ResetHome();
+        fresh.HomeScreen.Reset();
         check(
-            ReadSavedMusic() == null && !fresh.ShowSavedReleases(),
+            ReadSavedMusic() == null && !fresh.HomeScreen.ShowSavedReleases(),
             "signing out deletes the saved music"
         );
         foreach (var used in new[] { window, fresh })
         {
             used.DisposeGraphics();
-            used._streamTimer.Dispose();
+            used.StreamCountsScreen.Timer.Dispose();
         }
     }
 }
