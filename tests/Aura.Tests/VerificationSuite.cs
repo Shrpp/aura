@@ -195,6 +195,11 @@ internal sealed partial class MainWindow
         _pointer = new(-1, -1);
         Navigate(Page.LocalAudio);
         _receiverRunning = _receiverConfigured = false;
+        _receiverInstalled = false;
+        Snapshot("soloist-missing", 880, 610);
+        _soloistDownload = "soloist.zip";
+        Snapshot("soloist-found", 880, 610);
+        _soloistDownload = null;
         _receiverInstalled = true;
         Snapshot("soloist");
         Snapshot("soloist-compact", 880, 610);

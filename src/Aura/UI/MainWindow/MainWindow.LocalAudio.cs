@@ -40,6 +40,7 @@ internal sealed partial class MainWindow
         _receiverInstalled = _receiver.Installed;
         _receiverConfigured = _receiver.Configured;
         _receiverRunning = _receiver.Running;
+        _receiverExpired = _receiver.HasExpired;
     }
 
     private void InitializeReceiver()
@@ -99,7 +100,7 @@ internal sealed partial class MainWindow
             && !_isMiniPlayer
             && _page == Page.LocalAudio
             && NeedsReceiverKey
-            && _receiverInstalled;
+            && !NeedsSoloist;
         _receiverKeyBox.Visible = show;
         if (!show)
             return;
@@ -295,16 +296,8 @@ internal sealed partial class MainWindow
         DrawPageTitle(Translate("Audio on this PC"));
         bool isReady = IsReceiverReady;
         DrawReceiverState(isReady);
-        if (!_receiverInstalled)
-        {
-            DrawHintText(
-                Translate("Install the official Windows x64 version and open Aura again."),
-                212
-            );
-            DrawButton(Translate("Download Soloist"), _contentLeft, 258, 186, () =>
-                OpenUrl(SoloistReceiver.DownloadsUrl)
-            );
-        }
+        if (NeedsSoloist)
+            DrawSoloistInstallation();
         else if (NeedsReceiverKey)
             DrawReceiverKeyStep();
         else
@@ -315,6 +308,7 @@ internal sealed partial class MainWindow
     {
         string state =
             !_receiverInstalled ? Translate("The Spotify player is missing")
+            : _receiverExpired ? Translate("Soloist has expired. A new version is needed")
             : _receiverFailed ? Translate("Soloist closed. Check your key and start it again.")
             : isReady && _prefersLocalOutput ? Translate("Linked and chosen as the output")
             : isReady ? Translate("Linked. Another output is chosen now")

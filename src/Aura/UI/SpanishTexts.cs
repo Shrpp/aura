@@ -136,8 +136,26 @@ internal static class SpanishTexts
             "Pulsa Iniciar Soloist para volver a escuchar aquí.",
         ["In Spotify on your phone, choose Aura PC and check the connection again."] =
             "En Spotify del móvil, elige Aura PC y vuelve a comprobar la conexión.",
-        ["Install the official Windows x64 version and open Aura again."] =
-            "Instala la versión oficial para Windows x64 y vuelve a abrir Aura.",
+        ["1. Download it from Spotify's page"] = "1. Descárgalo de la página de Spotify",
+        ["On the page that opens, choose x86_64 Windows."] =
+            "En la página que se abre, elige x86_64 Windows.",
+        ["2. Come back to Aura"] = "2. Vuelve a Aura",
+        ["2. Waiting for the download…"] = "2. Esperando la descarga…",
+        ["It finds the file in Downloads and installs it. Don't unzip it."] =
+            "Encuentra el archivo en Descargas y lo instala. No lo descomprimas.",
+        ["Soloist is in your Downloads"] = "Soloist está en tus Descargas",
+        ["Aura checks that it comes from Spotify and installs it."] =
+            "Aura comprueba que es de Spotify y lo instala.",
+        ["Install Soloist"] = "Instalar Soloist",
+        ["Choose the file"] = "Elegir el archivo",
+        ["Choose the Soloist file"] = "Elige el archivo de Soloist",
+        ["Soloist is installed. Now add your key."] =
+            "Soloist está instalado. Ahora añade tu clave.",
+        ["Soloist is up to date."] = "Soloist está al día.",
+        ["Soloist has expired. A new version is needed"] =
+            "Soloist ha caducado. Hace falta una versión nueva",
+        ["That file isn't Soloist for Windows. Choose x86_64 Windows on the page."] =
+            "Ese archivo no es Soloist para Windows. Elige x86_64 Windows en la página.",
         ["Download Soloist"] = "Descargar Soloist",
         ["The Spotify player is missing"] = "Falta el reproductor de Spotify",
         ["Soloist closed. Check your key and start it again."] =

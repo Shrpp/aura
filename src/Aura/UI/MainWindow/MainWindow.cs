@@ -247,6 +247,7 @@ internal sealed partial class MainWindow : Form
     {
         long now = NowMs;
         PollReceiver(now);
+        LookForSoloist();
         CheckSleepTimer();
         CheckPendingQueue();
         CheckFade();

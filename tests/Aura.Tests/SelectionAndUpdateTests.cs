@@ -257,6 +257,7 @@ internal sealed partial class MainWindow
             "AuraSoloist",
             "soloist.exe"
         );
+        TestSoloistInstallation(check, dir, soloist);
         if (!File.Exists(soloist))
             return;
         string altered = Path.Combine(dir, "altered.exe");
@@ -274,6 +275,73 @@ internal sealed partial class MainWindow
             "only an intact Soloist signed by Spotify is accepted"
         );
         File.Delete(altered);
+    }
+
+    /// <param name="signed">The real program, which only the PC of the maintainer has.</param>
+    private static void TestSoloistInstallation(
+        Action<bool, string> check,
+        string dir,
+        string signed
+    )
+    {
+        string downloads = Path.GetFullPath(Path.Combine(dir, "downloads"));
+        string installed = Path.GetFullPath(Path.Combine(dir, "programs", "Solo", "soloist.exe"));
+        Directory.CreateDirectory(downloads);
+        using var receiver = new SoloistReceiver(Path.Combine(dir, "solo-data"), installed);
+
+        string Pack(string name, Action<ZipArchive> fill)
+        {
+            string file = Path.Combine(downloads, name);
+            using (var archive = ZipFile.Open(file, ZipArchiveMode.Create))
+                fill(archive);
+            return file;
+        }
+        string InstallAndGetError(string file)
+        {
+            try
+            {
+                receiver.Install(file);
+                return "";
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ex.Message;
+            }
+        }
+
+        File.WriteAllText(Path.Combine(downloads, "soloist_half.zip"), "");
+        string other = Pack("soloist_other.zip", archive => archive.CreateEntry("readme.txt"));
+        check(
+            receiver.FindDownload(downloads) == null
+                && receiver.FindDownload(Path.Combine(dir, "nowhere")) == null
+                && InstallAndGetError(other).Contains("x86_64"),
+            "unfinished downloads and other files are not taken for Soloist"
+        );
+        string unsigned = Pack("soloist (1).zip", archive =>
+            archive.CreateEntryFromFile(typeof(AppUpdate).Assembly.Location, "soloist.exe")
+        );
+        check(
+            receiver.FindDownload(downloads) == Path.Combine(downloads, "soloist (1).zip")
+                && InstallAndGetError(unsigned) != ""
+                && !receiver.Installed
+                && !Directory.Exists(Path.GetDirectoryName(installed) + "-new"),
+            "a Soloist that Spotify did not sign is found but never installed"
+        );
+        File.Delete(unsigned);
+        if (!File.Exists(signed))
+            return;
+        string real = Pack("soloist_release.zip", archive =>
+            archive.CreateEntryFromFile(signed, "soloist.exe", CompressionLevel.Fastest)
+        );
+        check(
+            receiver.FindDownload(downloads) == real
+                && InstallAndGetError(real) == ""
+                && receiver.Installed
+                && receiver.FindDownload(downloads) == null,
+            "the download is installed without unzipping it, and not offered twice"
+        );
+        Directory.Delete(Path.GetDirectoryName(installed), true);
+        File.Delete(real);
     }
 
     private static void TestUpdate(Action<bool, string> check, string dir)

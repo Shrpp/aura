@@ -16,7 +16,7 @@ One person maintains Aura in their spare time, so there is no guaranteed respons
 
 - **Sign-in.** OAuth with PKCE, without a Client Secret. Aura never sees your password.
 - **Credentials.** Encrypted with DPAPI for your Windows user.
-- **Soloist.** Aura checks that the program is signed by Spotify before opening it. The key goes through standard input, so that it does not appear in the process list or in logs.
+- **Soloist.** Aura checks that the program is signed by Spotify before installing it from your Downloads folder, and again before opening it. The key goes through standard input, so that it does not appear in the process list or in logs.
 - **Updates.** Each version is signed with a key that only the author has. Aura rejects any other, even if someone takes over the download page.
 - **Network.** The sign-in callback and Soloist's control only listen on `127.0.0.1`.
 

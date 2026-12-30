@@ -101,6 +101,6 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Synchronisation with Spotify and controls | `Playback.cs`, `PlaybackControls.cs` |
 | Queue, shuffle, DJ and its panel | `Queue.cs`, `PendingQueue.cs`, `QueueEditing.cs`, `Dj.cs`, `DjPanel.cs`, `Overlay.cs` |
 | Liked Songs and covers | `Likes.cs`, `Covers.cs` |
-| Audio output and Soloist | `Output.cs`, `LocalAudio.cs`, `src/Aura/Spotify/SoloistReceiver.Control.cs`, `src/Aura/Infrastructure/CodeSignature.cs` |
+| Audio output and Soloist | `Output.cs`, `LocalAudio.cs`, `SoloistSetup.cs`, `src/Aura/Spotify/SoloistReceiver.Install.cs`, `src/Aura/Spotify/SoloistReceiver.Control.cs`, `src/Aura/Infrastructure/CodeSignature.cs` |
 | Account and last session | `Account.cs`, `Session.cs` |
 | Global play counts | `StreamCounts.cs` |
