@@ -253,7 +253,7 @@ internal sealed partial class MainWindow
             );
         var area = new RectangleF(left, top, width - scaleWidth, EqualizerHeight);
         using (var halo = CreateHaloBrush(area))
-        using (var muted = new SolidBrush(ToColor(0x6a6a6a)))
+        using (var muted = new SolidBrush(ToColor(Shade(0x6a6a6a))))
         using (
             var pen = new Pen(isOn ? halo : muted, 3)
             {
@@ -281,7 +281,7 @@ internal sealed partial class MainWindow
                 points[i].Y - size / 2,
                 size,
                 size,
-                isOn || hover > 0 ? InkColor : 0xa0a0a0,
+                isOn || hover > 0 ? InkColor : Shade(0xa0a0a0),
                 size / 2
             );
             int frequency = SystemEqualizer.Frequencies[i];

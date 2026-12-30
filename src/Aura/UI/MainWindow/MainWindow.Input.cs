@@ -158,7 +158,10 @@ internal sealed partial class MainWindow
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == 0x1a)
+        {
             ReadMotionPreference();
+            ApplyTheme();
+        }
         if (m.Msg == 0x84 && !_isMiniPlayer && WindowState == FormWindowState.Normal)
         {
             Point point = PointToClient(

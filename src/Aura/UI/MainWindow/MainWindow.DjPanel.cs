@@ -64,7 +64,7 @@ internal sealed partial class MainWindow
         float position = (int)_previousDjLevel + ((int)Taste.Level - (int)_previousDjLevel) * moved;
         float handleX = left + handle / 2 + position * (room - handle) / 2;
 
-        FillRoundedRect(left, y - 1.5f, room, 3, 0x333333, 1.5f);
+        FillRoundedRect(left, y - 1.5f, room, 3, Shade(0x333333), 1.5f);
         var filled = new RectangleF(left, y - 1.5f, Math.Max(3, handleX - left), 3);
         // The colours belong to the whole line, so more of them appear as the level rises.
         using (var halo = CreateHaloBrush(new RectangleF(left, y - 1.5f, room, 3)))
@@ -78,7 +78,7 @@ internal sealed partial class MainWindow
             float areaWidth = i == 1 ? step : step / 2;
             bool isHovered = AddHitArea(areaX, y - 16, areaWidth, 50, () => SetDjLevel(level));
             float hover = GetHoverAmount(isHovered);
-            FillRoundedRect(stopX - 3, y - 3, 6, 6, BlendRgb(0x5a5a5a, InkColor, hover), 3);
+            FillRoundedRect(stopX - 3, y - 3, 6, 6, BlendRgb(Shade(0x5a5a5a), InkColor, hover), 3);
             int color = BlendRgb(isSelected ? InkColor : MutedColor, InkColor, hover);
             DrawLabel(
                 name,
@@ -213,7 +213,7 @@ internal sealed partial class MainWindow
         bool isHovered = AddHitArea(left - 6, y, width + 12, 26, () =>
             OpenUrl("https://open.spotify.com/search/DJ")
         );
-        int color = BlendRgb(0x8a8a8a, InkColor, GetHoverAmount(isHovered));
+        int color = BlendRgb(FaintColor, InkColor, GetHoverAmount(isHovered));
         DrawLabel(label, left, y, width, 26, 13, color);
         if (isHovered)
             FillRoundedRect(left, y + 23, width - 4, 1, color);

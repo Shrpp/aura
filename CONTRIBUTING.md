@@ -24,7 +24,7 @@ A change in behaviour needs its test in `tests/Aura.Tests`. Always separate what
 ## Style
 
 - Code, comments, file names, tests and documentation in English.
-- Every visible text goes in `Translate("…")` in English and needs its Spanish version in `src/Aura/UI/SpanishTexts.cs`. The tests report any that is missing.
+- Every visible text goes in `Translate("…")` in English and needs its version in every table of `src/Aura/UI/*Texts.cs`. The tests report any that is missing.
 - Full names, and comments that explain why.
 - One feature per file, `MainWindow.<Feature>.cs`. The [code map](docs/architecture.md) says where everything is.
 - No NuGet packages.

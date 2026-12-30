@@ -68,7 +68,9 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | README banner | `tests/Aura.Tests/Banner.cs` |
 | Magnifier that becomes the search box | `SearchBar.cs` |
 | Text drawing | `Text.cs` |
-| Interface texts in Spanish, and language | `src/Aura/UI/SpanishTexts.cs`, `src/Aura/UI/Language.cs` |
+| Language, and one table of texts for each | `src/Aura/UI/Language.cs`, `src/Aura/UI/*Texts.cs` |
+| Dark and light theme | `src/Aura/UI/Palette.cs`, `Theme.cs`, `src/Aura/UI/CoverLight.cs` |
+| Picture of the account | `AccountPhoto.cs` |
 | Spotify limits and retries | `Limits.cs`, `src/Aura/Spotify/SpotifyClient.cs` |
 | Saved drawings and memory | `src/Aura/UI/RasterCache.cs`, `Memory.cs` |
 | Music saved for the DJ | `SavedMusic.cs` |

@@ -117,7 +117,7 @@ internal sealed partial class MainWindow
     }
 
     private static Color GetCoverVeil(float opacity) =>
-        Color.FromArgb((int)(255 * opacity), 0x1b, 0x1b, 0x1b);
+        Color.FromArgb((int)(255 * opacity), ToColor(Shade(0x1b1b1b)));
 
     private void DrawCover(string url, float x, float y, float size, string icon = Icons.MusicNote)
     {
@@ -137,13 +137,20 @@ internal sealed partial class MainWindow
             }
         }
         bool isHeart = icon == Icons.HeartFilled;
-        FillRoundedRect(x, y, size, size, isHeart ? AccentColor : 0x1b1b1b, GetCoverRadius(size));
+        FillRoundedRect(
+            x,
+            y,
+            size,
+            size,
+            isHeart ? AccentColor : Shade(0x1b1b1b),
+            GetCoverRadius(size)
+        );
         DrawIcon(
             icon,
             x + size / 2,
             y + size / 2,
             Math.Max(11, size * .3f),
-            isHeart ? BackgroundColor : 0x707070
+            isHeart ? BackgroundColor : Shade(0x707070)
         );
     }
 }

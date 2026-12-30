@@ -111,7 +111,7 @@ internal sealed partial class MainWindow
         };
         float y = Math.Max(52, (_windowHeight - height) / 2);
         var (title, hint) = GetGuideTexts();
-        DrawLabel(title, x - 1, y, width + 20, 44, 34, InkColor, 2);
+        DrawTitle(title, x - 1, y, width + 16, 44, 34);
         DrawLabel(hint, x, y + 48, width, 24, 15, MutedColor);
         y += 92;
         switch (_guideStep)
@@ -168,7 +168,7 @@ internal sealed partial class MainWindow
     {
         const float rowHeight = 62;
         const float circle = 32;
-        FillRoundedRect(0, 0, width, _windowHeight, 0x0d0d0d);
+        FillRoundedRect(0, 0, width, _windowHeight, Shade(0x0d0d0d));
         float x = Math.Clamp(width * .16f, 48, 90);
         DrawWordmark(_graphics, x, 54, 20, ToColor(InkColor));
         (GuideStep Step, string Name)[] steps =

@@ -2,14 +2,6 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private const int InkColor = 0xffffff;
-    private const int MutedColor = 0xb0b0b0;
-    private const int FaintColor = 0x8a8a8a;
-    private const int BackgroundColor = 0x000000;
-    private const int PanelColor = 0x101010;
-    private const int FieldColor = 0x161616;
-    private const int DividerColor = 0x262626;
-    private const int ReadyColor = 0x82e1b7;
     private const int ColorChangeMs = 700;
 
     private int _accentFrom = InkColor;
@@ -22,7 +14,34 @@ internal sealed partial class MainWindow
     private string _lightRequest = "";
     private string _accentSource = "";
 
-    /// <summary>Colour of the current cover. White until there is one.</summary>
+    /// <summary>The covers keep their colours, and everything around them changes.</summary>
+    private void ApplyTheme()
+    {
+        bool isLight = _settings.Theme switch
+        {
+            Theme.Light => true,
+            Theme.System => IsWindowsLight(),
+            _ => false,
+        };
+        if (isLight == IsLight && BackColor == ToColor(BackgroundColor))
+            return;
+        StartCrossfade();
+        IsLight = isLight;
+        BackColor = ToColor(BackgroundColor);
+        foreach (var field in new[] { _inputBox, _receiverKeyBox, _streamKeyBox })
+        {
+            field.BackColor = ToColor(FieldColor);
+            field.ForeColor = ToColor(InkColor);
+        }
+        // Each saved picture has a thin edge of the ink.
+        _coverRasters.Clear();
+        _accentFrom = _accentTo = InkColor;
+        _accentSource = "";
+        ReplaceLight(null, "");
+        Invalidate();
+    }
+
+    /// <summary>Colour of the current cover. The ink until there is one.</summary>
     private int AccentColor =>
         BlendRgb(_accentFrom, _accentTo, GetAnimationProgress(_accentChangedAt, ColorChangeMs));
 
@@ -36,17 +55,19 @@ internal sealed partial class MainWindow
         Animate(ColorChangeMs);
     }
 
-    /// <summary>Lightens a colour until it reads well on black. Greys become white.</summary>
+    /// <summary>Brings a colour closer to the ink until it reads well. Greys become ink.</summary>
     internal static int GetReadableAccent(int color)
     {
         int highest = Math.Max(color >> 16 & 255, Math.Max(color >> 8 & 255, color & 255));
         int lowest = Math.Min(color >> 16 & 255, Math.Min(color >> 8 & 255, color & 255));
         if (highest - lowest < 24)
             return InkColor;
-        float lighten = 0;
-        while (GetLuminance(BlendRgb(color, InkColor, lighten)) < .42 && lighten < 1)
-            lighten += .04f;
-        return BlendRgb(color, InkColor, lighten);
+        bool IsReadable(int candidate) =>
+            IsLight ? GetLuminance(candidate) <= .15 : GetLuminance(candidate) >= .42;
+        float ink = 0;
+        while (!IsReadable(BlendRgb(color, InkColor, ink)) && ink < 1)
+            ink += .04f;
+        return BlendRgb(color, InkColor, ink);
     }
 
     /// <summary>Relative luminance from zero to one, as defined by WCAG.</summary>
@@ -174,6 +195,9 @@ internal sealed partial class MainWindow
         {
             // The light has no transparent pixels, so copying it is enough.
             _graphics.CompositingMode = CompositingMode.SourceCopy;
+            // Soft edges would leave a transparent line around it.
+            _graphics.SmoothingMode = SmoothingMode.None;
+            _graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
             _graphics.DrawImageUnscaled(light, 0, 0);
         }
         else

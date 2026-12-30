@@ -77,6 +77,7 @@ internal sealed partial class MainWindow
         ResetHome();
         _savedItems.Clear();
         _ownUserId = "";
+        _accountName = _accountPhoto = "";
         _savedAlbums.Clear();
         _followedArtists.Clear();
         _devices.Clear();

@@ -15,8 +15,11 @@ internal sealed partial class MainWindow
 
     private async Task ReadOwnUserAsync()
     {
-        if (_ownUserId == "")
-            _ownUserId = GetText(await TryReadAsync("me"), "id");
+        if (_ownUserId != "")
+            return;
+        var account = await TryReadAsync("me");
+        _ownUserId = GetText(account, "id");
+        ReadAccountPicture(account);
     }
 
     /// <summary>True when the playlist in this page belongs to the user or to a group of theirs.</summary>

@@ -104,7 +104,7 @@ internal sealed partial class MainWindow
         float width,
         float height,
         float size,
-        int color = MutedColor,
+        int? color = null,
         int weight = 0
     )
     {
@@ -117,7 +117,16 @@ internal sealed partial class MainWindow
                 height,
                 () => OpenArtist(new(track.ArtistId, track.PrimaryArtist))
             );
-        DrawLabel(track.Artist, x, y, width, height, size, isHovered ? InkColor : color, weight);
+        DrawLabel(
+            track.Artist,
+            x,
+            y,
+            width,
+            height,
+            size,
+            isHovered ? InkColor : color ?? MutedColor,
+            weight
+        );
         if (isHovered)
         {
             float lineWidth = Math.Min(width, MeasureText(track.Artist, size, weight));

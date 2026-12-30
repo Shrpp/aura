@@ -143,7 +143,7 @@ internal static class SpanishTexts
         ["Or do it from Spotify's page"] = "O hazlo desde la página de Spotify",
         ["Waiting for the download…"] = "Esperando la descarga…",
         ["Choose x86_64 Windows and return. Aura finds it in Downloads."] =
-            "Elige x86_64 Windows y vuelve. Aura lo encuentra en Descargas.",
+            "Elige x86_64 Windows. Aura lo encuentra en Descargas.",
         ["Open the page"] = "Abrir la página",
         ["Soloist couldn't be downloaded. Try again or use Spotify's page."] =
             "No se pudo descargar Soloist. Inténtalo de nuevo o usa la página de Spotify.",
@@ -702,7 +702,9 @@ internal static class SpanishTexts
             "Conecta o enciende unos altavoces o auriculares.",
         ["It isn't Aura or Spotify. Restart your PC to recover it."] =
             "No es Aura ni Spotify. Reinicia el PC para recuperarlo.",
-        ["Unmute"] = "Activar sonido",
+        ["Theme"] = "Tema",
+        ["Dark"] = "Oscuro",
+        ["Light"] = "Claro",
         ["Sound settings"] = "Ajustes de sonido",
     };
 }

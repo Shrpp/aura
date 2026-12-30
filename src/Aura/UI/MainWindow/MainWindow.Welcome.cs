@@ -109,7 +109,7 @@ internal sealed partial class MainWindow
         DrawWindowButtons();
         float height = 238 + Permissions.Length * WelcomeRowHeight;
         float y = Math.Max(52, (_windowHeight - height) / 2);
-        DrawLabel(Translate("Spotify permissions"), x - 2, y, width + 20, 54, 42, InkColor, 2);
+        DrawTitle(Translate("Spotify permissions"), x - 2, y, width + 16, 54, 42);
         DrawLabel(
             Translate("Asked only once. The session is stored encrypted on your PC."),
             x,
@@ -182,7 +182,7 @@ internal sealed partial class MainWindow
             return;
         }
         // Without music yet, Aura shows its own mark.
-        FillRoundedRect(0, 0, width, _windowHeight, 0x0d0d0d);
+        FillRoundedRect(0, 0, width, _windowHeight, Shade(0x0d0d0d));
         float size = Math.Min(width * .46f, 230);
         DrawLogo(_graphics, (width - size) / 2, (_windowHeight - size) / 2, size);
     }

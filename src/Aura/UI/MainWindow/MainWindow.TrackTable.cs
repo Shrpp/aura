@@ -39,7 +39,7 @@ internal sealed partial class MainWindow
                     rowY,
                     width + 2 * RowOverhang,
                     ScrollStep,
-                    0x202020,
+                    Shade(0x202020),
                     ControlRadius
                 );
             }
@@ -123,7 +123,7 @@ internal sealed partial class MainWindow
             else if (isCurrent)
             {
                 FillShape(x, y + 7, 42, 42, Color.FromArgb(150, Color.Black), GetCoverRadius(42));
-                DrawEqualizer(x + 16, y + 34);
+                DrawEqualizer(x + 16, y + 34, isOnCover: true);
             }
             textX = x + 58;
         }

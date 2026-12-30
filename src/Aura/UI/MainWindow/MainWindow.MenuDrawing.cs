@@ -6,7 +6,6 @@ namespace Aura;
 /// </summary>
 internal sealed partial class MainWindow
 {
-    private const int MenuColor = 0x191919;
     private const float MenuPadding = 6;
     private const float MenuRowHeight = 36;
     private const float MenuSeparatorHeight = 11;

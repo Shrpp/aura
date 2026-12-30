@@ -307,8 +307,8 @@ internal sealed partial class MainWindow
         var bitmap = string.IsNullOrEmpty(url) ? null : FindCover(url);
         if (bitmap == null)
         {
-            FillRoundedRect(x, y, size, size, 0x1b1b1b, size / 2);
-            DrawIcon(Icons.Person, x + size / 2, y + size / 2, size * .36f, 0x707070);
+            FillRoundedRect(x, y, size, size, Shade(0x1b1b1b), size / 2);
+            DrawIcon(Icons.Person, x + size / 2, y + size / 2, size * .36f, Shade(0x707070));
             return;
         }
         DrawPicture(bitmap, x, y, size, size, size / 2);

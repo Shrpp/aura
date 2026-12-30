@@ -381,7 +381,7 @@ internal sealed partial class MainWindow
             size,
             isSaved ? AccentColor
                 : isHovered ? InkColor
-                : 0xc4c4c4
+                : Shade(0xc4c4c4)
         );
     }
 }
