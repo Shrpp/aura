@@ -26,7 +26,7 @@ internal sealed partial class MainWindow
     {
         _isScanningDevices = true;
         _scanStartedAt = NowMs;
-        Animate(480);
+        _motion.Animate(480);
         Invalidate();
         try
         {

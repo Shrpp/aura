@@ -227,9 +227,9 @@ internal sealed partial class MainWindow
             _lastPlayerCover = _playerCover;
             _playerCover = cover;
             _playerCoverAt = NowMs;
-            Animate(PlayerCoverMs);
+            _motion.Animate(PlayerCoverMs);
         }
-        float progress = GetAnimationProgress(_playerCoverAt, PlayerCoverMs);
+        float progress = _motion.GetProgress(_playerCoverAt, PlayerCoverMs);
         if (progress >= 1 || _lastPlayerCover == null)
         {
             DrawCover(cover, x, y, size);
@@ -250,7 +250,7 @@ internal sealed partial class MainWindow
         const float textX = coverX + coverSize + 14;
         string cover = (_currentTrack ?? (IsWaitingForTrack ? _previousTrack : null))?.Cover;
         DrawPlayerCover(cover ?? "", coverX, middle - coverSize / 2, coverSize);
-        float shift = (1 - GetAnimationProgress(_trackChangedAt, 245)) * 9;
+        float shift = (1 - _motion.GetProgress(_trackChangedAt, 245)) * 9;
         float x = textX + shift;
         float room = right - x - 46;
         if (_currentTrack == null)

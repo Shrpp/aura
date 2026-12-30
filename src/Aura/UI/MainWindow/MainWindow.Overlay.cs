@@ -69,7 +69,7 @@ internal sealed partial class MainWindow
         _menuTargets.Clear();
         _sliders.Clear();
         ActiveControl = null;
-        Animate(205);
+        _motion.Animate(205);
         LayoutInputs();
         Invalidate();
         if (
@@ -92,7 +92,7 @@ internal sealed partial class MainWindow
         _menuTargets.Clear();
         _sliders.Clear();
         _tooltipText = "";
-        float fade = GetAnimationProgress(_overlayOpenedAt, 195);
+        float fade = _motion.GetProgress(_overlayOpenedAt, 195);
         using (
             var dim = new SolidBrush(
                 Color.FromArgb((int)((IsLight ? 90 : 150) * fade), Color.Black)

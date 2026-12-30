@@ -159,7 +159,7 @@ internal sealed partial class MainWindow
             "a muted Soloist can be unmuted from the notice"
         );
         form.FillWithDemoMusic();
-        form._animationsEnabled = false;
+        form._motion.IsEnabled = false;
         foreach (var problem in new[] { SoundProblem.Broken, SoundProblem.Muted })
         {
             form.ReportSound(SoundProblem.None);

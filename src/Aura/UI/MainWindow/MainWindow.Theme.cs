@@ -43,7 +43,7 @@ internal sealed partial class MainWindow
 
     /// <summary>Colour of the current cover. The ink until there is one.</summary>
     private int AccentColor =>
-        BlendRgb(_accentFrom, _accentTo, GetAnimationProgress(_accentChangedAt, ColorChangeMs));
+        BlendRgb(_accentFrom, _accentTo, _motion.GetProgress(_accentChangedAt, ColorChangeMs));
 
     private void SetAccent(int color)
     {
@@ -52,7 +52,7 @@ internal sealed partial class MainWindow
         _accentFrom = AccentColor;
         _accentTo = color;
         _accentChangedAt = NowMs;
-        Animate(ColorChangeMs);
+        _motion.Animate(ColorChangeMs);
     }
 
     /// <summary>Brings a colour closer to the ink until it reads well. Greys become ink.</summary>
@@ -121,7 +121,7 @@ internal sealed partial class MainWindow
             if (_covers.TryGetValue(source, out var cover))
                 RenderLight(request, source + shape, cover, width, height, shape);
         }
-        float progress = GetAnimationProgress(_lightChangedAt, ColorChangeMs);
+        float progress = _motion.GetProgress(_lightChangedAt, ColorChangeMs);
         if (_previousLight != null && progress < 1)
             DrawLightLayer(_previousLight, _previousLight.Size == _light?.Size ? 1 : 1 - progress);
         else if (_previousLight != null)
@@ -176,7 +176,7 @@ internal sealed partial class MainWindow
         if (source != _lightSource)
         {
             _lightChangedAt = NowMs;
-            Animate(ColorChangeMs);
+            _motion.Animate(ColorChangeMs);
         }
         else if (_previousLight != null)
         {

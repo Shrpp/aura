@@ -106,7 +106,7 @@ internal sealed partial class MainWindow
             "April Moon",
             189000
         );
-        window._animationsEnabled = true;
+        window._motion.IsEnabled = true;
         window._positionMs = 73000;
         window._positionUpdatedAt = NowMs;
         using var bmp = new Bitmap(1170, 758);
@@ -128,7 +128,7 @@ internal sealed partial class MainWindow
             marquee.StartedAt = NowMs - 3700;
         window.DrawWindow(canvas);
         bmp.Save(Path.Combine(dir, "long-title.png"), System.Drawing.Imaging.ImageFormat.Png);
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         window.DrawWindow(canvas);
         check(
             !player.IsScrolling && !window._titleTimer.Enabled,

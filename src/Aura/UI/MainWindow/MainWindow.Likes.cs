@@ -291,7 +291,7 @@ internal sealed partial class MainWindow
             {
                 _poppedHeartId = track.Id;
                 _heartPoppedAt = NowMs;
-                Animate(HeartPopMs);
+                _motion.Animate(HeartPopMs);
             }
             Taste.RecordLike(track, save, DateTimeOffset.UtcNow);
             SaveTaste();
@@ -336,7 +336,7 @@ internal sealed partial class MainWindow
     /// <returns>How much larger it is now.</returns>
     private float DrawHeartPop(Song track, float x, float y)
     {
-        if (track.Id != _poppedHeartId || !_animationsEnabled)
+        if (track.Id != _poppedHeartId || !_motion.IsEnabled)
             return 0;
         float progress = (NowMs - _heartPoppedAt) / (float)HeartPopMs;
         if (progress is < 0 or >= 1)

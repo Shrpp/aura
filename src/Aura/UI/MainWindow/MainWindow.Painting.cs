@@ -56,7 +56,7 @@ internal sealed partial class MainWindow
                 }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
-                _animationsEnabled = false;
+                _motion.IsEnabled = false;
                 e.Graphics.Restore(state);
                 state = e.Graphics.Save();
                 if (!_showingFallbackFrame)

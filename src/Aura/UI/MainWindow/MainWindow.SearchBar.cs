@@ -29,7 +29,7 @@ internal sealed partial class MainWindow
     private void ToggleSearchBar()
     {
         _searchToggledAt = NowMs;
-        Animate((int)SearchBarDurationMs + 20);
+        _motion.Animate((int)SearchBarDurationMs + 20);
     }
 
     /// <summary>Drops the word first and then the keys when the window is narrow.</summary>
@@ -51,7 +51,7 @@ internal sealed partial class MainWindow
     private float DrawSearchBar(float x, float right)
     {
         bool isOpen = _page == Page.Search;
-        float progress = GetAnimationProgress(_searchToggledAt, SearchBarDurationMs);
+        float progress = _motion.GetProgress(_searchToggledAt, SearchBarDurationMs);
         float openness = isOpen ? progress : 1 - progress;
         float left = x - SearchBarPadding;
         float closedWidth = GetSearchBoxWidth(right - left);

@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
         {
             _lyricLineChangedAt = NowMs;
             _lastLyricLine = line;
-            Animate(LyricFadeMs);
+            _motion.Animate(LyricFadeMs);
         }
         _canvas.FillRoundedRect(x - 4, 0, _windowWidth - x + 4, _windowHeight, BackgroundColor);
         string song = _currentTrack.Title + "  ·  " + _currentTrack.Artist;
@@ -127,7 +127,7 @@ internal sealed partial class MainWindow
         float height = _canvas.MeasureParagraph(text, room, size, 1);
         while (height > textHeight && size > 11)
             height = _canvas.MeasureParagraph(text, room, --size, 1);
-        float change = GetAnimationProgress(_lyricLineChangedAt, LyricFadeMs);
+        float change = _motion.GetProgress(_lyricLineChangedAt, LyricFadeMs);
         _canvas.DrawParagraph(
             text,
             x,

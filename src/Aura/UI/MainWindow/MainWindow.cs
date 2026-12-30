@@ -28,6 +28,7 @@ internal sealed partial class MainWindow : Form
         _spotify = testApi ?? new();
         _receiver = testReceiver ?? new();
         _isTestMode = verify;
+        _motion = new(() => CanAnimate, () => ShouldShowLoader, DrawFrame);
         if (playsOnStart)
             _playOnStartUntil = NowMs + MaxPlayOnStartMs;
         Text = "Aura";
@@ -294,8 +295,8 @@ internal sealed partial class MainWindow : Form
             && _visibleCovers.Any(url => _coverRetryAt.TryGetValue(url, out long due) && due <= now)
         )
             Invalidate();
-        if (ShouldShowLoader && !_isAnimating && WindowState != FormWindowState.Minimized)
-            Animate(160);
+        if (ShouldShowLoader && !_motion.IsRunning && WindowState != FormWindowState.Minimized)
+            _motion.Animate(160);
         if (_isPlaying && WindowState != FormWindowState.Minimized)
         {
             int height = _canvas.ToPixels(PlayerHeight + 8);

@@ -283,7 +283,7 @@ internal sealed partial class MainWindow
         {
             _pressedBounds = _hitAreas[index].Bounds;
             _pressedAt = NowMs;
-            Animate(225);
+            _motion.Animate(225);
             foreach (var bar in _sliders)
                 if (bar.Bounds == _pressedBounds)
                 {

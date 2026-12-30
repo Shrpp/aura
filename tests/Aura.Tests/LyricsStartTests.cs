@@ -8,7 +8,7 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
         window._isPlaying = false;
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         window.Navigate(Page.NowPlaying);
         window._lyrics = Lyrics.Parse(
             string.Join("\n", Enumerable.Range(0, 40).Select(i => $"[00:{i:00}.00]Verse {i + 1}"))

@@ -69,7 +69,7 @@ internal sealed partial class MainWindow
     {
         const float handle = 18;
         float step = room / 2;
-        float moved = GetAnimationProgress(_djLevelChangedAt, DjLevelDurationMs);
+        float moved = _motion.GetProgress(_djLevelChangedAt, DjLevelDurationMs);
         float position = (int)_previousDjLevel + ((int)Taste.Level - (int)_previousDjLevel) * moved;
         float handleX = left + handle / 2 + position * (room - handle) / 2;
 

@@ -454,7 +454,7 @@ internal sealed partial class MainWindow
             if (_artistPhoto == null)
             {
                 _artistPhotoShownAt = NowMs;
-                Animate(ColorChangeMs);
+                _motion.Animate(ColorChangeMs);
             }
             _artistPhoto?.Dispose();
             _artistPhoto = ArtistPhoto.Render(source, width, height);
@@ -466,7 +466,7 @@ internal sealed partial class MainWindow
         // It leaves while the page moves up, before its bright part gets behind the top bar.
         float scrolled = Math.Clamp(_scrollOffset / (ArtistPhotoHeight - TopBarHeight), 0, 1);
         float opacity =
-            GetAnimationProgress(_artistPhotoShownAt, ColorChangeMs) * (1 - scrolled * scrolled);
+            _motion.GetProgress(_artistPhotoShownAt, ColorChangeMs) * (1 - scrolled * scrolled);
         // The page is clipped below the top bar, and the photo starts behind it.
         _canvas.Graphics.Restore(_scrollState);
         _scrollState = _canvas.Graphics.Save();

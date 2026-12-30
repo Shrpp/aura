@@ -119,10 +119,10 @@ internal sealed partial class MainWindow
         using (var shot = new Bitmap(1170, 758))
         {
             using var surface = Graphics.FromImage(shot);
-            window._animationsEnabled = true;
+            window._motion.IsEnabled = true;
             window._loadingStartedAt = NowMs - 360;
             window.DrawWindow(surface);
-            window._animationsEnabled = false;
+            window._motion.IsEnabled = false;
             shot.Save(Path.Combine(dir, "liked.png"), System.Drawing.Imaging.ImageFormat.Png);
             check(
                 window._scroll == 40 && window._isLoadingTracks,

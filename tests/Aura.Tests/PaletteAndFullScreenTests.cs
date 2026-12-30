@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, false, new SpotifyClient(server));
         window.FillWithDemoMusic();
         window._isPlaying = false;
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         var message = new Message();
         void Press(Keys key) => window.ProcessCmdKey(ref message, key);
         string GetSelected() => window._paletteRows[window._paletteIndex].Name;
@@ -120,7 +120,7 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         SaveReportSnapshot(window, dir, "search-box", new(1170, 758));
         SaveReportSnapshot(window, dir, "search-box-compact", new(880, 610));
         var box = window._hitAreas[window.FindHitArea(new(330, 30))];
@@ -155,7 +155,7 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
         window._isPlaying = true;
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         window._lyrics = Lyrics.Parse(
             string.Join(
                 "\n",

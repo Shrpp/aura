@@ -96,7 +96,7 @@ internal sealed partial class MainWindow
         if (_hasUpdateFailed || _newVersion != null)
             return;
         _upToDateAt = NowMs;
-        Animate(260);
+        _motion.Animate(260);
         Invalidate();
         // The button goes back to its text, also without animations.
         if (!_isTestMode)
@@ -196,7 +196,7 @@ internal sealed partial class MainWindow
                     Icons.CheckMark,
                     center,
                     middle,
-                    8 + 10 * GetAnimationProgress(_upToDateAt, 240),
+                    8 + 10 * _motion.GetProgress(_upToDateAt, 240),
                     ReadyColor
                 );
         }
@@ -244,9 +244,9 @@ internal sealed partial class MainWindow
             EndCap = LineCap.Round,
         };
         // Without animations it stays still, and the text says what is happening.
-        float turn = _animationsEnabled ? NowMs % 900 * .4f : 0;
+        float turn = _motion.IsEnabled ? NowMs % 900 * .4f : 0;
         _canvas.Graphics.DrawArc(arc, area, turn - 90, 100);
-        Animate(60);
+        _motion.Animate(60);
     }
 
     private void DrawVersionMark(float x, float y, float size, bool isOnColor)

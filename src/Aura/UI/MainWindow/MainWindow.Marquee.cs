@@ -37,7 +37,7 @@ internal sealed partial class MainWindow
         _titleTimer.Tick += (s, e) =>
         {
             _titleTimer.Stop();
-            if (!_animationsEnabled || IsDisposed || WindowState == FormWindowState.Minimized)
+            if (!_motion.IsEnabled || IsDisposed || WindowState == FormWindowState.Minimized)
                 return;
             foreach (var b in _repaintAreas)
                 Invalidate(
@@ -78,7 +78,7 @@ internal sealed partial class MainWindow
         if (
             _nextTitleFrameMs == int.MaxValue
             || _isTestMode
-            || !_animationsEnabled
+            || !_motion.IsEnabled
             || WindowState == FormWindowState.Minimized
         )
         {
@@ -137,7 +137,7 @@ internal sealed partial class MainWindow
             return;
         string text = track.Title;
         if (
-            !_animationsEnabled
+            !_motion.IsEnabled
             || !reveal
             || (
                 _overlay != Overlay.None

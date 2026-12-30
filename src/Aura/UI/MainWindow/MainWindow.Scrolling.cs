@@ -25,13 +25,13 @@ internal sealed partial class MainWindow
         bool isNewPage = _scrollGeneration != _pageGeneration;
         _scrollGeneration = _pageGeneration;
         float remaining = _scroll - _scrollPosition;
-        if (isNewPage || !_animationsEnabled || Math.Abs(remaining) < .006f)
+        if (isNewPage || !_motion.IsEnabled || Math.Abs(remaining) < .006f)
         {
             _scrollPosition = _scroll;
             return;
         }
         _scrollPosition += remaining * (1 - MathF.Exp(-elapsedMs / ScrollSmoothingMs));
-        Animate(50);
+        _motion.Animate(50);
     }
 
     /// <summary>Jumps to the saved position without the movement, for example when returning.</summary>

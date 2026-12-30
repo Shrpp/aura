@@ -192,7 +192,7 @@ internal sealed partial class MainWindow
                 BlendRgb(0, 0xffffff, 1) == 0xffffff
                     && EaseOut(0) == 0
                     && EaseOut(1) == 1
-                    && !_isAnimating,
+                    && !_motion.IsRunning,
                 "no animation timer while idle"
             );
         }
@@ -219,7 +219,7 @@ internal sealed partial class MainWindow
             using var dc = Graphics.FromImage(canvas);
             foreach (bool animate in new[] { false, true })
             {
-                _animationsEnabled = animate;
+                _motion.IsEnabled = animate;
                 foreach (
                     int elapsed in new[]
                     {
@@ -263,7 +263,7 @@ internal sealed partial class MainWindow
                 "Soloist page at " + (factor * 100) + " % with and without animation"
             );
         }
-        _animationsEnabled = false;
+        _motion.IsEnabled = false;
         _receiverDeviceId = "";
         _prefersLocalOutput = false;
         _canvas.Scale = originalUi;
@@ -343,10 +343,10 @@ internal sealed partial class MainWindow
         ClickAt(_overlayBounds.X + 105, _overlayBounds.Y + 30);
         Snapshot("source-panel");
         Check(_showingSourceList && _overlayScroll == 0, "source list tab");
-        _animationsEnabled = true;
+        _motion.IsEnabled = true;
         _overlayOpenedAt = NowMs - 35;
         Snapshot("panel-transition");
-        _animationsEnabled = false;
+        _motion.IsEnabled = false;
         Message key = default;
         ProcessCmdKey(ref key, Keys.Escape);
         Check(_overlay == Overlay.None && _page == Page.Home, "Esc closes only the panel");

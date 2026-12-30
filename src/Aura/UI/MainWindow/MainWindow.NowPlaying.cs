@@ -126,9 +126,9 @@ internal sealed partial class MainWindow
         {
             _drawnAsPlaying = _isPlaying;
             _playingChangedAt = NowMs;
-            Animate(PauseMs);
+            _motion.Animate(PauseMs);
         }
-        float progress = GetAnimationProgress(_playingChangedAt, PauseMs);
+        float progress = _motion.GetProgress(_playingChangedAt, PauseMs);
         return _isPlaying ? 1 - progress : progress;
     }
 
@@ -213,7 +213,7 @@ internal sealed partial class MainWindow
     private int LyricPositionMs => ProgressMs - _settings.LyricsOffsetMs;
 
     /// <summary>Chooses the line. The words inside it follow the exact position.</summary>
-    private int LyricLinePositionMs => LyricPositionMs + (_animationsEnabled ? LyricLeadMs : 0);
+    private int LyricLinePositionMs => LyricPositionMs + (_motion.IsEnabled ? LyricLeadMs : 0);
 
     /// <param name="start">
     /// Where the first line waits, next to the top of the cover. The lyrics only move once the
@@ -243,7 +243,7 @@ internal sealed partial class MainWindow
         {
             _lyricLineChangedAt = _lastLyricLine >= 0 ? NowMs : 0;
             _lastLyricLine = current;
-            Animate(LyricFadeMs + 260);
+            _motion.Animate(LyricFadeMs + 260);
         }
         MoveLyrics(GetTarget(_lyricRows[_scroll]));
         _viewport = new RectangleF(0, TopBarHeight, _windowWidth, height);
@@ -277,14 +277,14 @@ internal sealed partial class MainWindow
         float elapsedMs = Math.Clamp(NowMs - _lyricFrameAt, 0, 60);
         _lyricFrameAt = NowMs;
         float remaining = target - _lyricOffset;
-        if (_snapsLyrics || !_animationsEnabled || Math.Abs(remaining) < .4f)
+        if (_snapsLyrics || !_motion.IsEnabled || Math.Abs(remaining) < .4f)
         {
             _lyricOffset = target;
             _snapsLyrics = false;
             return;
         }
         _lyricOffset += remaining * (1 - MathF.Exp(-elapsedMs / LyricScrollSmoothingMs));
-        Animate(50);
+        _motion.Animate(50);
     }
 
     private void DrawLyricRow(
@@ -309,7 +309,7 @@ internal sealed partial class MainWindow
             : isHovered ? .8f
             : index < current ? .3f
             : .45f;
-        float change = GetAnimationProgress(_lyricLineChangedAt, LyricFadeMs);
+        float change = _motion.GetProgress(_lyricLineChangedAt, LyricFadeMs);
         bool hasWords = isCurrent && row.Pieces.Any(piece => piece.EndMs > 0);
         float opacity =
             isCurrent && !hasWords ? .45f + .55f * change
@@ -349,7 +349,7 @@ internal sealed partial class MainWindow
             DrawPiece(piece.Text, font, sung, point);
             _canvas.Graphics.Restore(state);
         }
-        if (isSinging && _isPlaying && _animationsEnabled)
+        if (isSinging && _isPlaying && _motion.IsEnabled)
             RequestRepaint(new RectangleF(x - 4, y - 6, width + 8, row.Height + 12), WordFrameMs);
     }
 

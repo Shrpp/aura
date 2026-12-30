@@ -138,7 +138,7 @@ internal sealed partial class MainWindow
     {
         _loadingStartedAt = NowMs;
         if (ShouldShowLoader)
-            Animate(180);
+            _motion.Animate(180);
         Invalidate();
     }
 

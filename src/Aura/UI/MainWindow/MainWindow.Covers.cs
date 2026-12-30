@@ -72,10 +72,10 @@ internal sealed partial class MainWindow
             _coverUsage[url] = ++_coverUsageCounter;
             _coverRetryAt.Remove(url);
             // A large cover replaces a small one of the same picture, which needs no fade.
-            if (_animationsEnabled && !CoverCache.IsLarge(url))
+            if (_motion.IsEnabled && !CoverCache.IsLarge(url))
             {
                 _coverArrivedAt[url] = NowMs;
-                Animate(CoverFadeMs);
+                _motion.Animate(CoverFadeMs);
             }
             TrimCovers();
         }
@@ -130,7 +130,7 @@ internal sealed partial class MainWindow
             {
                 _canvas.DrawPicture(bitmap, x, y, size, size, GetCoverRadius(size));
                 float hidden =
-                    1 - GetAnimationProgress(_coverArrivedAt.GetValueOrDefault(url), CoverFadeMs);
+                    1 - _motion.GetProgress(_coverArrivedAt.GetValueOrDefault(url), CoverFadeMs);
                 if (hidden > 0)
                     _canvas.FillShape(x, y, size, size, GetCoverVeil(hidden), GetCoverRadius(size));
                 return;

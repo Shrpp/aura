@@ -51,7 +51,7 @@ internal sealed partial class MainWindow
         for (int i = 0; i < 12; i++)
             window._tracks.AddRange(window._demoSongs);
         window._currentItem = window._playlists[0];
-        window._animationsEnabled = true;
+        window._motion.IsEnabled = true;
         var probe = new PaintProbe();
         window.Shown += async (s, e) =>
         {
@@ -90,7 +90,7 @@ internal sealed partial class MainWindow
                 {
                     window._lightChangedAt = NowMs;
                     window._previousLight ??= (Bitmap)window._light?.Clone();
-                    window.Animate(ColorChangeMs);
+                    window._motion.Animate(ColorChangeMs);
                 },
                 1
             );
@@ -107,7 +107,7 @@ internal sealed partial class MainWindow
             });
             window._page = Page.NowPlaying;
             window.Invalidate();
-            await Measure("Lyrics", () => window.Animate(400));
+            await Measure("Lyrics", () => window._motion.Animate(400));
             static void ReportMemory(string state)
             {
                 using var process = Process.GetCurrentProcess();

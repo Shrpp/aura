@@ -30,7 +30,7 @@ internal sealed partial class MainWindow
         _toastShownAt = NowMs;
         _toastLeftAt = 0;
         _toastUntil = NowMs + 1000L * seconds;
-        Animate(260);
+        _motion.Animate(260);
         Invalidate();
     }
 
@@ -38,12 +38,12 @@ internal sealed partial class MainWindow
     {
         if (_toast == null)
             return;
-        if (!_animationsEnabled)
+        if (!_motion.IsEnabled)
             _toast = null;
         else if (_toastLeftAt == 0)
         {
             _toastLeftAt = NowMs;
-            Animate(200);
+            _motion.Animate(200);
         }
         Invalidate();
     }
@@ -52,7 +52,7 @@ internal sealed partial class MainWindow
     private void DrawToast()
     {
         bool isLeaving = _toastLeftAt != 0;
-        float exit = isLeaving ? GetAnimationProgress(_toastLeftAt, 180) : 0;
+        float exit = isLeaving ? _motion.GetProgress(_toastLeftAt, 180) : 0;
         if (exit >= 1)
             _toast = null;
         if (_toast == null)
@@ -73,7 +73,7 @@ internal sealed partial class MainWindow
             - 90;
         textWidth = Math.Min(textWidth + 2, Math.Min(room, 430));
         float width = pictureWidth + 18 + textWidth + actionWidth + 46;
-        float rise = GetAnimationProgress(_toastShownAt, 240) - exit;
+        float rise = _motion.GetProgress(_toastShownAt, 240) - exit;
         float y = _playerTop - (ToastHeight + ToastMargin) * rise;
         var state = _canvas.Graphics.Save();
         _canvas.Graphics.SetClip(

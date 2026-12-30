@@ -83,7 +83,7 @@ internal sealed partial class MainWindow
             return;
         _showsControls = true;
         _controlsChangedAt = NowMs;
-        Animate(ControlsSlideMs);
+        _motion.Animate(ControlsSlideMs);
     }
 
     private void ShowPointer()
@@ -136,14 +136,14 @@ internal sealed partial class MainWindow
             Cursor.Hide();
             _isPointerHidden = true;
         }
-        Animate(ControlsSlideMs);
+        _motion.Animate(ControlsSlideMs);
         Invalidate();
     }
 
     /// <summary>The player and the way out, which slide in from the edges.</summary>
     private void DrawFullScreenControls()
     {
-        float progress = GetAnimationProgress(_controlsChangedAt, ControlsSlideMs);
+        float progress = _motion.GetProgress(_controlsChangedAt, ControlsSlideMs);
         float shown = _showsControls ? progress : 1 - progress;
         if (shown <= 0)
         {

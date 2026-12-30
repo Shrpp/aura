@@ -39,7 +39,7 @@ internal sealed partial class MainWindow
             "without motion pages and rows change at once"
         );
 
-        window._animationsEnabled = true;
+        window._motion.IsEnabled = true;
         window.ShowToast("Two");
         window._toastShownAt = NowMs - 1000;
         window.HideToast();
@@ -127,7 +127,7 @@ internal sealed partial class MainWindow
             "one picture serves the whole click and is freed when it has faded"
         );
         window.Hide();
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         window.DisposeGraphics();
     }
 }

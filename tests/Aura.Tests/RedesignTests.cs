@@ -439,9 +439,9 @@ internal sealed partial class MainWindow
         window._currentTrack = new("spotify:track:a", "A", "Artist", 60000);
         window._positionMs = 5000;
         window._isPlaying = false;
-        window._animationsEnabled = true;
+        window._motion.IsEnabled = true;
         bool isLit = window.LyricLinePositionMs == 5000 + LyricLeadMs;
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         check(
             isLit && window.LyricPositionMs == 5000 && window.LyricLinePositionMs == 5000,
             "a line lights up just before it is sung and its words stay exact"

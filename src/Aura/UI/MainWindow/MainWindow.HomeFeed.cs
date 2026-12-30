@@ -179,7 +179,7 @@ internal sealed partial class MainWindow
             return;
         _previousDjLevel = Taste.Level;
         _djLevelChangedAt = NowMs;
-        Animate((int)DjLevelDurationMs + 20);
+        _motion.Animate((int)DjLevelDurationMs + 20);
         Taste.Level = level;
         SaveTaste();
         PlanDailyMix();

@@ -6,7 +6,7 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window._animationsEnabled = false;
+        window._motion.IsEnabled = false;
         window._isPlaying = true;
         window._lyrics = Lyrics.Parse(
             """

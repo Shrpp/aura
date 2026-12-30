@@ -154,7 +154,7 @@ internal sealed partial class MainWindow
     /// <summary>Three bars that move while the music plays.</summary>
     private void DrawEqualizer(float x, float y, float height = 12, bool isOnCover = false)
     {
-        bool isMoving = _isPlaying && _animationsEnabled;
+        bool isMoving = _isPlaying && _motion.IsEnabled;
         for (int i = 0; i < 3; i++)
         {
             float level = isMoving
@@ -310,7 +310,7 @@ internal sealed partial class MainWindow
     {
         const float width = 128;
         float x = _contentLeft + (_contentWidth - width) / 2;
-        float cycle = _animationsEnabled ? (NowMs - _loadingStartedAt) % 1100 / 1100f : .5f;
+        float cycle = _motion.IsEnabled ? (NowMs - _loadingStartedAt) % 1100 / 1100f : .5f;
         float eased = cycle * cycle * (3 - 2 * cycle);
         _canvas.FillGlass(x, y - .5f, width, 1, .2f);
         float radius = 3.5f * Math.Min(1, 6 * Math.Min(cycle, 1 - cycle));
