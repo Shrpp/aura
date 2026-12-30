@@ -37,8 +37,8 @@ If you come from an earlier version, Aura shows **Spotify permissions** once. Wi
 
 This step installs **Soloist**, Spotify's official receiver. Without it, Aura can control the music of another device.
 
-1. In Aura, open **Settings → Playback → Audio on this PC** and press **Download Soloist**. On [Spotify's page](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates), choose **x86_64 Windows**.
-2. Return to Aura without unzipping the file. Aura finds it in your Downloads folder, checks that Spotify signed it and installs it. If you saved it somewhere else, press **Choose the file**.
+1. In Aura, open **Settings → Playback → Audio on this PC** and press **Install Soloist**. Aura downloads it from Spotify, checks that Spotify signed it and installs it.
+2. If the download fails, press **Open the page** and choose **x86_64 Windows** on [Spotify's page](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates). Return to Aura without unzipping the file: it finds it in your Downloads folder. If you saved it somewhere else, press **Choose the file**.
 3. Press **Get a key**. Create the key in the [Soloist dashboard](https://developer.spotify.com/dashboard/soloist) with the same Premium account.
 4. Paste it into Aura's hidden field and press **Save and start**. It is not the Client ID. Do not share it.
 5. With your phone on the same network, open Spotify, go to the device picker and choose **Aura PC**. Spotify for desktop also works.
@@ -48,7 +48,7 @@ You only need the phone the first time, or if you change the key or the account.
 
 ### Renewing Soloist
 
-Spotify makes each version of Soloist **expire 90 days after it was built**. Aura will tell you when that happens. Open **Audio on this PC** and press **Download Soloist** again. The key and the link are kept.
+Spotify makes each version of Soloist **expire 90 days after it was built**. Aura will tell you when that happens. Open **Audio on this PC** and press **Install Soloist** again. The key and the link are kept.
 
 ## If something goes wrong
 

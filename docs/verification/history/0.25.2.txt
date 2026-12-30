@@ -20,7 +20,7 @@ OK   dragging previews without sending commands
 OK   releasing the slider commits the value
 OK   no animation timer while idle
 OK   soloist-missing
-OK   soloist-found
+OK   soloist-downloading
 OK   soloist
 OK   soloist-compact
 OK   Soloist page at 100 % with and without animation
@@ -343,7 +343,9 @@ OK   without an address Aura asks nobody
 OK   a program without signature
 OK   unfinished downloads and other files are not taken for Soloist
 OK   a Soloist that Spotify did not sign is found but never installed
+OK   a failed, broken or unsigned download leaves nothing behind
 OK   the download is installed without unzipping it, and not offered twice
+OK   Soloist is downloaded from Spotify and installed in one step
 OK   only an intact Soloist signed by Spotify is accepted
 OK   covers lose their corners and keep their colours
 OK   without motion a notice closes at once

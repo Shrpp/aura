@@ -277,6 +277,23 @@ internal sealed partial class MainWindow
         File.Delete(altered);
     }
 
+    /// <summary>Answers like the server of Spotify, or with an error when there is no file.</summary>
+    private sealed class FakeDownload(byte[] file) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult(
+                file == null
+                    ? new HttpResponseMessage(HttpStatusCode.NotFound)
+                    : new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new ByteArrayContent(file),
+                    }
+            );
+    }
+
     /// <param name="signed">The real program, which only the PC of the maintainer has.</param>
     private static void TestSoloistInstallation(
         Action<bool, string> check,
@@ -327,6 +344,25 @@ internal sealed partial class MainWindow
                 && !Directory.Exists(Path.GetDirectoryName(installed) + "-new"),
             "a Soloist that Spotify did not sign is found but never installed"
         );
+        string leftover = Path.GetDirectoryName(installed) + "-download.zip";
+        bool IsRefused(byte[] answer)
+        {
+            try
+            {
+                Task.Run(() => receiver.DownloadAndInstallAsync(new FakeDownload(answer), _ => { }))
+                    .GetAwaiter()
+                    .GetResult();
+                return false;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+            {
+                return !receiver.Installed && !File.Exists(leftover);
+            }
+        }
+        check(
+            IsRefused(null) && IsRefused([1, 2, 3]) && IsRefused(File.ReadAllBytes(unsigned)),
+            "a failed, broken or unsigned download leaves nothing behind"
+        );
         File.Delete(unsigned);
         if (!File.Exists(signed))
             return;
@@ -339,6 +375,19 @@ internal sealed partial class MainWindow
                 && receiver.Installed
                 && receiver.FindDownload(downloads) == null,
             "the download is installed without unzipping it, and not offered twice"
+        );
+        Directory.Delete(Path.GetDirectoryName(installed), true);
+        float progress = 0;
+        Task.Run(() =>
+                receiver.DownloadAndInstallAsync(new FakeDownload(File.ReadAllBytes(real)), part =>
+                    progress = part
+                )
+            )
+            .GetAwaiter()
+            .GetResult();
+        check(
+            receiver.Installed && progress == 1 && !File.Exists(leftover),
+            "Soloist is downloaded from Spotify and installed in one step"
         );
         Directory.Delete(Path.GetDirectoryName(installed), true);
         File.Delete(real);

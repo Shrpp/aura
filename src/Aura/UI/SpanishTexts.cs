@@ -136,16 +136,17 @@ internal static class SpanishTexts
             "Pulsa Iniciar Soloist para volver a escuchar aquí.",
         ["In Spotify on your phone, choose Aura PC and check the connection again."] =
             "En Spotify del móvil, elige Aura PC y vuelve a comprobar la conexión.",
-        ["1. Download it from Spotify's page"] = "1. Descárgalo de la página de Spotify",
-        ["On the page that opens, choose x86_64 Windows."] =
-            "En la página que se abre, elige x86_64 Windows.",
-        ["2. Come back to Aura"] = "2. Vuelve a Aura",
-        ["2. Waiting for the download…"] = "2. Esperando la descarga…",
-        ["It finds the file in Downloads and installs it. Don't unzip it."] =
-            "Encuentra el archivo en Descargas y lo instala. No lo descomprimas.",
-        ["Soloist is in your Downloads"] = "Soloist está en tus Descargas",
-        ["Aura checks that it comes from Spotify and installs it."] =
-            "Aura comprueba que es de Spotify y lo instala.",
+        ["Install it with one click"] = "Instálalo con un clic",
+        ["Aura takes Soloist from Spotify and checks its signature. It's about 10 MB."] =
+            "Aura lo baja de Spotify y comprueba su firma. Son unos 10 MB.",
+        ["Downloading… {0}%"] = "Descargando… {0} %",
+        ["Or do it from Spotify's page"] = "O hazlo desde la página de Spotify",
+        ["Waiting for the download…"] = "Esperando la descarga…",
+        ["Choose x86_64 Windows and return. Aura finds it in Downloads."] =
+            "Elige x86_64 Windows y vuelve. Aura lo encuentra en Descargas.",
+        ["Open the page"] = "Abrir la página",
+        ["Soloist couldn't be downloaded. Try again or use Spotify's page."] =
+            "No se pudo descargar Soloist. Inténtalo de nuevo o usa la página de Spotify.",
         ["Install Soloist"] = "Instalar Soloist",
         ["Choose the file"] = "Elegir el archivo",
         ["Choose the Soloist file"] = "Elige el archivo de Soloist",

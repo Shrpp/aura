@@ -197,9 +197,10 @@ internal sealed partial class MainWindow
         _receiverRunning = _receiverConfigured = false;
         _receiverInstalled = false;
         Snapshot("soloist-missing", 880, 610);
-        _soloistDownload = "soloist.zip";
-        Snapshot("soloist-found", 880, 610);
-        _soloistDownload = null;
+        _isInstallingReceiver = true;
+        _soloistProgress = .45f;
+        Snapshot("soloist-downloading", 880, 610);
+        _isInstallingReceiver = false;
         _receiverInstalled = true;
         Snapshot("soloist");
         Snapshot("soloist-compact", 880, 610);
