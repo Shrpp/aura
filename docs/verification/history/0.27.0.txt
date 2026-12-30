@@ -379,6 +379,9 @@ OK   old, foreign or altered versions are not offered
 OK   a download only writes the files of the app, inside its folder
 OK   a package that changed on the way is rejected
 OK   without an address Aura asks nobody
+OK   a false version counts as a failed check
+OK   the settings say that the version is the latest
+OK   the settings offer the version that is ready
 OK   a program without signature
 OK   unfinished downloads and other files are not taken for Soloist
 OK   a Soloist that Spotify did not sign is found but never installed

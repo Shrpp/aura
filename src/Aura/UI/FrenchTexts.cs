@@ -313,7 +313,6 @@ internal static class FrenchTexts
         ["The DJ starts from scratch."] = "Le DJ repart de zéro.",
         ["Open with Windows"] = "Ouvrir avec Windows",
         ["Aura starts when you sign in"] = "Aura démarre quand vous ouvrez votre session",
-        ["Windows x64, with a Blood engine"] = "Windows x64, avec un moteur en Blood",
         ["Covers cleared. They download again when you see them."] =
             "Pochettes effacées. Elles se téléchargent à nouveau à l'affichage.",
         ["Press again"] = "Cliquez à nouveau",
@@ -375,8 +374,6 @@ internal static class FrenchTexts
         ["This version of Soloist has expired. Download the new one from Spotify's page."] =
             "Cette version de Soloist a expiré. Téléchargez la nouvelle sur la page de Spotify.",
         ["Downloading Aura {0}…"] = "Téléchargement d'Aura {0}…",
-        ["The new version could not be downloaded. Try again later."] =
-            "Impossible de télécharger la nouvelle version. Réessayez plus tard.",
         ["Copy the whole Soloist key, without spaces."] =
             "Copiez la clé Soloist entière, sans espaces.",
         ["Soloist couldn't save the key. Copy it again."] =
@@ -733,5 +730,12 @@ internal static class FrenchTexts
             "L’auteur d’Aura le reçoit. Ajoutez votre e-mail pour une réponse.",
         ["Tell the author of Aura what went wrong"] =
             "Dites à l’auteur d’Aura ce qui n’a pas marché",
+        ["Looking for a new version…"] = "Recherche d’une nouvelle version…",
+        ["Couldn't look for a new version. Try again later."] =
+            "Recherche impossible pour le moment. Réessayez plus tard.",
+        ["You have the latest version. Checked at {0}."] =
+            "Vous avez la dernière version. Vérifié à {0}.",
+        ["Aura looks for new versions by itself"] =
+            "Aura cherche les nouvelles versions toute seule",
     };
 }

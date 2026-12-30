@@ -33,6 +33,9 @@ internal sealed class UpdateFeed(HttpMessageHandler handler, string address, str
     /// <param name="Hash">SHA-256 of the package.</param>
     internal sealed record Release(Version Version, string Hash);
 
+    /// <summary>The last question got an answer of the author, with or without a new version.</summary>
+    internal bool HasAnswered { get; private set; }
+
     internal bool IsEnabled => address != "" && publicKey != "";
 
     internal static UpdateFeed Create() => new(new HttpClientHandler(), Address, PublicKey);
@@ -44,6 +47,7 @@ internal sealed class UpdateFeed(HttpMessageHandler handler, string address, str
     /// <returns>Null when there is nothing newer, or when it does not come from the author.</returns>
     internal async Task<Release> FindNewAsync(Version current)
     {
+        HasAnswered = false;
         if (!IsEnabled)
             return null;
         try
@@ -51,10 +55,8 @@ internal sealed class UpdateFeed(HttpMessageHandler handler, string address, str
             var description = JsonNode.Parse(await _http.GetStringAsync(address + DescriptionName));
             string version = GetText(description, "version");
             string hash = GetText(description, "sha256");
-            return
-                IsSigned(version, hash, GetText(description, "signature"))
-                && Version.TryParse(version, out var found)
-                && found > current
+            HasAnswered = IsSigned(version, hash, GetText(description, "signature"));
+            return HasAnswered && Version.TryParse(version, out var found) && found > current
                 ? new(found, hash)
                 : null;
         }
@@ -109,10 +111,15 @@ internal sealed class UpdateFeed(HttpMessageHandler handler, string address, str
             .ToList();
         if (files.Sum(entry => entry.Length) > MaxUnpackedBytes)
             throw new InvalidDataException();
+        // Aura can close at any moment. Half a version must never look like one that is ready.
+        string incoming = folder + "-incoming";
+        if (Directory.Exists(incoming))
+            Directory.Delete(incoming, true);
+        Directory.CreateDirectory(incoming);
+        foreach (var entry in files)
+            entry.ExtractToFile(Path.Combine(incoming, entry.Name));
         if (Directory.Exists(folder))
             Directory.Delete(folder, true);
-        Directory.CreateDirectory(folder);
-        foreach (var entry in files)
-            entry.ExtractToFile(Path.Combine(folder, entry.Name));
+        Directory.Move(incoming, folder);
     }
 }

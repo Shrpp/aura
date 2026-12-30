@@ -1,17 +1,25 @@
 namespace Aura;
 
-/// <summary>Offers a new version in the top bar and installs it with one click.</summary>
+/// <summary>
+/// Looks for new versions and downloads them in the background. The button of the top bar appears
+/// when one is ready, so pressing it only closes Aura and opens the new one.
+/// </summary>
 internal sealed partial class MainWindow
 {
     private const int UpdateCheckMs = 30000;
     private const int MaxPlayOnStartMs = 45000;
 
     private const int FeedCheckMs = 6 * 60 * 60 * 1000;
+    private const int FeedRetryMs = 30 * 60 * 1000;
 
-    private readonly UpdateFeed _updateFeed = UpdateFeed.Create();
-    private UpdateFeed.Release _release;
-    private bool _isDownloadingUpdate;
+    private UpdateFeed _updateFeed = UpdateFeed.Create();
+    private bool _isLookingForUpdate;
+    private bool _hasUpdateFailed;
+    private DateTime? _updateCheckedAt;
+    private Version _downloadingVersion;
     private long _nextFeedCheckAt;
+
+    /// <summary>It is on this PC, ready to be installed.</summary>
     private Version _newVersion;
     private long _nextUpdateCheckAt;
     private long _playOnStartUntil;
@@ -21,47 +29,37 @@ internal sealed partial class MainWindow
         if (_isTestMode || now < _nextUpdateCheckAt)
             return;
         _nextUpdateCheckAt = now + UpdateCheckMs;
+        FindReadyVersion();
         if (now >= _nextFeedCheckAt)
-        {
-            _nextFeedCheckAt = now + FeedCheckMs;
-            RunAndReport(async () =>
-                _release = await _updateFeed.FindNewAsync(AppUpdate.Current) ?? _release
-            );
-        }
+            RunAndReport(LookForUpdateAsync);
+    }
+
+    /// <summary>The scripts of the project can also leave one there.</summary>
+    private void FindReadyVersion()
+    {
         var found = AppUpdate.FindNew();
-        // A version that is already on this PC needs no download.
-        if (_release != null && (found == null || _release.Version > found))
-            found = _release.Version;
         if (Equals(found, _newVersion))
             return;
         _newVersion = found;
         Invalidate();
     }
 
-    private async Task InstallUpdateAsync()
+    private async Task LookForUpdateAsync()
     {
-        if (_isDownloadingUpdate)
+        if (_isLookingForUpdate)
             return;
-        if (!Equals(AppUpdate.FindNew(), _newVersion) && !await DownloadUpdateAsync())
-            return;
-        AppUpdate.Start(keepsPlaying: _isPlaying && CanControlLocally);
-        ExitCompletely();
-    }
-
-    private async Task<bool> DownloadUpdateAsync()
-    {
-        _isDownloadingUpdate = true;
-        ShowToast(
-            string.Format(Translate("Downloading Aura {0}…"), _release.Version.ToString(3)),
-            60
-        );
+        _isLookingForUpdate = true;
+        _hasUpdateFailed = false;
+        Invalidate();
         try
         {
-            await _updateFeed.DownloadAsync(_release, AppUpdate.UpdateFolder);
-            if (IsDisposed)
-                return false;
-            if (Equals(AppUpdate.FindNew(), _release.Version))
-                return true;
+            var release = await _updateFeed.FindNewAsync(AppUpdate.Current);
+            _hasUpdateFailed = !_updateFeed.HasAnswered;
+            if (IsDisposed || release == null || release.Version <= AppUpdate.FindNew())
+                return;
+            _downloadingVersion = release.Version;
+            Invalidate();
+            await _updateFeed.DownloadAsync(release, AppUpdate.UpdateFolder);
         }
         catch (Exception ex)
             when (ex
@@ -70,15 +68,70 @@ internal sealed partial class MainWindow
                         or IOException
                         or InvalidDataException
                         or UnauthorizedAccessException
-            ) { }
+            )
+        {
+            _hasUpdateFailed = true;
+        }
         finally
         {
-            _isDownloadingUpdate = false;
+            _isLookingForUpdate = false;
+            _downloadingVersion = null;
+            _nextFeedCheckAt = NowMs + (_hasUpdateFailed ? FeedRetryMs : FeedCheckMs);
+            if (!_hasUpdateFailed)
+                _updateCheckedAt = DateTime.Now;
         }
         if (!IsDisposed)
-            ShowToast(Translate("The new version could not be downloaded. Try again later."));
-        return false;
+            FindReadyVersion();
     }
+
+    private void InstallUpdate()
+    {
+        // Someone could have deleted it since it was found.
+        FindReadyVersion();
+        if (_newVersion == null)
+            return;
+        AppUpdate.Start(keepsPlaying: _isPlaying && CanControlLocally);
+        ExitCompletely();
+    }
+
+    private string DescribeUpdate()
+    {
+        if (_newVersion != null)
+            return DescribeReadyVersion();
+        if (_downloadingVersion != null)
+            return string.Format(
+                Translate("Downloading Aura {0}…"),
+                _downloadingVersion.ToString(3)
+            );
+        if (_isLookingForUpdate)
+            return Translate("Looking for a new version…");
+        if (_hasUpdateFailed)
+            return Translate("Couldn't look for a new version. Try again later.");
+        return _updateCheckedAt is DateTime time
+            ? string.Format(
+                Translate("You have the latest version. Checked at {0}."),
+                time.ToString("t", CurrentCulture)
+            )
+            : Translate("Aura looks for new versions by itself");
+    }
+
+    private string DescribeReadyVersion() =>
+        string.Format(
+            Translate("Aura {0} is ready. The music stops for a few seconds."),
+            _newVersion.ToString(3)
+        );
+
+    private void DrawVersionSetting(float x, float width) =>
+        DrawActionSetting(
+            x,
+            width,
+            "Aura " + Application.ProductVersion.Split('+')[0],
+            DescribeUpdate(),
+            _newVersion != null ? Translate("Update")
+                : _isLookingForUpdate ? ""
+                : Translate("Check"),
+            _newVersion != null ? InstallUpdate : () => RunAndReport(LookForUpdateAsync)
+        );
 
     /// <summary>After an update, the music goes on as soon as Aura PC is ready.</summary>
     private void PlayOnStart(long now)
@@ -104,16 +157,9 @@ internal sealed partial class MainWindow
         string label = Translate("Update");
         float width = MeasureText(label, 13, 1) + 26;
         float x = right - width;
-        DrawButton(label, x, 15, width, () => RunAndReport(InstallUpdateAsync), height: 30);
+        DrawButton(label, x, 15, width, InstallUpdate, height: 30);
         if (new RectangleF(x, 15, width, 30).Contains(_pointer))
-            SetTooltip(
-                string.Format(
-                    Translate("Aura {0} is ready. The music stops for a few seconds."),
-                    _newVersion.ToString(3)
-                ),
-                x + width / 2,
-                30
-            );
+            SetTooltip(DescribeReadyVersion(), x + width / 2, 30);
         return width + 24;
     }
 }

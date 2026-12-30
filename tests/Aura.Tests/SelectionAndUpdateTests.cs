@@ -224,7 +224,8 @@ internal sealed partial class MainWindow
         feed.DownloadAsync(release, folder).GetAwaiter().GetResult();
         check(
             Directory.GetFiles(folder).Select(Path.GetFileName).SequenceEqual(["Aura.exe"])
-                && Directory.GetFiles(Path.GetDirectoryName(folder)).Length == 0,
+                && Directory.GetFiles(Path.GetDirectoryName(folder)).Length == 0
+                && Directory.GetDirectories(Path.GetDirectoryName(folder)).Length == 1,
             "a download only writes the files of the app, inside its folder"
         );
         server.Files["Aura.zip"][^1] ^= 1;
@@ -245,6 +246,38 @@ internal sealed partial class MainWindow
             new UpdateFeed(server, "", "").FindNewAsync(new(1, 0)).GetAwaiter().GetResult() == null,
             "without an address Aura asks nobody"
         );
+        using (var window = new MainWindow(true))
+        {
+            window._updateFeed = feed;
+            // Last, because from here on this thread waits for its window.
+            void Look()
+            {
+                var looking = window.LookForUpdateAsync();
+                while (!looking.IsCompleted)
+                    Application.DoEvents();
+                looking.GetAwaiter().GetResult();
+            }
+            Describe("3.0.0.0", stranger);
+            Look();
+            check(
+                window.DescribeUpdate().StartsWith("Couldn't look")
+                    && window._updateCheckedAt == null,
+                "a false version counts as a failed check"
+            );
+            Describe("0.0.0.1", author);
+            Look();
+            check(
+                window.DescribeUpdate().StartsWith("You have the latest")
+                    && window._newVersion == null
+                    && window._nextFeedCheckAt > NowMs + 60 * 60 * 1000,
+                "the settings say that the version is the latest"
+            );
+            window._newVersion = new(9, 1, 0, 0);
+            check(
+                window.DescribeUpdate().StartsWith("Aura 9.1.0 is ready"),
+                "the settings offer the version that is ready"
+            );
+        }
     }
 
     private static void TestSoloistSignature(Action<bool, string> check, string dir)

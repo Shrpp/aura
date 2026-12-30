@@ -316,7 +316,6 @@ internal static class SpanishTexts
         ["The DJ starts from scratch."] = "El DJ empieza de cero.",
         ["Open with Windows"] = "Abrir con Windows",
         ["Aura starts when you sign in"] = "Aura se inicia al entrar en tu sesión",
-        ["Windows x64, with a Blood engine"] = "Windows x64, con motor en Blood",
         ["Covers cleared. They download again when you see them."] =
             "Portadas borradas. Se descargarán al volver a verlas.",
         ["Press again"] = "Pulsa otra vez",
@@ -382,8 +381,6 @@ internal static class SpanishTexts
         ["This version of Soloist has expired. Download the new one from Spotify's page."] =
             "Esta versión de Soloist ha caducado. Descarga la nueva de la página de Spotify.",
         ["Downloading Aura {0}…"] = "Descargando Aura {0}…",
-        ["The new version could not be downloaded. Try again later."] =
-            "No se pudo descargar la versión nueva. Prueba más tarde.",
         ["Copy the whole Soloist key, without spaces."] =
             "Copia la clave de Soloist completa, sin espacios.",
         ["Soloist couldn't save the key. Copy it again."] =
@@ -728,5 +725,11 @@ internal static class SpanishTexts
         ["It reaches the author of Aura. Add your email if you want a reply."] =
             "Le llega al autor de Aura. Añade tu correo si quieres respuesta.",
         ["Tell the author of Aura what went wrong"] = "Cuéntale al autor de Aura qué ha fallado",
+        ["Looking for a new version…"] = "Buscando una versión nueva…",
+        ["Couldn't look for a new version. Try again later."] =
+            "No se pudo buscar una versión nueva. Inténtalo más tarde.",
+        ["You have the latest version. Checked at {0}."] =
+            "Tienes la última versión. Comprobado a las {0}.",
+        ["Aura looks for new versions by itself"] = "Aura busca versiones nuevas por su cuenta",
     };
 }

@@ -171,9 +171,11 @@ In **Settings → Data and version**, press **Report**, write what happened and 
 
 ### Updating
 
-When Aura opens, and every six hours, it asks GitHub whether there is a new version. If there is, **Update** appears in the top bar. Nothing is downloaded until you press it. One click downloads the version, checks that its author signed it, closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
+When Aura opens, and every six hours, it asks GitHub whether there is a new version. If there is, it downloads it in the background, about 1.4 MB, and checks that its author signed it. **Update** appears in the top bar when it is ready. Nothing is installed until you press it. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
 
 Updates change Aura, but not the .NET that the setup installed. To renew .NET too, download and open the latest `AuraSetup.exe`.
+
+In **Settings → Data and version** you see your version, and **Check** looks for a new one at once.
 
 ### Covers
 

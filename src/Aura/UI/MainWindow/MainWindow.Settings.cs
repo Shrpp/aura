@@ -547,14 +547,7 @@ internal sealed partial class MainWindow
             Translate("Report"),
             OpenReport
         );
-        DrawActionSetting(
-            x,
-            width,
-            "Aura " + Application.ProductVersion.Split('+')[0],
-            Translate("Windows x64, with a Blood engine"),
-            "",
-            null
-        );
+        DrawVersionSetting(x, width);
     }
 
     private void ChangeWindowsStartup(bool enabled)
