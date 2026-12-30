@@ -312,6 +312,5 @@ internal sealed partial class MainWindow
     private void DrawPiece(string text, Font font, SolidBrush brush, PointF point) =>
         DrawText(text, font, brush, new(point, SizeF.Empty), TypographicFormat);
 
-    private static Color ToOpacity(float opacity) =>
-        Color.FromArgb((int)(255 * Math.Clamp(opacity, 0, 1)), Color.White);
+    private static Color ToOpacity(float opacity) => GetClearInk(opacity);
 }

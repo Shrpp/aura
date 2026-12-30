@@ -531,7 +531,7 @@ internal sealed partial class MainWindow
                     y + 150,
                     _overlayBounds.Bottom - ScrollStep
                 );
-                FillRoundedRect(x + 12, top, w - 30, ScrollStep, 0x202020, ControlRadius);
+                FillRoundedRect(x + 12, top, w - 30, ScrollStep, Shade(0x202020), ControlRadius);
             }
             bool isHovered = AddHitArea(x + 1, top, w - 14, ScrollStep, () =>
             {

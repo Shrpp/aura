@@ -70,6 +70,7 @@ internal sealed partial class MainWindow
     private void ApplySettings()
     {
         SetLanguage(_settings.Language);
+        ApplyTheme();
         ReadMotionPreference();
         ApplyInterfaceSize();
         ApplyGlobalShortcuts();
@@ -138,7 +139,7 @@ internal sealed partial class MainWindow
             FillGlass(_contentLeft - 12, y, width, 38, light, ControlRadius);
             int color = isSelected
                 ? InkColor
-                : BlendRgb(0x8f8f8f, InkColor, GetHoverAmount(isHovered));
+                : BlendRgb(Shade(0x8f8f8f), InkColor, GetHoverAmount(isHovered));
             DrawLabel(GetSectionName(section), _contentLeft, y, width, 38, 18, color, 1);
             y += 40;
         }
@@ -282,6 +283,18 @@ internal sealed partial class MainWindow
 
     private void DrawAppearanceSettings(float x, float width)
     {
+        DrawChoiceSetting(
+            x,
+            width,
+            Translate("Theme"),
+            [
+                (Translate("Dark"), (int)Theme.Dark),
+                (Translate("Light"), (int)Theme.Light),
+                (Translate("Same as Windows"), (int)Theme.System),
+            ],
+            (int)_settings.Theme,
+            value => _settings.Theme = (Theme)value
+        );
         DrawSwitchSetting(
             x,
             width,
@@ -474,8 +487,7 @@ internal sealed partial class MainWindow
         (string Name, string Code)[] languages =
         [
             (Translate("Same as Windows"), AppSettings.SystemLanguage),
-            ("Español", "es"),
-            ("English", "en"),
+            .. Languages,
         ];
         foreach (var (name, code) in languages)
         {
@@ -644,14 +656,21 @@ internal sealed partial class MainWindow
     private void DrawSwitch(float x, float middle, bool isOn, Action<bool> change)
     {
         bool isHovered = AddHitArea(x - 6, middle - 17, 52, 34, () => change(!isOn));
-        FillRoundedRect(x, middle - 11, 40, 22, isOn ? InkColor : 0x7a7a7a, 11);
+        FillRoundedRect(x, middle - 11, 40, 22, isOn ? InkColor : Shade(0x7a7a7a), 11);
         if (!isOn)
         {
-            int inside = BlendRgb(BackgroundColor, 0x2a2a2a, GetHoverAmount(isHovered));
+            int inside = BlendRgb(BackgroundColor, Shade(0x2a2a2a), GetHoverAmount(isHovered));
             FillRoundedRect(x + 1.5f, middle - 9.5f, 37, 19, inside, 9.5f);
         }
         float knobX = isOn ? x + 21 : x + 4;
-        FillRoundedRect(knobX, middle - 7.5f, 15, 15, isOn ? BackgroundColor : 0xc0c0c0, 7.5f);
+        FillRoundedRect(
+            knobX,
+            middle - 7.5f,
+            15,
+            15,
+            isOn ? BackgroundColor : Shade(0xc0c0c0),
+            7.5f
+        );
     }
 
     private void DrawChoiceSetting(

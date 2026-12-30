@@ -33,7 +33,9 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 ### The audio output
 
-**The audio output** appears in the top bar, to the left of the **Settings** gear. Green means the receiver is available. If it is already active, choosing it again avoids a second transfer. If Spotify restricts control, open Devices in Spotify and choose Aura PC again.
+**The audio output** appears in the top bar, to the left of the **Settings** gear, with the picture of your Spotify account. If you have none, it shows the first letter of your name. The dot tells the state of the output. Green means the receiver is available. If it is already active, choosing it again avoids a second transfer. If Spotify restricts control, open Devices in Spotify and choose Aura PC again.
+
+**If the song advances and nothing is heard** on Aura PC, Aura looks for the cause in Windows and tells you: there is no output connected, Soloist is muted in the volume mixer or the sound of Windows isn't working. The first two have a button to solve them. If the sound of Windows fails, other programs fail too, and restarting the PC usually recovers it.
 
 ### Progress and volume
 
@@ -161,7 +163,7 @@ If music is playing on Aura PC, it continues and Aura stays next to the clock. C
 
 ### Settings
 
-**Settings** is divided into account, playback, equalizer, appearance, lyrics, keyboard, keys and services, language, and data. In appearance you change the cover light, the size of the interface and the animations. In language you choose English, Spanish or the one Windows uses. In data you can clear the covers, delete what the DJ learned and open Aura with Windows.
+**Settings** is divided into account, playback, equalizer, appearance, lyrics, keyboard, keys and services, language, and data. In appearance you choose the dark or light theme, or the one of Windows, and change the cover light, the size of the interface and the animations. In language you choose English, Spanish, Portuguese, French, German, Italian or the one Windows uses. In data you can clear the covers, delete what the DJ learned and open Aura with Windows.
 
 ### Updating
 
@@ -201,6 +203,7 @@ Spotify can stop answering one kind of request from Aura for a while. A notice s
 | Alt + ← or the mouse side button | Go back to the previous page |
 | Right-click | Options of a song, playlist, album or artist |
 | Media keys | Pause, previous or next, also with Aura in the background |
+| Aura in the taskbar | Hover over its icon to see previous, pause and next under the preview |
 | Ctrl + Alt + A | Show or hide Aura, if you turn on global shortcuts |
 | Ctrl + Alt + L | Save to Liked Songs, if you turn on global shortcuts |
 | Tab, Shift + Tab and Enter | Move through controls and activate them |

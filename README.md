@@ -4,7 +4,7 @@
 
 ![Aura's Home page](docs/images/home.png)
 
-Aura controls your Spotify from a simple window that takes its colour from each cover. It plays on your PC or on any of your devices. The compiled app takes about 2.5 MB and speaks English and Spanish.
+Aura controls your Spotify from a simple window that takes its colour from each cover. It plays on your PC or on any of your devices. The compiled app takes about 2.5 MB and speaks English, Spanish, Portuguese, French, German and Italian.
 
 ## Download
 

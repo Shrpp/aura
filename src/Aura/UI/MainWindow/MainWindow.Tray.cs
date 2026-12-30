@@ -20,6 +20,7 @@ internal sealed partial class MainWindow
     {
         if (_overlay != Overlay.None)
             CloseOverlay();
+        _menu?.Close();
         _trayIcon ??= CreateTrayIcon();
         _trayIcon.Visible = true;
         Hide();

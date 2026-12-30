@@ -9,9 +9,13 @@ internal static class CoverLight
     // Brightest light allowed, so that white and grey text stay readable on any cover.
     private const float MaxLuminance = 92;
 
+    // On a light background the opposite is needed: a soft tint under dark text.
+    private const float MinTintLuminance = 222;
+    private const float LightBackground = 250;
+
     internal enum Shape
     {
-        /// <summary>From the top right corner, fading to black.</summary>
+        /// <summary>From the top right corner, fading to the background.</summary>
         Corner,
 
         /// <summary>The whole window, stronger on the left, behind the cover.</summary>
@@ -50,6 +54,18 @@ internal static class CoverLight
             float red = Boost(pixel.R);
             float green = Boost(pixel.G);
             float blue = Boost(pixel.B);
+            if (IsLight)
+            {
+                // The grid keeps how much each channel goes down from the background.
+                float boosted = GetLuminance(red, green, blue);
+                float white = Math.Clamp((MinTintLuminance - boosted) / (255 - boosted), 0, 1);
+                float Lower(float channel) =>
+                    Math.Max(0, LightBackground - channel - (255 - channel) * white) * intensity;
+                grid[row, column, 0] = Lower(red);
+                grid[row, column, 1] = Lower(green);
+                grid[row, column, 2] = Lower(blue);
+                continue;
+            }
             float scale =
                 intensity * Math.Min(1, MaxLuminance / Math.Max(1, GetLuminance(red, green, blue)));
             grid[row, column, 0] = red * scale;
@@ -127,7 +143,10 @@ internal static class CoverLight
                         sum +=
                             weights[i]
                             * columns[Math.Clamp((int)gridX - 1 + i, 0, GridSize - 1), channel];
-                    color = color << 8 | Math.Min(255, (int)(sum * strength + noise));
+                    float level = sum * strength + noise;
+                    if (IsLight)
+                        level = Math.Max(0, LightBackground + 2 * noise - level);
+                    color = color << 8 | Math.Min(255, (int)level);
                 }
                 line[x] = color;
             }

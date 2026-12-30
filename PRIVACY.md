@@ -13,7 +13,7 @@ Everything is in `%LOCALAPPDATA%\AuraMusic`.
 | Taste learned by the DJ | Choosing the mix | Yes | Yes |
 | Liked Songs, genres, new releases and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
 | Recent searches | Showing them in Search | Yes | Yes |
-| Covers, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → Data and version** |
+| Covers and the picture of your account, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → Data and version** |
 | Preferences | Remembering your settings | No | No |
 | Spotontrack key, if you add one | Looking up play counts | Yes | No. Delete it in **Settings → Keys and services** |
 | Soloist data | Keeping Aura PC linked | Managed by Soloist | No. Delete the `Soloist` folder |

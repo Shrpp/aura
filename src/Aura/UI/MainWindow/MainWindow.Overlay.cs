@@ -86,7 +86,11 @@ internal sealed partial class MainWindow
         _sliders.Clear();
         _tooltipText = "";
         float fade = GetAnimationProgress(_overlayOpenedAt, 195);
-        using (var dim = new SolidBrush(Color.FromArgb((int)(150 * fade), Color.Black)))
+        using (
+            var dim = new SolidBrush(
+                Color.FromArgb((int)((IsLight ? 90 : 150) * fade), Color.Black)
+            )
+        )
             _graphics.FillRectangle(dim, 0, 0, _windowWidth, _playerTop);
         int rows = Math.Clamp((int)((_playerTop - FloatingMargin - 233) / 56), 4, 7);
         float width = OverlayWidth;
@@ -102,7 +106,7 @@ internal sealed partial class MainWindow
         _overlayBounds = new(x, y, width, height);
         void PanelBody()
         {
-            FillRoundedRect(x, y, width, height, 0x303030, PanelRadius);
+            FillRoundedRect(x, y, width, height, Shade(0x303030), PanelRadius);
             FillRoundedRect(x + 1, y + 1, width - 2, height - 2, PanelColor, PanelRadius - 1);
             if (_overlay == Overlay.Dj)
                 DrawDjOverlay(x, y, width);

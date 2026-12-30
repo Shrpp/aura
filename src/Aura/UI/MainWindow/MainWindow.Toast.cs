@@ -48,7 +48,7 @@ internal sealed partial class MainWindow
         Invalidate();
     }
 
-    /// <summary>White slab that rises from the player. The pointer keeps it open.</summary>
+    /// <summary>Slab of ink that rises from the player. The pointer keeps it open.</summary>
     private void DrawToast()
     {
         bool isLeaving = _toastLeftAt != 0;
@@ -99,11 +99,11 @@ internal sealed partial class MainWindow
         float left = ToastMargin + pictureWidth + 18;
         if (_toast.Detail != "")
         {
-            DrawLabel(_toast.Message, left, y + 11, textWidth, 22, 14, 0x000000, 1);
-            DrawLabel(_toast.Detail, left, y + 32, textWidth, 20, 13, 0x595959);
+            DrawLabel(_toast.Message, left, y + 11, textWidth, 22, 14, BackgroundColor, 1);
+            DrawLabel(_toast.Detail, left, y + 32, textWidth, 20, 13, Shade(0x595959));
         }
         else if (MeasureText(_toast.Message, 14, 1) <= textWidth)
-            DrawLabel(_toast.Message, left, y, textWidth, ToastHeight, 14, 0x000000, 1);
+            DrawLabel(_toast.Message, left, y, textWidth, ToastHeight, 14, BackgroundColor, 1);
         else
             DrawTwoLines(_toast.Message, left, y, textWidth);
         if (_toast.Action != null)
@@ -117,15 +117,24 @@ internal sealed partial class MainWindow
                     HideToast();
                     action();
                 });
-            DrawLabel(_toast.ActionLabel, actionX, y, labelWidth + 4, ToastHeight, 14, 0, 1);
-            FillRoundedRect(actionX, y + 41, labelWidth, isActionHovered ? 2 : 1, 0);
+            DrawLabel(
+                _toast.ActionLabel,
+                actionX,
+                y,
+                labelWidth + 4,
+                ToastHeight,
+                14,
+                BackgroundColor,
+                1
+            );
+            FillRoundedRect(actionX, y + 41, labelWidth, isActionHovered ? 2 : 1, BackgroundColor);
         }
         DrawIcon(
             Icons.Close,
             ToastMargin + width - 22,
             y + ToastHeight / 2,
             9,
-            isHovered ? 0 : 0x6a6a6a
+            isHovered ? BackgroundColor : Shade(0x6a6a6a)
         );
         _graphics.Restore(state);
     }
@@ -138,7 +147,7 @@ internal sealed partial class MainWindow
 
     private void DrawTwoLines(string text, float x, float y, float width)
     {
-        using var brush = new SolidBrush(Color.Black);
+        using var brush = new SolidBrush(ToColor(BackgroundColor));
         DrawText(
             text,
             GetFont(13, 1),

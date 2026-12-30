@@ -52,6 +52,40 @@ internal sealed class ProcessVolume
         return gain;
     }
 
+    /// <summary>Whether the mixer silences the program and whether sound comes out of it.</summary>
+    internal static (bool IsMuted, bool IsHeard) Listen(int processId)
+    {
+        var sessions = FindSessions(processId);
+        bool isHeard = false;
+        foreach (var session in sessions)
+        {
+            ((IAudioMeterInformation)session).GetPeakValue(out float peak);
+            isHeard |= peak > 0;
+        }
+        return (sessions.Count > 0 && sessions.TrueForAll(IsMuted), isHeard);
+    }
+
+    internal static void SetMuted(int processId, bool isMuted)
+    {
+        var context = Guid.Empty;
+        foreach (var session in FindSessions(processId))
+        {
+            var volume = (ISimpleAudioVolume)session;
+            volume.SetMute(isMuted, ref context);
+            volume.GetMasterVolume(out float level);
+            if (!isMuted && level == 0)
+                volume.SetMasterVolume(1, ref context);
+        }
+    }
+
+    private static bool IsMuted(IChannelAudioVolume session)
+    {
+        var volume = (ISimpleAudioVolume)session;
+        volume.GetMute(out bool isMuted);
+        volume.GetMasterVolume(out float level);
+        return isMuted || level == 0;
+    }
+
     private static void SetGain(IChannelAudioVolume session, float gain)
     {
         session.GetChannelCount(out uint channels);
@@ -166,6 +200,29 @@ internal sealed class ProcessVolume
         void GetSessionIdentifier(out IntPtr id);
         void GetSessionInstanceIdentifier(out IntPtr id);
         void GetProcessId(out uint processId);
+    }
+
+    [
+        ComImport,
+        Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"),
+        InterfaceType(ComInterfaceType.InterfaceIsIUnknown)
+    ]
+    private interface ISimpleAudioVolume
+    {
+        void SetMasterVolume(float level, ref Guid context);
+        void GetMasterVolume(out float level);
+        void SetMute([MarshalAs(UnmanagedType.Bool)] bool isMuted, ref Guid context);
+        void GetMute([MarshalAs(UnmanagedType.Bool)] out bool isMuted);
+    }
+
+    [
+        ComImport,
+        Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"),
+        InterfaceType(ComInterfaceType.InterfaceIsIUnknown)
+    ]
+    private interface IAudioMeterInformation
+    {
+        void GetPeakValue(out float peak);
     }
 
     [

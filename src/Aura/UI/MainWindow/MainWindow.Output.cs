@@ -221,7 +221,9 @@ internal sealed partial class MainWindow
             && !ready
             && (_isScanningDevices || pc && _receiverRunning && _receiverScanUntil > NowMs);
         string label = OutputLabel;
-        float width = Math.Min(maxWidth, MeasureText(label, 13, 1) + 18);
+        float picture = online ? AccountPhotoSize : 7;
+        float textStart = picture + (online ? 10 : 8);
+        float width = Math.Min(maxWidth, MeasureText(label, 13, 1) + textStart + 3);
         float x = right - width;
         bool isHovered = AddHitArea(x - 6, middle - 18, width + 12, 36, () =>
             Navigate(
@@ -230,21 +232,19 @@ internal sealed partial class MainWindow
                 : Page.Devices
             )
         );
-        FillRoundedRect(
-            x,
-            middle - 3,
-            7,
-            7,
+        int stateColor =
             ready ? ReadyColor
-                : linking ? 0xffd27a
-                : 0x7a7a7a,
-            3.5f
-        );
+            : linking ? WaitingColor
+            : Shade(0x7a7a7a);
+        if (online)
+            DrawAccountPhoto(x, middle, stateColor);
+        else
+            FillRoundedRect(x, middle - 3, 7, 7, stateColor, 3.5f);
         DrawLabel(
             label,
-            x + 15,
+            x + textStart,
             middle - 12,
-            width - 13,
+            width - textStart + 2,
             24,
             13,
             BlendRgb(MutedColor, InkColor, GetHoverAmount(isHovered)),

@@ -8,6 +8,7 @@ internal sealed partial class MainWindow
     {
         TestTrackFade(check);
         TestProcessVolume(check);
+        TestSoundCheck(check, dir);
         TestCredits(check, dir);
     }
 
@@ -92,6 +93,8 @@ internal sealed partial class MainWindow
         int self = Environment.ProcessId;
         float? changed = null;
         float? restored = null;
+        bool isQuiet = false;
+        bool isUnmuted = false;
         bool isSet = false;
         try
         {
@@ -108,6 +111,12 @@ internal sealed partial class MainWindow
                     changed = ProcessVolume.Read(self);
                     volume.TrySet(self, 1);
                     restored = ProcessVolume.Read(self);
+                    var before = ProcessVolume.Listen(self);
+                    isQuiet = !before.IsMuted && !before.IsHeard;
+                    ProcessVolume.SetMuted(self, true);
+                    bool wasMuted = SoundCheck.Look(self) == SoundProblem.Muted;
+                    ProcessVolume.SetMuted(self, false);
+                    isUnmuted = wasMuted && !ProcessVolume.Listen(self).IsMuted;
                 })
                 .Wait();
         }
@@ -119,6 +128,49 @@ internal sealed partial class MainWindow
             isSet && Math.Abs((changed ?? 0) - .3f) < .01f && restored == 1,
             "Windows changes the volume of one program and gives it back"
         );
+        check(isQuiet && isUnmuted, "Aura notices a program muted in the mixer and unmutes it");
+    }
+
+    /// <summary>The problems are simulated. Only the silence is played for real.</summary>
+    private static void TestSoundCheck(Action<bool, string> check, string dir)
+    {
+        check(
+            Task.Run(SoundCheck.CanPlay).Result,
+            "a moment of silence shows that the sound card works"
+        );
+        using var form = new MainWindow(true);
+        form.NoteSoundLook(SoundProblem.Broken);
+        check(form._toast == null, "one failed look is not a problem yet");
+        form.NoteSoundLook(SoundProblem.Broken);
+        check(
+            form._toast is { IsError: true, Action: not null }
+                && form._soundProblem == SoundProblem.Broken,
+            "a sound card that fails twice is explained"
+        );
+        form._toast = null;
+        form.NoteSoundLook(SoundProblem.Broken);
+        check(form._toast == null, "the same problem is told once");
+        form.NoteSoundLook(SoundProblem.None);
+        check(form._soundProblem == SoundProblem.None, "the notice ends when the sound returns");
+        form.NoteSoundLook(SoundProblem.Muted);
+        form.NoteSoundLook(SoundProblem.Muted);
+        check(
+            form._toast?.ActionLabel == Translate("Unmute"),
+            "a muted Soloist can be unmuted from the notice"
+        );
+        form.FillWithDemoMusic();
+        form._animationsEnabled = false;
+        foreach (var problem in new[] { SoundProblem.Broken, SoundProblem.Muted })
+        {
+            form.ReportSound(SoundProblem.None);
+            form.ReportSound(problem);
+            form.ClientSize = new(880, 610);
+            using var image = new Bitmap(880, 610);
+            using (var graphics = Graphics.FromImage(image))
+                form.DrawWindow(graphics);
+            image.Save(Path.Combine(dir, $"sound-{problem}.png"), ImageFormat.Png);
+        }
+        form.DisposeGraphics();
     }
 
     private static void TestCredits(Action<bool, string> check, string dir)

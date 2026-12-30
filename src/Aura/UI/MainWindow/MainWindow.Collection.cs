@@ -151,7 +151,7 @@ internal sealed partial class MainWindow
             width - 80,
             ScrollStep,
             26,
-            BlendRgb(0x9c9c9c, InkColor, hover),
+            BlendRgb(Shade(0x9c9c9c), InkColor, hover),
             1
         );
         if (item.Count > 0)

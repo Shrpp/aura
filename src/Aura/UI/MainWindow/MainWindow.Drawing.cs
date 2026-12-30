@@ -117,14 +117,14 @@ internal sealed partial class MainWindow
         float width,
         float height,
         float size = 15,
-        int color = InkColor,
+        int? color = null,
         int weight = 0,
         int align = 0
     )
     {
         if (width <= 0 || string.IsNullOrEmpty(text))
             return;
-        using var brush = new SolidBrush(ToColor(color));
+        using var brush = new SolidBrush(ToColor(color ?? InkColor));
         if (weight == 3 || !SplitEmoji(text).Any(part => part.IsEmoji))
         {
             DrawText(
@@ -161,21 +161,22 @@ internal sealed partial class MainWindow
         float y,
         float width,
         float size = 15,
-        int color = MutedColor,
+        int? color = null,
         int weight = 0
     )
     {
-        using var brush = new SolidBrush(ToColor(color));
+        using var brush = new SolidBrush(ToColor(color ?? MutedColor));
         var font = GetFont(size, weight);
         float height = _graphics.MeasureString(text, font, (int)width, TypographicFormat).Height;
         DrawText(text, font, brush, new RectangleF(x, y, width, height + 4), TypographicFormat);
         return height;
     }
 
-    private void DrawIcon(string code, float x, float y, float size = 18, int color = InkColor)
+    private void DrawIcon(string code, float x, float y, float size = 18, int? color = null)
     {
-        if (!IconShapes.TryDraw(_graphics, code, x, y, size, ToColor(color)))
-            DrawLabel(code, x - size, y - size, 2 * size, 2 * size, size, color, 3, 1);
+        int ink = color ?? InkColor;
+        if (!IconShapes.TryDraw(_graphics, code, x, y, size, ToColor(ink)))
+            DrawLabel(code, x - size, y - size, 2 * size, 2 * size, size, ink, 3, 1);
     }
 
     private static GraphicsPath CreateRoundedRect(
@@ -224,7 +225,7 @@ internal sealed partial class MainWindow
         float radius = 0
     ) => FillShape(x, y, width, height, ToColor(color), radius);
 
-    /// <summary>White at low opacity, so that the light of the cover shows through.</summary>
+    /// <summary>Ink at low opacity, so that the light of the cover shows through.</summary>
     private void FillGlass(
         float x,
         float y,
@@ -232,15 +233,7 @@ internal sealed partial class MainWindow
         float height,
         float opacity,
         float radius = 0
-    ) =>
-        FillShape(
-            x,
-            y,
-            width,
-            height,
-            Color.FromArgb((int)(255 * Math.Clamp(opacity, 0, 1)), Color.White),
-            radius
-        );
+    ) => FillShape(x, y, width, height, GetClearInk(opacity), radius);
 
     /// <summary>Thin line that separates rows.</summary>
     private void DrawRule(float x, float y, float width, float opacity = .12f) =>

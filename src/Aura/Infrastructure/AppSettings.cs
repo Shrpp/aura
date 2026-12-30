@@ -5,8 +5,9 @@ internal sealed class AppSettings
 {
     internal const string SystemLanguage = "";
 
-    /// <summary>"es", "en" or empty to follow Windows.</summary>
+    /// <summary>A code of <see cref="Language"/> or empty to follow Windows.</summary>
     public string Language { get; set; } = SystemLanguage;
+    public Theme Theme { get; set; }
     public bool UsesCoverLight { get; set; } = true;
     public int LightPercent { get; set; } = 100;
     public bool UsesAnimations { get; set; } = true;

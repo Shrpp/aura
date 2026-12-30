@@ -73,11 +73,11 @@ internal sealed partial class MainWindow
     )
     {
         using var path = CreateRoundedRect(x + .5f, y + .5f, width - 1, height - 1, radius);
-        using var pen = new Pen(Color.FromArgb((int)(255 * opacity), Color.White));
+        using var pen = new Pen(GetClearInk(opacity));
         _graphics.DrawPath(pen, path);
     }
 
-    /// <summary>White circle that plays a whole list from its cover.</summary>
+    /// <summary>Circle of ink that plays a whole list from its cover.</summary>
     private void DrawRoundPlayButton(float x, float y, float size)
     {
         FillRoundedRect(x, y, size, size, InkColor, size / 2);
@@ -85,8 +85,8 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>
-    /// Scales a picture and cuts its corners. The thin light line keeps the edge of dark covers
-    /// visible on the black background.
+    /// Scales a picture and cuts its corners. The thin line of ink keeps the edge of a cover
+    /// visible when it has the colour of the background.
     /// </summary>
     private static Bitmap CreateRoundedPicture(Bitmap bitmap, int width, int height, float radius)
     {
@@ -106,7 +106,7 @@ internal sealed partial class MainWindow
             using var path = CreateRoundedRect(0, 0, width, height, radius);
             graphics.FillPath(brush, path);
             using var edge = CreateRoundedRect(.5f, .5f, width - 1, height - 1, radius - .5f);
-            using var pen = new Pen(Color.FromArgb(26, Color.White));
+            using var pen = new Pen(GetClearInk(.1f));
             graphics.DrawPath(pen, edge);
         }
         return rounded;

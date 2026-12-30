@@ -434,6 +434,9 @@ internal sealed partial class MainWindow
         _currentTrack = _tracks[1];
         Snapshot("artist");
         Snapshot("artist-compact", 880, 610);
+        ChangeSetting(() => _settings.Theme = Theme.Light);
+        Snapshot("artist-light");
+        ChangeSetting(() => _settings.Theme = Theme.Dark);
         _artistPortraitUrl = "demo2";
         _covers[_artistPortraitUrl] = DemoCovers.Create(0, 640);
         Snapshot("artist-warm");

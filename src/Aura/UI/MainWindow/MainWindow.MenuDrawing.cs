@@ -6,7 +6,6 @@ namespace Aura;
 /// </summary>
 internal sealed partial class MainWindow
 {
-    private const int MenuColor = 0x191919;
     private const float MenuPadding = 6;
     private const float MenuRowHeight = 36;
     private const float MenuSeparatorHeight = 11;
@@ -37,7 +36,7 @@ internal sealed partial class MainWindow
 
     private ContextMenuStrip CreateMenu()
     {
-        var menu = new ContextMenuStrip
+        var menu = new FloatingMenu
         {
             Renderer = new MenuRenderer(this),
             ShowImageMargin = false,
@@ -45,6 +44,22 @@ internal sealed partial class MainWindow
         };
         menu.HandleCreated += (s, e) => RoundWindow(menu.Handle);
         return menu;
+    }
+
+    private sealed class FloatingMenu : ContextMenuStrip
+    {
+        private const int ToolWindow = 0x80;
+
+        /// <summary>Windows does not give a button of the taskbar to a tool window.</summary>
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var settings = base.CreateParams;
+                settings.ExStyle |= ToolWindow;
+                return settings;
+            }
+        }
     }
 
     private void FillMenu(

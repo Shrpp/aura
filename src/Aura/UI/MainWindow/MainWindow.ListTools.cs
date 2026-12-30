@@ -226,12 +226,12 @@ internal sealed partial class MainWindow
                 y,
                 width,
                 height,
-                BlendRgb(InkColor, 0xd4d4d4, hover),
+                BlendRgb(InkColor, Shade(0xd4d4d4), hover),
                 ControlRadius
             );
         else
             FillGlass(x, y, width, height, .1f + .1f * hover, ControlRadius);
-        int color = isActive ? 0x000000 : InkColor;
+        int color = isActive ? BackgroundColor : InkColor;
         DrawLabel(text, x + 14, y, textWidth, height, 14, color, 1);
         DrawIcon(
             isActive ? Icons.Close : Icons.ChevronDown,

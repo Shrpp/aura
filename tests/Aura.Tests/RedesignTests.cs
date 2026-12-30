@@ -35,7 +35,10 @@ internal sealed partial class MainWindow
         TestSettings(check, dir);
         TestTranslations(check);
         TestPages(check);
-        SaveSnapshots(dir, check);
+        SaveSnapshots(dir, check, Theme.Dark);
+        SaveSnapshots(dir, check, Theme.Light);
+        TestTheme(check);
+        TestTaskbar(check);
     }
 
     private static void TestLyricsLookup(Action<bool, string> check)
@@ -105,6 +108,16 @@ internal sealed partial class MainWindow
             covers.All(color => (GetLuminance(GetReadableAccent(color)) + .05) / .05 >= 4.5),
             "the accent of any cover has enough contrast on black"
         );
+        IsLight = true;
+        double background = GetLuminance(BackgroundColor) + .05;
+        check(
+            covers.All(color => background / (GetLuminance(GetReadableAccent(color)) + .05) >= 4.5)
+                && new[] { InkColor, MutedColor, FaintColor }.All(color =>
+                    background / (GetLuminance(color) + .05) >= 4.5
+                ),
+            "texts and accents have enough contrast on the light background"
+        );
+        IsLight = false;
         var pieces = SplitEmoji("Hello 🌊 sea").ToArray();
         check(
             string.Concat(pieces.Select(piece => piece.Text)) == "Hello 🌊 sea"
@@ -182,11 +195,11 @@ internal sealed partial class MainWindow
         );
     }
 
-    /// <summary>Every text passed to Translate needs its Spanish version.</summary>
+    /// <summary>Every text passed to Translate needs its version in each language.</summary>
     private static void TestTranslations(Action<bool, string> check)
     {
         string source = Path.Combine(FindRepository(), "src");
-        var missing = Directory
+        var texts = Directory
             .EnumerateFiles(source, "*.cs", SearchOption.AllDirectories)
             .SelectMany(file =>
                 Regex.Matches(
@@ -196,11 +209,24 @@ internal sealed partial class MainWindow
             )
             .Select(match => Regex.Unescape(match.Groups[1].Value))
             .Distinct()
-            .Where(text => !SpanishTexts.All.ContainsKey(text))
             .ToArray();
-        foreach (string text in missing)
-            Console.WriteLine("MISSING SPANISH: " + text);
-        check(missing.Length == 0, "every interface text has a Spanish version");
+        foreach (var (name, code) in Languages.Where(language => language.Code != "en"))
+        {
+            var table = GetTexts(code);
+            var missing = texts
+                .Concat(SpanishTexts.All.Keys)
+                .Where(text => !table.ContainsKey(text))
+                .ToArray();
+            foreach (string text in missing)
+                Console.WriteLine($"MISSING {name}: {text}");
+            check(missing.Length == 0, "every interface text is in " + name);
+            static string GetGaps(string text) =>
+                string.Concat(Regex.Matches(text, "{[0-9]}").Select(gap => gap.Value).Order());
+            check(
+                table.All(pair => GetGaps(pair.Key) == GetGaps(pair.Value)),
+                "the numbers and names keep their place in " + name
+            );
+        }
     }
 
     /// <summary>The guide of the first day advances with what is done, and only then.</summary>
@@ -276,6 +302,58 @@ internal sealed partial class MainWindow
         );
         window.HideToast();
         Set(before.Item1, before.Item2, before.Item3, before.Item4);
+    }
+
+    private static void TestTaskbar(Action<bool, string> check)
+    {
+        static Message Press(int button, int notice = 0x1800) =>
+            Message.Create(IntPtr.Zero, 0x111, (notice << 16) | button, IntPtr.Zero);
+        check(
+            TaskbarButtons.GetCommand(Press(0)) == MediaCommand.Previous
+                && TaskbarButtons.GetCommand(Press(1)) == MediaCommand.Toggle
+                && TaskbarButtons.GetCommand(Press(2)) == MediaCommand.Next
+                && TaskbarButtons.GetCommand(Press(3)) == null
+                && TaskbarButtons.GetCommand(Press(1, 0)) == null,
+            "each button of the taskbar gives its own command"
+        );
+        using var window = new MainWindow(true);
+        using var menu = window.CreateMenu();
+        menu.Items.Add("One");
+        menu.CreateControl();
+        const int extendedStyle = -20;
+        check(
+            (GetWindowLong(menu.Handle, extendedStyle) & 0x80) != 0,
+            "a menu never gets its own place in the taskbar"
+        );
+        window.ShowMenuAt(new(10, 10), [new("One", () => { })]);
+        check(window._menu == null, "a menu that arrives late does not open over other programs");
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr window, int index);
+
+    private static void TestTheme(Action<bool, string> check)
+    {
+        using var window = new MainWindow(true);
+        bool startsDark = !IsLight && window.BackColor.ToArgb() == Color.Black.ToArgb();
+        window.ChangeSetting(() => window._settings.Theme = Theme.Light);
+        bool isLight =
+            IsLight
+            && window.BackColor == ToColor(BackgroundColor)
+            && window._inputBox.ForeColor == ToColor(InkColor);
+        window.ChangeSetting(() => window._settings.Theme = Theme.Dark);
+        check(startsDark && isLight && !IsLight, "the theme changes without restarting");
+        window.ReadAccountPicture(
+            JsonNode.Parse(
+                """{"display_name":"Ana","images":[{"url":"https://i.scdn.co/image/a","width":null}]}"""
+            )
+        );
+        bool isRead = window._accountName == "Ana" && window._accountPhoto.EndsWith("/a");
+        window.ReadAccountPicture(JsonNode.Parse("""{"display_name":null,"images":[]}"""));
+        check(
+            isRead && window._accountName == "" && window._accountPhoto == "",
+            "the picture of the account is optional"
+        );
     }
 
     private static string FindRepository()
@@ -371,7 +449,7 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>Pages filled with invented music, to review how they look in use.</summary>
-    private static void SaveSnapshots(string dir, Action<bool, string> check)
+    private static void SaveSnapshots(string dir, Action<bool, string> check, Theme theme)
     {
         using var window = new MainWindow(
             true,
@@ -379,6 +457,9 @@ internal sealed partial class MainWindow
             new SpotifyClient(new FakeSpotifyServer(), EarlierScopes)
         );
         DemoCovers.AddTo(window._covers);
+        string prefix = theme == Theme.Light ? "light-" : "";
+        window.ChangeSetting(() => window._settings.Theme = theme);
+        window._accountName = "Ana";
         void SaveMenu(string name, List<MenuEntry> entries, MenuHeader header = null)
         {
             using var menu = window.CreateMenu();
@@ -387,7 +468,7 @@ internal sealed partial class MainWindow
             menu.Items[^1].Select();
             using var image = new Bitmap(menu.Width, menu.Height);
             menu.DrawToBitmap(image, new(Point.Empty, menu.Size));
-            image.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
+            image.Save(Path.Combine(dir, prefix + name + ".png"), ImageFormat.Png);
             var last = menu.Items[^1].Bounds;
             check(
                 last.Left == 0 && last.Right == menu.Width && last.Bottom + 6 == menu.Height,
@@ -400,12 +481,38 @@ internal sealed partial class MainWindow
             using var image = new Bitmap(width, height);
             using (var graphics = Graphics.FromImage(image))
                 window.DrawWindow(graphics);
-            image.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
+            image.Save(Path.Combine(dir, prefix + name + ".png"), ImageFormat.Png);
         }
         window.FillWithDemoMusic();
         window._page = Page.Home;
         Save("demo-home");
+        using (var home = new Bitmap(Path.Combine(dir, prefix + "demo-home.png")))
+            check(
+                Enumerable.Range(0, home.Height).All(y => home.GetPixel(3, y).A == 255)
+                    && Enumerable.Range(0, home.Width).All(x => home.GetPixel(x, 200).A == 255),
+                prefix + "the light of the cover leaves no transparent line"
+            );
         Save("demo-home-wide", 1600, 900);
+        foreach (var (_, code) in Languages.Where(_ => theme == Theme.Dark))
+        {
+            window.ChangeSetting(() => window._settings.Language = code);
+            Save("language-" + code + "-home", 880, 610);
+            window._page = Page.Settings;
+            foreach (var section in new[] { SettingsSection.Appearance, SettingsSection.Playback })
+            {
+                window.OpenSettings(section);
+                Save("language-" + code + "-" + section, 880, 610);
+            }
+            window.OpenWelcome();
+            Save("language-" + code + "-permissions", 880, 610);
+            window.CloseOverlay();
+            // German has the longest words, so it shows what no longer fits.
+            if (code == "de")
+                SaveLongestTexts(window, name => Save("language-de-" + name, 880, 610));
+            window._page = Page.Home;
+        }
+        window.ChangeSetting(() => window._settings.Language = "en");
+        window._accountPhoto = DemoCovers.GetUrl(1);
         var planned = window._dailyMix.ToList();
         var opener = window.GetNextOpener();
         window._upcoming.Insert(0, opener);
@@ -519,6 +626,28 @@ internal sealed partial class MainWindow
         }
         window.DisposeGraphics();
         window._streamTimer.Dispose();
+    }
+
+    private static void SaveLongestTexts(MainWindow window, Action<string> save)
+    {
+        foreach (var section in Enum.GetValues<SettingsSection>())
+        {
+            window.OpenSettings(section);
+            save(section.ToString());
+        }
+        window._settings.IsGuidePending = true;
+        window.OfferWelcome();
+        foreach (var step in Enum.GetValues<GuideStep>())
+        {
+            window._guideStep = step;
+            save("guide-" + step);
+        }
+        window._settings.IsGuidePending = false;
+        window.CloseOverlay();
+        window.ToggleOverlay(Overlay.Dj);
+        window._overlayOpenedAt = 0;
+        save("dj");
+        window.CloseOverlay();
     }
 
     private static void SaveListSnapshots(MainWindow window, Action<string, bool> save)

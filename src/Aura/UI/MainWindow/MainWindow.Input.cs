@@ -158,7 +158,10 @@ internal sealed partial class MainWindow
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == 0x1a)
+        {
             ReadMotionPreference();
+            ApplyTheme();
+        }
         if (m.Msg == 0x84 && !_isMiniPlayer && WindowState == FormWindowState.Normal)
         {
             Point point = PointToClient(
@@ -184,6 +187,14 @@ internal sealed partial class MainWindow
                 );
                 return;
             }
+        }
+        if (_taskbarButtons.IsReadyMessage(m))
+            ShowTaskbarButtons();
+        if (TaskbarButtons.GetCommand(m) is MediaCommand pressed)
+        {
+            RunMediaCommand(pressed);
+            ShowTaskbarButtons();
+            return;
         }
         if (m.Msg == HotKeyMessage)
         {

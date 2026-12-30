@@ -65,7 +65,7 @@ internal sealed partial class MainWindow
         float width = MeasureText(_tooltipText, 13) + 22;
         float x = Math.Clamp(_tooltipX - width / 2, 8, Math.Max(8, _windowWidth - width - 8));
         float y = _tooltipY < 80 ? _tooltipY + 24 : _tooltipY - 52;
-        FillRoundedRect(x, y, width, 28, 0x2b2b2b, 8);
+        FillRoundedRect(x, y, width, 28, Shade(0x2b2b2b), 8);
         DrawLabel(_tooltipText, x, y, width, 28, 13, InkColor, 0, 1);
     }
 
@@ -113,7 +113,7 @@ internal sealed partial class MainWindow
             value = _dragValue;
         float thickness = drag ? 1 : GetHoverAmount(isHovered);
         float height = 2 + 3 * thickness;
-        FillRoundedRect(x, y - height / 2, width, height, 0x333333, height / 2);
+        FillRoundedRect(x, y - height / 2, width, height, Shade(0x333333), height / 2);
         FillRoundedRect(
             x,
             y - height / 2,
@@ -144,13 +144,13 @@ internal sealed partial class MainWindow
                 ? FormatClock((int)(_currentTrack.Duration * fraction))
                 : $"{Math.Round(fraction * 100)}%";
             float bubbleLeft = Math.Clamp(x + fraction * width - 27, 5, _windowWidth - 59);
-            FillRoundedRect(bubbleLeft, y - 40, 54, 26, 0x2b2b2b, 8);
+            FillRoundedRect(bubbleLeft, y - 40, 54, 26, Shade(0x2b2b2b), 8);
             DrawLabel(label, bubbleLeft, y - 40, 54, 26, 13, InkColor, 1, 1);
         }
     }
 
     /// <summary>Three bars that move while the music plays.</summary>
-    private void DrawEqualizer(float x, float y, float height = 12)
+    private void DrawEqualizer(float x, float y, float height = 12, bool isOnCover = false)
     {
         bool isMoving = _isPlaying && _animationsEnabled;
         for (int i = 0; i < 3; i++)
@@ -158,7 +158,14 @@ internal sealed partial class MainWindow
             float level = isMoving
                 ? .3f + .7f * Math.Abs(MathF.Sin(NowMs / 330f + i * 1.9f))
                 : .35f + i % 2 * .4f;
-            FillRoundedRect(x + 4 * i, y - height * level, 2, height * level, AccentColor, 1);
+            FillRoundedRect(
+                x + 4 * i,
+                y - height * level,
+                2,
+                height * level,
+                isOnCover && IsLight ? OnCoverColor : AccentColor,
+                1
+            );
         }
         if (isMoving)
             RequestRepaint(new RectangleF(x - 1, y - height - 1, 14, height + 2), 120);
@@ -168,7 +175,7 @@ internal sealed partial class MainWindow
     private void DrawPlayOverlay(float x, float y, float size)
     {
         FillShape(x, y, size, size, Color.FromArgb(150, Color.Black), GetCoverRadius(size));
-        DrawPlayPauseIcon(x + size / 2, y + size / 2, false, InkColor);
+        DrawPlayPauseIcon(x + size / 2, y + size / 2, false, OnCoverColor);
     }
 
     private void DrawButton(
@@ -196,12 +203,12 @@ internal sealed partial class MainWindow
                 y,
                 width,
                 height,
-                BlendRgb(InkColor, 0xd4d4d4, hover),
+                BlendRgb(InkColor, Shade(0xd4d4d4), hover),
                 ControlRadius
             );
         else
             FillGlass(x, y, width, height, .13f + .09f * hover, ControlRadius);
-        int color = isPrimary ? 0x000000 : InkColor;
+        int color = isPrimary ? BackgroundColor : InkColor;
         if (!showsPlay)
         {
             DrawLabel(label, x + 4, y, width - 8, height, 14, color, 1, 1);
@@ -233,7 +240,7 @@ internal sealed partial class MainWindow
             x,
             centerY,
             size,
-            isActive ? AccentColor : BlendRgb(0xc4c4c4, InkColor, hover)
+            isActive ? AccentColor : BlendRgb(Shade(0xc4c4c4), InkColor, hover)
         );
         // Colour alone would not tell every user that the option is on.
         if (isActive)
@@ -305,7 +312,15 @@ internal sealed partial class MainWindow
     }
 
     private void DrawPageTitle(string text) =>
-        DrawLabel(text, _contentLeft, 72, _contentWidth, 52, 38, InkColor, 2);
+        DrawTitle(text, _contentLeft, 72, _contentWidth, 52, 38);
+
+    /// <summary>A large text that gets smaller in the languages where it would be cut.</summary>
+    private void DrawTitle(string text, float x, float y, float width, float height, float size)
+    {
+        while (size > 20 && MeasureText(text, size, 2) > width)
+            size -= 2;
+        DrawLabel(text, x, y, width + 4, height, size, InkColor, 2);
+    }
 
     private void DrawHintText(string text, float y) =>
         DrawLabel(text, _contentLeft, y, _contentWidth, 29, 15, MutedColor);
