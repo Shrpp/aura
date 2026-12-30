@@ -148,6 +148,7 @@ internal sealed partial class MainWindow
             window._followLyrics && window._lastLyricLine == 14 && window._scroll > 0,
             "follow the current line when lyrics open"
         );
+        TestLyricsStart(check, dir);
         window.ScrollRows(-2);
         check(!window._followLyrics && window._lyricsTimer.Enabled, "temporary manual scroll");
         window._resumeFollowAt = NowMs - 1;

@@ -152,6 +152,9 @@ OK   initial pause followed by movement to the left
 OK   a short name stays still
 OK   respect the Windows reduced motion setting
 OK   follow the current line when lyrics open
+OK   the first lines light up without moving the lyrics
+OK   the lyrics move once the line reaches its usual height
+OK   the wheel moves the lyrics at once from the start
 OK   temporary manual scroll
 OK   return to the current line without any button
 OK   reopening lyrics resumes following

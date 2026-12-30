@@ -93,7 +93,7 @@ internal sealed partial class MainWindow
         if (_lyrics.Lines.Length == 0)
             DrawMissingLyrics(x, TopBarHeight + height / 2 - 70, width);
         else
-            DrawLyrics(x, width, height);
+            DrawLyrics(x, width, height, coverY - TopBarHeight);
     }
 
     /// <summary>The cover steps back in pause and returns with the music.</summary>
@@ -182,10 +182,16 @@ internal sealed partial class MainWindow
     /// <summary>Chooses the line. The words inside it follow the exact position.</summary>
     private int LyricLinePositionMs => LyricPositionMs + (_animationsEnabled ? LyricLeadMs : 0);
 
-    private void DrawLyrics(float x, float width, float height)
+    /// <param name="start">
+    /// Where the first line waits, next to the top of the cover. The lyrics only move once the
+    /// line that is sung comes down to its usual height.
+    /// </param>
+    private void DrawLyrics(float x, float width, float height, float start)
     {
         float size = Math.Clamp(width * .062f, 22, 40);
         LayoutLyrics(width, size);
+        // The letters go above their line, so this brings them level with the edge of the cover.
+        start += size * .4f;
         bool isTimed = _lyrics.Times.Length > 0;
         if (isTimed && !_followLyrics && NowMs >= _resumeFollowAt)
             ResumeLyricsFollow();
@@ -193,15 +199,20 @@ internal sealed partial class MainWindow
         if (isTimed)
             ScheduleNextLyric(current);
         _scrollLimit = _lyricRows.Length - 1;
-        _scroll = Math.Clamp(isTimed && _followLyrics ? current : _scroll, 0, _scrollLimit);
+        float GetTarget(LyricRow row) =>
+            Math.Max(isTimed ? row.Top + row.Height / 2 - height * .42f : row.Top - start, -start);
+        // The first lines do not move the page, so the wheel starts to count after them.
+        int still = 0;
+        while (still < _scrollLimit && GetTarget(_lyricRows[still + 1]) <= -start)
+            still++;
+        _scroll = Math.Clamp(isTimed && _followLyrics ? current : _scroll, still, _scrollLimit);
         if (current != _lastLyricLine)
         {
             _lyricLineChangedAt = _lastLyricLine >= 0 ? NowMs : 0;
             _lastLyricLine = current;
             Animate(LyricFadeMs + 260);
         }
-        var target = _lyricRows[_scroll];
-        MoveLyrics(isTimed ? target.Top + target.Height / 2 - height * .42f : target.Top - 40);
+        MoveLyrics(GetTarget(_lyricRows[_scroll]));
         _viewport = new RectangleF(0, TopBarHeight, _windowWidth, height);
         var state = _graphics.Save();
         _graphics.SetClip(_viewport.Value, CombineMode.Intersect);
