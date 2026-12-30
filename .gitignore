@@ -11,6 +11,11 @@ spotify.dat
 resume.dat
 *.tmp
 
+# Copies of the signing key
+*.pem
+*.pfx
+signing.dat
+
 # Internal records and local skill copies
 /.internal/
 

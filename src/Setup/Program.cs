@@ -1,3 +1,7 @@
+// The setup opens from the downloads folder, where a website may have left a file with the name of
+// a Windows library. This line covers the calls of this code, and Main covers all the others.
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+
 namespace Aura;
 
 /// <summary>
@@ -8,8 +12,21 @@ internal static class Program
 {
     private const string QuietArgument = "--quiet";
 
+    private const uint OnlySystemFolder = 0x800;
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetDefaultDllDirectories(uint folders);
+
     [STAThread]
     private static int Main(string[] args)
+    {
+        // Before anything else, because the first window already loads libraries.
+        if (!SetDefaultDllDirectories(OnlySystemFolder))
+            return 1;
+        return Run(args);
+    }
+
+    private static int Run(string[] args)
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);

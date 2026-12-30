@@ -4,7 +4,8 @@
 Creates AuraSetup.exe with the version in dist/Aura-update and the .NET of this PC.
 .DESCRIPTION
 The setup is a program for the .NET Framework that every Windows 10 and 11 brings, so it opens
-without installing anything. It is built with the compiler of the .NET SDK and downloads nothing.
+without installing anything. It is built with the compiler of the .NET SDK. It only asks Microsoft
+which .NET is the latest, because Windows Update does not renew the one that the setup brings.
 .PARAMETER Output
 Folder for AuraSetup.exe. The intermediate files go to artifacts/setup.
 #>
@@ -39,6 +40,8 @@ Copy-Item $library $app
 $desktop = Get-ChildItem (Join-Path $dotnet 'shared\Microsoft.WindowsDesktop.App') -Directory -Filter '10.0.*' |
     Sort-Object { [version] $_.Name } | Select-Object -Last 1
 $runtime = $desktop.Name
+$latest = (Invoke-RestMethod 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json').'latest-runtime'
+if ([version] $runtime -lt [version] $latest) { throw "Install .NET $latest first. This PC has $runtime." }
 foreach ($folder in "host\fxr\$runtime", "shared\Microsoft.NETCore.App\$runtime", "shared\Microsoft.WindowsDesktop.App\$runtime") {
     $target = Join-Path $files "dotnet\$folder"
     New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
