@@ -1,0 +1,19 @@
+# Build output
+artifacts/
+dist/
+bin/
+obj/
+*.user
+.vs/
+
+# Private profile data must never enter the repository
+spotify.dat
+resume.dat
+*.tmp
+
+# Internal records and local skill copies
+/.internal/
+
+# Old material, kept only on the maintainer's PC
+/archive/
+/docs/verification/screenshots/

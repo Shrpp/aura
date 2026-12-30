@@ -1,0 +1,7 @@
+System.InvalidOperationException: Audio de Windows (open, 277). Prueba otro archivo MP3 o WAV.
+   at LocalAudio.Send(String command, Boolean optional)
+   at LocalAudio.Start(String file, Int32 volume)
+   at Aura.StartLocal(Int32 at)
+   at Aura.Play(Song item, List`1 source, Int32 at)
+   at Aura.Verify(String dir)
+   at Aura.Main(String[] args)

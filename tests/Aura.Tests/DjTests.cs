@@ -1,0 +1,273 @@
+using System.Net;
+
+namespace Aura;
+
+internal sealed partial class MainWindow
+{
+    private static List<Song> MakeTracks(string prefix, int count, int artists) =>
+        Enumerable
+            .Range(0, count)
+            .Select(i => new Song(
+                "spotify:track:" + prefix + i,
+                prefix + " " + i,
+                prefix + " artist " + i % artists,
+                180000,
+                ArtistId: prefix + "artist" + i % artists
+            ))
+            .ToList();
+
+    private static void TestTasteAndMixer(Action<bool, string> check, string dir)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var library = MakeTracks("known", 120, 30);
+        var related = MakeTracks("new", 60, 30);
+        bool IsNew(Song track) => track.Title.StartsWith("new");
+        DjMixer CreateMixer(int seed)
+        {
+            var created = new DjMixer(new Random(seed));
+            created.AddKnown(library, 1);
+            created.AddRecommended(related);
+            return created;
+        }
+        int CountNew(DjLevel level) =>
+            CreateMixer(1).Build(level, new(), DjMixer.SessionLength, now).Count(IsNew);
+
+        int balanced = CountNew(DjLevel.Balanced);
+        int discover = CountNew(DjLevel.Discover);
+        check(
+            CountNew(DjLevel.Familiar) == 0 && balanced is >= 6 and <= 12 && discover is >= 20,
+            "the DJ level sets how many new tracks are mixed in"
+        );
+
+        var order = CreateMixer(2).Build(DjLevel.Balanced, new(), DjMixer.SessionLength, now);
+        int closeRepeats = Enumerable
+            .Range(1, order.Count - 1)
+            .Count(i => order[i].PrimaryArtist == order[i - 1].PrimaryArtist);
+        check(
+            order.DistinctBy(track => track.Title).Count() == 40 && closeRepeats == 0,
+            "40 distinct tracks without the same artist twice in a row"
+        );
+
+        var related10 = MakeTracks("known", 10, 10);
+        var linked = new ListeningTaste();
+        linked.RecordRelated(library[0], related10);
+        var together = CreateMixer(3)
+            .Build(DjLevel.Familiar, linked, 4, now, [library[0]])
+            .Count(track => ListeningTaste.IsBy(track, linked.GetRelatedArtists(library[0])));
+        check(together >= 3, "a block follows artists that Spotify recommends together");
+
+        var skipped = library[0];
+        var taste = new ListeningTaste();
+        taste.RecordSkip(skipped, 5000, now.AddDays(-4));
+        var sameArtist = library[30];
+        check(
+            taste.GetWeight(skipped, now) < taste.GetWeight(sameArtist, now)
+                && taste.GetWeight(sameArtist, now) < 1
+                && taste.GetWeight(library[1], now) == 1,
+            "an early skip lowers the track and, less, its artist"
+        );
+        check(
+            taste.GetWeight(skipped, now.AddDays(200)) > .95,
+            "old skips are forgotten little by little"
+        );
+        var finished = library[2];
+        taste.RecordEnd(finished, 175000, now.AddDays(-4));
+        taste.RecordLike(library[3], true, now);
+        check(
+            taste.GetWeight(finished, now) > 1
+                && taste.GetWeight(library[3], now) > taste.GetWeight(finished, now),
+            "finishing a track raises it and liking it raises it more"
+        );
+        taste.RecordEnd(library[4], 175000, now.AddHours(-1));
+        check(taste.GetWeight(library[4], now) < .1, "a track played an hour ago is held back");
+
+        string file = Path.Combine(dir, "taste-test.dat");
+        taste.Level = DjLevel.Discover;
+        taste.Save("client", file);
+        var loaded = ListeningTaste.Load("client", file);
+        check(
+            loaded.Level == DjLevel.Discover
+                && loaded.GetWeight(finished, now) == taste.GetWeight(finished, now)
+                && ListeningTaste.Load("another", file).Entries.Count == 0
+                && !Encoding.UTF8.GetString(File.ReadAllBytes(file)).Contains("known"),
+            "what the DJ learned is encrypted and tied to the account"
+        );
+        File.WriteAllText(file, "damaged");
+        check(ListeningTaste.Load("client", file).Entries.Count == 0, "ignore a damaged file");
+    }
+
+    private sealed class FakeDjServer : HttpMessageHandler
+    {
+        public readonly List<JsonNode> Plays = [];
+        public readonly List<string> Paths = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            string path = request.RequestUri.PathAndQuery;
+            Paths.Add(path);
+            string text = "";
+            static string Page(string prefix) =>
+                JsonSerializer.Serialize(
+                    new
+                    {
+                        total = 50,
+                        items = MakeTracks(prefix, 50, 25)
+                            .Select(track => new
+                            {
+                                uri = track.Id,
+                                name = track.Title,
+                                artists = new[]
+                                {
+                                    new { id = track.ArtistId, name = track.PrimaryArtist },
+                                },
+                                duration_ms = track.Duration,
+                            }),
+                    }
+                );
+            if (path.StartsWith("/v1/me/tracks?"))
+                text = Page("liked");
+            else if (path.StartsWith("/v1/me/top/tracks?"))
+                text = Page("top");
+            else if (path == "/v1/me/player/devices")
+                text =
+                    """{"devices":[{"id":"pc","name":"Aura PC","type":"Computer","is_active":true}]}""";
+            else if (path.StartsWith("/v1/me/player/play"))
+                Plays.Add(
+                    JsonNode.Parse(request.Content.ReadAsStringAsync(cancellationToken).Result)
+                );
+            else if (path != "/v1/me/player")
+                throw new InvalidOperationException("Unexpected request " + path);
+            else if (Plays.Count > 0)
+            {
+                var play = Plays[^1];
+                string current = play["uris"][GetNumber(play["offset"], "position")].ToString();
+                return Task.FromResult(FakePlaybackServer.State(current.Split(':')[^1]));
+            }
+            return Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(text) }
+            );
+        }
+    }
+
+    private void TestDj(Action<bool, string> check, string dir)
+    {
+        TestTasteAndMixer(check, dir);
+
+        string root = Path.GetFullPath(Path.Combine(dir, "dj"));
+        string portFile = Path.Combine(root, "data", "ws.port");
+        Directory.CreateDirectory(Path.GetDirectoryName(portFile));
+        using var soloist = new FakeSoloistServer();
+        File.WriteAllText(portFile, soloist.Port.ToString());
+        soloist.Queue = JsonSerializer.Serialize(
+            new
+            {
+                type = "queue_changed",
+                upcoming = MakeTracks("new", 40, 40)
+                    .Select(track => new
+                    {
+                        source = "autoplay",
+                        item = new
+                        {
+                            uri = track.Id,
+                            decorations = new
+                            {
+                                identity = new { name = track.Title },
+                                creators = new[]
+                                {
+                                    new
+                                    {
+                                        entity = new
+                                        {
+                                            uri = "spotify:artist:" + track.ArtistId,
+                                            decorations = new
+                                            {
+                                                identity = new { name = track.PrimaryArtist },
+                                            },
+                                        },
+                                    },
+                                },
+                                playback = new { duration_ms = track.Duration },
+                            },
+                        },
+                    }),
+            }
+        );
+        var server = new FakeDjServer();
+        using var window = new MainWindow(
+            true,
+            testApi: new SpotifyClient(server),
+            testReceiver: new SoloistReceiver(root)
+        );
+        window.ClientSize = new Size(1170, 758);
+        window._receiverRunning = window._prefersLocalOutput = true;
+        window.ResetHome();
+        window.Taste.Level = DjLevel.Discover;
+        window.ToggleOverlay(Overlay.Dj);
+        Pump(window.StartDjAsync(false));
+        var items = window._playbackSource.Items;
+        var sent = server.Plays[^1]["uris"].AsArray().Skip(1).Select(uri => uri.ToString());
+        check(
+            soloist.Played.SequenceEqual([items[0].Id])
+                && server.Plays.Count == 1
+                && GetNumber(server.Plays[0], "position_ms") is >= 1750 and < 4000
+                && window.Taste.GetRelatedArtists(items[0]).Contains("new artist 7")
+                && sent.SequenceEqual(items.Select(track => track.Id))
+                && items.Count == 40
+                && items.Count(track => track.Title.StartsWith("new")) >= 15
+                && server.Paths.Count(path => path.Contains("/me/top/")) == 3
+                && window._overlay == Overlay.None
+                && window.ToastText == "Mix ready"
+                && window._upcoming.Count == 39,
+            "the DJ blends the most played tracks with Spotify's recommendations"
+        );
+
+        Pump(window.SyncPlaybackAsync(true));
+        var skipped = window._currentTrack;
+        var promised = window._upcoming[0];
+        var oldPlan = window._upcoming.Select(track => track.Id).ToList();
+        window._positionMs = 4000;
+        window._positionUpdatedAt = NowMs;
+        Pump(window.SkipTrackAsync(1));
+        var replanned = server.Plays[^1];
+        check(
+            server.Plays.Count == 2
+                && window._currentTrack.Id == promised.Id
+                && replanned["uris"][0].ToString() == skipped.Id
+                && GetNumber(replanned["offset"], "position") == 1
+                && !window._upcoming.Select(track => track.Id).SequenceEqual(oldPlan.Skip(1))
+                && window.Taste.GetWeight(skipped, DateTimeOffset.UtcNow) < .1,
+            "an early skip plays the promised track and rebuilds the rest"
+        );
+
+        Pump(window.SyncPlaybackAsync(true));
+        var source = window._playbackSource;
+        window._playbackSource = source with { Items = source.Items.Take(4).ToList() };
+        window._isPlaying = true;
+        check(window.IsDjEnding(), "notice that the DJ is running out of tracks");
+        string playing = window._currentTrack.Id;
+        Pump(window.ExtendDjAsync());
+        var extended = server.Plays[^1];
+        check(
+            window._currentTrack.Id == playing
+                && extended["position_ms"] != null
+                && extended["uris"][GetNumber(extended["offset"], "position")].ToString() == playing
+                && window._playbackSource.Items.Count == 44
+                && !window.IsDjEnding(),
+            "the DJ adds more tracks and keeps the current one"
+        );
+
+        File.Delete(portFile);
+        window.CloseOverlay();
+        window.ToggleOverlay(Overlay.Dj);
+        Pump(window.StartDjAsync(true));
+        check(
+            window._playbackSource.Items.All(track => track.Title.StartsWith("liked")),
+            "the liked-only DJ uses nothing else"
+        );
+        window.DisposeGraphics();
+        window._streamTimer.Dispose();
+    }
+}

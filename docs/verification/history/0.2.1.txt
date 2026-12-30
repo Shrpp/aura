@@ -1,0 +1,45 @@
+OK   cola
+OK   aleatorio y repetir
+OK   duración
+OK   búsqueda UTF-8
+OK   LRC
+OK   líneas sincronizadas
+OK   letra de texto
+OK   validación OAuth
+OK   respuestas paginadas de Spotify
+OK   dos páginas de playlists simuladas
+OK   lectura simulada de playlist
+OK   solicitud simulada de reproducción
+OK   detección con nombres duplicados y ausentes
+OK   reproducción dirigida al PC simulado
+OK   validación local de la clave
+OK   configuración por entrada estándar, sin puerto de control
+OK   Soloist real guardó la clave de prueba en una carpeta aislada
+OK   preferencia de inicio
+OK   inicio
+OK   previsualización al arrastrar sin enviar comandos
+OK   confirmación al soltar la barra
+OK   reposo sin temporizador de animación
+OK   soloist
+OK   soloist-compacto
+OK   panel de Soloist al 100 % con y sin animación
+OK   panel de Soloist al 125 % con y sin animación
+OK   panel de Soloist al 150 % con y sin animación
+OK   panel de Soloist al 200 % con y sin animación
+OK   espera
+OK   vinculado
+OK   limpieza del campo privado al salir
+OK   inicio2
+OK   navegar a búsqueda
+OK   buscar
+OK   compacta
+OK   ajustes
+OK   lista
+OK   desplazamiento largo
+OK   letra
+OK   mini
+OK   audio WAV silencioso
+OK   pausa
+OK   salto y reanudación
+OK   reproducción desde la cola
+Pruebas sin conexión con una pista de silencio. No se inició sesión.

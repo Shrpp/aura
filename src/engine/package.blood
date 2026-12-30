@@ -1,0 +1,5 @@
+Package {
+    name: "aura"
+    version: "0.2.0"
+    ffi: Ffi { symbols: ["aura_*"] }
+}

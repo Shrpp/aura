@@ -1,0 +1,333 @@
+using System.IO.Compression;
+using System.Net;
+
+namespace Aura;
+
+internal sealed partial class MainWindow
+{
+    private void TestSelectionAndUpdates(Action<bool, string> check, string dir)
+    {
+        TestSelection(check);
+        TestPlaylistOrder(check);
+        TestRemovingCopies(check);
+        TestLikedEditions(check);
+        TestUpdate(check, dir);
+        TestUpdateFeed(check, dir);
+        TestSoloistSignature(check, dir);
+    }
+
+    private static MainWindow CreatePlaylistWindow(HttpMessageHandler server, string ids)
+    {
+        var window = new MainWindow(true, testApi: new SpotifyClient(server));
+        var mine = new MediaItem("mine", "Mia", Count: ids.Length, OwnerId: "me");
+        window._ownUserId = "me";
+        window._playlists.Add(mine);
+        window._page = Page.Playlist;
+        window._currentItem = mine;
+        window._tracks.AddRange(ids.Select(id => CreateListSong(id.ToString(), "T" + id)));
+        window._trackOffset = window._trackTotal = ids.Length;
+        return window;
+    }
+
+    private static void TestSelection(Action<bool, string> check)
+    {
+        var server = new SlowServer();
+        using var window = CreatePlaylistWindow(server, "abcdef");
+        window.ClickShownTrack(1, Keys.Control);
+        window.ClickShownTrack(3, Keys.Shift);
+        window.ClickShownTrack(5, Keys.None);
+        window.ClickShownTrack(2, Keys.Control);
+        check(
+            JoinIds(window.SelectedTracks) == "bdf" && server.Requests.Count == 0,
+            "Ctrl, Shift and plain clicks choose songs without playing them"
+        );
+        Message message = default;
+        window.ProcessCmdKey(ref message, Keys.Escape);
+        check(
+            window._selectedIds.Count == 0 && window._page == Page.Playlist,
+            "Esc leaves the selection before the page"
+        );
+        window.ProcessCmdKey(ref message, Keys.Control | Keys.A);
+        check(window.SelectedTracks.Count == 6, "Ctrl A chooses the whole list");
+        window._currentTrack = CreateListSong("x", "X");
+        window._upcoming.AddRange(window._tracks.Take(2));
+        window._playbackSource = new("Aura DJ", null, []);
+        window.SaveQueueAsPlaylist();
+        check(
+            window._overlay == Overlay.NewPlaylist
+                && JoinIds(window._newPlaylistTracks) == "xab"
+                && window._inputBox.Text.StartsWith("Aura DJ · "),
+            "the mix can be saved as a playlist, with a name ready"
+        );
+        window.DisposeGraphics();
+    }
+
+    private static void TestPlaylistOrder(Action<bool, string> check)
+    {
+        var server = new SlowServer();
+        using var window = CreatePlaylistWindow(server, "abcd");
+        window._listRowsTop = 0;
+        window._playerTop = 700;
+        window.StartListDrag(0);
+        window.DragListRow(ScrollStep * 2.5f);
+        window.FinishListDrag();
+        check(
+            JoinIds(window._tracks) == "bcad" && !window.CanReorder,
+            "a dragged song shows its new place at once"
+        );
+        server.Reply("""{"items":[{"item":{"uri":"spotify:track:a","name":"Ta"}}]}""");
+        Eventually(() => server.Requests.Count == 2);
+        server.Reply("""{"snapshot_id":"x"}""");
+        check(
+            Eventually(() => window.CanReorder)
+                && server.Requests[0].Path == "/v1/playlists/mine/items?limit=1&offset=0"
+                && server.Requests[1].Body
+                    == """{"range_start":0,"insert_before":3,"range_length":1}""",
+            "Spotify moves the same song"
+        );
+        window.MoveTrackBy(window._tracks[3], -1);
+        server.Reply("""{"items":[{"item":{"uri":"spotify:track:z","name":"Tz"}}]}""");
+        check(
+            Eventually(() => window.CanReorder)
+                && JoinIds(window._tracks) == "bcad"
+                && server.Requests.Count == 3,
+            "a playlist that changed elsewhere is not disordered"
+        );
+        window._listView = new(Sort: ListSort.Title);
+        bool allowsSorted = window.CanReorder;
+        window._listView = DefaultListView;
+        window._trackOffset++;
+        check(
+            !allowsSorted && !window.CanReorder,
+            "only a complete list in its own order can be moved by position"
+        );
+        window.DisposeGraphics();
+    }
+
+    private static void TestRemovingCopies(Action<bool, string> check)
+    {
+        var server = new SlowServer();
+        using var window = CreatePlaylistWindow(server, "abcad");
+        var playlist = window._currentItem;
+        var chosen = window._tracks.Take(2).ToList();
+        window.RunAndReport(() => window.RemoveFromPlaylistAsync(playlist, chosen));
+        server.Reply("{}");
+        bool wasRemoved = Eventually(() => window._tracks.Count == 2);
+        window._toast.Action();
+        server.Reply("{}", HttpStatusCode.Created);
+        Eventually(() => server.Requests.Count == 3);
+        server.Reply("{}", HttpStatusCode.Created);
+        check(
+            wasRemoved
+                && Eventually(() => JoinIds(window._tracks) == "abcad")
+                && server.Requests[1].Body
+                    == """{"uris":["spotify:track:a","spotify:track:b"],"position":0}"""
+                && server.Requests[2].Body == """{"uris":["spotify:track:a"],"position":3}""",
+            "undo returns several songs and all their copies to their places"
+        );
+        window.DisposeGraphics();
+    }
+
+    private static void TestLikedEditions(Action<bool, string> check)
+    {
+        var server = new SlowServer();
+        using var window = new MainWindow(true, testApi: new SpotifyClient(server));
+        window._likedEditions = GetEditions([CreateListSong("a", "One") with { Isrc = "ONE" }]);
+        var unknown = CreateListSong("b", "Two") with { Isrc = "TWO" };
+        window.CheckOtherEditionsAsync(unknown, window._spotify.SessionEpoch, 0).Wait();
+        check(
+            server.Requests.Count == 0 && window.FindSavedEdition(unknown) == null,
+            "a song that is not in the saved Liked needs no search"
+        );
+        var edition = CreateListSong("c", "One") with { Isrc = "ONE" };
+        window.RunAndReport(() =>
+            window.CheckOtherEditionsAsync(edition, window._spotify.SessionEpoch, 0)
+        );
+        server.Reply("[true]");
+        check(
+            Eventually(() => window.FindSavedEdition(edition) == "spotify:track:a")
+                && server.Requests.Count == 1,
+            "another edition is found on this PC and confirmed with Spotify"
+        );
+        window.DisposeGraphics();
+    }
+
+    private sealed class FakeFeed : HttpMessageHandler
+    {
+        public readonly Dictionary<string, byte[]> Files = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult(
+                Files.TryGetValue(request.RequestUri.Segments[^1], out var data)
+                    ? new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new ByteArrayContent(data),
+                    }
+                    : new HttpResponseMessage(HttpStatusCode.NotFound)
+            );
+    }
+
+    private static void TestUpdateFeed(Action<bool, string> check, string dir)
+    {
+        using var author = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var stranger = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var server = new FakeFeed();
+        var feed = new UpdateFeed(
+            server,
+            "https://example.test/",
+            Convert.ToBase64String(author.ExportSubjectPublicKeyInfo())
+        );
+        using var package = new MemoryStream();
+        using (var archive = new ZipArchive(package, ZipArchiveMode.Create, true))
+            foreach (string name in new[] { "Aura/Aura.exe", "Aura/../out.txt", "other.txt" })
+            {
+                using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+                writer.Write("new");
+            }
+        server.Files["Aura.zip"] = package.ToArray();
+        string hash = Convert.ToHexString(SHA256.HashData(package.ToArray()));
+        void Describe(string version, ECDsa signer, string signedVersion = null)
+        {
+            byte[] text = UpdateFeed.GetSignedText(signedVersion ?? version, hash);
+            string signature = Convert.ToBase64String(
+                signer.SignData(text, HashAlgorithmName.SHA256)
+            );
+            server.Files["aura.json"] = JsonSerializer.SerializeToUtf8Bytes(
+                new
+                {
+                    version,
+                    sha256 = hash,
+                    signature,
+                }
+            );
+        }
+        UpdateFeed.Release Find() => feed.FindNewAsync(new(1, 0, 0, 0)).GetAwaiter().GetResult();
+        check(Find() == null, "without connection no version is offered");
+        Describe("2.0.0.0", author);
+        var release = Find();
+        check(release?.Version == new Version(2, 0, 0, 0), "a signed new version is offered");
+        Describe("1.0.0.0", author);
+        bool offersOld = Find() != null;
+        Describe("3.0.0.0", stranger);
+        bool offersStranger = Find() != null;
+        Describe("3.0.0.0", author, signedVersion: "2.0.0.0");
+        check(
+            !offersOld && !offersStranger && Find() == null,
+            "old, foreign or altered versions are not offered"
+        );
+        string folder = Path.GetFullPath(Path.Combine(dir, "feed", "Aura-update"));
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "left.txt"), "");
+        feed.DownloadAsync(release, folder).GetAwaiter().GetResult();
+        check(
+            Directory.GetFiles(folder).Select(Path.GetFileName).SequenceEqual(["Aura.exe"])
+                && Directory.GetFiles(Path.GetDirectoryName(folder)).Length == 0,
+            "a download only writes the files of the app, inside its folder"
+        );
+        server.Files["Aura.zip"][^1] ^= 1;
+        bool isRejected = false;
+        try
+        {
+            feed.DownloadAsync(release, folder).GetAwaiter().GetResult();
+        }
+        catch (InvalidDataException)
+        {
+            isRejected = true;
+        }
+        check(
+            isRejected && File.Exists(Path.Combine(folder, "Aura.exe")),
+            "a package that changed on the way is rejected"
+        );
+        check(
+            new UpdateFeed(server, "", "").FindNewAsync(new(1, 0)).GetAwaiter().GetResult() == null,
+            "without an address Aura asks nobody"
+        );
+    }
+
+    private static void TestSoloistSignature(Action<bool, string> check, string dir)
+    {
+        string unsigned = typeof(AppUpdate).Assembly.Location;
+        check(!CodeSignature.IsSignedBy(unsigned, "Spotify AB"), "a program without signature");
+        string soloist = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs",
+            "AuraSoloist",
+            "soloist.exe"
+        );
+        if (!File.Exists(soloist))
+            return;
+        string altered = Path.Combine(dir, "altered.exe");
+        File.Copy(soloist, altered, true);
+        using (var file = File.OpenWrite(altered))
+        {
+            file.Position = file.Length / 2;
+            file.WriteByte(0x5a);
+            file.WriteByte(0xa5);
+        }
+        check(
+            CodeSignature.IsSignedBy(soloist, "Spotify AB")
+                && !CodeSignature.IsSignedBy(soloist, "Spotify")
+                && !CodeSignature.IsSignedBy(altered, "Spotify AB"),
+            "only an intact Soloist signed by Spotify is accepted"
+        );
+        File.Delete(altered);
+    }
+
+    private static void TestUpdate(Action<bool, string> check, string dir)
+    {
+        string app = Path.GetFullPath(Path.Combine(dir, "update", "Aura"));
+        string[] files =
+        [
+            "Aura.exe",
+            "Aura.dll",
+            "Aura.deps.json",
+            "Aura.runtimeconfig.json",
+            "AuraEngine.dll",
+        ];
+        void Fill(string folder, string text)
+        {
+            Directory.CreateDirectory(folder);
+            foreach (string name in files)
+                File.WriteAllText(Path.Combine(folder, name), text);
+        }
+        string Read(string folder) =>
+            string.Join(
+                " ",
+                files.Select(name => File.ReadAllText(Path.Combine(folder, name))).Distinct()
+            );
+        Fill(app, "old");
+        Fill(app + "-update", "new");
+        AppUpdate.Replace(app + "-update", app);
+        check(
+            Read(app) == "new" && Read(app + "-previous") == "old",
+            "an update replaces the app and keeps the previous version"
+        );
+        Fill(app, "old");
+        File.Delete(Path.Combine(app + "-update", "AuraEngine.dll"));
+        bool failed = false;
+        try
+        {
+            AppUpdate.Replace(app + "-update", app);
+        }
+        catch (IOException)
+        {
+            failed = true;
+        }
+        check(failed && Read(app) == "old", "a failed update leaves the version that worked");
+
+        string built = typeof(AppUpdate).Assembly.Location;
+        Fill(app + "-update", "");
+        // The program of the tests has a version of its own, which is enough to compare.
+        File.Copy(built, Path.Combine(app + "-update", "Aura.exe"), true);
+        var version = Version.Parse(FileVersionInfo.GetVersionInfo(built).FileVersion);
+        check(
+            Equals(AppUpdate.FindNew(app, new(0, 0, 0, 1)), version)
+                && AppUpdate.FindNew(app, version) == null
+                && AppUpdate.FindNew(app + "-none", new(0, 0, 0, 1)) == null,
+            "only a newer and complete version is offered"
+        );
+    }
+}

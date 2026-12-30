@@ -1,0 +1,15 @@
+global using System.Diagnostics;
+global using System.Drawing.Drawing2D;
+global using System.Drawing.Imaging;
+global using System.Globalization;
+global using System.Runtime.InteropServices;
+global using System.Security.Cryptography;
+global using System.Text;
+global using System.Text.Json;
+global using System.Text.Json.Nodes;
+global using System.Text.Json.Serialization;
+global using System.Text.RegularExpressions;
+global using static Aura.AppEnvironment;
+global using static Aura.Artwork;
+global using static Aura.JsonReader;
+global using static Aura.Language;

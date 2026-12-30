@@ -1,0 +1,66 @@
+<p align="center"><img src="docs/images/banner.png" alt="Aura" width="800"></p>
+
+<p align="center">A minimal, lightweight Spotify Premium client for Windows, with a native engine written in <a href="https://github.com/anomalyco/blood">Blood</a>.</p>
+
+![Aura's Home page](docs/images/home.png)
+
+Aura controls your Spotify from a simple window that takes its colour from each cover. It plays on your PC or on any of your devices. The compiled app takes about 2.5 MB and speaks English and Spanish.
+
+## What it does
+
+- **Its own DJ.** It mixes your music with discoveries, and learns from what you skip and what you hear to the end.
+- **Synchronised lyrics.** Click a line to jump to that moment.
+- **Playlists your way.** Filter by genre, artist or era, sort by column and edit your playlists.
+- **A clear queue.** Move, remove or shuffle songs without cutting the one that is playing.
+- **Sound.** Fade between songs and an optional equalizer.
+- **Comfort.** Media keys, mini player, sleep timer and keyboard shortcuts.
+
+| Playlists | Lyrics |
+| --- | --- |
+| ![Playlist with album and date](docs/images/playlist.png) | ![Synchronised lyrics](docs/images/lyrics.png) |
+
+The screenshots use invented music.
+
+## Built to be light
+
+Aura has no embedded browser. The window is C# with Windows Forms, and a small native engine written in **[Blood](https://github.com/anomalyco/blood)** handles the calculations that repeat while the music plays:
+
+- **Playback position**, estimated between readings from the player.
+- **Active lyric line**, found with a binary search.
+- **Lyric timestamps**, read when a song loads.
+
+The engine compiles to `AuraEngine.dll`, which takes 66 KB. Its commented source is in [`src/engine/aura.blood`](src/engine/aura.blood).
+
+Other optimisations are on the C# side. Texts and covers are drawn once and reused, animations stop when nothing moves, and Aura returns memory to Windows when you minimise it.
+
+## Requirements
+
+- 64-bit Windows 10 or 11
+- Spotify Premium
+- [.NET Desktop Runtime 10](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Your own Spotify Client ID, which is free
+- [Soloist](https://developer.spotify.com/personal/documentation/soloist), if you want to hear the music on that PC
+
+There is no public download yet. [Build Aura from its source](CONTRIBUTING.md) and then follow the [installation guide](docs/install.md).
+
+## Documentation
+
+| Using Aura | Working on the code |
+| --- | --- |
+| [Install](docs/install.md) | [Contribute, build and test](CONTRIBUTING.md) |
+| [User guide](docs/user-guide.md) | [Code map](docs/architecture.md) |
+| [Privacy](PRIVACY.md) | [Rules for agents](AGENTS.md) |
+| [Terms of use](TERMS.md) | [Test reports](docs/verification/history) |
+| [Security](SECURITY.md) | |
+
+## Known limits
+
+- Spotify does not let other apps download music, overlap songs or use its DJ with a voice.
+- Playlists made by Spotify, such as Top 50, show their songs after you play them once.
+- Spotify can limit requests for a while. Aura says so and tries again.
+
+## License
+
+The code is under the [MIT license](LICENSE.md). The typeface and the services have [their own terms](THIRD-PARTY.md).
+
+Aura is an independent project. It is not affiliated with Spotify AB or endorsed by it. Spotify is a trademark of Spotify AB.

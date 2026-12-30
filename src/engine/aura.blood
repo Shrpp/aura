@@ -1,0 +1,118 @@
+// Aura's native engine: the small calculations that run on every frame.
+//
+// All positions and durations are milliseconds. The C# side calls the exported
+// names through src/Aura/Engine/NativeEngine.cs, so keep both files in sync.
+namespace aura
+
+const NOT_FOUND: i32 = -1
+const NOT_SET: i32 = -1
+
+const DIGIT_ZERO: u8 = 48
+const DIGIT_NINE: u8 = 57
+const DOT: u8 = 46
+const COLON: u8 = 58
+
+// Index of the last lyric line whose start time has been reached.
+// Returns -1 before the first line. `start_times` must be sorted.
+@export("aura_active_line")
+pub fn active_line(start_times: [i32], position: i32) -> i32 {
+    // Binary search for the first line that has not started yet.
+    let low = 0u64
+    let high = start_times.len()
+    while low < high {
+        let middle = low + (high - low) / 2
+        if start_times[middle] <= position {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    low.to_i32() - 1
+}
+
+// Estimated playback position `elapsed` ms after the last known `start`.
+// The result never goes past the end of the track.
+@export("aura_progress")
+pub fn progress(start: i32, elapsed: i32, duration: i32, playing: i32) -> i32 {
+    if duration <= 0 || start < 0 { return 0 }
+    if start >= duration { return duration }
+
+    let is_paused = playing == 0
+    if is_paused || elapsed < 0 { return start }
+
+    // Compare before adding so that large values cannot overflow.
+    let remaining = duration - start
+    if elapsed >= remaining { return duration }
+    start + elapsed
+}
+
+fn is_digit(byte: u8) -> bool {
+    byte >= DIGIT_ZERO && byte <= DIGIT_NINE
+}
+
+// Parses an LRC timestamp such as "02:45", "02:45.5" or "02:45.567".
+// The fraction can have one to three digits. Returns -1 when it is not valid.
+@export("aura_parse_timestamp")
+pub fn parse_timestamp(text: [u8]) -> i32 {
+    let minutes = NOT_SET
+    let seconds = NOT_SET
+
+    // The number being read: its value and how many digits it has so far.
+    let value = 0i32
+    let digits = 0i32
+
+    let i = 0u64
+    while i < text.len() {
+        let byte = text[i]
+        let ends_minutes = byte == COLON && minutes == NOT_SET && digits > 0
+        let ends_seconds = (byte == DOT || byte == COLON)
+            && minutes != NOT_SET && seconds == NOT_SET
+            && digits == 2 && value < 60
+
+        if is_digit(byte) {
+            if digits >= 3 { return NOT_FOUND }
+            value = value * 10 + byte.to_i32() - DIGIT_ZERO.to_i32()
+            digits += 1
+        } else if ends_minutes {
+            minutes = value
+            value = 0
+            digits = 0
+        } else if ends_seconds {
+            seconds = value
+            value = 0
+            digits = 0
+        } else {
+            return NOT_FOUND
+        }
+        i += 1
+    }
+
+    if minutes == NOT_SET || digits == 0 { return NOT_FOUND }
+
+    let has_fraction = seconds != NOT_SET
+    if !has_fraction {
+        if digits != 2 || value >= 60 { return NOT_FOUND }
+        return (minutes * 60 + value) * 1000
+    }
+
+    // "5" means 500 ms and "56" means 560 ms.
+    while digits < 3 {
+        value *= 10
+        digits += 1
+    }
+    (minutes * 60 + seconds) * 1000 + value
+}
+
+test "active line" {
+    let start_times = [1000i32, 2000i32, 5000i32]
+    assert active_line(start_times, 999) == -1
+    assert active_line(start_times, 1000) == 0
+    assert active_line(start_times, 4999) == 1
+    assert active_line(start_times, 9000) == 2
+}
+
+test "progress stops at the end and while paused" {
+    assert progress(700, 400, 1000, 1) == 1000
+    assert progress(700, 400, 1000, 0) == 700
+    assert progress(700, 200, 1000, 1) == 900
+}

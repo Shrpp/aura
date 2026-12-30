@@ -1,0 +1,158 @@
+OK   cola
+OK   aleatorio y repetir
+OK   duración
+OK   búsqueda UTF-8
+OK   LRC
+OK   líneas sincronizadas
+OK   letra de texto
+OK   validación OAuth
+OK   respuestas paginadas de Spotify
+OK   dos páginas de playlists simuladas
+OK   lectura simulada de playlist
+OK   solicitud simulada de reproducción
+OK   detección con nombres duplicados y ausentes
+OK   reproducción dirigida al PC simulado
+OK   validación local de la clave
+OK   configuración por entrada estándar, sin puerto de control
+OK   Soloist real guardó la clave de prueba en una carpeta aislada
+OK   preferencia de inicio
+OK   inicio
+OK   previsualización al arrastrar sin enviar comandos
+OK   confirmación al soltar la barra
+OK   reposo sin temporizador de animación
+OK   soloist
+OK   soloist-compacto
+OK   panel de Soloist al 100 % con y sin animación
+OK   panel de Soloist al 125 % con y sin animación
+OK   panel de Soloist al 150 % con y sin animación
+OK   panel de Soloist al 200 % con y sin animación
+OK   espera
+OK   vinculado
+OK   limpieza del campo privado al salir
+OK   inicio2
+OK   navegar a búsqueda
+OK   buscar
+OK   compacta
+OK   ajustes
+OK   lista
+OK   desplazamiento largo
+OK   buscando-letra
+OK   letra
+OK   letra-compacta
+OK   biblioteca
+OK   biblioteca-compacta
+OK   botón inferior de cola
+OK   cola
+OK   cola-compacta
+OK   desplazamiento independiente del panel
+OK   origen
+OK   pestaña de lista de origen
+OK   transicion
+OK   Esc cierra solo el panel
+OK   cerrado
+OK   dj
+OK   acceso al DJ
+OK   clic exterior sin navegar
+OK   normal
+OK   foco con teclado
+OK   mini
+OK   respuesta de control OK y estado viejo antes de la pista elegida
+OK   una lectura anterior no pisa la canción actual
+OK   salto con dos respuestas atrasadas
+OK   anterior tras siguiente
+OK   un rechazo de Spotify restaura el título previo
+OK   lectura de respuesta sintética con tiempos
+OK   lectura de respuesta sintética sin tiempos
+OK   guardar la pista seleccionada
+OK   conservar el corazón si Spotify rechaza la orden
+OK   quitar de Me gusta y ajustar la paginación
+OK   mezcla en pausa sin iniciar audio, sin duplicados ni pista actual
+OK   reanudar en el mismo punto con la nueva cola
+OK   18 pulsaciones consecutivas cambian el primer tema de la cola
+OK   ignorar la cola anterior de Spotify durante la confirmación
+OK   la última mezcla gana con dos envíos solapados
+OK   cambiar desde la cola no usa la playlist abierta de fondo
+OK   DJ combina favoritos y playlists y abre la cola
+OK   recuperación de la portada desde disco
+OK   límite de la caché de portadas
+OK   ignorar imágenes dañadas
+OK   preservar las 16 portadas en pantalla al expulsar las antiguas
+OK   corazón por otra edición de la misma grabación
+OK   no confundir títulos iguales con distinto ISRC
+OK   primer bloque de Me gusta
+OK   una sola petición durante el desplazamiento continuo
+OK   indicador animado durante la precarga de favoritos
+OK   añadir 50 favoritos sin saltar de fila
+OK   filtrar homónimos e ignorar la página de favoritos atrasada
+OK   abrir un álbum del artista
+OK   volver del disco al artista
+OK   DJ elige 40 canciones de cinco páginas sin duplicarlas
+OK   completar el avance parcial de cuatro pistas del DJ
+OK   respetar un cambio de cola externo
+OK   precarga continua de Lists
+OK   fin sin peticiones adicionales en Lists
+OK   precarga continua de Playlist
+OK   fin sin peticiones adicionales en Playlist
+OK   precarga continua de Album
+OK   fin sin peticiones adicionales en Album
+OK   precarga continua de Search
+OK   fin sin peticiones adicionales en Search
+OK   precarga continua de Artist
+OK   fin sin peticiones adicionales en Artist
+OK   discografía sin botón de paginación
+OK   recuperar la discografía al volver de un álbum
+OK   no duplicar peticiones al desplazar una búsqueda
+OK   ignorar la respuesta de una búsqueda anterior
+OK   descartar la clave si se abandona la pantalla
+OK   total acumulado más reciente en 64 bits
+OK   no convertir una cifra diaria ni un dato ausente en un total
+OK   solo códigos ISRC válidos
+OK   el color dominante sigue la foto del artista
+OK   sesión cifrada y vinculada al cliente
+OK   recuperación de canción, punto y cola
+OK   solo referencias de Spotify con cola acotada
+OK   inicio en pausa con respuesta vacía de Spotify
+OK   una pausa remota a cero no destruye la posición guardada
+OK   evitar la transferencia a la misma salida
+OK   renovar identificador y elegir PC inactivo sin transferir una sesión vacía
+OK   no enviar controles a un receptor restringido
+OK   un rechazo mantiene la cola guardada y no repite comandos
+OK   reproducir la última sesión en el punto elegido con su cola en orden
+OK   mantener la última sesión tras desaparecer el dispositivo
+OK   la reproducción real tiene prioridad
+OK   olvidar la sesión guardada al desvincular la cuenta
+OK   una consulta para canciones, artistas y playlists
+OK   cursor de playlists con nulos y duplicados
+OK   alternativa para playlists que Spotify no deja consultar
+OK   volver de una playlist conserva búsqueda, filtro y posición
+OK   artistas con paginación independiente y vuelta a los resultados
+OK   no mezclar resultados de consultas distintas
+OK   búsqueda automática desde la primera letra
+OK   agrupar escritura rápida y cancelar la petición anterior
+OK   una respuesta antigua no pisa el resultado nuevo
+OK   actualizar al borrar, pegar o escribir acentos
+OK   Intro evita una segunda consulta automática
+OK   limpiar sin consultar texto vacío
+OK   salir de Buscar detiene la búsqueda pendiente
+OK   desplazar solo los títulos largos en Inicio y reproductor
+OK   pausa inicial seguida de movimiento hacia la izquierda
+OK   un nombre corto permanece quieto
+OK   respetar la reducción de movimiento de Windows
+OK   seguir automáticamente la línea actual al abrir la letra
+OK   desplazamiento manual temporal
+OK   regreso al verso actual sin pulsar Sincronizar
+OK   volver a abrir la letra reactiva el seguimiento
+OK   recalcular el verso al cambiar la posición
+OK   texto sin tiempos sin seguimiento falso
+OK   artista
+OK   artista-mini
+OK   artista-calido
+OK   discos
+OK   discos-mini
+OK   buscar-artista
+OK   busqueda
+OK   busqueda-mini
+OK   buscar-listas
+OK   buscar-artistas
+OK   buscar-canciones
+Pruebas sin conexión con respuestas simuladas, sin reproducir música.

@@ -1,0 +1,186 @@
+using System.Net;
+
+namespace Aura;
+
+/// <summary>Counts what Aura asks Spotify, because too many requests block it for hours.</summary>
+internal sealed partial class MainWindow
+{
+    private sealed class CountingServer : HttpMessageHandler
+    {
+        public readonly List<string> Paths = [];
+        public bool IsLimited;
+        public TimeSpan Pause = TimeSpan.FromHours(1);
+        public bool EndsAfterFirst;
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            string path = Uri.UnescapeDataString(request.RequestUri.PathAndQuery);
+            Paths.Add(path);
+            if (IsLimited)
+            {
+                var refusal = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+                refusal.Headers.RetryAfter = new(Pause);
+                IsLimited = !EndsAfterFirst;
+                return Task.FromResult(refusal);
+            }
+            string text;
+            if (path.StartsWith("/v1/me/library/contains"))
+                text = JsonSerializer.Serialize(path.Split(',').Select(_ => false));
+            else if (path.StartsWith("/v1/me/top/artists") || path.StartsWith("/v1/me/following"))
+                text = JsonSerializer.Serialize(
+                    new
+                    {
+                        items = Enumerable
+                            .Range(10, 12)
+                            .Select(i => new { id = new string('a', 20) + i }),
+                    }
+                );
+            else if (path.StartsWith("/v1/artists/"))
+                text = """{"items":[]}""";
+            else if (path.StartsWith("/v1/search"))
+                text = """{"tracks":{"items":[]}}""";
+            else
+                text = JsonSerializer.Serialize(
+                    new
+                    {
+                        total = 400,
+                        items = MakeTracks(path, 50, 25)
+                            .Select(track => new
+                            {
+                                uri = track.Id,
+                                name = track.Title,
+                                artists = new[]
+                                {
+                                    new { id = track.ArtistId, name = track.PrimaryArtist },
+                                },
+                                duration_ms = track.Duration,
+                            }),
+                    }
+                );
+            return Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(text) }
+            );
+        }
+    }
+
+    private static void TestLimits(Action<bool, string> check, string dir)
+    {
+        var server = new CountingServer
+        {
+            IsLimited = true,
+            EndsAfterFirst = true,
+            Pause = TimeSpan.FromSeconds(1),
+        };
+        var client = new SpotifyClient(server);
+        var answer = Task.Run(() => client.SendAsync("me/tracks?limit=50"));
+        Pump(answer);
+        check(
+            answer.Result != null && server.Paths.Count == 2,
+            "a short pause is waited for and the request is sent again"
+        );
+
+        server = new CountingServer { IsLimited = true };
+        using var window = new MainWindow(true, testApi: new SpotifyClient(server));
+        window.ClientSize = new(1170, 758);
+        window.Navigate(Page.Liked);
+        window.CheckPageLimits();
+        window.CheckPageLimits();
+        using (var limited = DrawToBitmap(window))
+            limited.Save(Path.Combine(dir, "limited-liked.png"));
+        check(
+            server.Paths.Count == 1
+                && window._tracks.Count == 0
+                && window.ToastText.Contains(Translate("your liked songs")),
+            "a long limit names what is missing and is not asked again before its time"
+        );
+        server.IsLimited = false;
+        var limits = (System.Collections.IDictionary)
+            typeof(SpotifyClient)
+                .GetField(
+                    "_limitedUntil",
+                    System.Reflection.BindingFlags.NonPublic
+                        | System.Reflection.BindingFlags.Instance
+                )
+                .GetValue(window._spotify);
+        limits["me/tracks"] = DateTime.UtcNow;
+        window.CheckPageLimits();
+        Application.DoEvents();
+        check(
+            server.Paths.Count == 2 && window._tracks.Count > 0,
+            "the page loads by itself when the limit ends"
+        );
+        window.DisposeGraphics();
+        window._streamTimer.Dispose();
+    }
+
+    private static void TestRequests(Action<bool, string> check)
+    {
+        var server = new CountingServer();
+        using var window = new MainWindow(true, testApi: new SpotifyClient(server));
+        window.ResetHome();
+        window._playlists.AddRange([new("p1", "One"), new("p2", "Two"), new("p3", "Three")]);
+
+        Pump(window.PrepareDailyMixAsync(() => true));
+        int firstTime = server.Paths.Count;
+        int songs = window._djPoolSize;
+        server.Paths.Clear();
+        Pump(window.PrepareDailyMixAsync(() => true));
+        check(
+            firstTime == 10
+                && server.Paths.Count == 0
+                && window._djPoolSize == songs
+                && window._likedTotal == 400
+                && window._dailyMix.Count == DjMixer.SessionLength,
+            "opening Aura again the same day asks nothing for the DJ"
+        );
+
+        var saved = ReadSavedMusic();
+        SaveMusic(saved with { Day = DateTime.Today.AddDays(-1) });
+        server.IsLimited = true;
+        Pump(window.PrepareDailyMixAsync(() => true));
+        check(
+            window._djPoolSize == songs && ReadSavedMusic().Day < DateTime.Today,
+            "while Spotify limits Aura, the DJ uses the music from another day"
+        );
+
+        server = new CountingServer();
+        using var fresh = new MainWindow(true, testApi: new SpotifyClient(server));
+        Pump(fresh.LoadNewReleasesAsync(() => true));
+        check(
+            server.Paths.Count(path => path.StartsWith("/v1/artists/")) == ReleaseArtistsPerDay
+                && fresh.ShowSavedReleases(),
+            "new releases ask for half of the artists each day"
+        );
+
+        server.Paths.Clear();
+        var queue = MakeTracks("queue", 21, 21)
+            .Select((track, i) => track with { Isrc = "ISRC" + i })
+            .ToList();
+        fresh._currentTrack = queue[0];
+        fresh._upcoming.AddRange(queue.Skip(1));
+        Pump(fresh.RefreshCurrentLikeAsync(queue[0]));
+        Pump(fresh.RefreshCurrentLikeAsync(queue[0]));
+        fresh._currentTrack = queue[1];
+        Pump(fresh.RefreshCurrentLikeAsync(queue[1]));
+        Pump(fresh.RefreshCurrentLikeAsync(queue[1]));
+        check(
+            server.Paths.Count(path => path.Contains("/contains")) == 1
+                && server.Paths.Count(path => path.Contains("/search")) == 2,
+            "one request checks the hearts of the whole queue, and each edition is searched once"
+        );
+
+        fresh.ResetHome();
+        check(
+            ReadSavedMusic() == null && !fresh.ShowSavedReleases(),
+            "signing out deletes the saved music"
+        );
+        foreach (var used in new[] { window, fresh })
+        {
+            used.DisposeGraphics();
+            used._streamTimer.Dispose();
+        }
+    }
+}

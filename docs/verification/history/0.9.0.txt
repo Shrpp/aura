@@ -1,0 +1,161 @@
+OK   progress stops at the duration
+OK   LRC
+OK   synchronised lyric lines
+OK   plain text lyrics
+OK   OAuth callback validation
+OK   paged Spotify replies
+OK   two simulated playlist pages
+OK   simulated playlist read
+OK   simulated playback request
+OK   receiver detection with duplicate and missing names
+OK   playback directed to the simulated PC
+OK   local key validation
+OK   key setup through standard input, control port limited to this PC
+OK   the real Soloist stored the test key in an isolated folder
+OK   startup preference
+OK   home
+OK   dragging previews without sending commands
+OK   releasing the slider commits the value
+OK   no animation timer while idle
+OK   soloist
+OK   soloist-compact
+OK   Soloist page at 100 % with and without animation
+OK   Soloist page at 125 % with and without animation
+OK   Soloist page at 150 % with and without animation
+OK   Soloist page at 200 % with and without animation
+OK   soloist-waiting
+OK   soloist-linked
+OK   the private field is cleared on leaving
+OK   home-again
+OK   navigate to search
+OK   search-empty
+OK   home-compact
+OK   settings
+OK   queue-page
+OK   long scroll
+OK   lyrics-loading
+OK   lyrics
+OK   lyrics-compact
+OK   library
+OK   library-compact
+OK   queue button in the player bar
+OK   queue-panel
+OK   queue-panel-compact
+OK   the panel scrolls independently
+OK   source-panel
+OK   source list tab
+OK   panel-transition
+OK   Esc closes only the panel
+OK   panel-closed
+OK   dj-panel
+OK   DJ entry point
+OK   clicking outside does not navigate
+OK   home-restored
+OK   keyboard focus
+OK   mini-player
+OK   accepts a control reply of OK and a stale state before the chosen track
+OK   an earlier read does not overwrite the current track
+OK   skip with two stale replies
+OK   previous after next
+OK   a Spotify rejection restores the previous title
+OK   reads a synthetic reply with timestamps
+OK   reads a synthetic reply without timestamps
+OK   save the selected track
+OK   keep the heart if Spotify rejects the change
+OK   remove from Liked and adjust paging
+OK   shuffle while paused starts no audio and excludes duplicates and the current track
+OK   resume at the same position with the new queue
+OK   18 clicks in a row each change the first queued track
+OK   ignore Spotify's old queue while confirming
+OK   the last shuffle wins when two requests overlap
+OK   playing from the queue ignores the playlist open behind it
+OK   the DJ combines liked tracks and playlists and opens the queue
+OK   read a cover back from disk
+OK   cover cache size limit
+OK   ignore damaged images
+OK   keep the 16 visible covers when evicting old ones
+OK   heart from another edition of the same recording
+OK   equal titles with different ISRCs stay separate
+OK   first page of Liked
+OK   a single request during continuous scrolling
+OK   animated indicator while preloading Liked
+OK   append 50 liked tracks without moving the row
+OK   filter artists with the same name and ignore a late Liked page
+OK   open an album from the artist
+OK   return from the album to the artist
+OK   the DJ picks 40 distinct tracks from five pages
+OK   complete Spotify's partial four-track DJ preview
+OK   respect a queue changed elsewhere
+OK   continuous preload of Playlists
+OK   no extra requests at the end of Playlists
+OK   continuous preload of Playlist
+OK   no extra requests at the end of Playlist
+OK   continuous preload of Album
+OK   no extra requests at the end of Album
+OK   continuous preload of Search
+OK   no extra requests at the end of Search
+OK   continuous preload of Artist
+OK   no extra requests at the end of Artist
+OK   discography without a paging button
+OK   restore the discography when returning from an album
+OK   scrolling a search sends no duplicate requests
+OK   ignore the reply to an earlier search
+OK   discard the key when leaving the page
+OK   latest cumulative total in 64 bits
+OK   never turn a daily or missing figure into a total
+OK   only valid ISRC codes
+OK   the dominant colour follows the artist photo
+OK   the session file keeps the field names used since 0.7.0
+OK   the session is encrypted and tied to the client
+OK   restore track, position and queue
+OK   only Spotify references, with a bounded queue
+OK   starts paused when Spotify replies with nothing
+OK   a remote pause at zero keeps the saved position
+OK   avoid transferring to the same output
+OK   renew the id and choose an idle PC without transferring an empty session
+OK   send no commands to a restricted receiver
+OK   a rejection keeps the saved queue and repeats no command
+OK   resume the last session at the chosen position with its queue in order
+OK   keep the last session after the device disappears
+OK   real playback has priority
+OK   forget the saved session when signing out
+OK   one query for tracks, artists and playlists
+OK   playlist cursor with nulls and duplicates
+OK   fallback for playlists Spotify does not share
+OK   returning from a playlist keeps search, filter and position
+OK   artists page independently and return to the results
+OK   results from different queries never mix
+OK   automatic search from the first letter
+OK   group fast typing and cancel the earlier request
+OK   an old reply does not overwrite the new result
+OK   update when deleting, pasting or typing accents
+OK   Enter prevents a second automatic query
+OK   clearing the box sends no empty query
+OK   leaving Search stops the pending query
+OK   only long titles scroll in Home and the player
+OK   initial pause followed by movement to the left
+OK   a short name stays still
+OK   respect the Windows reduced motion setting
+OK   follow the current line when lyrics open
+OK   temporary manual scroll
+OK   return to the current line without any button
+OK   reopening lyrics resumes following
+OK   seeking recalculates the line
+OK   text without timestamps is never followed
+OK   a search result plays alone so that Spotify adds its recommendations
+OK   recommendations are kept apart from tracks the user queued
+OK   a Soloist error restores the previous track and is not sent twice
+OK   Liked keeps playing the rest of the list
+OK   without the local connection, playback falls back to the Web API
+OK   artist
+OK   artist-compact
+OK   artist-warm
+OK   albums
+OK   albums-compact
+OK   search-empty-compact
+OK   search
+OK   search-compact
+OK   search-playlists
+OK   search-artists
+OK   search-tracks
+Offline checks with simulated replies. No music was played.

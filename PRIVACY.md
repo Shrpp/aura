@@ -1,0 +1,39 @@
+# Privacy
+
+Aura runs on your PC. It has no server of its own, no ads and no usage statistics, and its author receives none of your data.
+
+## What it stores on your PC
+
+Everything is in `%LOCALAPPDATA%\AuraMusic`.
+
+| Data | Purpose | Encrypted | Deleted when you sign out |
+| --- | --- | --- | --- |
+| Spotify session | Not asking you to sign in every time | Yes | Yes |
+| Last song, position and queue | Continuing where you left off | Yes | Yes |
+| Taste learned by the DJ | Choosing the mix | Yes | Yes |
+| Liked Songs, genres, new releases and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
+| Recent searches | Showing them in Search | Yes | Yes |
+| Covers, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → Data and version** |
+| Preferences | Remembering your settings | No | No |
+| Spotontrack key, if you add one | Looking up play counts | Yes | No. Delete it in **Settings → Keys and services** |
+| Soloist data | Keeping Aura PC linked | Managed by Soloist | No. Delete the `Soloist` folder |
+
+Encryption uses DPAPI, the Windows protection tied to your user. It does not protect against a program running under your own account.
+
+## What it sends, and to whom
+
+- **Spotify.** Your searches, playback commands and the changes you make to your library. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
+- **LRCLIB.** Title, artist, album and length of the song, only while the lyrics view is open. You can turn it off in **Settings → Lyrics**.
+- **Spotontrack.** The ISRC code of the songs, only if you add your key.
+
+As with any connection, these services see your IP address.
+
+## Permissions
+
+Aura's first window explains each Spotify permission before asking for it. Aura never sees your password: you type it on Spotify's page.
+
+## How to delete everything
+
+1. In Aura, choose **Settings → Account → Sign out**.
+2. Close Aura completely and delete `%LOCALAPPDATA%\AuraMusic`.
+3. In [the apps of your Spotify account](https://www.spotify.com/account/apps/), remove access for your app.

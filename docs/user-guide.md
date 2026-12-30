@@ -1,0 +1,211 @@
+# User guide
+
+If this is your first time, start by [installing Aura](install.md).
+
+- [Getting started](#getting-started)
+- [Your music](#your-music)
+- [Listening](#listening)
+- [Songs and artists](#songs-and-artists)
+- [The app](#the-app)
+- [Limits and requests](#limits-and-requests)
+- [Shortcuts](#shortcuts)
+
+## Getting started
+
+### Continue where you left off
+
+**When you open Aura again**, Home shows the last song, its position and up to 79 of the songs that followed in the available queue. Press **Resume** in Home, the central button or Space to continue if Spotify has nothing playing. You can move the position before resuming. If Spotify is already playing another song on the selected output, Aura follows that song.
+
+The app keeps this data in `%LOCALAPPDATA%\AuraMusic\resume.dat`, protected with DPAPI for your Windows user. It is updated when the song changes, the queue arrives, you move the position, you pause, you close the window, and about every 15 seconds of playback. Signing out in Settings deletes the saved point. To play you need a connection and an available output. The recovered queue depends on the songs Spotify returned. The audio plays through Spotify Connect.
+
+### Home
+
+**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Below it are your playlists, what you heard recently and what your artists released in the last 60 days. You will also find Spotify's playlists:
+
+- **Trending** gathers Top 50 Global, the weekly top, Today’s Top Hits, Viral Hits, New Music Friday and Fresh Finds.
+- **Top 50 by country** covers 18 countries and is updated daily. Spotify publishes 50 songs per list, not 100.
+
+Open a playlist and press **Play**, or use the button that appears over the cover. Spotify does not give its songs to other apps in advance, so Aura shows them when the playlist starts. It then keeps them encrypted on your PC: next time they appear as you enter, with the date they were read. They are updated when you press **Play** again with the Aura PC output. Until then you may see an earlier version. Signing out deletes them. Personal playlists, such as “Discover Weekly”, cannot be offered here.
+
+### Search
+
+**Search** opens with the magnifier in the top bar or with Ctrl K. The magnifier grows and you can type at once. It gathers songs, artists and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see your last eight searches. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
+
+### The audio output
+
+**The audio output** appears in the top bar, to the left of the **Settings** gear. Green means the receiver is available. If it is already active, choosing it again avoids a second transfer. If Spotify restricts control, open Devices in Spotify and choose Aura PC again.
+
+### Progress and volume
+
+Drag the progress to see a preview. Aura jumps to that point when you release. On Aura PC the volume changes while you drag it. On other devices it changes when you release, to save Spotify requests. Hover over the icons to see their names. Pages fade as they change, covers appear gradually and the Now playing cover shrinks a little when paused. When you drag a song, its row follows the pointer and the others make room. Transitions stop when idle and respect the Windows animation effects.
+
+## Your music
+
+### Collection
+
+**Collection** gathers playlists, saved albums and artists you follow. It is shown as covers. The icon on the right switches to a list of names, and Aura remembers your choice.
+
+### Playlists and Liked Songs
+
+The **Genre**, **Artist** and **Era** buttons filter the list and can be combined. Press an active filter to remove it. Press **Title**, **Artist**, **Album**, **Added** or **Duration** to sort. A second press reverses the order and a third restores the original. **Play** and **Shuffle** use what you see. The magnifier searches by title, artist or album, ignoring accents. With a filter, an order or the magnifier, Aura first loads the whole list. Long lists take a few seconds. The target, or **Ctrl + J**, goes to the song that is playing. Press **+** to send a song to the queue.
+
+### Genres
+
+They belong to the artist, not to each song. Spotify no longer documents this data for personal apps. If it does not send it, Aura says so, hides the filter and tries again after 30 days.
+
+### The heart
+
+**Liked Songs** is controlled with the heart in the bottom bar or on each song in the lists. If the earlier session could only read the library, the first click opens Spotify to grant [the write permission](https://developer.spotify.com/personal/documentation/web-api/reference/save-library-items). Return to Aura and press the heart again to confirm. A filled heart means the song is already saved. The notice that appears lets you undo the change.
+
+The heart is checked with Spotify when a search loads and when the song changes. If the current song is not saved, Aura looks for other editions of the recording with the same ISRC. If it finds a match, the heart reflects the saved edition. Removing it takes that edition out of your Liked Songs.
+
+### Liked Songs on this PC
+
+Once the whole list has loaded, Aura keeps it encrypted. Next time it opens at once and only asks for what is new.
+
+### The heart and other editions
+
+If Liked Songs was saved on this PC less than seven days ago, Aura looks there for other editions of the song, without asking Spotify. An edition saved from the phone appears after you open **Liked Songs**.
+
+### Changing your playlists
+
+Right-click a song: **Add to a playlist…** shows your own and collaborative playlists. **New playlist…** creates a private one with that song. There is also a button in Collection. In a playlist of yours you can choose **Remove from this playlist** and undo it from the notice. Spotify removes every copy of the song, and **Undo** returns the ones Aura had loaded.
+
+### Ordering a playlist of yours
+
+Hover over a row and drag the three lines that appear instead of the number. Right-click offers **Move up** and **Move down**. The change is saved in Spotify. It only works without filters or another order. If the playlist changed elsewhere, Aura moves nothing and tells you.
+
+### Several songs at once
+
+Press with **Ctrl** to choose one or with **Shift** to choose up to that point. **Select** in the right-click menu also works. With an open selection, a normal click adds or removes. At the top you see **Add to a playlist…**, **Add to queue** (up to 40) and **Remove**. **Esc** closes it.
+
+### Continuous scrolling
+
+Keep going down with the wheel, the arrows or Page Down in Liked Songs, the playlist index, the contents of each playlist, song searches, albums and each artist's discography. Aura asks for more results as you approach the end. A dot crosses a thin line while loading. If Windows animations are off, the indicator stays still. It depends on the results available in Spotify. If there is a temporary error, scroll down again to retry.
+
+## Listening
+
+### Aura DJ
+
+Press the coloured button with a record, in the bottom bar. Choose on the line how much you want to discover. The panel shows the song it will start with, and the circular arrow changes it. Press **Start**, or **Play** in Home. **My music** uses only your music, **Balanced** adds about one new song in five and **Discover**, about three in five. **Liked Songs only** keeps to your favourites. The DJ learns: skipping a song before 30 seconds pushes it away, and hearing it whole or liking it brings it closer. After an early skip it rebuilds what comes next. When few songs are left it adds more. The first time, press **Allow** so that it takes your most played songs into account. Spotify's recommendations need the **Aura PC** output and **Autoplay** turned on. What it learns is kept encrypted in `%LOCALAPPDATA%\AuraMusic\taste.dat` and is deleted when you sign out. The DJ with a voice starts in Spotify's official app. The Aura PC output can receive its music through Connect, although the voice and requests depend on what the device supports.
+
+### Recommendations
+
+When you choose a song in Search or on an artist's page, Spotify continues with related songs that match your taste. They appear in the queue under **Recommended for you**. You can turn this off in **Settings → Playback**. You need the **Aura PC** output and **Autoplay** turned on in Spotify's settings. On other devices the rest of the list follows. If you jump to a recommendation from the queue, the ones already in it play and no more are added.
+
+### Shuffle
+
+**Shuffle** creates a new queue of up to 40 songs on every press. It takes the loaded songs of the list or search you have open, or of the current session. If there are too few, it also looks in your Liked Songs and playlists. It avoids duplicates and changes the first song whenever there are alternatives. If you click several times quickly, the last click wins. The song that is playing is not cut: Aura sends the mix to Spotify when it ends, or when you press **Next**. There may be a short pause between the two songs. Until then the mix only exists in Aura, so you will not see it on your phone, and it is lost if you exit Aura while another device plays. The mix replaces the playback queue without editing your saved playlists.
+
+### Viewing the queue
+
+**Queue** opens with the list icon next to the microphone or with **Ctrl + Q**. The panel fades in over the bottom bar. Scroll with the wheel or the arrows and press a song to jump to it. The **List** tab appears when Aura knows the original selection, and shows the songs it has loaded. If you choose a song from a queue without context, Aura sends that song and the following ones to Spotify. To close the panel use **Esc**, the X or a click outside.
+
+### Changing the queue
+
+Hover over a song. Drag the three lines to move it or press the X to remove it. Right-click offers **Play next** and **Remove from queue**. Spotify does not allow editing the queue, so Aura sends it a complete new one when the song ends, without cutting it. The changed queue has at most 78 songs. The saved playlist does not change.
+
+### Saving the mix or the queue
+
+The list icon with a **+**, at the top of the panel, creates a private playlist with what is playing and what follows. In the **List** tab it saves the original list Aura has loaded. The name comes filled in and you can change it.
+
+### Fade between songs
+
+In **Settings → Playback** choose 2, 4, 6 or 8 seconds. The song gets quieter at the end and the next one rises. They do not overlap, because Spotify does not allow other apps to do that. It only works on Aura PC and does not change your volume. Albums are left out unless you turn on **Fade in albums too**.
+
+### Equalizer
+
+It is in **Settings → Equalizer** and only changes the music of Aura PC. Other programs sound the same. It needs two Windows programs, and the page guides you step by step:
+
+1. Install [VB-CABLE](https://vb-audio.com/Cable/) as administrator and restart. It is donationware. If Windows chooses it as the output, choose your speakers again.
+2. Install [Equalizer APO](https://sourceforge.net/projects/equalizerapo/), which is free. Tick only **CABLE Input** and restart.
+3. In the sound panel, open **CABLE Output → Properties → Listen** and turn on **Listen to this device**.
+
+Then turn on **Use equalizer**, choose a preset or drag the ten points. If music is playing when you turn it on, you will hear the change the next time you open Aura.
+
+## Songs and artists
+
+### Now playing
+
+**Now playing** brings the cover and the lyrics together. Press the title, the microphone or Ctrl + L. If there are timings, Aura highlights the current line and, when available, the words as they are sung. Press a line to jump to that moment. If you scroll, Aura returns to the current line after three seconds. If there is only text, you can read it at your own pace.
+
+While this view is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length. You can turn it off or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
+
+### Credits
+
+They are in **Now playing** and in the right-click menu of each song. They show artists, album, date, label and rights. Writers and producers are only shown in Spotify.
+
+### Artists
+
+Press the artist's name in the bottom bar, Now playing or a row. If there are several performers, the first one opens. You can also type the name in Search and choose **Artists**. The page opens with a large photo and the name over it. If the image is missing, a neutral icon appears. Below it are up to ten **Featured** songs, and further down the **Discography**. You can see everything, only **Albums** or only **Singles and EPs**. Press a record to open it. **Follow** adds the artist to your collection, and the heart of an album saves it. The featured songs follow the order of Spotify's search, which no longer gives personal apps an artist's most played songs. They are not a ranking.
+
+### Long titles
+
+If the name of the song does not fit, it moves from right to left in the player and in Now playing. In lists, hover over the row to read the full title. Aura respects the Windows option to reduce animations.
+
+### Global play counts
+
+The [public Spotify API](https://developer.spotify.com/personal/documentation/web-api/reference/get-track) does not include a song's worldwide plays. Aura offers an optional integration with [Spotontrack](https://www.spotontrack.com/api-documentation). You need a plan and an API key from that service. If you have them, go to **Settings → Keys and services → Spotontrack**, enter the key and press **Save**. Do not use your Soloist key or your Spotify password.
+
+When you open an artist's page, Aura sends Spotontrack the ISRC code of the featured songs to ask for the latest published total. Each different recording can use up your plan's quota. The figures may be delayed. A dash means there is no data for that recording. The key is kept encrypted on this PC until you press **Delete key**. Signing out of Spotify does not delete it. When the option is off, the column is hidden and Spotontrack is not contacted. Aura no longer records personal plays.
+
+## The app
+
+### Menu, links and sleep timer
+
+The right-click menu shows at the top the song, playlist or artist it refers to. On a song, it lets you add it to the queue, save it, go to its artist or album and copy the link. On a playlist or an album, it lets you play it without opening it. In **Search** you can paste a Spotify link to open it. In **Settings → Playback** you can stop the music after 15, 30 or 60 minutes, or at the end of the song. Aura remembers the size and position of the window.
+
+### Closing the window
+
+If music is playing on Aura PC, it continues and Aura stays next to the clock. Click it to come back, or right-click to pause, change song or **Exit**. If nothing is playing, Aura closes. You can turn this off in **Settings → Playback → Keep playing when closed**.
+
+### Settings
+
+**Settings** is divided into account, playback, equalizer, appearance, lyrics, keyboard, keys and services, language, and data. In appearance you change the cover light, the size of the interface and the animations. In language you choose English, Spanish or the one Windows uses. In data you can clear the covers, delete what the DJ learned and open Aura with Windows.
+
+### Updating
+
+When a new version is ready on this PC, **Update** appears in the top bar. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays in `dist/Aura-previous`. Aura does not download anything from the internet for this.
+
+### Covers
+
+**Covers** are kept temporarily in `%LOCALAPPDATA%\AuraMusic\Portadas`. The image cache holds up to 24 MB and reuses files for seven days. It is cleaned as new covers arrive. It contains no songs or credentials.
+
+## Limits and requests
+
+### Spotify's limits
+
+Spotify can stop answering part of Aura for seconds or for hours. If it is up to ten seconds, Aura waits and repeats the request. If it is longer, the page says what is missing, when it returns and how long is left, and loads by itself at that time if it is still open. Home hides the missing sections without a notice. The rest of the app keeps working.
+
+### Requests to Spotify
+
+With the Aura PC output, Aura asks Soloist what is playing and sends it pauses, skips and volume, without using Spotify requests. With another device it asks Spotify every 15 seconds, or every 30 if nothing is playing, so a change made on your phone may take that long to appear. Aura keeps the music used by the DJ encrypted on your PC and renews it once a day. A song you save today may not enter the mix until tomorrow. If you change a Liked Song on your phone, the heart updates within ten minutes. Signing out deletes what was saved.
+
+Spotify can stop answering one kind of request from Aura for a while. A notice shows until when, and the rest keeps working. If it affects the player, you can play, pause, change song and adjust the volume on Aura PC. A song chosen from a list will be followed by recommendations.
+
+## Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl + K | Search Spotify |
+| Ctrl + Q | Show or hide the queue |
+| Ctrl + L | Now playing |
+| Ctrl + A | Select the whole list |
+| Ctrl + J | Go to the playing song in its list |
+| Ctrl + M | Open or close the mini player |
+| Space | Pause or resume outside text fields |
+| Ctrl + ← or → | Previous or next |
+| Ctrl + ↑ or ↓ | Raise or lower the volume. The wheel over the volume also works |
+| Alt + ← or the mouse side button | Go back to the previous page |
+| Right-click | Options of a song, playlist, album or artist |
+| Media keys | Pause, previous or next, also with Aura in the background |
+| Ctrl + Alt + A | Show or hide Aura, if you turn on global shortcuts |
+| Ctrl + Alt + L | Save to Liked Songs, if you turn on global shortcuts |
+| Tab, Shift + Tab and Enter | Move through controls and activate them |
+| Esc | Go back to the previous page or expand the mini player |
+
+## More information
+
+- [Installation and common problems](install.md)
+- [Privacy](../PRIVACY.md)
+- [Security](../SECURITY.md)
