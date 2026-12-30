@@ -9,13 +9,14 @@ namespace Aura;
 internal static class IconShapes
 {
     private const float GridSize = 24;
-    private const float LineWidth = 2.3f;
+    private const float UsualLineWidth = 2.3f;
 
     private static readonly Dictionary<string, Shape> _shapes = new()
     {
         [Icons.Add] = new Shape().Line(12, 4, 12, 20).Line(4, 12, 20, 12),
         [Icons.Album] = new Shape().Halo(12, 12, 8.5f).Dot(12, 12, 2.6f),
-        [Icons.Back] = new Shape().Line(20, 12, 4, 12).Line(11, 5, 4, 12, 11, 19),
+        // It is drawn small, where the usual line looks too thin.
+        [Icons.Back] = new Shape(3.2f).Line(20, 12, 4, 12).Line(11, 5, 4, 12, 11, 19),
         [Icons.CheckMark] = new Shape().Line(4, 12.5f, 9.5f, 18, 20, 6.5f),
         [Icons.Computer] = new Shape()
             .Line(3.5f, 5, 20.5f, 5, 20.5f, 16, 3.5f, 16, 3.5f, 5, 20.5f, 5)
@@ -116,7 +117,7 @@ internal static class IconShapes
         graphics.TranslateTransform(centerX, centerY);
         graphics.ScaleTransform(scale, scale);
         graphics.TranslateTransform(-GridSize / 2, -GridSize / 2);
-        using var pen = new Pen(color, LineWidth)
+        using var pen = new Pen(color, shape.LineWidth)
         {
             StartCap = LineCap.Round,
             EndCap = LineCap.Round,
@@ -129,8 +130,9 @@ internal static class IconShapes
         return true;
     }
 
-    private sealed class Shape
+    private sealed class Shape(float lineWidth = UsualLineWidth)
     {
+        public readonly float LineWidth = lineWidth;
         public readonly GraphicsPath Outline = new();
         public readonly GraphicsPath Filled = new();
 

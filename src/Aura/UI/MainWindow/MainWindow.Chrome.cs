@@ -27,7 +27,7 @@ internal sealed partial class MainWindow
     private void DrawTopBar()
     {
         if (CanGoBack)
-            DrawIconButton(Icons.Back, 21, 30, NavigateBack, 13, false, 32);
+            DrawIconButton(Icons.Back, 21, 30, NavigateBack, 15, false, 32);
         bool isLogoHovered = AddHitArea(_contentLeft, 10, 76, 40, () => Navigate(Page.Home));
         DrawWordmark(_graphics, _contentLeft + 8, 22, 16, ToColor(InkColor));
         if (isLogoHovered)
