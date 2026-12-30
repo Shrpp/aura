@@ -505,6 +505,7 @@ internal sealed partial class MainWindow
 
     private void DrawDataSettings(float x, float width)
     {
+        DrawVersionCard(x, width);
         DrawActionSetting(
             x,
             width,
@@ -542,10 +543,10 @@ internal sealed partial class MainWindow
         DrawActionSetting(
             x,
             width,
-            "Aura " + Application.ProductVersion.Split('+')[0],
-            Translate("Windows x64, with a Blood engine"),
-            "",
-            null
+            Translate("Report a problem"),
+            Translate("Tell the author of Aura what went wrong"),
+            Translate("Report"),
+            OpenReport
         );
     }
 

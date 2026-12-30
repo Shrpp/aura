@@ -28,7 +28,7 @@ internal sealed partial class MainWindow
         StartCrossfade();
         IsLight = isLight;
         BackColor = ToColor(BackgroundColor);
-        foreach (var field in new[] { _inputBox, _receiverKeyBox, _streamKeyBox })
+        foreach (var field in new[] { _inputBox, _receiverKeyBox, _streamKeyBox, _reportBox })
         {
             field.BackColor = ToColor(FieldColor);
             field.ForeColor = ToColor(InkColor);
@@ -99,7 +99,14 @@ internal sealed partial class MainWindow
             ReplaceLight(null, "");
             return;
         }
-        if (_page is Page.Settings or Page.LocalAudio or Page.StreamCounts or Page.Devices)
+        if (
+            _page
+            is Page.Settings
+                or Page.LocalAudio
+                or Page.StreamCounts
+                or Page.Report
+                or Page.Devices
+        )
             return;
         var shape = _page == Page.NowPlaying ? CoverLight.Shape.Full : CoverLight.Shape.Corner;
         int width = ClientSize.Width;

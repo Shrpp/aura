@@ -50,6 +50,7 @@ internal sealed partial class MainWindow : Form
         InitializeReceiver();
         InitializeMotion();
         InitializeStreamCounts();
+        InitializeReport();
         Controls.Add(_inputBox);
         _inputBox.Visible = false;
         InitializeSearch();
@@ -164,6 +165,7 @@ internal sealed partial class MainWindow : Form
     {
         LayoutReceiverKey();
         LayoutStreamKey();
+        LayoutReport();
         bool isWelcome = IsGuideAt(GuideStep.Account);
         bool isNaming = _overlay == Overlay.NewPlaylist;
         bool isTyping = _overlay == Overlay.None && (_page == Page.Search || _isFilteringList);
@@ -260,6 +262,7 @@ internal sealed partial class MainWindow : Form
         CheckFade();
         CheckSound(now);
         CheckForUpdate(now);
+        CheckRenewal(now);
         PlayOnStart(now);
         CheckPageLimits();
         _mediaControls?.Show(_currentTrack, _isPlaying);

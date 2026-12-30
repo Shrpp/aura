@@ -57,7 +57,11 @@ internal sealed partial class MainWindow
         if (target != Page.StreamCounts)
             ClearStreamKeyField();
         if (target == Page.LocalAudio)
+        {
             ReadReceiverState();
+            if (_receiverInstalled && _soloistExpiresAt == null)
+                RunAndReport(ReadSoloistExpiryAsync);
+        }
         if (
             target == Page.Home
             && _spotify.Connected

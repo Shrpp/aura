@@ -67,6 +67,7 @@ internal sealed partial class MainWindow
                         {
                             if (IsDisposed || _receiver.Running || !_prefersLocalOutput)
                                 return;
+                            bool wasReplaced = _receiver.WasReplaced;
                             ReadReceiverState();
                             _receiverFailed = true;
                             _isReceiverLoggedIn = false;
@@ -76,6 +77,11 @@ internal sealed partial class MainWindow
                             {
                                 _outputName = "";
                                 SuspendSession();
+                            }
+                            if (wasReplaced)
+                            {
+                                ExecuteAndReport(StartReceiver);
+                                return;
                             }
                             ShowToast(
                                 _receiver.HasExpired
@@ -449,6 +455,7 @@ internal sealed partial class MainWindow
                 : Translate("You can choose this PC again in Devices."),
             326
         );
+        DrawRenewal(356);
     }
 
     private float DrawReceiverButton(string label, float x, Action action, bool isPrimary)

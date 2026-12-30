@@ -316,7 +316,6 @@ internal static class SpanishTexts
         ["The DJ starts from scratch."] = "El DJ empieza de cero.",
         ["Open with Windows"] = "Abrir con Windows",
         ["Aura starts when you sign in"] = "Aura se inicia al entrar en tu sesión",
-        ["Windows x64, with a Blood engine"] = "Windows x64, con motor en Blood",
         ["Covers cleared. They download again when you see them."] =
             "Portadas borradas. Se descargarán al volver a verlas.",
         ["Press again"] = "Pulsa otra vez",
@@ -382,8 +381,6 @@ internal static class SpanishTexts
         ["This version of Soloist has expired. Download the new one from Spotify's page."] =
             "Esta versión de Soloist ha caducado. Descarga la nueva de la página de Spotify.",
         ["Downloading Aura {0}…"] = "Descargando Aura {0}…",
-        ["The new version could not be downloaded. Try again later."] =
-            "No se pudo descargar la versión nueva. Prueba más tarde.",
         ["Copy the whole Soloist key, without spaces."] =
             "Copia la clave de Soloist completa, sin espacios.",
         ["Soloist couldn't save the key. Copy it again."] =
@@ -707,5 +704,32 @@ internal static class SpanishTexts
         ["Light"] = "Claro",
         ["Sound settings"] = "Ajustes de sonido",
         ["Previous"] = "Anterior",
+        ["Soloist stops working on {0}"] = "Soloist deja de funcionar el {0}",
+        ["Renew it now. It doesn't cut the music."] = "Renuévalo ahora. No corta la música.",
+        ["Renew"] = "Renovar",
+        ["Renewing Soloist…"] = "Renovando Soloist…",
+        ["This version of Soloist works until {0}."] =
+            "Esta versión de Soloist funciona hasta el {0}.",
+        ["What happened?"] = "¿Qué ha pasado?",
+        ["Write what happened first."] = "Escribe primero qué ha pasado.",
+        ["Report copied."] = "Informe copiado.",
+        ["Report a problem"] = "Informar de un problema",
+        ["Copy"] = "Copiar",
+        ["Aura adds this"] = "Aura añade esto",
+        ["Report"] = "Informar",
+        ["Tell the author of Aura what went wrong"] = "Cuéntale al autor de Aura qué ha fallado",
+        ["Looking for a new version…"] = "Buscando una versión nueva…",
+        ["Couldn't look for a new version. Try again later."] =
+            "No se pudo buscar una versión nueva. Inténtalo más tarde.",
+        ["You have the latest version. Checked at {0}."] =
+            "Tienes la última versión. Comprobado a las {0}.",
+        ["Aura looks for new versions by itself"] = "Aura busca versiones nuevas por su cuenta",
+        ["The report is long, so it's copied. Paste it in the email."] =
+            "El informe es largo y lo he copiado. Pégalo en el correo.",
+        ["Windows has no email app. Copy the report instead."] =
+            "Windows no tiene programa de correo. Copia el informe.",
+        ["Open the email"] = "Abrir el correo",
+        ["Your email app opens with this written. You only have to send it."] =
+            "Se abre tu programa de correo con esto escrito. Solo tienes que enviarlo.",
     };
 }

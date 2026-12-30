@@ -316,7 +316,6 @@ internal static class GermanTexts
         ["The DJ starts from scratch."] = "Der DJ fängt von vorn an.",
         ["Open with Windows"] = "Mit Windows öffnen",
         ["Aura starts when you sign in"] = "Aura startet, wenn du dich anmeldest",
-        ["Windows x64, with a Blood engine"] = "Windows x64, mit einer Engine in Blood",
         ["Covers cleared. They download again when you see them."] =
             "Cover gelöscht. Sie werden beim Ansehen neu geladen.",
         ["Press again"] = "Noch einmal klicken",
@@ -379,8 +378,6 @@ internal static class GermanTexts
         ["This version of Soloist has expired. Download the new one from Spotify's page."] =
             "Diese Soloist-Version ist abgelaufen. Lade die neue von der Spotify-Seite.",
         ["Downloading Aura {0}…"] = "Aura {0} wird geladen…",
-        ["The new version could not be downloaded. Try again later."] =
-            "Die neue Version konnte nicht geladen werden. Versuche es später erneut.",
         ["Copy the whole Soloist key, without spaces."] =
             "Kopiere den ganzen Soloist-Schlüssel, ohne Leerzeichen.",
         ["Soloist couldn't save the key. Copy it again."] =
@@ -716,5 +713,31 @@ internal static class GermanTexts
         ] =
             "Zeigt auf der Künstlerseite die weltweiten Wiedergaben jedes Songs. Dafür brauchst du einen API-Tarif von Spotontrack, unabhängig von Spotify Premium, und jeder sichtbare Song kann dein Kontingent verbrauchen.",
         ["Previous"] = "Zurück",
+        ["Soloist stops working on {0}"] = "Soloist läuft am {0} ab",
+        ["Renew it now. It doesn't cut the music."] = "Jetzt erneuern. Die Musik läuft weiter.",
+        ["Renew"] = "Erneuern",
+        ["Renewing Soloist…"] = "Soloist wird erneuert…",
+        ["This version of Soloist works until {0}."] = "Diese Version von Soloist läuft bis {0}.",
+        ["What happened?"] = "Was ist passiert?",
+        ["Write what happened first."] = "Schreib zuerst, was passiert ist.",
+        ["Report copied."] = "Bericht kopiert.",
+        ["Report a problem"] = "Problem melden",
+        ["Copy"] = "Kopieren",
+        ["Aura adds this"] = "Das fügt Aura hinzu",
+        ["Report"] = "Melden",
+        ["Tell the author of Aura what went wrong"] = "Sag dem Autor von Aura, was schiefging",
+        ["Looking for a new version…"] = "Suche nach einer neuen Version…",
+        ["Couldn't look for a new version. Try again later."] =
+            "Suche nicht möglich. Versuch es später noch einmal.",
+        ["You have the latest version. Checked at {0}."] =
+            "Du hast die neueste Version. Geprüft um {0}.",
+        ["Aura looks for new versions by itself"] = "Aura sucht selbst nach neuen Versionen",
+        ["The report is long, so it's copied. Paste it in the email."] =
+            "Der Bericht ist lang und wurde kopiert. Füge ihn in die E-Mail ein.",
+        ["Windows has no email app. Copy the report instead."] =
+            "Windows hat keine E-Mail-App. Kopiere den Bericht.",
+        ["Open the email"] = "E-Mail öffnen",
+        ["Your email app opens with this written. You only have to send it."] =
+            "Deine E-Mail-App öffnet sich mit diesem Text. Du musst nur senden.",
     };
 }

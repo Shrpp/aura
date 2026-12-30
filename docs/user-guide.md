@@ -165,11 +165,17 @@ If music is playing on Aura PC, it continues and Aura stays next to the clock. C
 
 **Settings** is divided into account, playback, equalizer, appearance, lyrics, keyboard, keys and services, language, and data. In appearance you choose the dark or light theme, or the one of Windows, and change the cover light, the size of the interface and the animations. In language you choose English, Spanish, Portuguese, French, German, Italian or the one Windows uses. In data you can clear the covers, delete what the DJ learned and open Aura with Windows.
 
+### Reporting a problem
+
+In **Settings → Data and version**, press **Report**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way.
+
 ### Updating
 
-When Aura opens, and every six hours, it asks GitHub whether there is a new version. If there is, **Update** appears in the top bar. Nothing is downloaded until you press it. One click downloads the version, checks that its author signed it, closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
+When Aura opens, and every six hours, it asks GitHub whether there is a new version. If there is, it downloads it in the background, about 1.4 MB, and checks that its author signed it. **Update** appears in the top bar when it is ready. Nothing is installed until you press it. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
 
 Updates change Aura, but not the .NET that the setup installed. To renew .NET too, download and open the latest `AuraSetup.exe`.
+
+In **Settings → Data and version** you see your version, and **Check** looks for a new one at once.
 
 ### Covers
 

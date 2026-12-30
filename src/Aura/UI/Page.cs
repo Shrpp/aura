@@ -15,6 +15,7 @@ internal enum Page
     LocalAudio,
     Artist,
     StreamCounts,
+    Report,
     SavedAlbums,
     FollowedArtists,
 }

@@ -224,7 +224,8 @@ internal sealed partial class MainWindow
         feed.DownloadAsync(release, folder).GetAwaiter().GetResult();
         check(
             Directory.GetFiles(folder).Select(Path.GetFileName).SequenceEqual(["Aura.exe"])
-                && Directory.GetFiles(Path.GetDirectoryName(folder)).Length == 0,
+                && Directory.GetFiles(Path.GetDirectoryName(folder)).Length == 0
+                && Directory.GetDirectories(Path.GetDirectoryName(folder)).Length == 1,
             "a download only writes the files of the app, inside its folder"
         );
         server.Files["Aura.zip"][^1] ^= 1;
@@ -245,6 +246,40 @@ internal sealed partial class MainWindow
             new UpdateFeed(server, "", "").FindNewAsync(new(1, 0)).GetAwaiter().GetResult() == null,
             "without an address Aura asks nobody"
         );
+        using (var window = new MainWindow(true))
+        {
+            window._updateFeed = feed;
+            // Last, because from here on this thread waits for its window.
+            void Look()
+            {
+                var looking = window.LookForUpdateAsync();
+                while (!looking.IsCompleted)
+                    Application.DoEvents();
+                looking.GetAwaiter().GetResult();
+            }
+            Describe("3.0.0.0", stranger);
+            Look();
+            check(
+                window.DescribeUpdate().StartsWith("Couldn't look")
+                    && window._updateCheckedAt == null
+                    && window._upToDateAt == 0,
+                "a false version counts as a failed check"
+            );
+            Describe("0.0.0.1", author);
+            Look();
+            check(
+                window.DescribeUpdate().StartsWith("You have the latest")
+                    && window._newVersion == null
+                    && window._upToDateAt != 0
+                    && window._nextFeedCheckAt > NowMs + 60 * 60 * 1000,
+                "the settings say that the version is the latest"
+            );
+            window._newVersion = new(9, 1, 0, 0);
+            check(
+                window.DescribeUpdate().StartsWith("Aura 9.1.0 is ready"),
+                "the settings offer the version that is ready"
+            );
+        }
     }
 
     private static void TestSoloistSignature(Action<bool, string> check, string dir)
@@ -376,6 +411,7 @@ internal sealed partial class MainWindow
                 && receiver.FindDownload(downloads) == null,
             "the download is installed without unzipping it, and not offered twice"
         );
+        TestSoloistRenewal(check, receiver, installed, real);
         Directory.Delete(Path.GetDirectoryName(installed), true);
         float progress = 0;
         Task.Run(() =>
@@ -391,6 +427,48 @@ internal sealed partial class MainWindow
         );
         Directory.Delete(Path.GetDirectoryName(installed), true);
         File.Delete(real);
+    }
+
+    /// <summary>A small program of Windows plays the part of the Soloist that is running.</summary>
+    private static void TestSoloistRenewal(
+        Action<bool, string> check,
+        SoloistReceiver receiver,
+        string installed,
+        string package
+    )
+    {
+        check(
+            receiver.ReadExpiry() is DateTime end && end.Year >= 2026,
+            "the real Soloist says when it expires"
+        );
+        string system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        File.Copy(Path.Combine(system, "PING.EXE"), installed, true);
+        check(receiver.ReadExpiry() == null, "a program that Spotify did not sign is not opened");
+        using var playing = Process.Start(
+            new ProcessStartInfo(installed, "-n 60 127.0.0.1")
+            {
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+            }
+        );
+        string folder = Path.GetDirectoryName(installed);
+        try
+        {
+            receiver.Install(package);
+            check(
+                !playing.HasExited
+                    && CodeSignature.IsSignedBy(installed, "Spotify AB")
+                    && Directory.GetFiles(folder, "*.old").Length == 1,
+                "Soloist is renewed while the earlier one keeps playing"
+            );
+        }
+        finally
+        {
+            playing.Kill();
+            playing.WaitForExit();
+        }
+        receiver.Install(package);
+        check(Directory.GetFiles(folder, "*.old").Length == 0, "the next renewal cleans up");
     }
 
     private static void TestUpdate(Action<bool, string> check, string dir)

@@ -170,6 +170,7 @@ internal sealed partial class MainWindow
                 return;
             _nextLimitToastAt = NowMs + 30000;
         }
+        ProblemReport.Note(ex);
         string message = ex switch
         {
             OperationCanceledException => Translate("The request was cancelled or timed out."),
@@ -186,6 +187,25 @@ internal sealed partial class MainWindow
             ),
             _ => Translate("Couldn't update Spotify. Choose the song again."),
         };
-        ShowToast(new Toast(message, IsError: ex is not OperationCanceledException), 7);
+        // An error that Aura does not expect is worth telling.
+        bool isUnknown =
+            ex
+            is not (
+                OperationCanceledException
+                or HttpRequestException
+                or InvalidOperationException
+                or UnauthorizedAccessException
+                or System.Net.Sockets.SocketException
+                or JsonException
+            );
+        ShowToast(
+            new Toast(
+                message,
+                ActionLabel: isUnknown ? Translate("Report") : "",
+                Action: isUnknown ? OpenReport : null,
+                IsError: ex is not OperationCanceledException
+            ),
+            7
+        );
     }
 }

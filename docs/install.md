@@ -15,7 +15,7 @@ You only need to do this once.
 
 The setup includes .NET 10 and needs no administrator rights. Everything goes in `%LOCALAPPDATA%\Programs\Aura`, with a shortcut on the desktop and another in the Start menu.
 
-Aura checks for new versions by itself. When there is one, **Update** appears in the top bar.
+Aura looks for new versions and downloads them by itself. When one is ready, **Update** appears in the top bar.
 
 To remove it, open **Installed apps** in the Windows settings and choose **Aura → Uninstall**. You decide whether your session and settings are deleted too.
 
@@ -53,7 +53,7 @@ You only need the phone the first time, or if you change the key or the account.
 
 ### Renewing Soloist
 
-Spotify makes each version of Soloist **expire 90 days after it was built**. Aura will tell you when that happens. Open **Audio on this PC** and press **Install Soloist** again. The key and the link are kept.
+Spotify makes each version of Soloist **expire 90 days after it was built**. From ten days before, Aura shows a notice once a day. Press **Renew** there or in **Audio on this PC**. If music is playing it goes on, and the new version starts the next time Soloist does. If it has already expired, press **Install Soloist** in the same page. The key and the link are kept.
 
 ## If something goes wrong
 
