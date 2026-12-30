@@ -351,11 +351,11 @@ internal sealed partial class MainWindow
     private void DrawHeart(Song track, float x, float y)
     {
         bool isSaved = FindSavedEdition(track) != null;
-        bool isHovered = AddHitArea(x - 17, y - 17, 34, 34, () =>
+        bool isHovered = _widgets.AddHitArea(x - 17, y - 17, 34, 34, () =>
             RunAndReport(() => ToggleLikeAsync(track))
         );
         if (isHovered)
-            SetTooltip(
+            _widgets.SetTooltip(
                 _likeLogin != null ? Translate("Cancel permission")
                     : !_spotify.CanLike ? Translate("Allow Liked Songs in Spotify")
                     : !isSaved ? Translate("Add to Liked Songs")
@@ -371,8 +371,8 @@ internal sealed partial class MainWindow
         }
         float size =
             17
-            + 1.5f * GetHoverAmount(isHovered)
-            - 3 * GetPressAmount()
+            + 1.5f * _widgets.GetHoverAmount(isHovered)
+            - 3 * _widgets.GetPressAmount()
             + DrawHeartPop(track, x, y);
         _canvas.DrawIcon(
             isSaved ? Icons.HeartFilled : Icons.Heart,

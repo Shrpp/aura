@@ -2,31 +2,14 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    private int _focusedHitArea = -1;
-    private readonly List<(
-        RectangleF Bounds,
-        float Left,
-        float Width,
-        Action<float> Commit,
-        Action<float> Preview
-    )> _sliders = [];
-    private Action<float> _activeSliderAction;
-
-    /// <summary>What the slider does while it moves, or null if it waits for the release.</summary>
-    private Action<float> _activeSliderPreview;
-    private float _dragLeft;
-    private float _dragWidth;
-    private float _dragValue;
     private string _dragTrackId;
-    private readonly List<(RectangleF Bounds, Action Action)> _hitAreas = [];
-    private PointF _pointer = new(-1, -1);
     private int _wheelDelta;
 
     private bool HandleFocusKeys(Keys key)
     {
         if (key == Keys.Tab || key == (Keys.Shift | Keys.Tab))
         {
-            if (_hitAreas.Count == 0)
+            if (_widgets.HitAreas.Count == 0)
                 return false;
             var field =
                 _inputBox.Visible ? _inputBox
@@ -38,66 +21,46 @@ internal sealed partial class MainWindow
             if (
                 field != null
                 && !field.Focused
-                && (_focusedHitArea + step >= _hitAreas.Count || _focusedHitArea + step < 0)
+                && (
+                    _widgets.FocusedArea + step >= _widgets.HitAreas.Count
+                    || _widgets.FocusedArea + step < 0
+                )
             )
             {
-                _focusedHitArea = -1;
+                _widgets.FocusedArea = -1;
                 field.Focus();
             }
             else
             {
                 ActiveControl = null;
-                _focusedHitArea =
-                    _focusedHitArea < 0
-                        ? (step > 0 ? 0 : _hitAreas.Count - 1)
-                        : (_focusedHitArea + step + _hitAreas.Count) % _hitAreas.Count;
+                _widgets.FocusedArea =
+                    _widgets.FocusedArea < 0
+                        ? (step > 0 ? 0 : _widgets.HitAreas.Count - 1)
+                        : (_widgets.FocusedArea + step + _widgets.HitAreas.Count)
+                            % _widgets.HitAreas.Count;
             }
-            SkipHiddenAreas(step);
+            _widgets.SkipHiddenAreas(step);
             Invalidate();
             return true;
         }
-        if (key == Keys.Enter && _focusedHitArea >= 0 && _focusedHitArea < _hitAreas.Count)
+        if (
+            key == Keys.Enter
+            && _widgets.FocusedArea >= 0
+            && _widgets.FocusedArea < _widgets.HitAreas.Count
+        )
         {
-            var box = _hitAreas[_focusedHitArea].Bounds;
-            _pointer = new(box.Left + box.Width / 2, box.Top + box.Height / 2);
-            ExecuteAndReport(_hitAreas[_focusedHitArea].Action);
-            _pointer = new(-1, -1);
+            var box = _widgets.HitAreas[_widgets.FocusedArea].Bounds;
+            _widgets.Pointer = new(box.Left + box.Width / 2, box.Top + box.Height / 2);
+            ExecuteAndReport(_widgets.HitAreas[_widgets.FocusedArea].Action);
+            _widgets.Pointer = new(-1, -1);
             return true;
         }
         return false;
     }
 
-    /// <summary>Rows that are scrolled out of view cannot take the focus.</summary>
-    private void SkipHiddenAreas(int step)
-    {
-        for (int i = 0; i < _hitAreas.Count && _focusedHitArea >= 0; i++)
-        {
-            if (_hitAreas[_focusedHitArea].Bounds != HiddenArea)
-                return;
-            _focusedHitArea = (_focusedHitArea + step + _hitAreas.Count) % _hitAreas.Count;
-        }
-    }
-
-    private void DrawKeyboardFocus()
-    {
-        if (_focusedHitArea < 0 || _focusedHitArea >= _hitAreas.Count)
-            return;
-        var rect = _hitAreas[_focusedHitArea].Bounds;
-        using var path = CreateRoundedRect(
-            rect.X - 2,
-            rect.Y - 2,
-            rect.Width + 4,
-            rect.Height + 4,
-            Math.Min(ControlRadius + 2, rect.Height / 2)
-        );
-        using var pen = new Pen(ToColor(InkColor), 2);
-        _canvas.Graphics.DrawPath(pen, path);
-    }
-
     private void UpdateSliderDrag(float x)
     {
-        _dragValue = Math.Clamp((x - _dragLeft) / _dragWidth, 0, 1);
-        _activeSliderPreview?.Invoke(_dragValue);
+        _widgets.MoveDrag(x);
         Invalidate(
             new Rectangle(
                 0,
@@ -117,15 +80,14 @@ internal sealed partial class MainWindow
             FinishQueueDrag();
             FinishListDrag();
         }
-        if (_activeSliderAction != null && e.Button == MouseButtons.Left)
+        if (_widgets.IsDragging && e.Button == MouseButtons.Left)
         {
             UpdateSliderDrag(e.X / _canvas.Scale);
-            var commit = _activeSliderAction;
-            _activeSliderAction = null;
+            var bar = _widgets.EndDrag();
             Capture = false;
             // A new song only invalidates the position, not the volume.
-            if (_activeSliderPreview != null || _dragTrackId == _currentTrack?.Id)
-                ExecuteAndReport(() => commit(_dragValue));
+            if (bar.Preview != null || _dragTrackId == _currentTrack?.Id)
+                ExecuteAndReport(() => bar.Commit(_widgets.DragValue));
             Invalidate();
         }
         if (e.Button == MouseButtons.Right)
@@ -142,9 +104,9 @@ internal sealed partial class MainWindow
             FinishQueueDrag();
             FinishListDrag();
         }
-        if (!Capture && _activeSliderAction != null)
+        if (!Capture && _widgets.IsDragging)
         {
-            _activeSliderAction = null;
+            _widgets.EndDrag();
             Invalidate();
         }
         base.OnMouseCaptureChanged(e);
@@ -220,53 +182,50 @@ internal sealed partial class MainWindow
         base.WndProc(ref m);
     }
 
-    private int FindHitArea(PointF point) =>
-        _hitAreas.FindLastIndex(area => area.Bounds.Contains(point));
-
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        if (_focusedHitArea >= 0)
+        if (_widgets.FocusedArea >= 0)
         {
-            _focusedHitArea = -1;
+            _widgets.FocusedArea = -1;
             Invalidate();
         }
         if (IgnoresPointer())
             return;
         // The controls of the mini player take the place of the lyrics.
-        if (_isMiniPlayer && _pointer.X < 0)
+        if (_isMiniPlayer && _widgets.Pointer.X < 0)
             Invalidate();
-        var old = FindHitArea(_pointer);
-        _pointer = new(e.X / _canvas.Scale, e.Y / _canvas.Scale);
-        var hit = FindHitArea(_pointer);
+        var old = _widgets.FindHitArea(_widgets.Pointer);
+        _widgets.Pointer = new(e.X / _canvas.Scale, e.Y / _canvas.Scale);
+        var hit = _widgets.FindHitArea(_widgets.Pointer);
         if (_draggedBand >= 0)
         {
-            DragBand(_pointer.Y);
+            DragBand(_widgets.Pointer.Y);
             return;
         }
         if (_draggedListRow >= 0)
         {
-            DragListRow(_pointer.Y);
+            DragListRow(_widgets.Pointer.Y);
             return;
         }
         if (_draggedQueueRow >= 0)
         {
-            DragQueueRow(_pointer.Y);
+            DragQueueRow(_widgets.Pointer.Y);
             return;
         }
-        if (_activeSliderAction != null)
+        if (_widgets.IsDragging)
         {
-            UpdateSliderDrag(_pointer.X);
+            UpdateSliderDrag(_widgets.Pointer.X);
             return;
         }
         Cursor = hit >= 0 ? Cursors.Hand : Cursors.Default;
         UpdateHover(hit);
-        if (old != hit || _sliders.Any(s => s.Bounds.Contains(_pointer)))
+        if (old != hit || _widgets.Sliders.Any(s => s.Bounds.Contains(_widgets.Pointer)))
             Invalidate();
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         UpdateHover(-1);
         Invalidate();
     }
@@ -277,35 +236,28 @@ internal sealed partial class MainWindow
             NavigateBack();
         if (e.Button != MouseButtons.Left)
             return;
-        _pointer = new(e.X / _canvas.Scale, e.Y / _canvas.Scale);
-        int index = FindHitArea(_pointer);
+        _widgets.Pointer = new(e.X / _canvas.Scale, e.Y / _canvas.Scale);
+        int index = _widgets.FindHitArea(_widgets.Pointer);
         if (index >= 0)
         {
-            _pressedBounds = _hitAreas[index].Bounds;
-            _pressedAt = NowMs;
-            _motion.Animate(225);
-            foreach (var bar in _sliders)
-                if (bar.Bounds == _pressedBounds)
-                {
-                    _dragLeft = bar.Left;
-                    _dragWidth = bar.Width;
-                    _activeSliderAction = bar.Commit;
-                    _activeSliderPreview = bar.Preview;
-                    _dragTrackId = _currentTrack?.Id;
-                    Capture = true;
-                    UpdateSliderDrag(_pointer.X);
-                    return;
-                }
-            ExecuteAndReport(_hitAreas[index].Action);
+            _widgets.Press(index);
+            if (_widgets.IsDragging)
+            {
+                _dragTrackId = _currentTrack?.Id;
+                Capture = true;
+                UpdateSliderDrag(_widgets.Pointer.X);
+                return;
+            }
+            ExecuteAndReport(_widgets.HitAreas[index].Action);
             return;
         }
         if (_overlay != Overlay.None)
         {
-            if (!_overlayBounds.Contains(_pointer))
+            if (!_overlayBounds.Contains(_widgets.Pointer))
                 CloseOverlay();
             return;
         }
-        if (!_isFullScreen && (_pointer.Y < TopBarHeight || _isMiniPlayer))
+        if (!_isFullScreen && (_widgets.Pointer.Y < TopBarHeight || _isMiniPlayer))
         {
             if (e.Clicks == 2)
             {
@@ -405,8 +357,8 @@ internal sealed partial class MainWindow
                 break;
             case Keys.Apps
             or (Keys.Shift | Keys.F10)
-                when _focusedHitArea >= 0 && _focusedHitArea < _hitAreas.Count:
-                var area = _hitAreas[_focusedHitArea].Bounds;
+                when _widgets.FocusedArea >= 0 && _widgets.FocusedArea < _widgets.HitAreas.Count:
+                var area = _widgets.HitAreas[_widgets.FocusedArea].Bounds;
                 ShowMenu(new(area.X + area.Width / 2, area.Y + area.Height / 2));
                 break;
             case Keys.Control | Keys.A when CanFilterList && !_inputBox.Focused:

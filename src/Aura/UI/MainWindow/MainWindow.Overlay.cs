@@ -41,10 +41,9 @@ internal sealed partial class MainWindow
             _inputBox.PlaceholderText = _pagePlaceholder;
             _inputBox.Text = _page == Page.Search ? _searchText : _listView.Text;
         }
-        _focusedHitArea = -1;
-        _hitAreas.Clear();
+        _widgets.FocusedArea = -1;
+        _widgets.Clear();
         _menuTargets.Clear();
-        _sliders.Clear();
         LayoutInputs();
         Invalidate();
     }
@@ -64,10 +63,9 @@ internal sealed partial class MainWindow
         _overlayOpenedAt = NowMs;
         _overlayScroll = _overlayScrollLimit = 0;
         _showingSourceList = false;
-        _focusedHitArea = -1;
-        _hitAreas.Clear();
+        _widgets.FocusedArea = -1;
+        _widgets.Clear();
         _menuTargets.Clear();
-        _sliders.Clear();
         ActiveControl = null;
         _motion.Animate(205);
         LayoutInputs();
@@ -88,10 +86,9 @@ internal sealed partial class MainWindow
     {
         if (_overlay is Overlay.None or Overlay.Welcome)
             return;
-        _hitAreas.Clear();
+        _widgets.Clear();
         _menuTargets.Clear();
-        _sliders.Clear();
-        _tooltipText = "";
+        _widgets.TooltipText = "";
         float fade = _motion.GetProgress(_overlayOpenedAt, 195);
         using (
             var dim = new SolidBrush(
@@ -137,7 +134,7 @@ internal sealed partial class MainWindow
                 DrawPalette(x, y, width);
             else
                 DrawQueueOverlay(x, y, width, rows);
-            DrawIconButton(Icons.Close, x + width - 30, y + 33, CloseOverlay, 10);
+            _widgets.DrawIconButton(Icons.Close, x + width - 30, y + 33, CloseOverlay, 10);
         }
         if (fade >= .999f)
         {

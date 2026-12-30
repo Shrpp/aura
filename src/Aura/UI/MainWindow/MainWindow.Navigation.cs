@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
             if (_submittedQuery == "")
                 ScheduleSearch();
         }
-        _focusedHitArea = -1;
+        _widgets.FocusedArea = -1;
         UpdateLyricsPage();
         LayoutInputs();
         if (_inputBox.Visible)

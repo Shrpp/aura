@@ -70,7 +70,7 @@ internal sealed partial class MainWindow
 
     private void FinishScreenChange()
     {
-        _focusedHitArea = -1;
+        _widgets.FocusedArea = -1;
         LayoutInputs();
         Invalidate();
     }
@@ -115,8 +115,8 @@ internal sealed partial class MainWindow
         bool isInUse =
             _overlay != Overlay.None
             || _currentTrack == null
-            || _activeSliderAction != null
-            || _focusedHitArea >= 0
+            || _widgets.IsDragging
+            || _widgets.FocusedArea >= 0
             || _menu is { IsDisposed: false, Visible: true };
         if (isInUse)
             ShowControls();
@@ -129,7 +129,7 @@ internal sealed partial class MainWindow
         _showsControls = false;
         _controlsChangedAt = NowMs;
         // The line under a hidden pointer must not stay lit.
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         UpdateHover(-1);
         if (Bounds.Contains(Cursor.Position) && !_isTestMode && !_isPointerHidden)
         {
@@ -157,7 +157,7 @@ internal sealed partial class MainWindow
         DrawPlayerBar();
         _playerTop = playerTop;
         if (_overlay == Overlay.None)
-            DrawIconButton(
+            _widgets.DrawIconButton(
                 Icons.ExitFullScreen,
                 _windowWidth - 34,
                 34 - TopBarHeight * (1 - shown),

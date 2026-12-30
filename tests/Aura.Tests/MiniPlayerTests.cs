@@ -34,16 +34,16 @@ internal sealed partial class MainWindow
         DrawAt(11, "mini-lyrics-medium");
         DrawAt(16, "mini-lyrics-long");
         check(
-            window._lastLyricLine == 2 && window._hitAreas.Count > 0,
+            window._lastLyricLine == 2 && window._widgets.HitAreas.Count > 0,
             "the lyrics move on and the keyboard still finds the controls"
         );
-        window._pointer = new(120, 30);
+        window._widgets.Pointer = new(120, 30);
         DrawAt(16, "mini-lyrics-pointer");
         check(window.FindMiniLyric() < 0, "the pointer brings the controls of the mini player");
-        window._pointer = new(-1, -1);
-        window._focusedHitArea = 0;
+        window._widgets.Pointer = new(-1, -1);
+        window._widgets.FocusedArea = 0;
         check(window.FindMiniLyric() < 0, "and so does the keyboard");
-        window._focusedHitArea = -1;
+        window._widgets.FocusedArea = -1;
         window._isPlaying = false;
         check(window.FindMiniLyric() < 0, "in pause the controls stay");
         window._isPlaying = true;

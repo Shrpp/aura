@@ -179,5 +179,5 @@ internal sealed partial class MainWindow
 
     /// <summary>The row that is being moved follows the pointer above the others.</summary>
     private float GetDraggedRowTop(float top) =>
-        _motion.IsEnabled ? _pointer.Y - ScrollStep / 2 : top;
+        _motion.IsEnabled ? _widgets.Pointer.Y - ScrollStep / 2 : top;
 }

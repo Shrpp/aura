@@ -110,7 +110,7 @@ internal sealed partial class MainWindow
         else
             DrawLyrics(x, width, height, coverY - TopBarHeight);
         if (!_isFullScreen)
-            DrawIconButton(
+            _widgets.DrawIconButton(
                 Icons.FullScreen,
                 _contentRight - 8,
                 TopBarHeight + 18,
@@ -135,8 +135,8 @@ internal sealed partial class MainWindow
     private void DrawNowPlayingTrack(float x, float y, float size, float growth)
     {
         string link = "https://open.spotify.com/track/" + _currentTrack.Id.Split(':').Last();
-        if (AddHitArea(x, y, size, size, () => OpenUrl(link)))
-            SetTooltip(Translate("Open in Spotify"), x + size / 2, y + size / 2);
+        if (_widgets.AddHitArea(x, y, size, size, () => OpenUrl(link)))
+            _widgets.SetTooltip(Translate("Open in Spotify"), x + size / 2, y + size / 2);
         // It shrinks towards the title, so that both stay in line on the left.
         float inset = size * PausedCoverInset * GetPausedAmount();
         DrawCover(_currentTrack.Cover, x, y + inset, size - inset);
@@ -188,7 +188,7 @@ internal sealed partial class MainWindow
             InkColor,
             1
         );
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Retry"),
             x,
             y + textHeight + 24,
@@ -196,7 +196,7 @@ internal sealed partial class MainWindow
             () => RunAndReport(LoadLyricsAsync),
             false
         );
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Search Musixmatch"),
             x + 136,
             y + textHeight + 24,
@@ -246,9 +246,9 @@ internal sealed partial class MainWindow
             _motion.Animate(LyricFadeMs + 260);
         }
         MoveLyrics(GetTarget(_lyricRows[_scroll]));
-        _viewport = new RectangleF(0, TopBarHeight, _windowWidth, height);
+        _widgets.Viewport = new RectangleF(0, TopBarHeight, _windowWidth, height);
         var state = _canvas.Graphics.Save();
-        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        _canvas.Graphics.SetClip(_widgets.Viewport.Value, CombineMode.Intersect);
         for (int i = 0; i < _lyricRows.Length; i++)
         {
             float y = TopBarHeight + _lyricRows[i].Top - _lyricOffset;
@@ -256,7 +256,7 @@ internal sealed partial class MainWindow
                 DrawLyricRow(i, current, x, y, width, size, isTimed);
         }
         _canvas.Graphics.Restore(state);
-        _viewport = null;
+        _widgets.Viewport = null;
     }
 
     private void ScheduleNextLyric(int current)
@@ -300,7 +300,7 @@ internal sealed partial class MainWindow
         var row = _lyricRows[index];
         bool isHovered =
             isTimed
-            && AddHitArea(x - 10, y - 4, width + 10, row.Height + 8, () =>
+            && _widgets.AddHitArea(x - 10, y - 4, width + 10, row.Height + 8, () =>
                 RunAndReport(() => SeekAsync(_lyrics.Times[index] + _settings.LyricsOffsetMs))
             );
         bool isCurrent = index == current;

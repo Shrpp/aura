@@ -137,7 +137,7 @@ internal sealed partial class MainWindow
         string link = "https://open.spotify.com/track/" + song.Id.Split(':')[^1];
         string button = Translate("Open in Spotify");
         float buttonWidth = _canvas.MeasureText(button, 14, 1) + 32;
-        DrawButton(
+        _widgets.DrawButton(
             button,
             x + width - 24 - buttonWidth,
             bottom + 36,
@@ -166,7 +166,7 @@ internal sealed partial class MainWindow
             return;
         }
         float textWidth = Math.Min(width, _canvas.MeasureText(row.Text, 14, 1));
-        bool isHovered = AddHitArea(x - 4, y - 4, textWidth + 8, 28, () =>
+        bool isHovered = _widgets.AddHitArea(x - 4, y - 4, textWidth + 8, 28, () =>
         {
             CloseOverlay();
             row.Open();

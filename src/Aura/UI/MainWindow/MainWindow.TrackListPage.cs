@@ -150,7 +150,7 @@ internal sealed partial class MainWindow
         );
         _canvas.DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
         bool isPlayingHere = IsPlayingThisList && _isPlaying;
-        DrawButton(
+        _widgets.DrawButton(
             isPlayingHere ? Translate("Pause") : Translate("Play"),
             x,
             bottom - 40,
@@ -168,16 +168,23 @@ internal sealed partial class MainWindow
         );
         if (_tracks.Count == 0 && IsSpotifyList)
             return;
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Shuffle,
             x + 168,
             bottom - 20,
             () => RunAndReport(ShuffleQueueAsync),
             18
         );
-        DrawIconButton(Icons.Search, x + 212, bottom - 20, ToggleListFilter, 16, _isFilteringList);
+        _widgets.DrawIconButton(
+            Icons.Search,
+            x + 212,
+            bottom - 20,
+            ToggleListFilter,
+            16,
+            _isFilteringList
+        );
         if (_page == Page.Album)
-            DrawIconButton(
+            _widgets.DrawIconButton(
                 IsPageItemSaved ? Icons.HeartFilled : Icons.Heart,
                 x + 256,
                 bottom - 20,
@@ -185,7 +192,7 @@ internal sealed partial class MainWindow
                 17
             );
         if (_currentTrack != null)
-            DrawIconButton(
+            _widgets.DrawIconButton(
                 Icons.Locate,
                 x + (_page == Page.Album ? 300 : 256),
                 bottom - 20,

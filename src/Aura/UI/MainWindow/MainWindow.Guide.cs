@@ -49,7 +49,7 @@ internal sealed partial class MainWindow
             return;
         StartCrossfade();
         _guideStep = step;
-        _focusedHitArea = -1;
+        _widgets.FocusedArea = -1;
         if (step == GuideStep.Done && _settings.IsGuidePending)
             ChangeSetting(() => _settings.IsGuidePending = false);
         LayoutInputs();
@@ -255,7 +255,7 @@ internal sealed partial class MainWindow
         _canvas.DrawRule(x, y, width);
         DrawConsent(x, y + 16);
         float right = DrawGuideAction(Translate("Start"), x, y + 50, StartGuide);
-        DrawTab(Translate("Not now"), right, y + 55, false, LeaveGuide, 14);
+        _widgets.DrawTab(Translate("Not now"), right, y + 55, false, LeaveGuide, 14);
     }
 
     private void DrawGuideAccount(float x, float y, float width)
@@ -322,7 +322,7 @@ internal sealed partial class MainWindow
                 MutedColor
             );
         else
-            DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
+            _widgets.DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
 
     private void DrawGuideKey(float x, float y, float width)
@@ -356,9 +356,9 @@ internal sealed partial class MainWindow
             !_isConfiguringReceiver
         );
         if (_isEditingReceiverKey)
-            DrawTab(Translate("Cancel"), right, y + 5, false, CancelKeyChange, 14);
+            _widgets.DrawTab(Translate("Cancel"), right, y + 5, false, CancelKeyChange, 14);
         else
-            DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
+            _widgets.DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
 
     private void DrawGuidePhone(float x, float y, float width)
@@ -399,9 +399,9 @@ internal sealed partial class MainWindow
             _receiverRunning ? CheckReceiver : () => ExecuteAndReport(StartReceiver),
             !_receiverRunning
         );
-        DrawTab(Translate("Change key"), right, y + 5, false, EditReceiverKey, 14);
+        _widgets.DrawTab(Translate("Change key"), right, y + 5, false, EditReceiverKey, 14);
         right += _canvas.MeasureText(Translate("Change key"), 14, 1) + 28;
-        DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
+        _widgets.DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
 
     private void DrawGuideRow(
@@ -457,7 +457,7 @@ internal sealed partial class MainWindow
     )
     {
         float width = _canvas.MeasureText(label, 14, 1) + 48;
-        DrawButton(label, x, y, width, action, isPrimary, 44);
+        _widgets.DrawButton(label, x, y, width, action, isPrimary, 44);
         return x + width + 24;
     }
 }

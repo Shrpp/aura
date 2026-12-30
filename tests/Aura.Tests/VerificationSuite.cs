@@ -20,16 +20,19 @@ internal sealed partial class MainWindow
             using (var draw = Graphics.FromImage(image))
                 DrawWindow(draw);
             image.Save(Path.Combine(dir, filename + ".png"), ImageFormat.Png);
-            Check(_hitAreas.Count > 2 && _hitAreas.All(t => t.Bounds.Width > 0), filename);
+            Check(
+                _widgets.HitAreas.Count > 2 && _widgets.HitAreas.All(t => t.Bounds.Width > 0),
+                filename
+            );
         }
         void ClickAt(float x, float y)
         {
-            _pointer = new(x, y);
-            int k = FindHitArea(_pointer);
+            _widgets.Pointer = new(x, y);
+            int k = _widgets.FindHitArea(_widgets.Pointer);
             if (k < 0)
                 throw new Exception("Missing control");
-            _hitAreas[k].Action();
-            _pointer = new(-1, -1);
+            _widgets.HitAreas[k].Action();
+            _widgets.Pointer = new(-1, -1);
         }
         Check(NativeEngine.GetProgress(1, 10, 9, true) == 9, "progress stops at the duration");
         Check(
@@ -174,18 +177,17 @@ internal sealed partial class MainWindow
         {
             using var draw = Graphics.FromImage(image);
             _canvas.Graphics = draw;
-            _sliders.Clear();
-            _hitAreas.Clear();
-            DrawSlider(100, 60, 200, .4f, f => sent = f);
+            _widgets.Clear();
+            _widgets.DrawSlider(100, 60, 200, .4f, f => sent = f);
             OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, 130, 60, 0));
             OnMouseMove(new MouseEventArgs(MouseButtons.Left, 0, 250, 60, 0));
             Check(
-                Math.Abs(_dragValue - .75f) < .001 && sent == -1,
+                Math.Abs(_widgets.DragValue - .75f) < .001 && sent == -1,
                 "dragging previews without sending commands"
             );
             OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, 260, 60, 0));
             Check(
-                Math.Abs(sent - .8f) < .001 && _activeSliderAction == null,
+                Math.Abs(sent - .8f) < .001 && !_widgets.IsDragging,
                 "releasing the slider commits the value"
             );
             Check(
@@ -196,7 +198,7 @@ internal sealed partial class MainWindow
                 "no animation timer while idle"
             );
         }
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         Navigate(Page.LocalAudio);
         _receiverRunning = _receiverConfigured = false;
         _receiverInstalled = false;
@@ -365,7 +367,7 @@ internal sealed partial class MainWindow
         OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, 30, 310, 0));
         Check(_overlay == Overlay.None && _page == Page.Home, "clicking outside does not navigate");
         Snapshot("home-restored");
-        Check(HandleFocusKeys(Keys.Tab) && _focusedHitArea >= 0, "keyboard focus");
+        Check(HandleFocusKeys(Keys.Tab) && _widgets.FocusedArea >= 0, "keyboard focus");
         _isMiniPlayer = true;
         MinimumSize = Size.Empty;
         Snapshot("mini-player", 418, 76);
@@ -390,7 +392,7 @@ internal sealed partial class MainWindow
         TestTransitions(Check, dir);
         TestFadeAndCredits(Check, dir);
         _isMiniPlayer = false;
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         Navigate(Page.Artist, new("a0", "April Moon"));
         var names = new[]
         {

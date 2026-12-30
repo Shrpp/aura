@@ -123,7 +123,7 @@ internal sealed partial class MainWindow
         window._motion.IsEnabled = false;
         SaveReportSnapshot(window, dir, "search-box", new(1170, 758));
         SaveReportSnapshot(window, dir, "search-box-compact", new(880, 610));
-        var box = window._hitAreas[window.FindHitArea(new(330, 30))];
+        var box = window._widgets.HitAreas[window._widgets.FindHitArea(new(330, 30))];
         window.ExecuteAndReport(box.Action);
         check(
             window._page == Page.Search && window._overlay == Overlay.None,
@@ -181,14 +181,14 @@ internal sealed partial class MainWindow
             "F11 shows the lyrics on the whole screen"
         );
         SaveReportSnapshot(window, dir, "full-screen-controls", new(1920, 1080));
-        int withControls = window._hitAreas.Count;
+        int withControls = window._widgets.HitAreas.Count;
         window._controlsUntil = NowMs - 1;
         window.CheckFullScreen(NowMs);
         SaveReportSnapshot(window, dir, "full-screen", new(1920, 1080));
         SaveReportSnapshot(window, dir, "full-screen-small", new(1280, 720));
         check(
             !window._showsControls
-                && window._hitAreas.Count < withControls
+                && window._widgets.HitAreas.Count < withControls
                 && window._volumeArea == default,
             "the controls leave when the pointer rests"
         );

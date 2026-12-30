@@ -110,7 +110,7 @@ internal sealed partial class MainWindow
     {
         bool isHovered =
             IsValidId(track.ArtistId)
-            && AddHitArea(
+            && _widgets.AddHitArea(
                 x,
                 y,
                 Math.Min(width, _canvas.MeasureText(track.Artist, size, weight) + 6),
@@ -317,7 +317,7 @@ internal sealed partial class MainWindow
             (Translate("Singles and EPs"), ReleaseFilter.Singles),
         ];
         foreach (var (name, kind) in filters)
-            filterX = DrawTab(
+            filterX = _widgets.DrawTab(
                 name,
                 filterX,
                 y - 2,
@@ -403,7 +403,7 @@ internal sealed partial class MainWindow
             InkColor,
             2
         );
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Play"),
             _contentLeft,
             bottom - 40,
@@ -421,7 +421,7 @@ internal sealed partial class MainWindow
         );
         string followLabel = IsPageItemSaved ? Translate("Following") : Translate("Follow");
         float followWidth = _canvas.MeasureText(followLabel, 14, 1) + 36;
-        DrawButton(
+        _widgets.DrawButton(
             followLabel,
             _contentLeft + 148,
             bottom - 40,
@@ -430,7 +430,7 @@ internal sealed partial class MainWindow
             false
         );
         string openLabel = Translate("View on Spotify");
-        DrawButton(
+        _widgets.DrawButton(
             openLabel,
             _contentLeft + 160 + followWidth,
             bottom - 40,
@@ -491,7 +491,7 @@ internal sealed partial class MainWindow
         );
         _canvas.Graphics.Restore(_scrollState);
         _scrollState = _canvas.Graphics.Save();
-        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        _canvas.Graphics.SetClip(_widgets.Viewport.Value, CombineMode.Intersect);
         return true;
     }
 
@@ -504,7 +504,7 @@ internal sealed partial class MainWindow
 
     private void DrawRelease(MediaItem release, float x, float y, float size)
     {
-        bool isHovered = AddHitArea(x, y, size, size + 52, () => OpenRelease(release));
+        bool isHovered = _widgets.AddHitArea(x, y, size, size + 52, () => OpenRelease(release));
         DrawCover(release.Cover, x, y, size);
         DrawCoverHighlight(x, y, size, isHovered);
         _canvas.DrawLabel(release.Name, x, y + size + 7, size, 21, 15, InkColor, 1);

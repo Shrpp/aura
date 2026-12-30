@@ -72,9 +72,8 @@ internal sealed partial class MainWindow
                         )
                     );
                 }
-                _hitAreas.Clear();
+                _widgets.Clear();
                 _menuTargets.Clear();
-                _sliders.Clear();
                 e.Graphics.Clear(ToColor(BackgroundColor));
                 TextRenderer.DrawText(
                     e.Graphics,
@@ -83,7 +82,7 @@ internal sealed partial class MainWindow
                     new Point(_canvas.ToPixels(24), _canvas.ToPixels(24)),
                     ToColor(InkColor)
                 );
-                _hitAreas.Add(
+                _widgets.HitAreas.Add(
                     (
                         new RectangleF(
                             0,
@@ -155,11 +154,11 @@ internal sealed partial class MainWindow
     {
         BeginTitleFrame();
         _visibleCovers.Clear();
-        _tooltipText = "";
-        _hitAreas.Clear();
+        _widgets.TooltipText = "";
+        _widgets.Clear();
         _menuTargets.Clear();
-        _sliders.Clear();
         _windowWidth = ClientSize.Width / _canvas.Scale;
+        _widgets.Width = _windowWidth;
         _windowHeight = ClientSize.Height / _canvas.Scale;
         _contentRight = _windowWidth - PageMargin;
         _contentWidth = _contentRight - _contentLeft;
@@ -171,9 +170,9 @@ internal sealed partial class MainWindow
             DrawMiniPlayer();
         else
         {
-            var actualPointer = _pointer;
+            var actualPointer = _widgets.Pointer;
             if (_overlay != Overlay.None)
-                _pointer = new(-1, -1);
+                _widgets.Pointer = new(-1, -1);
             UpdateScrollPosition();
             DrawLight();
             DrawPage();
@@ -182,7 +181,7 @@ internal sealed partial class MainWindow
                 DrawLoadingIndicator(_playerTop - 14);
             if (!_isFullScreen)
                 DrawTopBar();
-            _pointer = actualPointer;
+            _widgets.Pointer = actualPointer;
             DrawOverlay();
             DrawCrossfade();
             if (_isFullScreen)
@@ -193,8 +192,9 @@ internal sealed partial class MainWindow
                 DrawWelcome();
             DrawToast();
         }
-        DrawKeyboardFocus();
-        DrawTooltip();
+        _widgets.DrawFocus();
+        if (!_isMiniPlayer)
+            _widgets.DrawTooltip();
         EndTitleFrame();
         _canvas.Graphics.ResetTransform();
     }

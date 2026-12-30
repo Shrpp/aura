@@ -379,7 +379,7 @@ internal sealed partial class MainWindow
         bool wasUndone = false;
         window.ShowToast(new Toast("Test", ActionLabel: "Undo", Action: () => wasUndone = true));
         window.DrawWindow(graphics);
-        window._hitAreas[^1].Action();
+        window._widgets.HitAreas[^1].Action();
         check(wasUndone && window.ToastText == "", "the toast action runs once and closes it");
         window.ShowToast("Test");
         window._toastUntil = NowMs - 1;
@@ -389,7 +389,7 @@ internal sealed partial class MainWindow
         window.OpenWelcome();
         window.DrawWindow(graphics);
         check(
-            window._overlay == Overlay.Welcome && window._hitAreas.Count > 4,
+            window._overlay == Overlay.Welcome && window._widgets.HitAreas.Count > 4,
             "the permissions window opens with its actions"
         );
         Message message = default;
@@ -410,7 +410,7 @@ internal sealed partial class MainWindow
             window._equalizerFolder = "demo";
             window._cable = new("demo", true);
             window.DrawWindow(graphics);
-            check(window._hitAreas.Count > 12, "settings section " + section);
+            check(window._widgets.HitAreas.Count > 12, "settings section " + section);
         }
         window._settingsSection = SettingsSection.Appearance;
         window.ChangeSetting(() => window._settings.InterfacePercent = 125);
@@ -665,9 +665,9 @@ internal sealed partial class MainWindow
         window._trackOffset = window._tracks.Count;
         window._newVersion = new(0, 19, 0);
         MoveTo(2);
-        window._pointer = new(44, 420);
+        window._widgets.Pointer = new(44, 420);
         save("demo-reorder", false);
-        window._pointer = new(-1, -1);
+        window._widgets.Pointer = new(-1, -1);
         foreach (int row in new[] { 1, 2, 4 })
             window._selectedIds.Add(window._tracks[row].Id);
         save("demo-selection", false);
@@ -697,9 +697,9 @@ internal sealed partial class MainWindow
         window._upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
-        window._pointer = new(900, 380);
+        window._widgets.Pointer = new(900, 380);
         save("demo-queue-tools", false);
-        window._pointer = new(-1, -1);
+        window._widgets.Pointer = new(-1, -1);
         window.CloseOverlay();
         window._recentSearches = ["april moon", "costa norte", "rain and coffee"];
         window._page = Page.Search;

@@ -21,13 +21,13 @@ internal sealed partial class MainWindow
         float listHeight = isGrid ? GetGridHeight(items.Count) : items.Count * ScrollStep;
         float y = BeginScroll(IndexTop + listHeight + 40);
         float x = _contentLeft;
-        x = DrawTab("Playlists", x, y + 20, _page == Page.Playlists, () =>
+        x = _widgets.DrawTab("Playlists", x, y + 20, _page == Page.Playlists, () =>
             Navigate(Page.Playlists)
         );
-        x = DrawTab(Translate("Albums"), x, y + 20, _page == Page.SavedAlbums, () =>
+        x = _widgets.DrawTab(Translate("Albums"), x, y + 20, _page == Page.SavedAlbums, () =>
             Navigate(Page.SavedAlbums)
         );
-        DrawTab(Translate("Artists"), x, y + 20, _page == Page.FollowedArtists, () =>
+        _widgets.DrawTab(Translate("Artists"), x, y + 20, _page == Page.FollowedArtists, () =>
             Navigate(Page.FollowedArtists)
         );
         DrawCollectionTools(y);
@@ -134,15 +134,17 @@ internal sealed partial class MainWindow
 
     private void DrawIndexRow(MediaItem item, int index, float y, float width)
     {
-        bool isHovered = AddHitArea(_contentLeft, y, width, ScrollStep, () => OpenItem(item));
+        bool isHovered = _widgets.AddHitArea(_contentLeft, y, width, ScrollStep, () =>
+            OpenItem(item)
+        );
         OfferMenu(item, GetItemPage());
-        if ((isHovered || IsLastAreaFocused) && _indexPreview != index)
+        if ((isHovered || _widgets.IsLastAreaFocused) && _indexPreview != index)
         {
             _indexPreview = index;
             Invalidate();
         }
         bool isSelected = _indexPreview == index;
-        float hover = isSelected ? 1 : GetHoverAmount(isHovered);
+        float hover = isSelected ? 1 : _widgets.GetHoverAmount(isHovered);
         DrawRowHighlight(_contentLeft, y, width, ScrollStep, .08f * hover);
         _canvas.DrawLabel(
             item.Name,
@@ -206,17 +208,17 @@ internal sealed partial class MainWindow
         const float top = 156;
         float y = BeginScroll(top - TopBarHeight + _devices.Count * 64 + 120);
         _canvas.DrawLabel(Translate("Devices"), _contentLeft, y + 12, 500, 52, 38, InkColor, 2);
-        DrawIconButton(Icons.Refresh, _contentRight - 14, y + 40, () =>
+        _widgets.DrawIconButton(Icons.Refresh, _contentRight - 14, y + 40, () =>
             RunAndReport(RefreshDevicesAsync)
         );
         y += top - TopBarHeight;
         foreach (MediaItem device in _devices)
         {
             bool isActive = device.Id == _activeDeviceId;
-            bool isHovered = AddHitArea(_contentLeft, y, _contentWidth, 64, () =>
+            bool isHovered = _widgets.AddHitArea(_contentLeft, y, _contentWidth, 64, () =>
                 RunAndReport(() => SelectOutputAsync(device))
             );
-            float hover = GetHoverAmount(isHovered);
+            float hover = _widgets.GetHoverAmount(isHovered);
             DrawRowHighlight(_contentLeft, y, _contentWidth, 64, .05f + .05f * hover);
             _canvas.DrawIcon(
                 device.Name == SoloistReceiver.DeviceName ? Icons.Computer : Icons.Devices,
@@ -261,7 +263,7 @@ internal sealed partial class MainWindow
                 MutedColor
             );
         if (_devices.Count > 0 || !_isScanningDevices)
-            DrawButton(
+            _widgets.DrawButton(
                 Translate("Audio on this PC"),
                 _contentLeft,
                 y + (_devices.Count == 0 ? 56 : 26),

@@ -124,14 +124,14 @@ internal sealed partial class MainWindow
             string saved = Translate("Key stored and encrypted on this PC");
             _canvas.DrawLabel(saved, _contentLeft, 240, width, 30, 16, InkColor, 1);
             string delete = Translate("Delete key");
-            DrawButton(delete, _contentLeft, 286, 150, ForgetStreamKey, false);
+            _widgets.DrawButton(delete, _contentLeft, 286, 150, ForgetStreamKey, false);
             return;
         }
         string label = Translate("Spotontrack API key");
         _canvas.DrawLabel(label, _contentLeft, 244, width, 26, 14, MutedColor);
         float field = StreamFieldWidth;
         DrawField(_streamKeyBox, _contentLeft, 278, field, 44);
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Save"),
             _contentLeft + field + 10,
             278,
@@ -139,7 +139,7 @@ internal sealed partial class MainWindow
             EnableStreamCounts,
             height: 44
         );
-        DrawButton(
+        _widgets.DrawButton(
             Translate("View documentation"),
             _contentLeft,
             344,

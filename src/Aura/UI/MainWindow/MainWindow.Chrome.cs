@@ -27,14 +27,18 @@ internal sealed partial class MainWindow
     private void DrawTopBar()
     {
         if (CanGoBack)
-            DrawIconButton(Icons.Back, 21, 30, NavigateBack, 15, false, 32);
-        bool isLogoHovered = AddHitArea(_contentLeft, 10, 76, 40, () => Navigate(Page.Home));
+            _widgets.DrawIconButton(Icons.Back, 21, 30, NavigateBack, 15, false, 32);
+        bool isLogoHovered = _widgets.AddHitArea(_contentLeft, 10, 76, 40, () =>
+            Navigate(Page.Home)
+        );
         DrawWordmark(_canvas.Graphics, _contentLeft + 8, 22, 16, ToColor(InkColor));
         if (isLogoHovered)
-            SetTooltip(Translate("Home"), _contentLeft + 30, 30);
+            _widgets.SetTooltip(Translate("Home"), _contentLeft + 30, 30);
         float x = _contentLeft + 108;
-        x = DrawTab(Translate("Home"), x, 14, _page == Page.Home, () => Navigate(Page.Home));
-        x = DrawTab(Translate("Collection"), x, 14, IsCollectionPage, () =>
+        x = _widgets.DrawTab(Translate("Home"), x, 14, _page == Page.Home, () =>
+            Navigate(Page.Home)
+        );
+        x = _widgets.DrawTab(Translate("Collection"), x, 14, IsCollectionPage, () =>
             Navigate(Page.Playlists)
         );
         float settingsX = DrawSettingsButton(_windowWidth - 138);
@@ -73,10 +77,10 @@ internal sealed partial class MainWindow
         out float hover
     )
     {
-        bool isHovered = AddHitArea(x - 9, 12, width + 18, 38, () => Navigate(page));
-        hover = GetHoverAmount(isHovered);
+        bool isHovered = _widgets.AddHitArea(x - 9, 12, width + 18, 38, () => Navigate(page));
+        hover = _widgets.GetHoverAmount(isHovered);
         if (isHovered)
-            SetTooltip(label, x + width / 2, 30);
+            _widgets.SetTooltip(label, x + width / 2, 30);
         if (isSelected)
             _canvas.FillRoundedRect(x, 46, width, 2, InkColor, 1);
         return BlendRgb(isSelected ? InkColor : MutedColor, InkColor, hover);
@@ -86,10 +90,14 @@ internal sealed partial class MainWindow
     private void DrawDjButton(float centerX, float middle)
     {
         const float size = 36;
-        bool isHovered = AddHitArea(centerX - size / 2, middle - size / 2, size, size, () =>
-            ToggleOverlay(Overlay.Dj)
+        bool isHovered = _widgets.AddHitArea(
+            centerX - size / 2,
+            middle - size / 2,
+            size,
+            size,
+            () => ToggleOverlay(Overlay.Dj)
         );
-        float grow = GetHoverAmount(isHovered) - GetPressAmount();
+        float grow = _widgets.GetHoverAmount(isHovered) - _widgets.GetPressAmount();
         var area = new RectangleF(centerX - size / 2, middle - size / 2, size, size);
         area.Inflate(grow, grow);
         using (var brush = CreateHaloBrush(area))
@@ -101,26 +109,26 @@ internal sealed partial class MainWindow
         }
         DrawRecord(_canvas.Graphics, centerX, middle, 20, Color.Black);
         if (isHovered)
-            SetTooltip(Translate("Aura DJ"), centerX, middle);
+            _widgets.SetTooltip(Translate("Aura DJ"), centerX, middle);
     }
 
     private void DrawWindowButtons()
     {
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Minimize,
             _windowWidth - 100,
             30,
             () => WindowState = FormWindowState.Minimized,
             10
         );
-        DrawIconButton(
+        _widgets.DrawIconButton(
             WindowState == FormWindowState.Maximized ? Icons.Restore : Icons.Maximize,
             _windowWidth - 62,
             30,
             ToggleMaximize,
             10
         );
-        DrawIconButton(Icons.Close, _windowWidth - 24, 30, Close, 10);
+        _widgets.DrawIconButton(Icons.Close, _windowWidth - 24, 30, Close, 10);
     }
 
     /// <summary>Repeats the page name once its large title has scrolled out of view.</summary>
@@ -165,7 +173,7 @@ internal sealed partial class MainWindow
         _canvas.FillRoundedRect(0, y, _windowWidth, PlayerHeight + 1, BackgroundColor);
         AnimateTrackChange();
         DrawPlayerTrack(y, centerX - 150);
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Shuffle,
             centerX - 108,
             middle,
@@ -173,33 +181,33 @@ internal sealed partial class MainWindow
             16,
             _spotifyShuffle || _isShuffling || IsQueueShuffled
         );
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Previous,
             centerX - 57,
             middle,
             () => RunAndReport(() => SkipTrackAsync(-1)),
             19
         );
-        bool isHovered = AddHitArea(centerX - 24, middle - 24, 48, 48, () =>
+        bool isHovered = _widgets.AddHitArea(centerX - 24, middle - 24, 48, 48, () =>
             RunAndReport(TogglePlaybackAsync)
         );
         if (isHovered)
-            SetTooltipForIcon("play", centerX, middle);
+            _widgets.SetTooltip(DescribeIcon("play"), centerX, middle);
         _canvas.DrawPlayPauseIcon(
             centerX,
             middle,
             _isPlaying,
             InkColor,
-            1.25f + .12f * GetHoverAmount(isHovered) - .15f * GetPressAmount()
+            1.25f + .12f * _widgets.GetHoverAmount(isHovered) - .15f * _widgets.GetPressAmount()
         );
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Next,
             centerX + 57,
             middle,
             () => RunAndReport(() => SkipTrackAsync(1)),
             19
         );
-        DrawIconButton(
+        _widgets.DrawIconButton(
             _repeatMode == 2 ? Icons.RepeatOne : Icons.Repeat,
             centerX + 108,
             middle,
@@ -209,13 +217,17 @@ internal sealed partial class MainWindow
         );
         DrawPlayerTools(middle, centerX + 134);
         int durationMs = _currentTrack?.Duration ?? 0;
-        DrawSlider(
+        _widgets.DrawSlider(
             0,
             y + 1,
             _windowWidth,
             durationMs > 0 ? (float)ProgressMs / durationMs : 0,
             fraction => RunAndReport(() => SeekAsync((int)(durationMs * fraction))),
-            true
+            isAccent: true,
+            describe: fraction =>
+                _currentTrack?.Duration > 0
+                    ? FormatClock((int)(_currentTrack.Duration * fraction))
+                    : ""
         );
     }
 
@@ -279,9 +291,9 @@ internal sealed partial class MainWindow
         float titleWidth = Math.Min(room, _canvas.MeasureText(_currentTrack.Title, 15, 1) + 4);
         float artistWidth = Math.Min(room, _canvas.MeasureText(_currentTrack.Artist, 13) + 4);
         float textWidth = Math.Max(titleWidth, artistWidth);
-        if (AddHitArea(0, y + 13, textX + titleWidth, 34, () => Navigate(Page.NowPlaying)))
-            SetTooltip(Translate("Show lyrics"), x + titleWidth / 2, middle);
-        AddHitArea(0, y + 13, coverX + coverSize, 61, () => Navigate(Page.NowPlaying));
+        if (_widgets.AddHitArea(0, y + 13, textX + titleWidth, 34, () => Navigate(Page.NowPlaying)))
+            _widgets.SetTooltip(Translate("Show lyrics"), x + titleWidth / 2, middle);
+        _widgets.AddHitArea(0, y + 13, coverX + coverSize, 61, () => Navigate(Page.NowPlaying));
         _menuTargets.Add((new(0, y + 13, x + titleWidth, 61), new(_currentTrack)));
         DrawSongTitle(MarqueeSlot.Player, _currentTrack, x, middle - 21, room, 22, 15, InkColor);
         DrawArtistLink(_currentTrack, x, middle + 1, room, 20, 13);
@@ -293,7 +305,7 @@ internal sealed partial class MainWindow
     {
         float right = _windowWidth - 26;
         float volumeWidth = _windowWidth < 1010 ? 58 : 84;
-        DrawSlider(
+        _widgets.DrawSlider(
             right - volumeWidth,
             middle,
             volumeWidth,
@@ -303,15 +315,15 @@ internal sealed partial class MainWindow
         );
         _volumeArea = new(right - volumeWidth - 44, middle - 20, volumeWidth + 60, 40);
         float x = right - volumeWidth - 26;
-        DrawIconButton(
+        _widgets.DrawIconButton(
             _volume == 0 ? Icons.Muted : Icons.Volume,
             x,
             middle,
             () => RunAndReport(() => SetVolumeAsync(_volume > 0 ? 0 : _lastVolume)),
             17
         );
-        DrawIconButton(Icons.MiniPlayer, x - 38, middle, ToggleMiniPlayer, 16);
-        DrawIconButton(
+        _widgets.DrawIconButton(Icons.MiniPlayer, x - 38, middle, ToggleMiniPlayer, 16);
+        _widgets.DrawIconButton(
             Icons.Queue,
             x - 76,
             middle,
@@ -319,7 +331,7 @@ internal sealed partial class MainWindow
             18,
             _overlay == Overlay.Queue
         );
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Microphone,
             x - 114,
             middle,

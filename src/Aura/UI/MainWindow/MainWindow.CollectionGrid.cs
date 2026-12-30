@@ -15,7 +15,7 @@ internal sealed partial class MainWindow
 
     private void DrawCollectionTools(float y)
     {
-        DrawIconButton(
+        _widgets.DrawIconButton(
             _settings.UsesCollectionGrid ? Icons.List : Icons.Grid,
             _contentRight - 14,
             y + 38,
@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
             return;
         string label = Translate("New playlist");
         float width = _canvas.MeasureText(label, 14, 1) + 32;
-        DrawButton(
+        _widgets.DrawButton(
             label,
             _contentRight - 50 - width,
             y + 20,
@@ -64,8 +64,8 @@ internal sealed partial class MainWindow
         bool isLiked = IsLikedShortcut(item);
         bool isArtist = _page == Page.FollowedArtists;
         var page = GetItemPage();
-        bool isHovered = AddHitArea(x, y, size, size + 52, () => OpenItem(item));
-        var tile = _hitAreas[^1].Bounds;
+        bool isHovered = _widgets.AddHitArea(x, y, size, size + 52, () => OpenItem(item));
+        var tile = _widgets.HitAreas[^1].Bounds;
         OfferMenu(item, page);
         if (isArtist)
             DrawRoundCover(item.Cover, x, y, size);
@@ -74,12 +74,12 @@ internal sealed partial class MainWindow
             DrawCover(item.Cover, x, y, size, isLiked ? Icons.HeartFilled : Icons.Library);
             DrawCoverHighlight(x, y, size, isHovered);
         }
-        if (tile.Contains(_pointer) && !isLiked && !isArtist)
+        if (tile.Contains(_widgets.Pointer) && !isLiked && !isArtist)
         {
             const float button = 44;
             float buttonX = x + size - button - 10;
             float buttonY = y + size - button - 10;
-            AddHitArea(buttonX, buttonY, button, button, () =>
+            _widgets.AddHitArea(buttonX, buttonY, button, button, () =>
                 RunAndReport(() => PlayWholeListAsync(item, page))
             );
             _canvas.DrawRoundPlayButton(buttonX, buttonY, button);

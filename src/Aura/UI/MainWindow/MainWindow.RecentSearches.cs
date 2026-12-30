@@ -88,10 +88,14 @@ internal sealed partial class MainWindow
         y += SectionTitleHeight;
         foreach (string query in RecentSearches)
         {
-            bool isHovered = AddHitArea(_contentLeft, y, _contentWidth, RecentSearchHeight, () =>
-                SearchAgain(query)
+            bool isHovered = _widgets.AddHitArea(
+                _contentLeft,
+                y,
+                _contentWidth,
+                RecentSearchHeight,
+                () => SearchAgain(query)
             );
-            float hover = GetHoverAmount(isHovered);
+            float hover = _widgets.GetHoverAmount(isHovered);
             DrawRowHighlight(_contentLeft, y, _contentWidth, RecentSearchHeight, .08f * hover);
             _canvas.DrawIcon(
                 Icons.Clock,
@@ -111,7 +115,7 @@ internal sealed partial class MainWindow
                 InkColor,
                 1
             );
-            DrawIconButton(
+            _widgets.DrawIconButton(
                 Icons.Close,
                 _contentRight - 22,
                 y + RecentSearchHeight / 2,

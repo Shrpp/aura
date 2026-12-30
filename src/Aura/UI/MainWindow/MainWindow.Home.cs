@@ -131,7 +131,7 @@ internal sealed partial class MainWindow
             MutedColor
         );
         bool isPlayingHere = _playbackSource?.Name == DjSourceName && _isPlaying;
-        DrawButton(
+        _widgets.DrawButton(
             isPlayingHere ? Translate("Pause") : Translate("Play"),
             _contentLeft,
             bottom - 42,
@@ -145,7 +145,7 @@ internal sealed partial class MainWindow
         );
         float x = _contentLeft + 162;
         foreach (var (level, name) in DjLevels)
-            x = DrawTab(
+            x = _widgets.DrawTab(
                 name,
                 x,
                 bottom - 38,
@@ -155,7 +155,7 @@ internal sealed partial class MainWindow
                 22
             );
         if (_isSuspended && _currentTrack != null && width > 560)
-            DrawButton(
+            _widgets.DrawButton(
                 Translate("Resume"),
                 x + 6,
                 bottom - 42,
@@ -189,11 +189,11 @@ internal sealed partial class MainWindow
             float top = y + i / columns * ShortcutHeight;
             if (!IsInViewport(top, ShortcutHeight))
                 continue;
-            bool isHovered = AddHitArea(x, top, width, ShortcutHeight, () =>
+            bool isHovered = _widgets.AddHitArea(x, top, width, ShortcutHeight, () =>
                 Navigate(isLiked ? Page.Liked : Page.Playlist, isLiked ? null : item)
             );
             OfferMenu(item, Page.Playlist);
-            float hover = GetHoverAmount(isHovered);
+            float hover = _widgets.GetHoverAmount(isHovered);
             DrawRowHighlight(x, top, width, ShortcutHeight, .09f * hover);
             DrawCover(item.Cover, x, top + 9, 44, isLiked ? Icons.HeartFilled : Icons.Library);
             _canvas.DrawLabel(item.Name, x + 58, top + 10, width - 58, 22, 15, InkColor, 1);
@@ -256,7 +256,7 @@ internal sealed partial class MainWindow
         bool isPlaylist =
             SpotifyLists.IsOwnedBySpotify(item.Id)
             || _playlists.Any(playlist => playlist.Id == item.Id);
-        bool isHovered = AddHitArea(x, y, size, size + RecentLabelHeight - 4, () =>
+        bool isHovered = _widgets.AddHitArea(x, y, size, size + RecentLabelHeight - 4, () =>
             Navigate(isPlaylist ? Page.Playlist : Page.Album, item)
         );
         OfferMenu(item, isPlaylist ? Page.Playlist : Page.Album);
@@ -282,11 +282,15 @@ internal sealed partial class MainWindow
         {
             if (IsInViewport(y, ReleaseRowHeight))
             {
-                bool isHovered = AddHitArea(_contentLeft, y, _contentWidth, ReleaseRowHeight, () =>
-                    Navigate(Page.Album, release.Album)
+                bool isHovered = _widgets.AddHitArea(
+                    _contentLeft,
+                    y,
+                    _contentWidth,
+                    ReleaseRowHeight,
+                    () => Navigate(Page.Album, release.Album)
                 );
                 OfferMenu(release.Album, Page.Album);
-                float hover = GetHoverAmount(isHovered);
+                float hover = _widgets.GetHoverAmount(isHovered);
                 DrawRowHighlight(_contentLeft, y, _contentWidth, ReleaseRowHeight, .09f * hover);
                 DrawCover(release.Album.Cover, _contentLeft, y + 10, 56);
                 float width = _contentWidth - 230;

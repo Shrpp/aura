@@ -52,12 +52,12 @@ internal sealed partial class MainWindow
             else if (showsNumbers && ShowsDragHandle(i, rowY))
             {
                 int row = i;
-                bool isHovered = AddHitArea(x - 4, rowY, RowNumberWidth, ScrollStep, () =>
+                bool isHovered = _widgets.AddHitArea(x - 4, rowY, RowNumberWidth, ScrollStep, () =>
                     StartListDrag(row)
                 );
                 DrawDragHandle(x + 2, rowY + ScrollStep / 2, isHovered || i == _draggedListRow);
                 if (isHovered && _draggedListRow < 0)
-                    SetTooltip(Translate("Drag to move"), x + 9, rowY + ScrollStep / 2);
+                    _widgets.SetTooltip(Translate("Drag to move"), x + 9, rowY + ScrollStep / 2);
             }
             else if (showsNumbers)
                 _canvas.DrawLabel((i + 1).ToString(), x + 2, rowY, 38, ScrollStep, 13, MutedColor);
@@ -100,12 +100,12 @@ internal sealed partial class MainWindow
         bool showsAlbum = width > MinWidthForAlbum && !showsStreams && _page != Page.Album;
         bool showsAdded = showsAlbum && ShowsAddedColumn(width);
         float right = x + width;
-        bool isInside = AddHitArea(x, y, width, ScrollStep, () => play(index));
-        var row = _hitAreas[^1].Bounds;
+        bool isInside = _widgets.AddHitArea(x, y, width, ScrollStep, () => play(index));
+        var row = _widgets.HitAreas[^1].Bounds;
         OfferMenu(track);
-        float hover = GetHoverAmount(isInside);
+        float hover = _widgets.GetHoverAmount(isInside);
         // The controls inside the row have their own areas, but the row must stay highlighted.
-        bool isHovered = row.Contains(_pointer);
+        bool isHovered = row.Contains(_widgets.Pointer);
         DrawRowHighlight(
             x - numberWidth,
             y,
@@ -192,7 +192,7 @@ internal sealed partial class MainWindow
         if (isLiked || isHovered || _savingLikes.Contains(track.Id))
             DrawHeart(track, right - durationWidth - 54, y + ScrollStep / 2);
         if (isHovered)
-            DrawIconButton(
+            _widgets.DrawIconButton(
                 Icons.Add,
                 right - durationWidth - 18,
                 y + ScrollStep / 2,
@@ -216,7 +216,7 @@ internal sealed partial class MainWindow
     {
         bool isHovered =
             IsValidId(track.AlbumId)
-            && AddHitArea(
+            && _widgets.AddHitArea(
                 x,
                 y,
                 Math.Min(width, _canvas.MeasureText(track.Album, 14) + 6),

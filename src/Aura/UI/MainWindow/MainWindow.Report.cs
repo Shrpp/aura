@@ -145,9 +145,9 @@ internal sealed partial class MainWindow
         float y = ReportFieldY + ReportFieldHeight + 14;
         string write = Translate("Open the email");
         float width = _canvas.MeasureText(write, 14, 1) + 40;
-        DrawButton(write, _contentLeft, y, width, OpenEmail);
+        _widgets.DrawButton(write, _contentLeft, y, width, OpenEmail);
         string copy = Translate("Copy");
-        DrawButton(
+        _widgets.DrawButton(
             copy,
             _contentLeft + width + 10,
             y,

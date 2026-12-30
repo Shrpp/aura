@@ -92,9 +92,8 @@ internal sealed partial class MainWindow
 
     private void DrawWelcome()
     {
-        _hitAreas.Clear();
+        _widgets.Clear();
         _menuTargets.Clear();
-        _sliders.Clear();
         _overlayBounds = new RectangleF(0, 0, _windowWidth, _windowHeight);
         _canvas.FillRoundedRect(0, 0, _windowWidth, _windowHeight, BackgroundColor);
         float pictureWidth = _windowWidth * .42f;
@@ -190,7 +189,7 @@ internal sealed partial class MainWindow
     private void DrawTextLink(string text, float x, float y, Action action)
     {
         float width = _canvas.MeasureText(text, 13, 1);
-        bool isHovered = AddHitArea(x - 4, y - 4, width + 8, 32, action);
+        bool isHovered = _widgets.AddHitArea(x - 4, y - 4, width + 8, 32, action);
         _canvas.DrawLabel(text, x, y, width + 4, 24, 13, InkColor, 1);
         _canvas.FillGlass(x, y + 21, width, 1, isHovered ? 1 : .4f);
     }
@@ -204,7 +203,7 @@ internal sealed partial class MainWindow
             : isWaiting ? Translate("Cancel")
             : Translate("Continue with Spotify");
         float width = _canvas.MeasureText(label, 14, 1) + 48;
-        DrawButton(
+        _widgets.DrawButton(
             label,
             x,
             y,
@@ -224,6 +223,13 @@ internal sealed partial class MainWindow
                 MutedColor
             );
         else if (!isComplete)
-            DrawTab(Translate("Not now"), x + width + 24, y + 5, false, DeclinePermissions, 14);
+            _widgets.DrawTab(
+                Translate("Not now"),
+                x + width + 24,
+                y + 5,
+                false,
+                DeclinePermissions,
+                14
+            );
     }
 }

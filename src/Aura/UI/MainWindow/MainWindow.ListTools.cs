@@ -47,7 +47,7 @@ internal sealed partial class MainWindow
         _listView = view;
         // Keep the filters in sight instead of jumping to the cover.
         _scroll = Math.Min(_scroll, (int)(ListHeaderHeight / ScrollStep));
-        _focusedHitArea = -1;
+        _widgets.FocusedArea = -1;
         if (NeedsWholeList)
             RunAndReport(LoadWholeListAsync);
         Invalidate();
@@ -212,14 +212,14 @@ internal sealed partial class MainWindow
         string text = isActive ? value : name;
         float textWidth = Math.Min(_canvas.MeasureText(text, 14, 1) + 2, 220);
         float width = textWidth + 46;
-        bool isHovered = AddHitArea(x, y, width, height, () =>
+        bool isHovered = _widgets.AddHitArea(x, y, width, height, () =>
         {
             if (isActive)
                 ChangeListView(withoutFilter);
             else
                 open(new(x, y + height + 4));
         });
-        float hover = GetHoverAmount(isHovered);
+        float hover = _widgets.GetHoverAmount(isHovered);
         if (isActive)
             _canvas.FillRoundedRect(
                 x,
@@ -268,10 +268,12 @@ internal sealed partial class MainWindow
     {
         bool isSorted = _listView.Sort == sort;
         float width = _canvas.MeasureText(name, 13, 1) + 2;
-        bool isHovered = AddHitArea(x - 6, y, width + 24, ColumnHeaderHeight, () =>
+        bool isHovered = _widgets.AddHitArea(x - 6, y, width + 24, ColumnHeaderHeight, () =>
             SortListBy(sort)
         );
-        int color = isSorted ? InkColor : BlendRgb(MutedColor, InkColor, GetHoverAmount(isHovered));
+        int color = isSorted
+            ? InkColor
+            : BlendRgb(MutedColor, InkColor, _widgets.GetHoverAmount(isHovered));
         _canvas.DrawLabel(name, x, y, width, ColumnHeaderHeight, 13, color, 1);
         if (isSorted)
             _canvas.DrawIcon(

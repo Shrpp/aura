@@ -29,6 +29,7 @@ internal sealed partial class MainWindow : Form
         _receiver = testReceiver ?? new();
         _isTestMode = verify;
         _motion = new(() => CanAnimate, () => ShouldShowLoader, DrawFrame);
+        _widgets = new(_canvas, _motion, () => AccentColor, DescribeIcon);
         if (playsOnStart)
             _playOnStartUntil = NowMs + MaxPlayOnStartMs;
         Text = "Aura";

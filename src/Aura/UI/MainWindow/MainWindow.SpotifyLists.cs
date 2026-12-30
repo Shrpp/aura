@@ -53,7 +53,7 @@ internal sealed partial class MainWindow
         {
             var item = Localize(SpotifyLists.Featured[i]);
             float x = _contentLeft + i * (size + FeaturedGap);
-            bool isHovered = AddHitArea(x, y, size, size + FeaturedLabelHeight - 4, () =>
+            bool isHovered = _widgets.AddHitArea(x, y, size, size + FeaturedLabelHeight - 4, () =>
                 Navigate(Page.Playlist, item)
             );
             OfferMenu(item, Page.Playlist);
@@ -64,7 +64,7 @@ internal sealed partial class MainWindow
                 const float button = 44;
                 float buttonX = x + size - button - 8;
                 float buttonY = y + size - button - 8;
-                AddHitArea(buttonX, buttonY, button, button, () =>
+                _widgets.AddHitArea(buttonX, buttonY, button, button, () =>
                     RunAndReport(() => PlayWholeListAsync(item, Page.Playlist))
                 );
                 _canvas.DrawRoundPlayButton(buttonX, buttonY, button);

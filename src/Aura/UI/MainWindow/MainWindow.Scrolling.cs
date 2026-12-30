@@ -6,13 +6,9 @@ internal sealed partial class MainWindow
     private const float ScrollStep = 56;
     private const float ScrollSmoothingMs = 62;
 
-    // Areas outside the visible part of a page stay in the list but can never be reached.
-    private static readonly RectangleF HiddenArea = new(-9999, -9999, 1, 1);
-
     private float _scrollPosition;
     private int _scrollGeneration = -1;
     private long _scrollFrameAt;
-    private RectangleF? _viewport;
     private GraphicsState _scrollState;
     private float _scrollOffset;
     private float _scrollContentHeight;
@@ -53,29 +49,34 @@ internal sealed partial class MainWindow
             MathF.Round(Math.Min(_scrollPosition * ScrollStep, overflow) * _canvas.Scale)
             / _canvas.Scale;
         _scrollContentHeight = contentHeight;
-        _viewport = new RectangleF(
+        _widgets.Viewport = new RectangleF(
             0,
             TopBarHeight + fixedHeaderHeight,
             _windowWidth,
             viewportHeight - fixedHeaderHeight
         );
         _scrollState = _canvas.Graphics.Save();
-        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        _canvas.Graphics.SetClip(_widgets.Viewport.Value, CombineMode.Intersect);
         return TopBarHeight - _scrollOffset + GetPageRise();
     }
 
     /// <summary>Hides what is drawn from now on above a line, until the page ends.</summary>
     private void LimitViewport(float top)
     {
-        var viewport = _viewport.Value;
-        _viewport = RectangleF.FromLTRB(viewport.Left, top, viewport.Right, viewport.Bottom);
-        _canvas.Graphics.SetClip(_viewport.Value, CombineMode.Intersect);
+        var viewport = _widgets.Viewport.Value;
+        _widgets.Viewport = RectangleF.FromLTRB(
+            viewport.Left,
+            top,
+            viewport.Right,
+            viewport.Bottom
+        );
+        _canvas.Graphics.SetClip(_widgets.Viewport.Value, CombineMode.Intersect);
     }
 
     private void EndScroll()
     {
         _canvas.Graphics.Restore(_scrollState);
-        _viewport = null;
+        _widgets.Viewport = null;
         if (_scrollLimit == 0)
             return;
         float viewportHeight = _playerTop - TopBarHeight;
@@ -83,15 +84,16 @@ internal sealed partial class MainWindow
         float trackHeight = viewportHeight - 12;
         float thumbHeight = Math.Max(34, trackHeight * viewportHeight / _scrollContentHeight);
         float x = _windowWidth - 9;
-        bool isHovered = AddHitArea(x - 7, trackTop, 16, trackHeight, () =>
+        bool isHovered = _widgets.AddHitArea(x - 7, trackTop, 16, trackHeight, () =>
         {
             float fraction =
-                (_pointer.Y - trackTop - thumbHeight / 2) / Math.Max(1, trackHeight - thumbHeight);
+                (_widgets.Pointer.Y - trackTop - thumbHeight / 2)
+                / Math.Max(1, trackHeight - thumbHeight);
             _scroll = (int)Math.Round(_scrollLimit * Math.Clamp(fraction, 0, 1));
             LoadMoreRows();
             Invalidate();
         });
-        float width = 3 + 3 * GetHoverAmount(isHovered);
+        float width = 3 + 3 * _widgets.GetHoverAmount(isHovered);
         float travelled = _scrollOffset / Math.Max(1, _scrollContentHeight - viewportHeight);
         _canvas.FillGlass(
             x + 3 - width,

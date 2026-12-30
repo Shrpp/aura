@@ -342,7 +342,7 @@ internal sealed partial class MainWindow
         using (var image = new Bitmap(1170, 758))
         using (var graphics = Graphics.FromImage(image))
             window.DrawWindow(graphics);
-        var slider = window._sliders.Single(bar => bar.Preview != null);
+        var slider = window._widgets.Sliders.Single(bar => bar.Preview != null);
         int middle = (int)(slider.Bounds.Y + slider.Bounds.Height / 2);
         MouseEventArgs At(float fraction) =>
             new(MouseButtons.Left, 1, (int)(slider.Left + slider.Width * fraction), middle, 0);

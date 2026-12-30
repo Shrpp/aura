@@ -80,7 +80,8 @@ internal sealed partial class MainWindow
             new RectangleF(0, 0, _windowWidth, _playerTop),
             CombineMode.Intersect
         );
-        bool isHovered = !isLeaving && AddHitArea(ToastMargin, y, width, ToastHeight, HideToast);
+        bool isHovered =
+            !isLeaving && _widgets.AddHitArea(ToastMargin, y, width, ToastHeight, HideToast);
         if (isHovered)
             _toastUntil = Math.Max(_toastUntil, NowMs + 1500);
         _canvas.FillRoundedRect(ToastMargin, y, width, ToastHeight, InkColor, ToastRadius);
@@ -125,7 +126,7 @@ internal sealed partial class MainWindow
             float actionX = left + textWidth + 20;
             float labelWidth = actionWidth - 34;
             bool isActionHovered =
-                !isLeaving && AddHitArea(actionX - 8, y + 12, labelWidth + 16, 40, () =>
+                !isLeaving && _widgets.AddHitArea(actionX - 8, y + 12, labelWidth + 16, 40, () =>
                 {
                     HideToast();
                     action();

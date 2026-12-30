@@ -34,9 +34,9 @@ internal sealed partial class MainWindow
             MinimumSize = new Size(_canvas.ToPixels(880), _canvas.ToPixels(610));
             Bounds = _restoredBounds;
         }
-        _focusedHitArea = -1;
+        _widgets.FocusedArea = -1;
         // The window moved away from the pointer, and Windows may not say so.
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         UpdateLyricsPage();
         LayoutInputs();
         Invalidate();
@@ -45,7 +45,7 @@ internal sealed partial class MainWindow
     /// <summary>The line for the mini player, or -1 when its controls must show.</summary>
     private int FindMiniLyric()
     {
-        bool isInUse = _pointer.X >= 0 || _focusedHitArea >= 0;
+        bool isInUse = _widgets.Pointer.X >= 0 || _widgets.FocusedArea >= 0;
         return _settings.ShowsMiniLyrics && _isPlaying && _currentTrack != null && !isInUse
             ? _lyrics.FindLineAt(LyricLinePositionMs)
             : -1;
@@ -141,10 +141,10 @@ internal sealed partial class MainWindow
 
     private void DrawMiniControls()
     {
-        DrawIconButton(Icons.Previous, _windowWidth - 184, 37, () =>
+        _widgets.DrawIconButton(Icons.Previous, _windowWidth - 184, 37, () =>
             RunAndReport(() => SkipTrackAsync(-1))
         );
-        bool isHovered = AddHitArea(_windowWidth - 162, 17, 40, 40, () =>
+        bool isHovered = _widgets.AddHitArea(_windowWidth - 162, 17, 40, 40, () =>
             RunAndReport(TogglePlaybackAsync)
         );
         _canvas.DrawPlayPauseIcon(
@@ -152,12 +152,12 @@ internal sealed partial class MainWindow
             37,
             _isPlaying,
             InkColor,
-            1.05f + .1f * GetHoverAmount(isHovered)
+            1.05f + .1f * _widgets.GetHoverAmount(isHovered)
         );
-        DrawIconButton(Icons.Next, _windowWidth - 100, 37, () =>
+        _widgets.DrawIconButton(Icons.Next, _windowWidth - 100, 37, () =>
             RunAndReport(() => SkipTrackAsync(1))
         );
-        DrawIconButton(Icons.MiniPlayer, _windowWidth - 56, 37, ToggleMiniPlayer, 14);
-        DrawIconButton(Icons.Close, _windowWidth - 21, 37, Close, 10, false, 28);
+        _widgets.DrawIconButton(Icons.MiniPlayer, _windowWidth - 56, 37, ToggleMiniPlayer, 14);
+        _widgets.DrawIconButton(Icons.Close, _windowWidth - 21, 37, Close, 10, false, 28);
     }
 }

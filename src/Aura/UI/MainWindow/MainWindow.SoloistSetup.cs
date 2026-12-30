@@ -160,7 +160,7 @@ internal sealed partial class MainWindow
             RunAndReport(() => InstallSoloistAsync(file))
         );
         if (IsGuideAt(GuideStep.Player))
-            DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
+            _widgets.DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
         y += 76;
         DrawStep(
             _awaitsSoloist

@@ -85,19 +85,19 @@ internal sealed partial class MainWindow
         window._tracks.AddRange(window._demoSongs.Take(9));
         window._trackOffset = window._trackTotal = window._tracks.Count;
         window._draggedListRow = 2;
-        window._pointer = new(500, 560);
+        window._widgets.Pointer = new(500, 560);
         window._poppedHeartId = window._tracks[0].Id;
         window._heartPoppedAt = NowMs - 150;
         Save("motion-drag-row");
         window._draggedListRow = -1;
-        window._pointer = new(-1, -1);
+        window._widgets.Pointer = new(-1, -1);
 
         window._isPlaying = true;
         window._upcoming.Clear();
         window._upcoming.AddRange(window._demoSongs.Take(5));
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
-        window._pointer = new(900, 420);
+        window._widgets.Pointer = new(900, 420);
         window._draggedQueueRow = 1;
         window._currentTrack = window._demoSongs[5];
         Save();
@@ -107,7 +107,7 @@ internal sealed partial class MainWindow
         window._heartPoppedAt = NowMs - 120;
         Save("motion-queue-heart-cover");
         window._draggedQueueRow = -1;
-        window._pointer = new(-1, -1);
+        window._widgets.Pointer = new(-1, -1);
 
         // The previous page needs a real window to be copied.
         window.StartPosition = FormStartPosition.Manual;

@@ -136,7 +136,7 @@ internal sealed partial class MainWindow
     private void DrawQueueRowTools(int index, float right, float top)
     {
         float middle = top + ScrollStep / 2;
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Close,
             right - 30,
             middle,
@@ -146,9 +146,9 @@ internal sealed partial class MainWindow
             30
         );
         float x = right - 64;
-        bool isHovered = AddHitArea(x - 15, top + 8, 30, 40, () => StartQueueDrag(index));
+        bool isHovered = _widgets.AddHitArea(x - 15, top + 8, 30, 40, () => StartQueueDrag(index));
         if (isHovered)
-            SetTooltip(Translate("Drag to move"), x, middle);
+            _widgets.SetTooltip(Translate("Drag to move"), x, middle);
         DrawDragHandle(x - 7, middle, isHovered);
     }
 }

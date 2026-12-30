@@ -241,7 +241,7 @@ internal sealed partial class MainWindow
         if (action != "")
         {
             float buttonWidth = _canvas.MeasureText(action, 14, 1) + 32;
-            DrawButton(
+            _widgets.DrawButton(
                 action,
                 x + width - buttonWidth,
                 _settingY + 14,
@@ -291,14 +291,15 @@ internal sealed partial class MainWindow
         for (int i = 0; i < gains.Length; i++)
         {
             int band = i;
-            bool isHovered = AddHitArea(
+            bool isHovered = _widgets.AddHitArea(
                 points[i].X - step / 2,
                 top - 14,
                 step,
                 EqualizerHeight + 28,
                 () => StartBandDrag(band)
             );
-            float hover = _draggedBand == i ? 1 : GetHoverAmount(isHovered && _draggedBand < 0);
+            float hover =
+                _draggedBand == i ? 1 : _widgets.GetHoverAmount(isHovered && _draggedBand < 0);
             float size = EqualizerHandle + 4 * hover;
             _canvas.FillRoundedRect(
                 points[i].X - size / 2,
@@ -335,7 +336,7 @@ internal sealed partial class MainWindow
 
     private void StartBandDrag(int band)
     {
-        if (_focusedHitArea >= 0)
+        if (_widgets.FocusedArea >= 0)
         {
             // With the keyboard, each press raises the band and the highest goes back to the lowest.
             int gain = EqualizerGains[band];
@@ -346,7 +347,7 @@ internal sealed partial class MainWindow
         }
         _draggedBand = band;
         Capture = true;
-        DragBand(_pointer.Y);
+        DragBand(_widgets.Pointer.Y);
     }
 
     private void DragBand(float y)

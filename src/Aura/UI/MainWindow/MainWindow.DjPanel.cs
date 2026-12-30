@@ -85,8 +85,10 @@ internal sealed partial class MainWindow
             float stopX = left + handle / 2 + i * (room - handle) / 2;
             float areaX = Math.Clamp(stopX - step / 2, left, left + room - step / 2);
             float areaWidth = i == 1 ? step : step / 2;
-            bool isHovered = AddHitArea(areaX, y - 16, areaWidth, 50, () => SetDjLevel(level));
-            float hover = GetHoverAmount(isHovered);
+            bool isHovered = _widgets.AddHitArea(areaX, y - 16, areaWidth, 50, () =>
+                SetDjLevel(level)
+            );
+            float hover = _widgets.GetHoverAmount(isHovered);
             _canvas.FillRoundedRect(
                 stopX - 3,
                 y - 3,
@@ -162,9 +164,15 @@ internal sealed partial class MainWindow
         _canvas.DrawLabel(opener.Title, textX, y + 20, textRoom, 24, 15, InkColor, 1);
         if (!_isBuildingDj)
         {
-            DrawIconButton(Icons.Refresh, left + room - 16, y + size / 2, PlanDailyMix, 16);
-            if (_tooltipText == Translate("Refresh"))
-                _tooltipText = Translate("Another song to start with");
+            _widgets.DrawIconButton(
+                Icons.Refresh,
+                left + room - 16,
+                y + size / 2,
+                PlanDailyMix,
+                16
+            );
+            if (_widgets.TooltipText == Translate("Refresh"))
+                _widgets.TooltipText = Translate("Another song to start with");
         }
     }
 
@@ -193,7 +201,7 @@ internal sealed partial class MainWindow
             );
             return;
         }
-        DrawButton(
+        _widgets.DrawButton(
             IsDjPlaying ? Translate("New mix") : Translate("Start"),
             left,
             y,
@@ -202,7 +210,7 @@ internal sealed partial class MainWindow
             height: height,
             showsPlay: true
         );
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Liked Songs only"),
             left + room - likedWidth,
             y,
@@ -217,7 +225,7 @@ internal sealed partial class MainWindow
     {
         const float buttonWidth = 132;
         _canvas.DrawLabel(Translate("Use your top songs"), left, y, room, 36, 14, MutedColor);
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Allow"),
             left + room - buttonWidth,
             y,
@@ -233,10 +241,10 @@ internal sealed partial class MainWindow
     {
         string label = Translate("Open Spotify's DJ with voice");
         float width = _canvas.MeasureText(label, 13) + 4;
-        bool isHovered = AddHitArea(left - 6, y, width + 12, 26, () =>
+        bool isHovered = _widgets.AddHitArea(left - 6, y, width + 12, 26, () =>
             OpenUrl("https://open.spotify.com/search/DJ")
         );
-        int color = BlendRgb(FaintColor, InkColor, GetHoverAmount(isHovered));
+        int color = BlendRgb(FaintColor, InkColor, _widgets.GetHoverAmount(isHovered));
         _canvas.DrawLabel(label, left, y, width, 26, 13, color);
         if (isHovered)
             _canvas.FillRoundedRect(left, y + 23, width - 4, 1, color);

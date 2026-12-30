@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
         _canvas.DrawKeys(keys, x + 4 + keysWidth, middle, keySize);
         string action = Translate("Try it");
         float buttonWidth = _canvas.MeasureText(action, 14, 1) + 44;
-        DrawButton(
+        _widgets.DrawButton(
             action,
             x + width - buttonWidth,
             middle - buttonHeight / 2,

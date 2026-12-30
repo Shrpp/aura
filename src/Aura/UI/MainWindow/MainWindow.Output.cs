@@ -225,7 +225,7 @@ internal sealed partial class MainWindow
         float textStart = picture + (online ? 10 : 8);
         float width = Math.Min(maxWidth, _canvas.MeasureText(label, 13, 1) + textStart + 3);
         float x = right - width;
-        bool isHovered = AddHitArea(x - 6, middle - 18, width + 12, 36, () =>
+        bool isHovered = _widgets.AddHitArea(x - 6, middle - 18, width + 12, 36, () =>
             Navigate(
                 !online ? Page.Settings
                 : _page == Page.Devices ? Page.Home
@@ -247,11 +247,11 @@ internal sealed partial class MainWindow
             width - textStart + 2,
             24,
             13,
-            BlendRgb(MutedColor, InkColor, GetHoverAmount(isHovered)),
+            BlendRgb(MutedColor, InkColor, _widgets.GetHoverAmount(isHovered)),
             1
         );
         if (isHovered)
-            SetTooltip(
+            _widgets.SetTooltip(
                 pc && !ready
                     ? _isReceiverRestricted
                         ? Translate("Link Aura PC again")

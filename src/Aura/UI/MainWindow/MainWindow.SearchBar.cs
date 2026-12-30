@@ -58,14 +58,14 @@ internal sealed partial class MainWindow
         float openWidth = Math.Min(right - left, SearchBarMaxWidth);
         float width = closedWidth + (openWidth - closedWidth) * openness;
 
-        bool isHovered = AddHitArea(left, SearchBarTop, width, SearchBarHeight, () =>
+        bool isHovered = _widgets.AddHitArea(left, SearchBarTop, width, SearchBarHeight, () =>
         {
             if (_page == Page.Search)
                 _inputBox.Focus();
             else
                 Navigate(Page.Search);
         });
-        float hover = GetHoverAmount(isHovered);
+        float hover = _widgets.GetHoverAmount(isHovered);
         if (openness > 0)
             DrawField(_inputBox, left, SearchBarTop, width, SearchBarHeight);
         else
@@ -95,7 +95,7 @@ internal sealed partial class MainWindow
             BlendRgb(MutedColor, InkColor, Math.Max(hover, openness))
         );
         if (isHovered && !isOpen)
-            SetTooltip(Translate("Search"), left + width / 2, 30);
+            _widgets.SetTooltip(Translate("Search"), left + width / 2, 30);
         float textX = x + SearchIconSize + 12;
         if (isOpen)
             DrawSearchBarContent(textX, left + width);
@@ -148,7 +148,15 @@ internal sealed partial class MainWindow
         // Panels hide the real text box, and the pictures of the tests do not include it.
         if (!_inputBox.Visible || _isTestMode)
             _canvas.DrawLabel(_searchText, textX, SearchBarTop, textWidth, SearchBarHeight, 15);
-        DrawIconButton(Icons.Close, right - clearWidth / 2, 30, ClearSearchText, 10, false, 30);
+        _widgets.DrawIconButton(
+            Icons.Close,
+            right - clearWidth / 2,
+            30,
+            ClearSearchText,
+            10,
+            false,
+            30
+        );
     }
 
     private void ClearSearchText()

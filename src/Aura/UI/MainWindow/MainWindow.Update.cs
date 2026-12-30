@@ -201,7 +201,7 @@ internal sealed partial class MainWindow
                 );
         }
         else
-            DrawButton(
+            _widgets.DrawButton(
                 action,
                 buttonX,
                 buttonY,
@@ -286,9 +286,9 @@ internal sealed partial class MainWindow
         string label = Translate("Update");
         float width = _canvas.MeasureText(label, 13, 1) + 26;
         float x = right - width;
-        DrawButton(label, x, 15, width, InstallUpdate, height: 30);
-        if (new RectangleF(x, 15, width, 30).Contains(_pointer))
-            SetTooltip(DescribeReadyVersion(), x + width / 2, 30);
+        _widgets.DrawButton(label, x, 15, width, InstallUpdate, height: 30);
+        if (new RectangleF(x, 15, width, 30).Contains(_widgets.Pointer))
+            _widgets.SetTooltip(DescribeReadyVersion(), x + width / 2, 30);
         return width + 24;
     }
 }

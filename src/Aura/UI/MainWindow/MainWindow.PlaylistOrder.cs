@@ -130,9 +130,9 @@ internal sealed partial class MainWindow
     private bool ShowsDragHandle(int index, float rowY) =>
         index == _draggedListRow
         || _draggedListRow < 0
-            && _pointer.Y >= rowY
-            && _pointer.Y < rowY + ScrollStep
-            && _pointer.Y < _playerTop
+            && _widgets.Pointer.Y >= rowY
+            && _widgets.Pointer.Y < rowY + ScrollStep
+            && _widgets.Pointer.Y < _playerTop
             && _overlay == Overlay.None
             && CanReorder;
 

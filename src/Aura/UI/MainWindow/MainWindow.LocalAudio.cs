@@ -357,7 +357,7 @@ internal sealed partial class MainWindow
         _canvas.DrawLabel(first, _contentLeft, 208, _contentWidth, 30, 17, InkColor, 1);
         float field = ReceiverFieldWidth;
         DrawField(_receiverKeyBox, _contentLeft, 256, field, 44);
-        DrawButton(
+        _widgets.DrawButton(
             _isConfiguringReceiver ? Translate("Saving…") : Translate("Save and start"),
             _contentLeft + field + 10,
             256,
@@ -365,7 +365,7 @@ internal sealed partial class MainWindow
             () => RunAndReport(ConfigureReceiverAsync),
             height: 44
         );
-        DrawButton(
+        _widgets.DrawButton(
             Translate("Get a key"),
             _contentLeft + field + 188,
             256,
@@ -384,7 +384,14 @@ internal sealed partial class MainWindow
             394
         );
         if (_isEditingReceiverKey)
-            DrawButton(Translate("Cancel"), _contentLeft, 446, 112, CancelKeyChange, false);
+            _widgets.DrawButton(
+                Translate("Cancel"),
+                _contentLeft,
+                446,
+                112,
+                CancelKeyChange,
+                false
+            );
     }
 
     private void CheckReceiver()
@@ -461,7 +468,7 @@ internal sealed partial class MainWindow
     private float DrawReceiverButton(string label, float x, Action action, bool isPrimary)
     {
         float width = _canvas.MeasureText(label, 14, 1) + 40;
-        DrawButton(label, x, 262, width, action, isPrimary);
+        _widgets.DrawButton(label, x, 262, width, action, isPrimary);
         return x + width + 10;
     }
 

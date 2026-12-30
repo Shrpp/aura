@@ -62,7 +62,7 @@ internal sealed partial class MainWindow
         _canvas.DrawLabel(count, x, y, 170, ColumnHeaderHeight, 14, InkColor, 1);
         x += _canvas.MeasureText(count, 14, 1) + 28;
         x = DrawSelectionAction(Translate("Add to a playlist…"), x, y, () =>
-            OfferPlaylists(selected, new(_pointer.X, y + ColumnHeaderHeight))
+            OfferPlaylists(selected, new(_widgets.Pointer.X, y + ColumnHeaderHeight))
         );
         x = DrawSelectionAction(Translate("Add to queue"), x, y, () =>
         {
@@ -79,7 +79,7 @@ internal sealed partial class MainWindow
             });
         }
         DrawSelectionAction(Translate("Select all"), x, y, SelectAllShown);
-        DrawIconButton(
+        _widgets.DrawIconButton(
             Icons.Close,
             _contentRight - 14,
             y + ColumnHeaderHeight / 2,
@@ -91,8 +91,8 @@ internal sealed partial class MainWindow
     private float DrawSelectionAction(string label, float x, float y, Action action)
     {
         float width = _canvas.MeasureText(label, 14, 1) + 2;
-        bool isHovered = AddHitArea(x - 8, y, width + 16, ColumnHeaderHeight, action);
-        int color = BlendRgb(MutedColor, InkColor, GetHoverAmount(isHovered));
+        bool isHovered = _widgets.AddHitArea(x - 8, y, width + 16, ColumnHeaderHeight, action);
+        int color = BlendRgb(MutedColor, InkColor, _widgets.GetHoverAmount(isHovered));
         _canvas.DrawLabel(label, x, y, width, ColumnHeaderHeight, 14, color, 1);
         return x + width + 24;
     }

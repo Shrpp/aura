@@ -40,7 +40,14 @@ internal sealed partial class MainWindow
         );
 
     private void DrawCoverHighlight(float x, float y, float size, bool isHovered) =>
-        _canvas.FillGlass(x, y, size, size, .1f * GetHoverAmount(isHovered), GetCoverRadius(size));
+        _canvas.FillGlass(
+            x,
+            y,
+            size,
+            size,
+            .1f * _widgets.GetHoverAmount(isHovered),
+            GetCoverRadius(size)
+        );
 
     /// <summary>One option of Settings, on a surface of its own.</summary>
     private void DrawSettingCard(float x, float width, float height, float hover = 0) =>

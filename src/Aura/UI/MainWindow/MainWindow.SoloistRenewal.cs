@@ -87,7 +87,7 @@ internal sealed partial class MainWindow
             y
         );
         if (ShouldRenewSoloist)
-            DrawButton(
+            _widgets.DrawButton(
                 Translate("Renew"),
                 _contentLeft,
                 y + 38,

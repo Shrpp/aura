@@ -402,7 +402,7 @@ internal sealed partial class MainWindow
             _showingSourceList = sourceList;
             _overlayScroll = 0;
         }
-        float tabX = DrawTab(
+        float tabX = _widgets.DrawTab(
             Translate("Queue"),
             x + 24,
             y + 14,
@@ -411,8 +411,15 @@ internal sealed partial class MainWindow
             17
         );
         if (source != null)
-            DrawTab(Translate("List"), tabX, y + 14, _showingSourceList, () => ShowList(true), 17);
-        DrawIconButton(
+            _widgets.DrawTab(
+                Translate("List"),
+                tabX,
+                y + 14,
+                _showingSourceList,
+                () => ShowList(true),
+                17
+            );
+        _widgets.DrawIconButton(
             Icons.Shuffle,
             x + w - 72,
             y + 33,
@@ -422,11 +429,11 @@ internal sealed partial class MainWindow
         );
         var current = _currentTrack;
         if (current != null)
-            DrawIconButton(Icons.SaveList, x + w - 114, y + 33, SaveQueueAsPlaylist, 16);
+            _widgets.DrawIconButton(Icons.SaveList, x + w - 114, y + 33, SaveQueueAsPlaylist, 16);
         _canvas.DrawRule(x + 1, y + 66, w - 2);
         if (current != null)
         {
-            AddHitArea(x + 1, y + 67, w - 2, 74, () => RunAndReport(TogglePlaybackAsync));
+            _widgets.AddHitArea(x + 1, y + 67, w - 2, 74, () => RunAndReport(TogglePlaybackAsync));
             DrawCover(current.Cover, x + 24, y + 78, 52);
             DrawSongTitle(
                 MarqueeSlot.Overlay,
@@ -482,7 +489,7 @@ internal sealed partial class MainWindow
                 InkColor,
                 2
             );
-            DrawButton(
+            _widgets.DrawButton(
                 Translate("View playlists"),
                 x + 24,
                 y + 244,
@@ -540,18 +547,18 @@ internal sealed partial class MainWindow
                     ControlRadius
                 );
             }
-            bool isHovered = AddHitArea(x + 1, top, w - 14, ScrollStep, () =>
+            bool isHovered = _widgets.AddHitArea(x + 1, top, w - 14, ScrollStep, () =>
             {
                 CloseOverlay();
                 RunAndReport(() =>
                     fromList ? PlaySourceAsync(source, index) : PlayFromQueueAsync(track, index)
                 );
             });
-            var row = _hitAreas[^1].Bounds;
+            var row = _widgets.HitAreas[^1].Bounds;
             OfferMenu(track, fromList ? -1 : index);
-            float highlight = isDragged ? 2 : GetHoverAmount(isHovered);
+            float highlight = isDragged ? 2 : _widgets.GetHoverAmount(isHovered);
             _canvas.FillGlass(x + 12, top, w - 30, ScrollStep, .08f * highlight, ControlRadius);
-            bool showsTools = !fromList && (isDragged || row.Contains(_pointer));
+            bool showsTools = !fromList && (isDragged || row.Contains(_widgets.Pointer));
             DrawCover(track.Cover, x + 24, top + 7, 42);
             if (isHovered)
                 DrawPlayOverlay(x + 24, top + 7, 42);
@@ -598,9 +605,9 @@ internal sealed partial class MainWindow
             .35f,
             1.5f
         );
-        AddHitArea(x - 6, y, 15, height, () =>
+        _widgets.AddHitArea(x - 6, y, 15, height, () =>
         {
-            float fraction = (_pointer.Y - y - thumbHeight / 2) / (height - thumbHeight);
+            float fraction = (_widgets.Pointer.Y - y - thumbHeight / 2) / (height - thumbHeight);
             _overlayScroll = (int)Math.Round(_overlayScrollLimit * Math.Clamp(fraction, 0, 1));
         });
     }

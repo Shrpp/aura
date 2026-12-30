@@ -306,10 +306,10 @@ internal sealed partial class MainWindow
         using var image = new Bitmap(1170, 758);
         using var graphics = Graphics.FromImage(image);
         window.DrawWindow(graphics);
-        window._pointer = new(900, window._queueRowsTop + 20);
+        window._widgets.Pointer = new(900, window._queueRowsTop + 20);
         window.DrawWindow(graphics);
         var grip = window
-            ._hitAreas.Where(area =>
+            ._widgets.HitAreas.Where(area =>
                 area.Bounds.Y >= window._queueRowsTop && area.Bounds.Width == 30
             )
             .MinBy(area => area.Bounds.X)

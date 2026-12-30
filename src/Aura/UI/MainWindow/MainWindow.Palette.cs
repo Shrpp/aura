@@ -281,7 +281,7 @@ internal sealed partial class MainWindow
         string text = _inputBox.Text.Trim();
         _paletteIndex = 0;
         // A pointer that rests on the panel must not choose for someone who types.
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         if (text == "")
             _paletteRows = _paletteItems.Take(MaxPaletteRows).ToList();
         else
@@ -373,7 +373,7 @@ internal sealed partial class MainWindow
         if (_paletteRows.Count > 0)
             _paletteIndex = (_paletteIndex + step + _paletteRows.Count) % _paletteRows.Count;
         // The arrows decide from now on, until the pointer moves to another row.
-        _pointer = new(-1, -1);
+        _widgets.Pointer = new(-1, -1);
         Invalidate();
         return true;
     }
@@ -413,7 +413,7 @@ internal sealed partial class MainWindow
     {
         const float pictureSize = 30;
         var entry = _paletteRows[index];
-        if (AddHitArea(x, y, width, PaletteRowHeight, () => RunPaletteRow(index)))
+        if (_widgets.AddHitArea(x, y, width, PaletteRowHeight, () => RunPaletteRow(index)))
             _paletteIndex = index;
         bool isSelected = _paletteIndex == index;
         if (isSelected)

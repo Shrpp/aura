@@ -141,7 +141,7 @@ internal sealed partial class MainWindow
         _trackOffset = _searchOffsets[SearchCategory];
         _hasMoreTracks = _searchHasMore[SearchCategory];
         SnapScroll();
-        _focusedHitArea = -1;
+        _widgets.FocusedArea = -1;
         ActiveControl = null;
         Invalidate();
     }
@@ -266,7 +266,7 @@ internal sealed partial class MainWindow
             ("Playlists", SearchFilter.Playlists),
         ];
         foreach (var (name, kind) in filters)
-            x = DrawTab(name, x, y, _searchFilter == kind, () => SetSearchFilter(kind));
+            x = _widgets.DrawTab(name, x, y, _searchFilter == kind, () => SetSearchFilter(kind));
     }
 
     private void OpenSearchMatch(MediaItem item, bool isArtist)
@@ -289,8 +289,10 @@ internal sealed partial class MainWindow
     {
         if (!IsInViewport(y, height))
             return;
-        bool isHovered = AddHitArea(x, y, width, height, () => OpenSearchMatch(item, isArtist));
-        float hover = GetHoverAmount(isHovered);
+        bool isHovered = _widgets.AddHitArea(x, y, width, height, () =>
+            OpenSearchMatch(item, isArtist)
+        );
+        float hover = _widgets.GetHoverAmount(isHovered);
         DrawRowHighlight(x, y, width, height, .08f * hover);
         float size = height - 14;
         if (isArtist)
@@ -408,7 +410,7 @@ internal sealed partial class MainWindow
             float sideY = y - 8;
             foreach (var (items, isArtist) in hasSide ? sideLists : [])
             {
-                DrawTab(
+                _widgets.DrawTab(
                     isArtist ? Translate("Artists") : "Playlists",
                     sideX,
                     sideY,

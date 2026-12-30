@@ -21,13 +21,13 @@ internal sealed partial class MainWindow
     private void OfferMenu(Song track, int queueIndex = -1)
     {
         if (track != null)
-            _menuTargets.Add((_hitAreas[^1].Bounds, new(track, QueueIndex: queueIndex)));
+            _menuTargets.Add((_widgets.HitAreas[^1].Bounds, new(track, QueueIndex: queueIndex)));
     }
 
     private void OfferMenu(MediaItem item, Page page)
     {
         if (IsValidId(item.Id))
-            _menuTargets.Add((_hitAreas[^1].Bounds, new(null, item, page)));
+            _menuTargets.Add((_widgets.HitAreas[^1].Bounds, new(null, item, page)));
     }
 
     private MenuTarget FindMenuTarget(PointF point) =>

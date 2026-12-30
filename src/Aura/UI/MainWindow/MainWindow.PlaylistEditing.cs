@@ -238,7 +238,7 @@ internal sealed partial class MainWindow
         _canvas.DrawLabel(Translate("New playlist"), x + 24, y + 16, 380, 36, 21, InkColor, 1);
         var field = NewPlaylistField;
         DrawField(_inputBox, field.X, field.Y, field.Width, field.Height);
-        DrawButton(Translate("Create"), x + 24, y + 134, 120, () =>
+        _widgets.DrawButton(Translate("Create"), x + 24, y + 134, 120, () =>
             RunAndReport(CreatePlaylistAsync)
         );
         _canvas.DrawLabel(
