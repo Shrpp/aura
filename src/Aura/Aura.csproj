@@ -9,7 +9,7 @@
     <!-- Both save memory, and Aura keeps too little alive to notice the difference in speed. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
-    <Version>0.25.2</Version>
+    <Version>0.25.3</Version>
     <!-- The setup brings its own .NET next to the app. Without it, Aura uses the installed one. -->
     <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
     <AppHostRelativeDotNet>../dotnet</AppHostRelativeDotNet>

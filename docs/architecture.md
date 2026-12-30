@@ -80,6 +80,7 @@ Unless the full path is given, the files in this table start with `src/Aura/UI/M
 | Media keys and global shortcuts | `MediaKeys.cs`, `Shortcuts.cs` |
 | Animations and long titles | `Motion.cs`, `Marquee.cs` |
 | Page changes and moving rows | `Transitions.cs` |
+| Silence on Aura PC | `SoundCheck.cs`, `src/Aura/Infrastructure/SoundCheck.cs`, `src/Aura/Infrastructure/ProcessVolume.cs` |
 | Fade between songs | `Fade.cs`, `src/Aura/Models/TrackFade.cs`, `src/Aura/Infrastructure/ProcessVolume.cs` |
 | Credits | `Credits.cs`, `src/Aura/Models/SongCredits.cs` |
 | Radii, surfaces and rounded covers | `Shapes.cs` |

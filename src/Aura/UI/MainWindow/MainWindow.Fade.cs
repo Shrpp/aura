@@ -12,7 +12,8 @@ internal sealed partial class MainWindow
     private readonly TrackFade _fade = new();
     private readonly ProcessVolume _soloistVolume = new();
     private int _isSettingVolume;
-    private float _sentGain = 1;
+    private volatile float _sentGain = 1;
+    private int _gainProcessId;
 
     private bool FadesTracks =>
         _settings.FadeSeconds > 0
@@ -86,16 +87,23 @@ internal sealed partial class MainWindow
     private void SendGain(float gain)
     {
         int processId = _receiver.ProcessId;
+        // Soloist starts again at full volume.
+        if (processId != _gainProcessId)
+        {
+            _gainProcessId = processId;
+            _sentGain = 1;
+        }
         if (_isTestMode || processId == 0 || gain == _sentGain)
             return;
         if (Interlocked.Exchange(ref _isSettingVolume, 1) == 1)
             return;
-        _sentGain = gain;
         Task.Run(() =>
         {
             try
             {
-                _soloistVolume.TrySet(processId, gain);
+                // An order that Windows refused is sent again, so the music never stays silent.
+                if (_soloistVolume.TrySet(processId, gain))
+                    _sentGain = gain;
             }
             finally
             {

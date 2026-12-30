@@ -35,6 +35,8 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 **The audio output** appears in the top bar, to the left of the **Settings** gear. Green means the receiver is available. If it is already active, choosing it again avoids a second transfer. If Spotify restricts control, open Devices in Spotify and choose Aura PC again.
 
+**If the song advances and nothing is heard** on Aura PC, Aura looks for the cause in Windows and tells you: there is no output connected, Soloist is muted in the volume mixer or the sound of Windows isn't working. The first two have a button to solve them. If the sound of Windows fails, other programs fail too, and restarting the PC usually recovers it.
+
 ### Progress and volume
 
 Drag the progress to see a preview. Aura jumps to that point when you release. On Aura PC the volume changes while you drag it. On other devices it changes when you release, to save Spotify requests. Hover over the icons to see their names. Pages fade as they change, covers appear gradually and the Now playing cover shrinks a little when paused. When you drag a song, its row follows the pointer and the others make room. Transitions stop when idle and respect the Windows animation effects.

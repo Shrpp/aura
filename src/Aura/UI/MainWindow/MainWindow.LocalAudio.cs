@@ -334,6 +334,8 @@ internal sealed partial class MainWindow
             !_receiverInstalled ? Translate("The Spotify player is missing")
             : _receiverExpired ? Translate("Soloist has expired. A new version is needed")
             : _receiverFailed ? Translate("Soloist closed. Check your key and start it again.")
+            : _receiverRunning && _soundProblem != SoundProblem.None
+                ? DescribeSoundProblem(_soundProblem)
             : isReady && _prefersLocalOutput ? Translate("Linked and chosen as the output")
             : isReady ? Translate("Linked. Another output is chosen now")
             : _receiverRunning ? Translate("Waiting for Spotify to find Aura PC")

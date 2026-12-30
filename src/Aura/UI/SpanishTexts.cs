@@ -693,5 +693,16 @@ internal static class SpanishTexts
             "Aura lo detecta sola. Puede tardar un momento.",
         ["Start Soloist first, so that it appears."] = "Primero inicia Soloist, para que aparezca.",
         ["You can finish in Audio on this PC."] = "Puedes terminar en Audio en este PC.",
+        ["Soloist is muted in Windows"] = "Soloist está silenciado en Windows",
+        ["Windows has no sound output"] = "Windows no tiene salida de sonido",
+        ["The sound of Windows isn't working"] = "El sonido de Windows no funciona",
+        ["The music plays, but the volume mixer silences it."] =
+            "La música suena, pero el mezclador de volumen la silencia.",
+        ["Connect or turn on speakers or headphones."] =
+            "Conecta o enciende unos altavoces o auriculares.",
+        ["It isn't Aura or Spotify. Restart your PC to recover it."] =
+            "No es Aura ni Spotify. Reinicia el PC para recuperarlo.",
+        ["Unmute"] = "Activar sonido",
+        ["Sound settings"] = "Ajustes de sonido",
     };
 }

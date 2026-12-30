@@ -253,6 +253,7 @@ internal sealed partial class MainWindow : Form
         CheckSleepTimer();
         CheckPendingQueue();
         CheckFade();
+        CheckSound(now);
         CheckForUpdate(now);
         PlayOnStart(now);
         CheckPageLimits();
