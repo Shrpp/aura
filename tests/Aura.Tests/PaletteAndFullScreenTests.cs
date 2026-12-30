@@ -156,7 +156,7 @@ internal sealed partial class MainWindow
         window.FillWithDemoMusic();
         window._isPlaying = true;
         window._motion.IsEnabled = false;
-        window._lyrics = Lyrics.Parse(
+        window._songLyrics.Current = Lyrics.Parse(
             string.Join(
                 "\n",
                 Enumerable
@@ -164,7 +164,7 @@ internal sealed partial class MainWindow
                     .Select(i => $"[00:{i:00}.00]An invented verse, line {i + 1}")
             )
         );
-        window._lyricsTrackId = window._currentTrack.Id;
+        window._songLyrics.TrackId = window._currentTrack.Id;
         window._positionMs = 9100;
         window._positionUpdatedAt = NowMs;
         // Windows centres the window when it creates it.

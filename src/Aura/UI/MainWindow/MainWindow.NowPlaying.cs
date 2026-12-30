@@ -40,21 +40,21 @@ internal sealed partial class MainWindow
     /// <summary>Places every word once. It only changes with the lyrics or the window size.</summary>
     private void LayoutLyrics(float width, float size)
     {
-        if (_lyricLayout == (_lyrics, width, size))
+        if (_lyricLayout == (_songLyrics.Current, width, size))
             return;
-        _lyricLayout = (_lyrics, width, size);
+        _lyricLayout = (_songLyrics.Current, width, size);
         _snapsLyrics = true;
         float lineHeight = size * 1.24f;
         float top = 0;
-        _lyricRows = new LyricRow[_lyrics.Lines.Length];
+        _lyricRows = new LyricRow[_songLyrics.Current.Lines.Length];
         for (int i = 0; i < _lyricRows.Length; i++)
         {
-            var timed = i < _lyrics.Words.Length ? _lyrics.Words[i] : [];
+            var timed = i < _songLyrics.Current.Words.Length ? _songLyrics.Current.Words[i] : [];
             var words =
                 timed.Length > 0
                     ? timed
                     : Regex
-                        .Matches(_lyrics.Lines[i], @"\S+\s*")
+                        .Matches(_songLyrics.Current.Lines[i], @"\S+\s*")
                         .Select(match => new LyricWord(match.Value, 0, 0))
                         .ToArray();
             var pieces = new List<LyricPiece>();
@@ -105,7 +105,7 @@ internal sealed partial class MainWindow
         DrawNowPlayingTrack(coverX, coverY, coverSize, growth);
         float x = coverX + coverSize + Math.Clamp(_contentWidth * .05f, 30, 70);
         float width = _contentRight - x;
-        if (_lyrics.Lines.Length == 0)
+        if (_songLyrics.Current.Lines.Length == 0)
             DrawMissingLyrics(x, TopBarHeight + height / 2 - 70, width);
         else
             DrawLyrics(x, width, height, coverY - TopBarHeight);
@@ -171,16 +171,14 @@ internal sealed partial class MainWindow
 
     private void DrawMissingLyrics(float x, float y, float width)
     {
-        if (_isLoadingLyrics || _pendingChange != null)
+        if (_songLyrics.IsLoading || _pendingChange != null)
         {
             for (int i = 0; i < 4; i++)
                 _canvas.FillGlass(x, y + i * 46, width * (.62f - i % 3 * .13f), 18, .1f, 6);
             return;
         }
         float textHeight = _canvas.DrawParagraph(
-            _lyricsMessage == ""
-                ? Translate("Nobody has shared the lyrics of this song.")
-                : _lyricsMessage,
+            DescribeMissingLyrics(),
             x,
             y,
             width,
@@ -225,10 +223,10 @@ internal sealed partial class MainWindow
         LayoutLyrics(width, size);
         // The letters go above their line, so this brings them level with the edge of the cover.
         start += size * .4f;
-        bool isTimed = _lyrics.Times.Length > 0;
+        bool isTimed = _songLyrics.Current.Times.Length > 0;
         if (isTimed && !_followLyrics && NowMs >= _resumeFollowAt)
             ResumeLyricsFollow();
-        int current = _lyrics.FindLineAt(LyricLinePositionMs);
+        int current = _songLyrics.Current.FindLineAt(LyricLinePositionMs);
         if (isTimed)
             ScheduleNextLyric(current);
         _scrollLimit = _lyricRows.Length - 1;
@@ -262,12 +260,15 @@ internal sealed partial class MainWindow
     private void ScheduleNextLyric(int current)
     {
         int next = current + 1;
-        while (next < _lyrics.Times.Length && _lyrics.Times[next] <= LyricLinePositionMs)
+        while (
+            next < _songLyrics.Current.Times.Length
+            && _songLyrics.Current.Times[next] <= LyricLinePositionMs
+        )
             next++;
         ScheduleLyricsFrame(
             !_followLyrics ? _resumeFollowAt
-            : _isPlaying && next < _lyrics.Times.Length
-                ? NowMs + _lyrics.Times[next] - LyricLinePositionMs
+            : _isPlaying && next < _songLyrics.Current.Times.Length
+                ? NowMs + _songLyrics.Current.Times[next] - LyricLinePositionMs
             : 0
         );
     }
@@ -301,7 +302,9 @@ internal sealed partial class MainWindow
         bool isHovered =
             isTimed
             && _widgets.AddHitArea(x - 10, y - 4, width + 10, row.Height + 8, () =>
-                RunAndReport(() => SeekAsync(_lyrics.Times[index] + _settings.LyricsOffsetMs))
+                RunAndReport(() =>
+                    SeekAsync(_songLyrics.Current.Times[index] + _settings.LyricsOffsetMs)
+                )
             );
         bool isCurrent = index == current;
         float idle =

@@ -47,7 +47,7 @@ internal sealed partial class MainWindow
         window.ClientSize = new(window._canvas.ToPixels(1170), window._canvas.ToPixels(758));
         window.CenterToScreen();
         window.FillWithDemoMusic();
-        window._lyrics = LyricsFile.Parse(TimedLyricsFile);
+        window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         for (int i = 0; i < 12; i++)
             window._tracks.AddRange(window._demoSongs);
         window._currentItem = window._playlists[0];

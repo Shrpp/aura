@@ -8,14 +8,14 @@ internal sealed partial class MainWindow
         window.FillWithDemoMusic();
         window._motion.IsEnabled = false;
         window._isPlaying = true;
-        window._lyrics = Lyrics.Parse(
+        window._songLyrics.Current = Lyrics.Parse(
             """
             [00:05.00]Short line
             [00:10.00]An invented line that is a bit longer than the others
             [00:15.00]And a very long invented line, with so many words that it needs two whole rows and still has a little more to say
             """
         );
-        window._lyricsTrackId = window._currentTrack.Id;
+        window._songLyrics.TrackId = window._currentTrack.Id;
         window.ToggleMiniPlayer();
         var size = new Size((int)MiniWidth, (int)MiniHeight);
         void DrawAt(int second, string name)

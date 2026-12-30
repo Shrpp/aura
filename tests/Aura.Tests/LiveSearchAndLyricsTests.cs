@@ -135,7 +135,7 @@ internal sealed partial class MainWindow
             "respect the Windows reduced motion setting"
         );
         window.Navigate(Page.NowPlaying);
-        window._lyrics = Lyrics.Parse(
+        window._songLyrics.Current = Lyrics.Parse(
             string.Join(
                 "\n",
                 Enumerable
@@ -149,6 +149,7 @@ internal sealed partial class MainWindow
             "follow the current line when lyrics open"
         );
         TestLyricsStart(check, dir);
+        LyricsReaderTests.RunAsync(check).GetAwaiter().GetResult();
         TestMiniLyrics(check, dir);
         TestPalette(check, dir);
         TestSearchBoxAndKeys(check, dir);
@@ -174,10 +175,10 @@ internal sealed partial class MainWindow
         window.SeekAsync(95300).GetAwaiter().GetResult();
         window.DrawWindow(canvas);
         check(window._followLyrics && window._lastLyricLine == 19, "seeking recalculates the line");
-        window._lyrics = Lyrics.Parse("Text without times");
+        window._songLyrics.Current = Lyrics.Parse("Text without times");
         window.DrawWindow(canvas);
         check(
-            !window._lyricsTimer.Enabled && window._lyrics.Times.Length == 0,
+            !window._lyricsTimer.Enabled && window._songLyrics.Current.Times.Length == 0,
             "text without timestamps is never followed"
         );
         window.Navigate(Page.Home);

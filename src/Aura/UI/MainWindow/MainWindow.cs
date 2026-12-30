@@ -30,6 +30,7 @@ internal sealed partial class MainWindow : Form
         _isTestMode = verify;
         _motion = new(() => CanAnimate, () => ShouldShowLoader, DrawFrame);
         _widgets = new(_canvas, _motion, () => AccentColor, DescribeIcon);
+        // [pieces]
         if (playsOnStart)
             _playOnStartUntil = NowMs + MaxPlayOnStartMs;
         Text = "Aura";
@@ -142,7 +143,7 @@ internal sealed partial class MainWindow : Form
             _streamTimer.Dispose();
             _likeLogin?.Cancel();
             _loginRequest?.Cancel();
-            _lyricsRequest?.Cancel();
+            _songLyrics.Dispose();
             _clockTimer.Stop();
             _fadeTimer.Dispose();
             _mediaControls?.Dispose();

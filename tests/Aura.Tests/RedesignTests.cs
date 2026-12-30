@@ -604,7 +604,7 @@ internal sealed partial class MainWindow
         window.CloseOverlay();
         TestGuide(check, window, Save);
         window._page = Page.NowPlaying;
-        window._lyrics = LyricsFile.Parse(TimedLyricsFile);
+        window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         window._positionMs = 1700;
         window._positionUpdatedAt = NowMs;
         Save("demo-words");
@@ -775,8 +775,8 @@ internal sealed partial class MainWindow
             .Range(0, 40)
             .Select(i => $"[00:{i:00}.00]Test verse {i + 1} with several words")
             .ToArray();
-        _lyrics = Lyrics.Parse(string.Join("\n", lines));
-        _lyricsTrackId = _currentTrack.Id;
+        _songLyrics.Current = Lyrics.Parse(string.Join("\n", lines));
+        _songLyrics.TrackId = _currentTrack.Id;
         // As if the DJ were playing, so that its record turns.
         _playbackSource = new(DjSourceName, null, [.. _demoSongs]);
         _positionMs = 0;
@@ -789,7 +789,7 @@ internal sealed partial class MainWindow
         const int frames = 60;
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
-        window._lyrics = LyricsFile.Parse(TimedLyricsFile);
+        window._songLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
         window._tracks.AddRange(window._demoSongs);
         window._currentItem = window._playlists[0];
         window.ClientSize = new(1755, 1137);

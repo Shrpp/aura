@@ -10,10 +10,10 @@ internal sealed partial class MainWindow
         window._isPlaying = false;
         window._motion.IsEnabled = false;
         window.Navigate(Page.NowPlaying);
-        window._lyrics = Lyrics.Parse(
+        window._songLyrics.Current = Lyrics.Parse(
             string.Join("\n", Enumerable.Range(0, 40).Select(i => $"[00:{i:00}.00]Verse {i + 1}"))
         );
-        window._lyricsTrackId = window._currentTrack.Id;
+        window._songLyrics.TrackId = window._currentTrack.Id;
         var size = new Size(1170, 758);
         float DrawAt(int second, string name = null)
         {

@@ -85,7 +85,6 @@ internal sealed partial class MainWindow
         _outputName = "";
         _currentTrack = null;
         _isPlaying = false;
-        _lyrics = new();
         foreach (var bitmap in _covers.Values)
             bitmap?.Dispose();
         _covers.Clear();

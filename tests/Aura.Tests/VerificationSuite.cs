@@ -306,10 +306,10 @@ internal sealed partial class MainWindow
         _currentTrack = _upcoming[0];
         _positionMs = 68500;
         Navigate(Page.NowPlaying);
-        _isLoadingLyrics = true;
+        _songLyrics.State = LyricsState.Loading;
         Snapshot("lyrics-loading");
-        _isLoadingLyrics = false;
-        _lyrics = Lyrics.Parse(
+        _songLyrics.State = LyricsState.Empty;
+        _songLyrics.Current = Lyrics.Parse(
             string.Join(
                 "\n",
                 Enumerable

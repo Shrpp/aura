@@ -47,7 +47,7 @@ internal sealed partial class MainWindow
     {
         bool isInUse = _widgets.Pointer.X >= 0 || _widgets.FocusedArea >= 0;
         return _settings.ShowsMiniLyrics && _isPlaying && _currentTrack != null && !isInUse
-            ? _lyrics.FindLineAt(LyricLinePositionMs)
+            ? _songLyrics.Current.FindLineAt(LyricLinePositionMs)
             : -1;
     }
 
@@ -66,8 +66,8 @@ internal sealed partial class MainWindow
         else
             DrawMiniTrack(x);
         // Before the first line there is nothing to show yet, but it still has to arrive on time.
-        if (_settings.ShowsMiniLyrics && _lyrics.Times.Length > 0)
-            ScheduleNextLyric(_lyrics.FindLineAt(LyricLinePositionMs));
+        if (_settings.ShowsMiniLyrics && _songLyrics.Current.Times.Length > 0)
+            ScheduleNextLyric(_songLyrics.Current.FindLineAt(LyricLinePositionMs));
         if (_currentTrack?.Duration > 0)
             _canvas.FillRoundedRect(
                 0,
@@ -121,7 +121,7 @@ internal sealed partial class MainWindow
         string song = _currentTrack.Title + "  ·  " + _currentTrack.Artist;
         _canvas.DrawLabel(song, x, 8, room, 18, 12, MutedColor);
 
-        string text = _lyrics.Lines[line];
+        string text = _songLyrics.Current.Lines[line];
         // A short line is large. A long one gets smaller until its two rows fit.
         float size = 18;
         float height = _canvas.MeasureParagraph(text, room, size, 1);
