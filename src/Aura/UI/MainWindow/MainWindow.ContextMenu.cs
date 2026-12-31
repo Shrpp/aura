@@ -99,6 +99,11 @@ internal sealed partial class MainWindow
                 Icons.Queue
             ),
             new(
+                Translate("DJ mix from this song"),
+                () => RunAndReport(() => Dj.StartFromAsync(track)),
+                Icons.MusicNote
+            ),
+            new(
                 isLiked ? Translate("Remove from Liked Songs") : Translate("Add to Liked Songs"),
                 () => RunAndReport(() => ToggleLikeAsync(track)),
                 isLiked ? Icons.HeartFilled : Icons.Heart
@@ -219,6 +224,14 @@ internal sealed partial class MainWindow
                     Translate("Play"),
                     () => RunAndReport(() => TrackListScreen.PlayWholeListAsync(item, page)),
                     Icons.Play
+                )
+            );
+        if (page == Page.Artist)
+            actions.Add(
+                new(
+                    Translate("DJ mix from this artist"),
+                    () => RunAndReport(() => Dj.StartFromAsync(item)),
+                    Icons.MusicNote
                 )
             );
         actions.Add(

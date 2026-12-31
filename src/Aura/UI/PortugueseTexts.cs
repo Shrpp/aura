@@ -219,6 +219,11 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["DJ mix from this song"] = "Mix do DJ a partir desta música",
+        ["DJ mix from this artist"] = "Mix do DJ a partir deste artista",
+        ["Save this mix"] = "Salvar este mix",
+        ["Spotify has no songs to start this mix."] =
+            "O Spotify não tem músicas para começar este mix.",
         ["After this song"] = "Depois desta música",
         ["Computer"] = "Computador",
         ["Phone"] = "Celular",

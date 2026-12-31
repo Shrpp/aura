@@ -249,6 +249,11 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
         var tracks = Window.QueuePanel.ShowingSourceList
             ? Player.Source.Items.ToList()
             : new[] { Player.CurrentTrack }.Concat(Player.Upcoming).OfType<Song>().ToList();
+        SaveAsPlaylist(tracks);
+    }
+
+    internal void SaveAsPlaylist(IEnumerable<Song> tracks)
+    {
         string name = Player.Source?.Name ?? Translate("Queue");
         string day = DateTime.Today.ToString("d MMM", CurrentCulture);
         OpenNewPlaylist(tracks.DistinctBy(track => track.Id).ToList(), $"{name} · {day}");

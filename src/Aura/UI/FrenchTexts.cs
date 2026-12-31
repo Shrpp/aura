@@ -219,6 +219,11 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["DJ mix from this song"] = "Mix du DJ à partir de ce titre",
+        ["DJ mix from this artist"] = "Mix du DJ à partir de cet artiste",
+        ["Save this mix"] = "Enregistrer ce mix",
+        ["Spotify has no songs to start this mix."] =
+            "Spotify n'a pas de titres pour commencer ce mix.",
         ["After this song"] = "Après ce titre",
         ["Computer"] = "Ordinateur",
         ["Phone"] = "Téléphone",

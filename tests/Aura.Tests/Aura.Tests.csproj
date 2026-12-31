@@ -15,6 +15,10 @@
     <ApplicationIcon>..\..\src\Aura\Assets\Aura.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The same as in the app. -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The tests extend the partial MainWindow class, so they compile the app sources directly.
          This keeps all test code out of the shipped executable. -->
     <Compile

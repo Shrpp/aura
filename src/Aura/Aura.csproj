@@ -11,12 +11,19 @@
     <!-- Both save memory, and Aura keeps too little alive to notice the difference in speed. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
-    <Version>0.31.0</Version>
+    <Version>0.32.0</Version>
     <!-- The setup brings its own .NET next to the app. Without it, Aura uses the installed one. -->
     <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
     <AppHostRelativeDotNet>../dotnet</AppHostRelativeDotNet>
     <ApplicationIcon>Assets\Aura.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <!--
+      .NET lets the garbage grow with the cache of the processor, up to hundreds of MB. Aura
+      cleans every 4 MB, which takes well under a frame because little stays alive.
+    -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
     <!-- Built from src/engine by scripts/build.ps1. -->

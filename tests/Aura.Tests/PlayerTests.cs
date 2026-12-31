@@ -103,7 +103,9 @@ internal static class PlayerTests
         await host.Output.RefreshAsync();
         check(
             host.Output.Devices[0].Info.StartsWith("Phone ")
-                && host.Output.Devices[1].Info == "Other device",
+                && host.Output.Devices[1].Info == "Other device"
+                && host.Output.Devices[0] is OutputDevice { IsPhone: true }
+                && host.Output.Devices[1] is OutputDevice { IsPhone: false },
             "the kind of device has a name that can be translated"
         );
 

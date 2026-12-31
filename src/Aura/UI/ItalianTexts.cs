@@ -218,6 +218,11 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["DJ mix from this song"] = "Mix del DJ da questo brano",
+        ["DJ mix from this artist"] = "Mix del DJ da questo artista",
+        ["Save this mix"] = "Salva questo mix",
+        ["Spotify has no songs to start this mix."] =
+            "Spotify non ha brani per iniziare questo mix.",
         ["After this song"] = "Dopo questo brano",
         ["Computer"] = "Computer",
         ["Phone"] = "Telefono",

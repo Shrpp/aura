@@ -221,6 +221,11 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["DJ mix from this song"] = "DJ-Mix ausgehend von diesem Titel",
+        ["DJ mix from this artist"] = "DJ-Mix ausgehend von diesem Künstler",
+        ["Save this mix"] = "Diesen Mix speichern",
+        ["Spotify has no songs to start this mix."] =
+            "Spotify hat keine Titel, um diesen Mix zu starten.",
         ["After this song"] = "Nach diesem Titel",
         ["Computer"] = "Computer",
         ["Phone"] = "Smartphone",

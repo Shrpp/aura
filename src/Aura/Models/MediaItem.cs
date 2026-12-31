@@ -9,3 +9,7 @@ internal record MediaItem(
     string OwnerId = "",
     bool IsCollaborative = false
 );
+
+/// <summary>A device where Spotify can play.</summary>
+internal sealed record OutputDevice(string Id, string Name, string Info, bool IsPhone)
+    : MediaItem(Id, Name, Info: Info);

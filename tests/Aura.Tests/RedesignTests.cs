@@ -531,6 +531,20 @@ internal sealed partial class MainWindow
             window.GuideScreen.OpenWelcome();
             Save("language-" + code + "-permissions", 880, 610);
             window.CloseOverlay();
+            PlaybackSource shownSource = window.Player.Source;
+            window.Player.Source = new(PlaybackSource.DjName, null, [.. window._demoSongs]);
+            window.ToggleOverlay(Overlay.Dj, false);
+            Save("language-" + code + "-dj-playing", 880, 610);
+            var links = window
+                .Widgets.HitAreas.Where(area => area.Bounds.Height == 26)
+                .TakeLast(2)
+                .ToList();
+            check(
+                links.Count == 2 && links[0].Bounds.Right < links[1].Bounds.Left,
+                code + ": the links of the DJ do not overlap"
+            );
+            window.CloseOverlay();
+            window.Player.Source = shownSource;
             // German has the longest words, so it shows what no longer fits.
             if (code == "de")
                 SaveLongestTexts(window, name => Save("language-de-" + name, 880, 610));

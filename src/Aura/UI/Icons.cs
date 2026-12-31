@@ -39,6 +39,7 @@ internal static class Icons
     internal const string Next = "\uE893";
     internal const string Pause = "\uE769";
     internal const string Person = "\uE77B";
+    internal const string Phone = "\uE8EA";
     internal const string Play = "\uE768";
     internal const string Previous = "\uE892";
     internal const string Queue = "\uE90B";

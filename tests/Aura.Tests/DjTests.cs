@@ -138,6 +138,20 @@ internal sealed partial class MainWindow
                 Plays.Add(
                     JsonNode.Parse(request.Content.ReadAsStringAsync(cancellationToken).Result)
                 );
+            else if (path.StartsWith("/v1/search?"))
+            {
+                string query = Uri.UnescapeDataString(path);
+                string artist = query.Split('"')[1];
+                var tracks = MakeTracks("search " + artist, 10, 1)
+                    .Select(track => new
+                    {
+                        uri = track.Id,
+                        name = track.Title,
+                        artists = new[] { new { id = "id" + artist, name = artist } },
+                        duration_ms = track.Duration,
+                    });
+                text = JsonSerializer.Serialize(new { tracks = new { items = tracks } });
+            }
             else if (path != "/v1/me/player")
                 throw new InvalidOperationException("Unexpected request " + path);
             else if (Plays.Count > 0)
@@ -266,6 +280,51 @@ internal sealed partial class MainWindow
         check(
             window.Player.Source.Items.All(track => track.Title.StartsWith("liked")),
             "the liked-only DJ uses nothing else"
+        );
+
+        var seed = MakeTracks("seed", 1, 1)[0];
+        window.Dj.Taste.RecordRelated(seed, MakeTracks("liked", 3, 3));
+        Pump(window.Dj.StartFromAsync(seed));
+        var mix = window.Player.Source.Items;
+        var firstBlock = mix.Skip(1).Take(4).ToList();
+        check(
+            mix[0].Id == seed.Id
+                && window.Player.CurrentTrack.Id == seed.Id
+                && window.Player.Source.IsDj
+                && mix.Count == 40
+                && firstBlock.Any(track =>
+                    track.PrimaryArtist.StartsWith("seed")
+                    || track.PrimaryArtist.StartsWith("liked")
+                )
+                && server.Paths.Any(path =>
+                    path.StartsWith("/v1/search?") && path.Contains("seed%20artist")
+                ),
+            "a mix from a song opens with it and looks for its artist"
+        );
+        window.Player.IsPlaying = true;
+        window.Player.PositionMs = 65000;
+        window.Player.PositionUpdatedAt = NowMs;
+        Pump(window.Dj.StartFromAsync(seed));
+        check(
+            GetNumber(server.Plays[^1], "position_ms") is >= 65000 and < 70000
+                && server
+                    .Plays[^1]["uris"][GetNumber(server.Plays[^1]["offset"], "position")]
+                    .ToString() == seed.Id
+                && window.Player.Upcoming.Count == 39,
+            "a mix from the song that sounds does not start it again"
+        );
+        Pump(window.Dj.StartFromAsync(new MediaItem("idMoon", "Moon")));
+        check(
+            window.Player.Source.IsDj
+                && window.Player.CurrentTrack.PrimaryArtist == "Moon"
+                && window.Player.Source.Items.Count == 40,
+            "a mix from an artist opens with one of their songs"
+        );
+        int plays = server.Plays.Count;
+        Pump(window.Dj.StartFromAsync(new MediaItem("unknown", "Moon")));
+        check(
+            server.Plays.Count == plays && !window.Dj.IsBuilding,
+            "an artist without songs does not stop the music"
         );
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();

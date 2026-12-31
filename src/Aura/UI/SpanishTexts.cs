@@ -223,6 +223,11 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["DJ mix from this song"] = "Mezcla del DJ a partir de esta canción",
+        ["DJ mix from this artist"] = "Mezcla del DJ a partir de este artista",
+        ["Save this mix"] = "Guardar esta mezcla",
+        ["Spotify has no songs to start this mix."] =
+            "Spotify no tiene canciones para empezar esta mezcla.",
         ["After this song"] = "Después de esta canción",
         ["Computer"] = "Ordenador",
         ["Phone"] = "Teléfono",

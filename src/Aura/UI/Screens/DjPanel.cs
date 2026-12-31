@@ -40,6 +40,8 @@ internal sealed partial class DjPanel(MainWindow window) : AppScreen(window)
             bottom += PermissionRowHeight;
         }
         DrawVoiceDjLink(left, bottom);
+        if (Player.Source is { IsDj: true, Items.Count: > 0 } && !Dj.IsBuilding)
+            DrawSaveLink(left + room, bottom);
     }
 
     /// <summary>The first cover of the mix, or the mark of Aura until there is one.</summary>
@@ -227,13 +229,23 @@ internal sealed partial class DjPanel(MainWindow window) : AppScreen(window)
     }
 
     /// <summary>Spotify only offers its own DJ, the one that speaks, in its application.</summary>
-    private void DrawVoiceDjLink(float left, float y)
-    {
-        string label = Translate("Open Spotify's DJ with voice");
-        float width = Canvas.MeasureText(label, 13) + 4;
-        bool isHovered = Widgets.AddHitArea(left - 6, y, width + 12, 26, () =>
+    private void DrawVoiceDjLink(float left, float y) =>
+        DrawLink(Translate("Open Spotify's DJ with voice"), left, y, () =>
             OpenUrl("https://open.spotify.com/search/DJ")
         );
+
+    private void DrawSaveLink(float right, float y)
+    {
+        string label = Translate("Save this mix");
+        DrawLink(label, right - Canvas.MeasureText(label, 13), y, () =>
+            Window.PlaylistEditor.SaveAsPlaylist(Player.Source.Items)
+        );
+    }
+
+    private void DrawLink(string label, float left, float y, Action click)
+    {
+        float width = Canvas.MeasureText(label, 13) + 4;
+        bool isHovered = Widgets.AddHitArea(left - 6, y, width + 12, 26, click);
         int color = BlendRgb(FaintColor, InkColor, Widgets.GetHoverAmount(isHovered));
         Canvas.DrawLabel(label, left, y, width, 26, 13, color);
         if (isHovered)

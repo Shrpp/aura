@@ -59,6 +59,20 @@ internal sealed partial class MainWindow
                 && window.InputBox.Text.StartsWith("Aura DJ · "),
             "the mix can be saved as a playlist, with a name ready"
         );
+        window.CloseOverlay();
+        window.Player.Source = new("Aura DJ", null, [.. window.Tracks.Take(4)]);
+        window.ToggleOverlay(Overlay.Dj, false);
+        window.ClientSize = new(1170, 758);
+        using (var image = new Bitmap(1170, 758))
+        using (var graphics = Graphics.FromImage(image))
+            window.DrawWindow(graphics);
+        window.Widgets.HitAreas.Last(area => area.Bounds.Height == 26).Action();
+        check(
+            window.OpenOverlay == Overlay.NewPlaylist
+                && JoinIds(window.PlaylistEditor.NewPlaylistTracks) == "abcd"
+                && window.InputBox.Text.StartsWith("Aura DJ · "),
+            "the panel of the DJ saves the whole mix, also what already played"
+        );
         window.DisposeGraphics();
     }
 
