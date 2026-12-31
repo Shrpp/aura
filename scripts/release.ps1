@@ -7,7 +7,7 @@ First use:
   1. Run release.ps1 -NewKey. It prints the public key.
   2. In src/Aura/Infrastructure/UpdateFeed.cs, set PublicKey and
      Address = "https://github.com/<owner>/<repository>/releases/latest/download/".
-Each version: publish-update.ps1, then release.ps1 to look at it, and release.ps1 -Publish to
+Each version: publish-update.ps1 -Release, then release.ps1 to look at it, and release.ps1 -Publish to
 send it. It leaves three files:
   AuraSetup.exe  For people. Installs Aura with its own .NET.
   Aura.zip       For the copies that are already installed, which only change the app.
@@ -74,7 +74,7 @@ if ($Publish) {
     if ($LASTEXITCODE -or $commit -ne $published) { throw 'This commit is not the main branch of GitHub.' }
     if (git -C $root status --porcelain) { throw 'There are changes without a commit.' }
     # Otherwise dist/Aura-update could hold an earlier build with the same version.
-    & (Join-Path $PSScriptRoot 'publish-update.ps1')
+    & (Join-Path $PSScriptRoot 'publish-update.ps1') -Release
 }
 
 $program = Join-Path $update 'Aura.exe'

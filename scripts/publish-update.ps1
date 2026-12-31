@@ -5,7 +5,10 @@ Leaves the current source ready in dist/Aura-update. Aura offers it in its top b
 .DESCRIPTION
 It does not touch the copy that is installed in dist/Aura, so it can run while music plays.
 AuraEngine.dll comes from the last run of build.ps1.
+.PARAMETER Release
+Keeps the exact version of the project, for the copy that is published.
 #>
+param([switch] $Release)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $artifacts = Join-Path $root 'artifacts'
@@ -16,7 +19,7 @@ $update = Join-Path $root 'dist\Aura-update'
 [xml]$project = Get-Content (Join-Path $root 'src\Aura\Aura.csproj') -Raw
 $version = [version]"$($project.SelectSingleNode('//Version').InnerText).0"
 $installed = Join-Path $root 'dist\Aura\Aura.exe'
-if (Test-Path $installed) {
+if (-not $Release -and (Test-Path $installed)) {
     $current = [version](Get-Item $installed).VersionInfo.FileVersion
     if ($current.ToString(3) -eq $version.ToString(3)) { $version = [version]"$($version.ToString(3)).$($current.Revision + 1)" }
 }
