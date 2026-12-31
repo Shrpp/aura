@@ -70,7 +70,7 @@ internal sealed partial class SettingsScreen
             }
         );
         DrawGroup(
-            Translate("Size and movement"),
+            Translate("Interface"),
             CreateSizeRow(),
             CreateSwitchRow(
                 Translate("Animations"),
@@ -206,7 +206,7 @@ internal sealed partial class SettingsScreen
         int percent = _sizePreview ?? Settings.InterfacePercent;
         return CreateSliderRow(
             Translate("Interface size"),
-            Translate("It changes when you let go"),
+            Translate("Applied when you release it"),
             new(
                 percent + " %",
                 InterfaceSizes.Length - 1,

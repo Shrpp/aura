@@ -801,17 +801,7 @@ internal static class SpanishTexts
         ["Spotify restricted Aura PC. Choose it again in the devices of Spotify."] =
             "Spotify restringió Aura PC. Elígelo otra vez en los dispositivos de Spotify.",
         ["Client ID added. Now press Continue."] = "Client ID añadido. Ahora pulsa Continuar.",
-        ["Four short steps, only once. This is what Aura will ask for:"] =
-            "Cuatro pasos cortos, una sola vez. Esto es lo que pedirá Aura:",
-        ["Spotify gives everyone a free pass. Let's get yours."] =
-            "Spotify da a cada persona un pase gratis. Vamos a por el tuyo.",
-        ["It's called Soloist, it's from Spotify and it makes the sound."] =
-            "Se llama Soloist, es de Spotify y es quien pone el sonido.",
-        ["It lets the player use your account. It's free."] =
-            "Permite que el reproductor use tu cuenta. Es gratis.",
         ["Choose Aura PC in Spotify"] = "Elige Aura PC en Spotify",
-        ["Only this once, so that Spotify knows this PC is yours."] =
-            "Solo esta vez, para que Spotify sepa que este PC es tuyo.",
         ["Press Create app on Spotify's page"] = "Pulsa Create app en Spotify",
         ["Sign in with your usual Spotify. Any name will do."] =
             "Entra con tu Spotify de siempre. Vale cualquier nombre.",
@@ -823,8 +813,6 @@ internal static class SpanishTexts
         ["Create your key"] = "Crea tu clave",
         ["On Spotify's page, with the same Premium account."] =
             "En la página de Spotify, con la misma cuenta Premium.",
-        ["It works like a password. It stays on this PC."] =
-            "Es como una contraseña. Se queda en este PC.",
         ["With this PC"] = "Con este PC",
         ["With my phone"] = "Con mi móvil",
         ["Play a song in Spotify, on your phone"] = "Pon una canción en Spotify, en tu móvil",
@@ -852,80 +840,74 @@ internal static class SpanishTexts
             "Solo la primera vez: en Spotify, en este PC o en el móvil, elige Aura PC como dispositivo.",
         ["About Aura"] = "Acerca de Aura",
         ["Address copied."] = "Dirección copiada.",
-        ["An open source project"] = "Un proyecto de código abierto",
-        ["And what it sends, to whom and why"] = "Y qué envía, a quién y por qué",
         ["App"] = "Aplicación",
         ["Aura"] = "Aura",
-        [
-            "Aura is an independent project. It is not affiliated with Spotify AB or endorsed by it."
-        ] =
-            "Aura es un proyecto independiente. No está afiliado a Spotify AB ni cuenta con su respaldo.",
-        ["Aura is free, and anyone can read its code, learn from it or help to improve it."] =
-            "Aura es gratis, y cualquiera puede leer su código, aprender de él o ayudar a mejorarlo.",
         ["Between songs"] = "Entre canciones",
         ["Connected"] = "Conectado",
         ["Contact"] = "Contacto",
         ["Do you like Aura?"] = "¿Te gusta Aura?",
         ["Email"] = "Correo",
-        ["Everything that Aura keeps"] = "Todo lo que Aura guarda",
-        ["Extras"] = "Extras",
         ["Free, no key needed"] = "Gratis, sin clave",
         ["Headphones"] = "Auriculares",
-        ["How many times each song was played in the world"] =
-            "Cuántas veces sonó cada canción en el mundo",
-        ["I have an idea"] = "Tengo una idea",
         ["If the lyrics arrive late, move it to the left. If early, to the right."] =
             "Si la letra llega tarde, muévelo a la izquierda. Si se adelanta, a la derecha.",
-        ["It changes when you let go"] = "Cambia al soltar",
-        ["It is public: anyone can read what you write there and answer"] =
-            "Es público: cualquiera puede leer lo que escribas y responder",
-        ["Leave it a star on GitHub. It helps other people find it."] =
-            "Déjale una estrella en GitHub. Ayuda a que otros lo encuentren.",
         ["MIT licence"] = "Licencia MIT",
-        ["Made in the open"] = "Hecho a la vista de todos",
         ["Music"] = "Música",
         ["On this PC"] = "En este PC",
-        ["One song goes down before the next one comes up"] =
-            "Una canción baja antes de que suba la siguiente",
-        ["Only this time, without counting minutes"] = "Solo esta vez, sin contar minutos",
-        ["Optional and paid"] = "Opcional y de pago",
-        ["Other ways"] = "Otras formas",
-        ["Pauses the music when you fall asleep"] = "Pausa la música cuando te quedes dormido",
         ["Privacy policy"] = "Política de privacidad",
         ["Ready"] = "Listo",
-        ["Share an idea"] = "Contar una idea",
-        ["Size and movement"] = "Tamaño y movimiento",
         ["Sleep timer"] = "Temporizador",
         ["Something else"] = "Otra cosa",
-        ["Something fails"] = "Algo falla",
         ["Source code"] = "Código fuente",
-        ["Spotify's player, which sounds on this PC"] =
-            "El reproductor de Spotify que suena en este PC",
-        ["The changes of each version"] = "Los cambios de cada versión",
-        ["The lyrics of the songs"] = "Las letras de las canciones",
         ["The music stops at {0}"] = "La música se detiene a las {0}",
-        ["The small print"] = "La letra pequeña",
         ["Third-party software"] = "Software de terceros",
         ["Timing"] = "Sincronización",
-        ["What Aura keeps"] = "Lo que Aura guarda",
-        ["What do you want to say?"] = "¿Qué quieres contar?",
-        ["What makes Aura work"] = "Lo que hace funcionar Aura",
         ["What would you like Aura to do?"] = "¿Qué te gustaría que hiciera Aura?",
         ["What's new"] = "Novedades",
         ["When this song ends"] = "Cuando acabe esta canción",
-        ["Where it sounds"] = "Dónde suena",
-        ["Which ones and where"] = "Cuáles y dónde",
         ["With Windows"] = "Con Windows",
         ["Write to the author"] = "Escribir al autor",
         ["Write your message first."] = "Escribe antes tu mensaje.",
         ["You"] = "Tú",
         ["Your Client ID is missing"] = "Falta tu Client ID",
-        ["Your music, your playlists and the controls"] =
-            "Tu música, tus playlists y los controles",
         ["Your session"] = "Tu sesión",
         ["Your sound"] = "Tu sonido",
         ["{0} of {1} MB. They are renewed every seven days."] =
             "{0} de {1} MB. Se renuevan cada siete días.",
         ["Background"] = "Fondo",
+        ["Open source, on GitHub"] = "De código abierto, en GitHub",
+        ["Give it a star on GitHub"] = "Dale una estrella en GitHub",
+        ["Aura isn't affiliated with Spotify AB or endorsed by it."] =
+            "Aura no está afiliada a Spotify AB ni cuenta con su respaldo.",
+        ["Required"] = "Necesarios",
+        ["Optional"] = "Opcionales",
+        ["Paid"] = "De pago",
+        ["Your library and the playback controls"] = "Tu biblioteca y el control de la música",
+        ["Plays the music on this PC"] = "Reproduce la música en este PC",
+        ["Song lyrics"] = "Letras de canciones",
+        ["Worldwide play counts"] = "Reproducciones en todo el mundo",
+        ["Audio"] = "Audio",
+        ["Options"] = "Opciones",
+        ["Storage"] = "Almacenamiento",
+        ["What Aura stores and sends"] = "Qué guarda y envía Aura",
+        ["Interface"] = "Interfaz",
+        ["Choose when the music stops"] = "Elige cuándo se detiene la música",
+        ["Applied when you release it"] = "Se aplica al soltar",
+        ["The volume drops at the end of a song and rises with the next"] =
+            "El volumen baja al final de una canción y sube con la siguiente",
+        ["Public: anyone can read it"] = "Público: cualquiera puede leerlo",
+        ["Your message"] = "Tu mensaje",
+        ["Suggest an idea"] = "Proponer una idea",
+        ["You need a free Client ID from Spotify. Create it like this:"] =
+            "Necesitas un Client ID gratuito de Spotify. Se crea así:",
+        ["Aura plays music on this PC through Soloist, Spotify's own player."] =
+            "Aura reproduce la música en este PC con Soloist, el reproductor de Spotify.",
+        ["Aura will ask Spotify for these permissions:"] = "Aura pedirá a Spotify estos permisos:",
+        ["Soloist uses it to play from your account. It's free."] =
+            "Soloist la usa para reproducir con tu cuenta. Es gratis.",
+        ["Treat it like a password. It's only stored on this PC."] =
+            "Trátala como una contraseña. Solo se guarda en este PC.",
+        ["This links the PC to your account. You only do it once."] =
+            "Así se vincula este PC a tu cuenta. Solo se hace una vez.",
     };
 }

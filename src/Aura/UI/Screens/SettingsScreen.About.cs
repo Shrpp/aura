@@ -7,28 +7,22 @@ internal sealed partial class SettingsScreen
     {
         _y += Window.Updates.DrawCard(_left, _y, _width) + 4;
         DrawGroup(
-            Translate("An open source project"),
-            CreateRow(
-                Translate("Made in the open"),
-                Translate(
-                    "Aura is free, and anyone can read its code, learn from it or help to improve it."
-                )
-            ),
-            CreateLinkRow(Translate("Source code"), "github.com/Shrpp/aura", RepositoryAddress),
+            "",
             CreateLinkRow(
-                Translate("What's new"),
-                Translate("The changes of each version"),
-                RepositoryAddress + "/releases"
+                Translate("Source code"),
+                Translate("Open source, on GitHub"),
+                RepositoryAddress
             ),
+            CreateLinkRow(Translate("What's new"), "", RepositoryAddress + "/releases"),
             CreateLinkRow(
                 Translate("Do you like Aura?"),
-                Translate("Leave it a star on GitHub. It helps other people find it."),
+                Translate("Give it a star on GitHub"),
                 RepositoryAddress,
                 Icons.Star
             )
         );
         DrawGroup(
-            Translate("The small print"),
+            "",
             CreateLinkRow(Translate("Terms of use"), "", DocumentsAddress + "TERMS.md"),
             CreateLinkRow(Translate("Privacy policy"), "", DocumentsAddress + "PRIVACY.md"),
             CreateLinkRow(Translate("MIT licence"), "", DocumentsAddress + "LICENSE.md"),
@@ -41,9 +35,7 @@ internal sealed partial class SettingsScreen
         _y +=
             8
             + Canvas.DrawParagraph(
-                Translate(
-                    "Aura is an independent project. It is not affiliated with Spotify AB or endorsed by it."
-                ),
+                Translate("Aura isn't affiliated with Spotify AB or endorsed by it."),
                 _left,
                 _y + 4,
                 _width,
@@ -56,12 +48,12 @@ internal sealed partial class SettingsScreen
     {
         (string Name, string Icon, ReportScreen.ReportTopic Topic)[] topics =
         [
-            (Translate("Something fails"), Icons.Warning, ReportScreen.ReportTopic.Problem),
-            (Translate("I have an idea"), Icons.Star, ReportScreen.ReportTopic.Idea),
+            (Translate("Report a problem"), Icons.Warning, ReportScreen.ReportTopic.Problem),
+            (Translate("Suggest an idea"), Icons.Star, ReportScreen.ReportTopic.Idea),
             (Translate("Something else"), Icons.Mail, ReportScreen.ReportTopic.Other),
         ];
         DrawCards(
-            Translate("What do you want to say?"),
+            Translate("Your message"),
             3,
             68,
             [.. topics.Select(topic => topic.Name)],
@@ -76,7 +68,7 @@ internal sealed partial class SettingsScreen
                 )
         );
         DrawGroup(
-            Translate("Other ways"),
+            "",
             CreateActionRow(Translate("Email"), ProblemReport.Recipient, Translate("Copy"), () =>
             {
                 Clipboard.SetText(ProblemReport.Recipient);
@@ -84,7 +76,7 @@ internal sealed partial class SettingsScreen
             }),
             CreateLinkRow(
                 "GitHub",
-                Translate("It is public: anyone can read what you write there and answer"),
+                Translate("Public: anyone can read it"),
                 RepositoryAddress + "/issues"
             )
         );

@@ -101,10 +101,10 @@ internal sealed partial class SettingsScreen
         bool countsStreams = Window.StreamCountsScreen.IsEnabled;
         string clientId = Spotify.ClientId;
         DrawServices(
-            Translate("What makes Aura work"),
+            Translate("Required"),
             new(
                 "Spotify",
-                Translate("Your music, your playlists and the controls"),
+                Translate("Your library and the playback controls"),
                 Spotify.Connected ? Translate("Connected") + "  ·  " + HideClientId(clientId)
                     : clientId == "" ? Translate("Your Client ID is missing")
                     : Translate("Not connected"),
@@ -116,7 +116,7 @@ internal sealed partial class SettingsScreen
             ),
             new(
                 "Soloist",
-                Translate("Spotify's player, which sounds on this PC"),
+                Translate("Plays the music on this PC"),
                 !soloist.ReceiverInstalled ? Translate("Not installed")
                     : soloist.ReceiverConfigured ? Translate("Ready")
                     : Translate("Your personal key is missing"),
@@ -126,10 +126,10 @@ internal sealed partial class SettingsScreen
             )
         );
         DrawServices(
-            Translate("Extras"),
+            Translate("Optional"),
             new(
                 "LRCLIB",
-                Translate("The lyrics of the songs"),
+                Translate("Song lyrics"),
                 Translate("Free, no key needed"),
                 ReadyColor,
                 Translate("Check"),
@@ -137,8 +137,8 @@ internal sealed partial class SettingsScreen
             ),
             new(
                 "Spotontrack",
-                Translate("How many times each song was played in the world"),
-                countsStreams ? Translate("Ready") : Translate("Optional and paid"),
+                Translate("Worldwide play counts"),
+                countsStreams ? Translate("Ready") : Translate("Paid"),
                 countsStreams ? ReadyColor : FaintColor,
                 countsStreams ? Translate("Manage") : Translate("Add"),
                 () => Navigate(Page.StreamCounts)
@@ -231,7 +231,7 @@ internal sealed partial class SettingsScreen
             )
         );
         DrawGroup(
-            Translate("What Aura keeps"),
+            Translate("Storage"),
             CreateCoversRow(),
             !Spotify.Connected
                 ? null
@@ -246,8 +246,8 @@ internal sealed partial class SettingsScreen
                     }
                 ),
             CreateLinkRow(
-                Translate("Everything that Aura keeps"),
-                Translate("And what it sends, to whom and why"),
+                Translate("What Aura stores and sends"),
+                "",
                 DocumentsAddress + "PRIVACY.md"
             )
         );

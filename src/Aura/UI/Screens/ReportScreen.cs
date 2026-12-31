@@ -32,7 +32,7 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
         {
             ReportTopic.Problem => Translate("What happened?"),
             ReportTopic.Idea => Translate("What would you like Aura to do?"),
-            _ => Translate("What do you want to say?"),
+            _ => Translate("Your message"),
         };
 
     internal void Initialize()
@@ -159,7 +159,7 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
             _topic switch
             {
                 ReportTopic.Problem => Translate("Report a problem"),
-                ReportTopic.Idea => Translate("Share an idea"),
+                ReportTopic.Idea => Translate("Suggest an idea"),
                 _ => Translate("Write to the author"),
             }
         );

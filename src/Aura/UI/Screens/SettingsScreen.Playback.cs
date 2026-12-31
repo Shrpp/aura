@@ -16,7 +16,7 @@ internal sealed partial class SettingsScreen
     private void DrawPlaybackSettings()
     {
         DrawGroup(
-            Translate("Where it sounds"),
+            Translate("Audio"),
             CreateActionRow(
                 Translate("Output"),
                 Translate("Where the music plays"),
@@ -79,7 +79,7 @@ internal sealed partial class SettingsScreen
         int seconds = Math.Clamp(Settings.FadeSeconds, 0, MaxFadeSeconds);
         return CreateSliderRow(
             Translate("Fade between songs"),
-            Translate("One song goes down before the next one comes up"),
+            Translate("The volume drops at the end of a song and rises with the next"),
             new(
                 seconds == 0 ? Translate("Off") : seconds + " s",
                 MaxFadeSeconds,
@@ -130,7 +130,7 @@ internal sealed partial class SettingsScreen
         string value = minutes == 0 ? Translate("Off") : minutes + " min";
         string detail =
             minutes == 0
-                ? Translate("Pauses the music when you fall asleep")
+                ? Translate("Choose when the music stops")
                 : string.Format(
                     Translate("The music stops at {0}"),
                     DateTime.Now.AddMilliseconds(remainingMs).ToString("t", CurrentCulture)
@@ -155,11 +155,8 @@ internal sealed partial class SettingsScreen
     private Row CreateSleepAfterSongRow()
     {
         bool isOn = Player.SleepMinutes == Player.SleepAfterTrack;
-        return CreateSwitchRow(
-            Translate("When this song ends"),
-            Translate("Only this time, without counting minutes"),
-            isOn,
-            value => Player.SetSleepTimer(value ? Player.SleepAfterTrack : 0)
+        return CreateSwitchRow(Translate("When this song ends"), "", isOn, value =>
+            Player.SetSleepTimer(value ? Player.SleepAfterTrack : 0)
         );
     }
 
@@ -167,7 +164,7 @@ internal sealed partial class SettingsScreen
     {
         DrawGroup(Translate("Timing"), CreateLyricsTimingRow());
         DrawGroup(
-            Translate("Which ones and where"),
+            Translate("Options"),
             CreateSwitchRow(
                 Translate("Accept other editions"),
                 Translate("Uses the lyrics of another edition of the same length"),

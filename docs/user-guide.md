@@ -214,7 +214,7 @@ Each bar changes with the pointer. The size of the interface waits until you let
 
 ### Reporting a problem
 
-In **Settings → Contact**, choose **Something fails**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way. **I have an idea** and **Something else** open the same form and add nothing to your text.
+In **Settings → Contact**, choose **Report a problem**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way. **Suggest an idea** and **Something else** open the same form and add nothing to your text.
 
 ### Updating
 

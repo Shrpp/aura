@@ -180,23 +180,23 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         {
             GuideStep.Welcome => (
                 Translate("Welcome to Aura"),
-                Translate("Four short steps, only once. This is what Aura will ask for:")
+                Translate("Aura will ask Spotify for these permissions:")
             ),
             GuideStep.Account => (
                 Translate("Connect your Spotify"),
-                Translate("Spotify gives everyone a free pass. Let's get yours.")
+                Translate("You need a free Client ID from Spotify. Create it like this:")
             ),
             GuideStep.Player => (
                 Translate("Install the player"),
-                Translate("It's called Soloist, it's from Spotify and it makes the sound.")
+                Translate("Aura plays music on this PC through Soloist, Spotify's own player.")
             ),
             GuideStep.Key => (
                 Translate("Add your key"),
-                Translate("It lets the player use your account. It's free.")
+                Translate("Soloist uses it to play from your account. It's free.")
             ),
             GuideStep.Connect => (
                 Translate("Choose Aura PC in Spotify"),
-                Translate("Only this once, so that Spotify knows this PC is yours.")
+                Translate("This links the PC to your account. You only do it once.")
             ),
             _ => (Translate("Aura is ready"), Translate("Choose a song and it will sound here.")),
         };
@@ -301,7 +301,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         DrawGuideRow(
             2,
             Translate("Paste it here"),
-            Translate("It works like a password. It stays on this PC."),
+            Translate("Treat it like a password. It's only stored on this PC."),
             x,
             y + GuideRowHeight,
             width
