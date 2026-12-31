@@ -5,7 +5,7 @@ internal static class LyricsReaderTests
 {
     internal static async Task RunAsync(Action<bool, string> check)
     {
-        var answers = new Dictionary<string, TaskCompletionSource<LyricsClient.Result>>
+        var answers = new Dictionary<string, TaskCompletionSource<LyricsResult>>
         {
             ["first"] = new(),
             ["second"] = new(),

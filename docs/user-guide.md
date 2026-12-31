@@ -143,7 +143,7 @@ Then turn on **Use equalizer**, choose a preset or drag the ten points. If music
 
 The **mini player** (Ctrl + M) shows the line that is sung while a song with timings plays. Move the pointer over it to see the controls. In pause, or without timed lyrics, the controls stay. You can turn it off in **Settings → Lyrics**.
 
-While this view or the mini player is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length. You can turn off other editions or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
+While this view or the mini player is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length, but never mixes the original with a live, acoustic, remixed or sped up one. You can turn off other editions or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
 
 ### Credits
 

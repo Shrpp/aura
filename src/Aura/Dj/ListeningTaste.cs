@@ -94,7 +94,7 @@ internal sealed class ListeningTaste
             SHA256.HashData(
                 Encoding.UTF8.GetBytes(
                     (
-                        LyricsClient.GetBaseTitle(track.Title) + "|" + track.PrimaryArtist
+                        LyricsMatch.GetBaseTitle(track.Title) + "|" + track.PrimaryArtist
                     ).ToLowerInvariant()
                 )
             )

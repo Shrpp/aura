@@ -130,7 +130,7 @@ internal sealed partial class MainWindow
             "a Spotify rejection restores the previous title"
         );
         check(
-            LyricsClient
+            LrclibFormat
                 .ReadEntry(
                     JsonNode.Parse("""{"syncedLyrics":"[00:01.00]Test one\n[00:03.00]Test two"}""")
                 )
@@ -138,7 +138,7 @@ internal sealed partial class MainWindow
             "reads a synthetic reply with timestamps"
         );
         check(
-            LyricsClient
+            LrclibFormat
                 .ReadEntry(JsonNode.Parse("""{"plainLyrics":"Test line"}"""))
                 .Lyrics.Lines.Length == 1,
             "reads a synthetic reply without timestamps"

@@ -106,7 +106,11 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Audio output | `Services/AudioOutput.cs`, `Spotify/SoloistReceiver*.cs` |
 | Playlists, albums and artists of the user | `Services/Library.cs`, `Services/ItemList.cs` |
 | Liked Songs, also those saved on the PC | `Services/LikedSongs.cs`, `UI/MainWindow/MainWindow.Likes.cs` |
-| Search for lyrics and for genres | `Services/LyricsReader.cs`, `Services/GenreReader.cs` |
+| Lyrics of the current song | `Services/LyricsReader.cs` |
+| Order of the lyrics services, time limits and memory | `Services/LyricsFinder.cs` |
+| Each lyrics service, and which edition fits a song | `Lyrics/` |
+| Formats of the lyrics | `Models/Lyrics.cs`, `Models/EnhancedLrc.cs`, `Models/LyricsFile.cs`, `Models/TtmlLyrics.cs` |
+| Search for genres | `Services/GenreReader.cs` |
 | **Screens** | |
 | Home and its data | `UI/Screens/HomeScreen*.cs` |
 | Search and recent searches | `UI/Screens/SearchScreen*.cs` |

@@ -57,12 +57,12 @@ internal sealed partial class MainWindow
         );
         check(LyricsFile.Parse("lines: [1, 2\n- oops").Lines.Length == 0, "reject other files");
         check(
-            LyricsClient.GetBaseTitle("Tide - Remastered 2011") == "Tide"
-                && LyricsClient.GetBaseTitle("Tide (feat. Other)") == "Tide"
-                && LyricsClient.GetBaseTitle("(Intro)") == "(Intro)",
+            LyricsMatch.GetBaseTitle("Tide - Remastered 2011") == "Tide"
+                && LyricsMatch.GetBaseTitle("Tide (feat. Other)") == "Tide"
+                && LyricsMatch.GetBaseTitle("(Intro)") == "(Intro)",
             "ignore edition notes in a title"
         );
-        var track = new Song("spotify:track:a", "Tidé - Live", "Sail, Sol", 200000);
+        var track = new Song("spotify:track:a", "Tidé - Remastered 2011", "Sail, Sol", 200000);
         var matches = JsonNode.Parse(
             """
             [
@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
             """
         );
         check(
-            GetText(LyricsClient.ChooseMatch(track, matches.AsArray()), "syncedLyrics")
+            GetText(LrclibFormat.ChooseMatch(track, matches.AsArray()), "syncedLyrics")
                 == "[00:01]two",
             "another edition must match in artist and length, and word timings win"
         );
@@ -90,10 +90,11 @@ internal sealed partial class MainWindow
             new("c", "Yesterday - Remastered 2009", "The Beatles", 125000, Album: "Help!"),
             new("d", "Despacito", "Luis Fonsi, Daddy Yankee", 229000, Album: "VIDA"),
         ];
+        var provider = new LrclibProvider(LyricsHttp.Shared);
         Task.WaitAll(
             tracks.Select(async track =>
             {
-                var found = await LyricsClient.FindAsync(track, true, CancellationToken.None);
+                var found = await provider.FindAsync(track, true, CancellationToken.None);
                 int withWords = found.Lyrics.Words.Count(words => words.Length > 0);
                 Console.WriteLine(
                     $"{track.Title}: {found.Lyrics.Lines.Length} lines, "

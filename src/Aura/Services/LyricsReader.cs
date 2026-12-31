@@ -15,10 +15,9 @@ internal enum LyricsState
 /// Holds the lyrics of one song and looks for them. Only the last search counts: another one, or
 /// clearing, cancels it.
 /// </summary>
-/// <param name="find">Searches for the lyrics. The app uses LRCLIB.</param>
-internal sealed class LyricsReader(
-    Func<Song, bool, CancellationToken, Task<LyricsClient.Result>> find
-) : IDisposable
+/// <param name="find">Searches for the lyrics. The app uses <see cref="LyricsFinder"/>.</param>
+internal sealed class LyricsReader(Func<Song, bool, CancellationToken, Task<LyricsResult>> find)
+    : IDisposable
 {
     private CancellationTokenSource _request;
 

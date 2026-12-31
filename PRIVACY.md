@@ -23,7 +23,7 @@ Encryption uses DPAPI, the Windows protection tied to your user. It does not pro
 ## What it sends, and to whom
 
 - **Spotify.** Your searches, playback commands and the changes you make to your library. If you change the cover of a playlist, Aura sends the square of the picture that you see in the panel, without the place or the date that a photo can carry. If you press **Install Soloist** or **Renew**, Aura downloads that program from Spotify's server. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
-- **LRCLIB.** Title, artist, album and length of the song, only while the lyrics view or the mini player is open. You can turn off the lyrics of the mini player in **Settings → Lyrics**.
+- **LRCLIB.** Title, artist, album and length of the song, only while the lyrics view or the mini player is open. The lyrics of the last 20 songs stay in memory until you close Aura, and are never written to disk. You can turn off the lyrics of the mini player in **Settings → Lyrics**.
 - **GitHub.** Aura asks for the number of the latest version when it opens and every six hours, and downloads it if it is newer than yours. It installs it only if you press **Update**. It sends no data about you or your music. GitHub applies [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - **The author of Aura.** Nothing by itself. **Report a problem** opens an email in your own app, with what you wrote and the details that the page shows. It arrives only if you send it, from your address.
 - **Spotontrack.** The ISRC code of the songs, only if you add your key.
