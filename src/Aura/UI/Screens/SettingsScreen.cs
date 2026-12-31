@@ -4,15 +4,15 @@ namespace Aura;
 internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(window)
 {
     private const float SettingRowHeight = 66;
-    private const int ConfirmMs = 4000;
     private const int LyricsOffsetStepMs = 100;
     private const int MaxLyricsOffsetMs = 3000;
     internal SettingsSection Section { get; set; }
-    private string _confirmingSetting = "";
-    private long _confirmUntil;
     private bool _startsWithWindows;
     private string _coverCacheSize = "";
     internal float SettingY { get; set; }
+
+    /// <summary>No section has more than one action that asks first.</summary>
+    internal StepButton ConfirmButton { get; } = new(window, isPrimary: false);
     internal const float SettingCardPadding = 18;
 
     internal enum SettingsSection
@@ -47,7 +47,7 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
         if (Section != section)
             Window.StartCrossfade();
         Section = section;
-        _confirmingSetting = "";
+        ConfirmButton.Reset();
         Window.ScrollTarget = 0;
         Window.SnapScroll();
         if (!IsTestMode)
@@ -596,28 +596,24 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
         Action run
     )
     {
-        bool isConfirming = _confirmingSetting == title && NowMs < _confirmUntil;
-        DrawActionSetting(
-            x,
-            width,
-            title,
-            detail,
-            isConfirming ? Translate("Press again") : action,
-            () => ConfirmSetting(title, run)
+        const float padding = 32;
+        BeginSetting(x, width, title, detail, ConfirmButton.GetWidth(action, padding));
+        ConfirmButton.Draw(
+            action,
+            x + width,
+            SettingY - SettingRowHeight / 2 - 18,
+            36,
+            padding,
+            () => PressConfirmed(run)
         );
     }
 
-    private void ConfirmSetting(string title, Action run)
+    internal void PressConfirmed(Action run)
     {
-        if (_confirmingSetting == title && NowMs < _confirmUntil)
-        {
-            _confirmingSetting = "";
-            run();
+        if (!ConfirmButton.Confirm())
             return;
-        }
-        _confirmingSetting = title;
-        _confirmUntil = NowMs + ConfirmMs;
-        Invalidate();
+        run();
+        ConfirmButton.Change(StepLook.Done);
     }
 
     private void DrawSwitchSetting(

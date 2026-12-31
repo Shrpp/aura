@@ -380,7 +380,8 @@ internal sealed partial class MainWindow : Form
         CheckFullScreen(now);
         Updates.PlayOnStart(now);
         CheckPageLimits();
-        DuplicatesScreen.CheckButton();
+        DuplicatesScreen.Button.OnClockTick();
+        SettingsScreen.ConfirmButton.OnClockTick();
         _mediaControls?.Show(Player.CurrentTrack, Player.IsPlaying);
         if (Player.IsPlaying && !Player.IsSendingCommand)
             Player.SaveSession();

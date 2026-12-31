@@ -1,0 +1,90 @@
+using System.Diagnostics;
+
+namespace Aura;
+
+/// <summary>
+/// Measures what the drawing times do not show: how long Aura takes to open and whether its memory
+/// grows after a lot of use. Invented music and an empty profile.
+/// </summary>
+internal sealed partial class MainWindow
+{
+    private const int GdiObjects = 0;
+    private const int UserObjects = 1;
+
+    [DllImport("user32.dll")]
+    private static extern int GetGuiResources(IntPtr process, int kind);
+
+    /// <summary>From the start of the process until the first picture is on the window.</summary>
+    internal static void MeasureStartup()
+    {
+        var startedAt = Process.GetCurrentProcess().StartTime;
+        double GetElapsedMs() => (DateTime.Now - startedAt).TotalMilliseconds;
+        double entryMs = GetElapsedMs();
+        var window = new MainWindow();
+        double createdMs = GetElapsedMs();
+        window.Shown += (s, e) =>
+        {
+            // The window adds its own work first, so this comes after all of it.
+            window.Update();
+            Console.WriteLine(
+                $"entry {entryMs:0} created {createdMs:0} ready {GetElapsedMs():0} ms"
+            );
+            window.BeginInvoke(() => Environment.Exit(0));
+        };
+        Application.Run(window);
+    }
+
+    /// <summary>Opens pages, covers and panels again and again, much faster than a person.</summary>
+    internal static void MeasureLongUse(int seconds)
+    {
+        const int reports = 6;
+        var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
+        window.Canvas.Scale = window.DeviceDpi / 96f;
+        window.ClientSize = new(window.Canvas.ToPixels(1170), window.Canvas.ToPixels(758));
+        window.CenterToScreen();
+        window.FillWithDemoMusic();
+        window.Motion.IsEnabled = true;
+        window.Shown += async (s, e) =>
+        {
+            using var process = Process.GetCurrentProcess();
+            var clock = Stopwatch.StartNew();
+            Page[] pages = [Page.Home, Page.Playlists, Page.Liked, Page.Settings, Page.NowPlaying];
+            int visits = 0;
+            for (int report = 1; report <= reports; report++)
+            {
+                while (clock.Elapsed.TotalSeconds < seconds * report / (double)reports)
+                {
+                    window.Navigate(pages[visits % pages.Length]);
+                    // Each visit brings covers that were never seen, as real music does.
+                    for (int i = 0; i < 4; i++)
+                        window.CoverStore.Pictures["new:" + visits + ":" + i] = DemoCovers.Create(
+                            visits + i
+                        );
+                    window.CoverStore.Trim();
+                    window.Notices.Show("Visit " + visits, 1);
+                    window.Update();
+                    window.ScrollRows(2);
+                    await Task.Delay(25);
+                    if (visits % 7 == 0)
+                    {
+                        window.QuickPalette.Open();
+                        window.Update();
+                        window.CloseOverlay();
+                    }
+                    visits++;
+                }
+                process.Refresh();
+                double privateMb = process.PrivateMemorySize64 / 1048576.0;
+                double managedMb = GC.GetTotalMemory(true) / 1048576.0;
+                Console.WriteLine(
+                    $"{visits, 5} visits {privateMb, 6:0.0} MB private {managedMb, 5:0.0} MB managed "
+                        + $"{GetGuiResources(process.Handle, GdiObjects), 4} GDI "
+                        + $"{GetGuiResources(process.Handle, UserObjects), 4} USER "
+                        + $"{process.HandleCount, 5} handles {window.History.Count, 4} pages back"
+                );
+            }
+            window.Close();
+        };
+        Application.Run(window);
+    }
+}

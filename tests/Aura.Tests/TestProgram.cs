@@ -10,7 +10,7 @@ internal static class TestProgram
         {
             Console.Error.WriteLine(
                 "Usage: Aura.Tests <output-folder>, --live-lyrics, "
-                    + "--banner=<file>, --paint-times, --frame-times, --palette or --window=<profile-folder> [--demo]"
+                    + "--banner=<file>, --paint-times, --frame-times, --startup, --long-use=<seconds>, --palette or --window=<profile-folder> [--demo]"
             );
             return 2;
         }
@@ -52,6 +52,18 @@ internal static class TestProgram
         if (args[0] == "--frame-times")
         {
             MainWindow.MeasureFrames();
+            return 0;
+        }
+
+        if (args[0] == "--startup")
+        {
+            MainWindow.MeasureStartup();
+            return 0;
+        }
+
+        if (args[0].StartsWith("--long-use="))
+        {
+            MainWindow.MeasureLongUse(int.Parse(args[0]["--long-use=".Length..]));
             return 0;
         }
 

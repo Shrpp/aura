@@ -406,7 +406,7 @@ internal static class GermanTexts
         ["Clear"] = "Leeren",
         ["What the DJ learned"] = "Was der DJ gelernt hat",
         ["Skips, plays and related artists, encrypted on this PC"] =
-            "Übersprungenes, Gehörtes und ähnliche Künstler, hier verschlüsselt",
+            "Übersprungenes, Gehörtes, ähnliche Künstler, verschlüsselt",
         ["Forget"] = "Vergessen",
         ["The DJ starts from scratch."] = "Der DJ fängt von vorn an.",
         ["Open with Windows"] = "Mit Windows öffnen",

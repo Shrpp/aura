@@ -674,8 +674,37 @@ internal sealed partial class MainWindow
             window.SettingsScreen.InstalledCable = new("demo", true);
             Save("demo-settings-" + section.ToString().ToLowerInvariant());
         }
+        TestConfirmedSetting(check, window, Save);
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();
+    }
+
+    private static void TestConfirmedSetting(
+        Action<bool, string> check,
+        MainWindow window,
+        Action<string, int, int> save
+    )
+    {
+        var settings = window.SettingsScreen;
+        int times = 0;
+        settings.PressConfirmed(() => times++);
+        check(
+            times == 0 && settings.ConfirmButton.Look == StepLook.Asking,
+            "a setting that deletes something asks first"
+        );
+        save("settings-asking", 1170, 758);
+        settings.PressConfirmed(() => times++);
+        check(
+            times == 1 && settings.ConfirmButton.Look == StepLook.Done,
+            "the second press does it, and the button tells"
+        );
+        save("settings-done", 1170, 758);
+        settings.PressConfirmed(() => times++);
+        settings.Open(SettingsScreen.SettingsSection.Account);
+        check(
+            times == 1 && settings.ConfirmButton.Look == StepLook.Normal,
+            "opening another section forgets the question"
+        );
     }
 
     private static void SaveLongestTexts(MainWindow window, Action<string> save)
