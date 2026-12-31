@@ -102,6 +102,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Queue, shuffle and edits of the queue | `Services/Player.Queue.cs`, `Services/Player.PendingQueue.cs`, `Services/Player.QueueEditing.cs`, `Services/Player.QueueUndo.cs` |
 | Last session and sleep timer | `Services/Player.Session.cs`, `Services/Player.SleepTimer.cs` |
 | Fade between songs | `Services/TrackFader.cs`, `Models/TrackFade.cs`, `Infrastructure/ProcessVolume.cs` |
+| Songs to discover in Home | `Services/Dj.Suggestions.cs` |
 | DJ and the music saved for it | `Services/Dj.cs`, `Services/Dj.Music.cs`, `Dj/` |
 | Pause when the headphones leave | `Services/SmartPause.cs`, `Infrastructure/SpeakerWatcher.cs`, `Infrastructure/CoreAudio.cs` |
 | Audio output | `Services/AudioOutput.cs`, `Spotify/SoloistReceiver*.cs` |
@@ -117,7 +118,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Artists that this PC knows, to correct names | `Services/KnownMusic.cs` |
 | Search for genres | `Services/GenreReader.cs` |
 | **Screens** | |
-| Home and its data | `UI/Screens/HomeScreen*.cs` |
+| Home and its data. `HomeScreen.Content.cs` chooses what each section shows | `UI/Screens/HomeScreen*.cs` |
 | Search and recent searches | `UI/Screens/SearchScreen*.cs` |
 | Artists | `UI/Screens/ArtistScreen.cs`, `UI/ArtistPhoto.cs` |
 | Collection as covers or names | `UI/Screens/CollectionScreen*.cs` |

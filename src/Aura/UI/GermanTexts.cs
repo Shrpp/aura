@@ -221,6 +221,7 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Songs to discover"] = "Songs zum Entdecken",
         ["Headphones disconnected. Music paused."] = "Kopfhörer getrennt. Musik pausiert.",
         ["Pause without headphones"] = "Pause ohne Kopfhörer",
         ["When they are unplugged or turn off, on Aura PC"] =

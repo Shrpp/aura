@@ -187,6 +187,8 @@ internal sealed partial class MainWindow : Form
                     Spotify.Load();
                 });
                 if (Spotify.Connected)
+                    HomeScreen.ReadSaved();
+                if (Spotify.Connected)
                     Player.RestoreSession();
                 // Show the first picture now. Windows takes a while to prepare what follows.
                 Update();

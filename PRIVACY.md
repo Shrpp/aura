@@ -11,7 +11,7 @@ Everything is in `%LOCALAPPDATA%\AuraMusic`.
 | Spotify session | Not asking you to sign in every time | Yes | Yes |
 | Last song, position and queue | Continuing where you left off | Yes | Yes |
 | Taste learned by the DJ, with what you played lately and numbers that identify the songs you know | Choosing the mix and telling new songs from known ones | Yes | Yes |
-| Liked Songs, genres, new releases and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
+| Liked Songs, genres, new releases, suggested songs, what Home showed last and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
 | Recent searches and what you opened from them | Showing them in Search | Yes | Yes |
 | Which version of each playlist you saw last | Marking the ones that changed | Yes | Yes |
 | Covers and the picture of your account, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → Data and version** |

@@ -20,7 +20,11 @@ The app keeps this data in `%LOCALAPPDATA%\AuraMusic\resume.dat`, protected with
 
 ### Home
 
-**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Below it are your playlists, what you heard recently and what your artists released in the last 60 days. You will also find Spotify's playlists:
+**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Below it are your playlists, what you heard recently, six songs to discover and what your artists released in the last 60 days. Nothing appears in two sections, and what you are looking at does not change until you rest the pointer or come back.
+
+**Songs to discover** come from artists close to yours. Aura looks for them once a day and shows others each time it opens. Press one to play it, and the rest of the row follows.
+
+You will also find Spotify's playlists:
 
 - **Trending** gathers Top 50 Global, the weekly top, Today’s Top Hits, Viral Hits, New Music Friday and Fresh Finds.
 - **Top 50 by country** covers 18 countries and is updated daily. Spotify publishes 50 songs per list, not 100.

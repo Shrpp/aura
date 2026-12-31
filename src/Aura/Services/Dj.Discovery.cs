@@ -36,6 +36,19 @@ internal sealed partial class Dj
         );
         if (searches <= 0)
             return;
+        var found = await SearchNewAsync(mixer, leader, seed, searches);
+        await LikedSongs.LoadAsync(found);
+        mixer.AddRecommended(found);
+    }
+
+    /// <summary>Some of what it finds can be known already.</summary>
+    private async Task<List<Song>> SearchNewAsync(
+        DjMixer mixer,
+        Song leader,
+        Song seed,
+        int searches
+    )
+    {
         var artists = mixer.PickNewArtists(Taste, leader, searches);
         if (seed != null)
             artists = artists.Prepend(seed.PrimaryArtist).Take(searches).ToList();
@@ -52,8 +65,7 @@ internal sealed partial class Dj
                 await SearchArtistsAsync(favourites, _ => 10 * Random.Shared.Next(1, 4))
             );
         }
-        await LikedSongs.LoadAsync(found);
-        mixer.AddRecommended(found);
+        return found;
     }
 
     private async Task<List<Song>> SearchArtistsAsync(

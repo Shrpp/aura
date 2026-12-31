@@ -15,7 +15,8 @@ internal sealed partial class HomeScreen
 
     internal void Reset()
     {
-        RecentItems.Clear();
+        ForgetContent();
+        Dj.ForgetSuggestions();
         Window.Releases.Forget();
         ServiceSecret.Delete(Dj.SavedMusicFile);
         LikedSongs.ForgetSaved();
@@ -51,13 +52,16 @@ internal sealed partial class HomeScreen
         RunAndReport(LoadFeaturedCoversAsync);
         try
         {
+            Dj.ReadSuggestions();
+            bool hasReleases = Window.Releases.ReadSaved();
             await LoadRecentAsync(IsCurrent);
             await Dj.PrepareDailyMixAsync(IsCurrent);
-            if (!Window.Releases.ReadSaved())
-            {
+            if (!hasReleases || !Dj.HasTodaysSuggestions)
                 await Task.Delay(ReleasesDelayMs);
+            if (!Dj.HasTodaysSuggestions && IsCurrent())
+                await Dj.FindSuggestionsAsync(IsCurrent);
+            if (!hasReleases && IsCurrent())
                 await Window.Releases.LoadForHomeAsync(IsCurrent);
-            }
             if (IsCurrent())
                 HomeLoadedAt = NowMs;
         }
@@ -71,7 +75,7 @@ internal sealed partial class HomeScreen
         }
     }
 
-    private async Task LoadRecentAsync(Func<bool> isCurrent)
+    internal async Task LoadRecentAsync(Func<bool> isCurrent)
     {
         JsonNode history = Spotify.CanReadRecent
             ? await Spotify.TrySendAsync("me/player/recently-played?limit=50")
@@ -80,7 +84,10 @@ internal sealed partial class HomeScreen
             return;
         Dj.RememberHeard(ParseHeard(history));
         var items = ParseRecentItems(history, KnownPlaylists);
-        bool hasHistory = items.Count >= RecentItemCount;
+        var albums = ParseRecentItems(history, []);
+        // Whoever plays few playlists has the albums that sounded in them.
+        bool hasHistory =
+            items.Concat(albums).DistinctBy(item => item.Id).Count() >= RecentItemCount;
         if (!hasHistory && Spotify.CanReadTop)
             items = ParseTopAlbums(
                 await Spotify.TrySendAsync("me/top/tracks?limit=50&time_range=short_term")
@@ -89,7 +96,9 @@ internal sealed partial class HomeScreen
             return;
         HasRecentHistory = hasHistory;
         RecentItems.Clear();
-        RecentItems.AddRange(items.Take(RecentItemCount + 3));
+        RecentItems.AddRange(items.Take(RecentItemCount + MaxShortcuts));
+        _recentAlbums = albums.Take(2 * RecentItemCount).ToList();
+        Save();
         Invalidate();
     }
 

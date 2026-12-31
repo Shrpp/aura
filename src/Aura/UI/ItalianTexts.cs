@@ -218,6 +218,7 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Songs to discover"] = "Brani da scoprire",
         ["Headphones disconnected. Music paused."] = "Cuffie scollegate. Musica in pausa.",
         ["Pause without headphones"] = "Pausa senza cuffie",
         ["When they are unplugged or turn off, on Aura PC"] =

@@ -219,6 +219,7 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Songs to discover"] = "Músicas para descobrir",
         ["Headphones disconnected. Music paused."] = "Fones desconectados. Música pausada.",
         ["Pause without headphones"] = "Pausar sem os fones",
         ["When they are unplugged or turn off, on Aura PC"] =

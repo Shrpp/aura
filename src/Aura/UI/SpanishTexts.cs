@@ -223,6 +223,7 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["Songs to discover"] = "Canciones por descubrir",
         ["Headphones disconnected. Music paused."] = "Auriculares desconectados. Música en pausa.",
         ["Pause without headphones"] = "Pausar sin auriculares",
         ["When they are unplugged or turn off, on Aura PC"] =

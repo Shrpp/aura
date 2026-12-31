@@ -1,0 +1,669 @@
+OK   progress stops at the duration
+OK   LRC
+OK   synchronised lyric lines
+OK   plain text lyrics
+OK   OAuth callback validation
+OK   paged Spotify replies
+OK   two simulated playlist pages
+OK   simulated playlist read
+OK   simulated playback request
+OK   receiver detection with duplicate and missing names
+OK   playback directed to the simulated PC
+OK   local key validation
+OK   key setup through standard input, control port limited to this PC
+OK   the real Soloist stored the test key in an isolated folder
+OK   startup preference
+OK   home
+OK   welcome
+OK   welcome-compact
+OK   the guide explains the permissions before asking
+OK   guide-1-account
+OK   guide-1-account-compact
+OK   dragging previews without sending commands
+OK   releasing the slider commits the value
+OK   no animation timer while idle
+OK   soloist-missing
+OK   soloist-downloading
+OK   soloist
+OK   soloist-compact
+OK   Soloist page at 100 % with and without animation
+OK   Soloist page at 125 % with and without animation
+OK   Soloist page at 150 % with and without animation
+OK   Soloist page at 200 % with and without animation
+OK   soloist-waiting
+OK   soloist-linked
+OK   the private field is cleared on leaving
+OK   home-again
+OK   navigate to search
+OK   search-empty
+OK   home-compact
+OK   settings
+OK   queue-page
+OK   long scroll
+OK   lyrics-loading
+OK   lyrics
+OK   lyrics-compact
+OK   library
+OK   library-compact
+OK   queue button in the player bar
+OK   queue-panel
+OK   queue-panel-compact
+OK   the panel scrolls independently
+OK   source-panel
+OK   source list tab
+OK   panel-transition
+OK   Esc closes only the panel
+OK   panel-closed
+OK   dj-panel
+OK   DJ entry point
+OK   the DJ level changes on the line and on its names
+OK   clicking outside does not navigate
+OK   home-restored
+OK   keyboard focus
+OK   mini-player
+OK   accepts a control reply of OK and a stale state before the chosen track
+OK   an earlier read does not overwrite the current track
+OK   skip with two stale replies
+OK   previous after next
+OK   a Spotify rejection restores the previous title
+OK   reads a synthetic reply with timestamps
+OK   reads a synthetic reply without timestamps
+OK   save the selected track
+OK   keep the heart if Spotify rejects the change
+OK   remove from Liked and adjust paging
+OK   shuffle while paused starts no audio and excludes duplicates and the current track
+OK   resuming does not load the song again, and the new queue waits
+OK   18 clicks in a row each change the first queued track without touching the music
+OK   ignore Spotify's old queue while confirming
+OK   a song added while the queue waits goes first
+OK   the queue waits while the song goes on
+OK   a repeated song and the sleep timer keep the queue waiting
+OK   the shuffled queue starts when the song ends
+OK   Next goes to the first shuffled song
+OK   notice that Spotify went on with the old queue
+OK   a song changed elsewhere is not taken for the end of this one
+OK   playing from the queue ignores the playlist open behind it
+OK   the DJ combines liked tracks and playlists and offers the queue
+OK   read a cover back from disk
+OK   cover cache size limit
+OK   ignore damaged images
+OK   keep the 16 visible covers when evicting old ones
+OK   heart from another edition of the same recording
+OK   equal titles with different ISRCs stay separate
+OK   first page of Liked
+OK   a single request during continuous scrolling
+OK   animated indicator while preloading Liked
+OK   append 50 liked tracks without moving the row
+OK   filter artists with the same name and ignore a late Liked page
+OK   open an album from the artist
+OK   return from the album to the artist
+OK   the DJ picks 40 distinct tracks from five pages
+OK   complete Spotify's partial four-track DJ preview
+OK   another edition in the reply does not shorten the queue
+OK   respect a queue changed elsewhere
+OK   continuous preload of Playlists
+OK   no extra requests at the end of Playlists
+OK   continuous preload of Playlist
+OK   no extra requests at the end of Playlist
+OK   continuous preload of Album
+OK   no extra requests at the end of Album
+OK   continuous preload of Search
+OK   no extra requests at the end of Search
+OK   continuous preload of Artist
+OK   no extra requests at the end of Artist
+OK   ten featured songs above the discography
+OK   restore the discography when returning from an album
+OK   scrolling a search sends no duplicate requests
+OK   ignore the reply to an earlier search
+OK   discard the key when leaving the page
+OK   latest cumulative total in 64 bits
+OK   never turn a daily or missing figure into a total
+OK   only valid ISRC codes
+OK   the dominant colour follows the artist photo
+OK   the session file keeps the field names used since 0.7.0
+OK   the session is encrypted and tied to the client
+OK   restore track, position and queue
+OK   only Spotify references, with a bounded queue
+OK   starts paused when Spotify replies with nothing
+OK   a remote pause at zero keeps the saved position
+OK   avoid transferring to the same output
+OK   renew the id and choose an idle PC without transferring an empty session
+OK   send no commands to a restricted receiver
+OK   a rejection keeps the saved queue and repeats no command
+OK   resume the last session at the chosen position with its queue in order
+OK   keep the last session after the device disappears
+OK   real playback has priority
+OK   forget the saved session when signing out
+OK   one query for tracks, artists and playlists
+OK   playlist cursor with nulls and duplicates
+OK   fallback for playlists Spotify does not share
+OK   returning from a playlist keeps search, filter and position
+OK   artists page independently and return to the results
+OK   results from different queries never mix
+OK   automatic search from the first letter
+OK   group fast typing and cancel the earlier request
+OK   an old reply does not overwrite the new result
+OK   update when deleting, pasting or typing accents
+OK   Enter prevents a second automatic query
+OK   clearing the box sends no empty query
+OK   leaving Search stops the pending query
+OK   long titles scroll in the player
+OK   initial pause followed by movement to the left
+OK   a short name stays still
+OK   respect the Windows reduced motion setting
+OK   follow the current line when lyrics open
+OK   the first lines light up without moving the lyrics
+OK   the lyrics move once the line reaches its usual height
+OK   the wheel moves the lyrics at once from the start
+OK   a late answer never replaces the lyrics of the current song
+OK   lyrics tell an instrumental song from a failed search
+OK   timed lyrics from the first service stop the search
+OK   a song that the first service does not have is looked for in the next one
+OK   timed lyrics replace plain text, and other plain text does not
+OK   an instrumental song stops the search
+OK   timings that do not fit the song are only used as text
+OK   without results in any service there are no lyrics and no error
+OK   a service that is down gives way to the next one
+OK   a service that never answers is left in time
+OK   the whole search has a limit too
+OK   a connection error is not taken for a song without lyrics
+OK   plain text is better than an error
+OK   a service that asks for a pause is not asked again until it ends
+OK   the pause is the one that the service gives in Retry-After
+OK   changing the song stops the search, asks nobody else and ignores the late answer
+OK   the screen sees one search, without the errors on the way
+OK   going back to a song does not ask again, and changing the setting does
+OK   the lyrics of old songs leave the memory
+OK   an error is not remembered
+OK   remasters and guests share the lyrics of a song
+OK   live, acoustic, remixed and sped up editions do not mix with the original
+OK   the artist and the length have to match
+OK   read the word timings of Enhanced LRC
+OK   common LRC has no word timings
+OK   read the lines and the words of TTML without its translations
+OK   a lyrics file cannot define entities
+OK   LRCLIB looks for timed lyrics of the same edition when it only has the text
+OK   LRCLIB keeps the text if its search fails
+OK   Karalyr, not active, gives words and only for the same song
+OK   AMLL, not active, finds the file by the identifier of the song
+OK   only the authorised services are active
+OK   a late answer never replaces a newer list
+OK   the next page counts what was added here and repeats nothing
+OK   without an answer the list stays as it was
+OK   play without music asks for some
+OK   the kind of device has a name that can be translated
+OK   the player tells what changed instead of drawing it
+OK   a skip without a window moves the queue and reaches the DJ
+OK   a shuffled queue waits for the song to end
+OK   undoing a change keeps the shuffled queue
+OK   there is nothing else to undo
+OK   without Spotify's shuffle, the restored order is sent when the song ends
+OK   another song leaves nothing to undo
+OK   the mini player waits for the first line with its controls
+OK   the mini player shows the line that is sung
+OK   the lyrics move on and the keyboard still finds the controls
+OK   the pointer brings the controls of the mini player
+OK   and so does the keyboard
+OK   in pause the controls stay
+OK   without the setting the mini player asks for no lyrics
+OK   Home needs no lyrics after the mini player
+OK   the palette ranks names by how they match
+OK   Ctrl K opens the palette over the page, with actions ready
+OK   Enter on an empty palette opens the search page
+OK   the results fit in the smallest window and ask Spotify nothing
+OK   the arrows go around the palette
+OK   the palette finds a setting by its name
+OK   a setting opens its section and the palette forgets the songs
+OK   a playlist opens from the palette
+OK   without matches the search of Spotify is first
+OK   Ctrl K again takes the text to the search page
+OK   Esc closes the palette and the page keeps its own text
+OK   the palette finds one song among ten thousand
+OK   a click on the search box lets the user type at once
+OK   F11 shows the lyrics on the whole screen
+OK   the controls leave when the pointer rests
+OK   a panel brings the controls back
+OK   Esc closes the panel first
+OK   Esc leaves full screen and returns to the earlier page and place
+OK   another page leaves full screen
+OK   the mini player takes the place of full screen
+OK   and the other way round
+OK   the window keeps its place through both
+OK   temporary manual scroll
+OK   return to the current line without any button
+OK   reopening lyrics resumes following
+OK   seeking recalculates the line
+OK   text without timestamps is never followed
+OK   a linked receiver is ready and wakes up without the phone
+OK   the player keeps working through Soloist while Spotify limits Aura
+OK   a limit on one kind of request does not stop the others
+OK   new releases are read once a day and a refusal is not saved
+OK   the local state reads like the one from the Web API
+OK   following the music of this PC asks nothing to Spotify
+OK   Aura remembers the volume of this PC
+OK   the next track keeps its recording code
+OK   the controls of this PC ask nothing to Spotify
+OK   the volume follows the slider before it is released
+OK   the volume of the release is the last one that arrives
+OK   the volume chosen on this PC is kept for the next start
+OK   the queue completes a track that Spotify names in another way
+OK   music that moved to another device stops here
+OK   an idle receiver leaves the order to Spotify
+OK   a search result plays alone so that Spotify adds its recommendations
+OK   recommendations are kept apart from tracks the user queued
+OK   a Soloist error restores the previous track and is not sent twice
+OK   Liked keeps playing the rest of the list
+OK   without the local connection, playback falls back to the Web API
+OK   of every five tracks, none, two or four are new
+OK   40 distinct tracks without the same artist twice in a row
+OK   a song that was heard or saved never passes for new
+OK   a remaster of a known song is not new
+OK   discoveries come from related artists that the user does not have
+OK   a block follows artists that Spotify recommends together
+OK   an early skip lowers the track and, less, its artist
+OK   old skips are forgotten little by little
+OK   finishing a track raises it and liking it raises it more
+OK   a track played an hour ago is held back
+OK   what the DJ learned is encrypted and tied to the account
+OK   ignore a damaged file
+OK   the DJ blends the most played tracks with Spotify's recommendations
+OK   an early skip plays the promised track and rebuilds the rest
+OK   notice that the DJ is running out of tracks
+OK   the DJ adds more tracks and keeps the current one
+OK   the liked-only DJ uses nothing else
+OK   a mix from a song opens with it and looks for its artist
+OK   a mix from the song that sounds does not start it again
+OK   a mix from an artist opens with one of their songs
+OK   an artist without songs does not stop the music
+OK   media keys are recognised and other keys are left alone
+OK   one press of the pause key is not applied twice
+OK   the next press resumes
+OK   read word timings and accept lines without them
+OK   reject other files
+OK   ignore edition notes in a title
+OK   another edition must match in artist and length, and word timings win
+OK   the accent of any cover has enough contrast on black
+OK   texts and accents have enough contrast on the light background
+OK   emoji use their own font without losing text
+OK   the list filter ignores accents and case
+OK   recent items join own playlists and albums without repeating
+OK   only releases of the last weeks are new
+OK   settings survive a restart, and a damaged file means defaults
+OK   service secrets are encrypted and can be deleted
+OK   every interface text is in Español
+OK   the numbers and names keep their place in Español
+OK   every interface text is in Português
+OK   the numbers and names keep their place in Português
+OK   every interface text is in Français
+OK   the numbers and names keep their place in Français
+OK   every interface text is in Deutsch
+OK   the numbers and names keep their place in Deutsch
+OK   every interface text is in Italiano
+OK   the numbers and names keep their place in Italiano
+OK   the toast action runs once and closes it
+OK   toasts leave on their own
+OK   the permissions window opens with its actions
+OK   Esc postpones the permissions and remembers it
+OK   settings section Account
+OK   settings section Playback
+OK   settings section Equalizer
+OK   settings section Appearance
+OK   settings section Lyrics
+OK   settings section Keyboard
+OK   settings section Services
+OK   settings section Language
+OK   settings section Data
+OK   the interface size changes at once
+OK   the language changes without restarting
+OK   the timing of the lyrics is told in words
+OK   a line lights up just before it is sung and its words stay exact
+OK   the light of the cover leaves no transparent line
+OK   en: the links of the DJ do not overlap
+OK   es: the links of the DJ do not overlap
+OK   pt: the links of the DJ do not overlap
+OK   fr: the links of the DJ do not overlap
+OK   de: the links of the DJ do not overlap
+OK   it: the links of the DJ do not overlap
+OK   the DJ shows a first track that is neither playing nor next
+OK   demo-menu-song
+OK   demo-menu-playlist
+OK   demo-menu-add
+OK   demo-menu-filter
+OK   the guide follows what is already done and ends by itself
+OK   leaving the guide halfway says where to finish, and does not insist
+OK   light-the light of the cover leaves no transparent line
+OK   the DJ shows a first track that is neither playing nor next
+OK   demo-menu-song
+OK   demo-menu-playlist
+OK   demo-menu-add
+OK   demo-menu-filter
+OK   the guide follows what is already done and ends by itself
+OK   leaving the guide halfway says where to finish, and does not insist
+OK   the theme changes without restarting
+OK   the picture of the account is optional
+OK   each button of the taskbar gives its own command
+OK   a menu never gets its own place in the taskbar
+OK   a menu that arrives late does not open over other programs
+OK   the end of Soloist is 90 days after its build
+OK   Soloist is not renewed too early
+OK   Aura offers the renewal some days before
+OK   an error is described without its message
+OK   an unknown error can be reported
+OK   the details have no names of devices or messages
+OK   the form opens with room to write
+OK   an empty report opens no email
+OK   the email carries the text and the details
+OK   a long report is left out of the address
+OK   pause shows before Spotify answers
+OK   a rejected pause goes back to playing
+OK   volume shows before Spotify answers
+OK   a rejected volume goes back
+OK   seeking shows before Spotify answers
+OK   one wheel notch moves three rows
+OK   small touchpad movements add up
+OK   turning back starts from zero
+OK   a list already seen opens at once
+OK   an older list shows at once and then updates
+OK   signing out forgets the lists
+OK   Spotify's playlists have valid and different identifiers
+OK   Spotify's playlists have a Spanish description
+OK   tracks that Spotify does not share are not requested
+OK   the player shows that the playlist is starting
+OK   a dot goes and comes back while the playlist starts
+OK   a Spotify playlist plays whole
+OK   read only the tracks of the playlist
+OK   the tracks appear once the playlist sounds
+OK   a playlist that starts with four tracks grows to all of them, and so does its queue
+OK   a short answer never replaces the whole playlist
+OK   skipping while it loads loses no tracks
+OK   a Spotify playlist played before opens with its songs and their date
+OK   a chart that changed is updated, on screen and on this PC, once it is whole
+OK   a partial answer does not replace the saved list
+OK   the date of a saved list counts days, not hours
+OK   signing out forgets the saved charts
+OK   the queue of a playlist does not stay at the four tracks of Spotify's first answer
+OK   a queue in another order is shown as Spotify gives it
+OK   kept texts and covers look the same at 100 %
+OK   kept texts and covers look the same at 125 %
+OK   a white artist photo fades out under the name, the songs and the top bar
+OK   the drawings in use stay and memory has a limit
+OK   minimizing releases what is not on screen
+OK   opening Aura again the same day asks nothing for the DJ
+OK   while Spotify limits Aura, the DJ uses the music from another day
+OK   Home asks for the releases of a few artists each day
+OK   the page of releases asks for other artists, once a day
+OK   releases are grouped by date
+OK   the releases that an earlier version saved are still read
+OK   one request checks the hearts of the whole queue, and each edition is searched once
+OK   signing out deletes the saved music
+OK   a short pause is waited for and the request is sent again
+OK   a long limit names what is missing and is not asked again before its time
+OK   the page loads by itself when the limit ends
+OK   recognise Spotify links and leave other text alone
+OK   a pasted link is not searched
+OK   a pasted link opens its page
+OK   go back from one artist to another
+OK   go back from the artist to the album
+OK   the side button of the mouse returns to the same row of the list
+OK   the way back ends in Home
+OK   opening the same page twice counts once
+OK   the sleep timer waits for its time
+OK   the sleep timer pauses once
+OK   the sleep timer can wait for the end of the song
+OK   the right button offers actions for a song
+OK   the menu names its song and separates its groups once
+OK   the right button works on the player
+OK   no menu over empty places
+OK   a playlist plays from its menu
+OK   the wheel changes the volume
+OK   Spotify receives the final volume
+OK   Spotify receives only one volume order
+OK   the icon has its own small sizes
+OK   other devices are not the cable
+OK   the cable is only used when Windows plays what enters it
+OK   Soloist starts with the last volume
+OK   Soloist plays into the cable only when asked
+OK   the equalizer touches nothing until it is used
+OK   the equalizer only acts on the cable and keeps the user's own configuration
+OK   turning the equalizer off leaves the sound as it was
+OK   dragging a band changes only that one and stops at its limit
+OK   the window never opens on a screen that is gone
+OK   lists sort by each column without changing the original
+OK   filters by artist, decade and genre work together with the text
+OK   a third click returns to the order of the list
+OK   the date added is written in words when it is recent
+OK   a saved list only asks for what changed, or starts again if it does not match
+OK   genres come from the artists of the list
+OK   the genre filter goes away and says why when Spotify sends none
+OK   recent searches are few, without copies and with the last one first
+OK   what was opened replaces the text that found it
+OK   what was opened comes back after closing Aura
+OK   the searches of earlier versions are still read
+OK   a recent song plays at once, without searching
+OK   a recent artist opens its page
+OK   signing out forgets the searches
+OK   closing without music closes Aura
+OK   Aura never delays turning off the PC
+OK   only own and shared playlists can change
+OK   add a song to a playlist
+OK   a song stays until Spotify confirms
+OK   remove a song from a playlist
+OK   undo returns the song to its place
+OK   naming a playlist does not touch the text of the page
+OK   create a private playlist with the song
+OK   without the permission, Aura asks for it
+OK   only the owner can edit the details of a playlist
+OK   the panel opens with the name and the description of Spotify
+OK   saving sends only what changed
+OK   a rejected change stays in the panel to try again
+OK   the chosen picture shows before saving
+OK   the cover goes as a JPEG in Base64
+OK   the new name and cover show at once
+OK   the cover takes its address in Spotify when it is ready
+OK   the privacy is saved with the description
+OK   the playlist remembers its privacy
+OK   without changes nothing is sent
+OK   read the description and the privacy of a playlist
+OK   the large mosaic keeps its four albums
+OK   closing the panel leaves the cover as it was
+OK   a session without the permission for covers is still complete
+OK   a large photo becomes a square that Spotify accepts
+OK   a photo from a phone stands upright
+OK   a file that is not a picture says so
+OK   following shows once Spotify confirms
+OK   follow an artist from their page
+OK   stop following an artist
+OK   a playlist of the user, or without a known owner, never offers to stop following it
+OK   a playlist of the user is never removed
+OK   save a playlist of somebody else
+OK   a playlist in the library shows as saved without asking
+OK   remove the playlist of somebody else
+OK   undo saves the playlist again
+OK   removing a song keeps the rest of the playlist and is not a shuffle
+OK   the new queue does not interrupt the song that plays
+OK   Ctrl Z brings back the removed song and the playlist that Spotify already follows
+OK   in pause, the change waits until the music returns
+OK   drag a song to another place
+OK   Ctrl Z takes back one change at a time, also a drag
+OK   Ctrl Z takes back a song added to the changed queue
+OK   the handle of a row follows the mouse
+OK   a queue that empties while dragging is harmless
+OK   covers lose their corners and keep their colours
+OK   without motion a notice closes at once
+OK   without motion pages and rows change at once
+OK   a notice slides out and a second call does not restart it
+OK   the notice is gone when it has left
+OK   a new notice replaces the one that leaves
+OK   only the rows that make room slide, and they end in their place
+OK   one picture serves the whole click and is freed when it has faded
+OK   a song fades out, and the next one rises before Aura knows its name
+OK   the volume never jumps when the song changes
+OK   a song chosen by hand starts at full volume
+OK   seeking to the end lowers the volume little by little
+OK   without a fade the volume stays full
+OK   Windows changes the volume of one program and gives it back
+OK   Aura notices a program muted in the mixer and unmutes it
+OK   a moment of silence shows that the sound card works
+OK   one failed look is not a problem yet
+OK   a sound card that fails twice is explained
+OK   the same problem is told once
+OK   the notice ends when the sound returns
+OK   a muted Soloist can be unmuted from the notice
+OK   the credits belong to the song and do not repeat the symbols
+OK   credits show as much of the date as Spotify knows
+OK   one request brings every credit
+OK   artist
+OK   artist-compact
+OK   artist-light
+OK   artist-warm
+OK   albums
+OK   albums-compact
+OK   search-empty-compact
+OK   search
+OK   search-compact
+OK   search-playlists
+OK   search-artists
+OK   search-tracks
+OK   Ctrl, Shift and plain clicks choose songs without playing them
+OK   Esc leaves the selection before the page
+OK   Ctrl A chooses the whole list
+OK   the mix can be saved as a playlist, with a name ready
+OK   the panel of the DJ saves the whole mix, also what already played
+OK   a dragged song shows its new place at once
+OK   Spotify moves the same song
+OK   a playlist that changed elsewhere is not disordered
+OK   only a complete list in its own order can be moved by position
+OK   undo returns several songs and all their copies to their places
+OK   a song that is not in the saved Liked needs no search
+OK   another edition is found on this PC and confirmed with Spotify
+OK   the hearts of the queue come from this PC and ask nothing to Spotify
+OK   what Spotify answered counts more than the list of this PC
+OK   opening the queue asks once, and only for the songs that are not known
+OK   an update replaces the app and keeps the previous version
+OK   a failed update leaves the version that worked
+OK   only a newer and complete version is offered
+OK   without connection no version is offered
+OK   a signed new version is offered
+OK   old, foreign or altered versions are not offered
+OK   a download only writes the files of the app, inside its folder
+OK   a package that changed on the way is rejected
+OK   without an address Aura asks nobody
+OK   a false version counts as a failed check
+OK   the settings say that the version is the latest
+OK   the settings offer the version that is ready
+OK   a program without signature
+OK   unfinished downloads and other files are not taken for Soloist
+OK   a Soloist that Spotify did not sign is found but never installed
+OK   a failed, broken or unsigned download leaves nothing behind
+OK   the download is installed without unzipping it, and not offered twice
+OK   the real Soloist says when it expires
+OK   a program that Spotify did not sign is not opened
+OK   Soloist is renewed while the earlier one keeps playing
+OK   the next renewal cleans up
+OK   Soloist is downloaded from Spotify and installed in one step
+OK   only an intact Soloist signed by Spotify is accepted
+OK   names are compared without case, accents or punctuation
+OK   missing, extra and swapped letters still find the artist
+OK   a right, unfinished or different name is not corrected
+OK   fewer mistakes go first
+OK   the engine rejects words that are too long
+OK   understands “Música para entrenar”
+OK   understands “Rock de los 2000”
+OK   understands “Reguetón de los 2010”
+OK   understands “Mis canciones de Bad Bunny”
+OK   understands “Canciones tranquilas”
+OK   understands “Electrónica de los 90”
+OK   understands “80s rock”
+OK   understands “canciones de billie elish de 2019”
+OK   understands “mis canciones de rock de los 90”
+OK   understands “rock der 80er”
+OK   understands “chansons tristes”
+OK   “Rock and Roll” is a name, not a request
+OK   “Rock” is a name, not a request
+OK   “1979” is a name, not a request
+OK   “Summer of 69” is a name, not a request
+OK   “Bad Bunny” is a name, not a request
+OK   “Dancing Queen” is a name, not a request
+OK   “Canción de cuna” is a name, not a request
+OK   “Disco Inferno” is a name, not a request
+OK   “Music” is a name, not a request
+OK   “Work” is a name, not a request
+OK   a request uses the filters of Spotify, and a mood stays as words
+OK   the liked songs are filtered only with what is known about them
+OK   a misspelt artist is corrected with one request
+OK   the user can search for what they typed
+OK   a sentence becomes one request with filters, and albums come in it
+OK   if the filters find nothing, the plain words are searched
+OK   a mood opens the playlists, and the next name shows everything again
+OK   the liked songs are searched on this PC, or in Spotify if they are not here
+OK   the palette finds a misspelt song among ten thousand
+OK   a shortcut needs two modifiers and a common key
+OK   the palette over the other apps is off until the user turns it on
+OK   turning it on asks Windows for its keys once
+OK   Ctrl C stays for the other apps
+OK   Esc keeps the earlier keys
+OK   keys of another app are told, and the earlier ones return
+OK   free keys are used at once
+OK   the palette over the other apps opens with music and without actions of the window
+OK   the palette follows the size of the interface
+OK   it finds a song without asking Spotify
+OK   Shift Enter adds the song to the queue and waits for the answer
+OK   a failure is told in the palette, because the window of Aura may be hidden
+OK   it closes when the action is done
+OK   Enter plays the song
+OK   and the window of Aura stays as it was
+OK   a whole playlist does not enter the queue by mistake
+OK   Enter plays a playlist without opening it
+OK   without matches only the search of Spotify is left
+OK   the last row asks Spotify once
+OK   the results of Spotify take the place of the rows
+OK   an artist plays too
+OK   the arrows go around
+OK   Esc closes without doing anything
+OK   a live, acoustic or remastered version is not a copy, even with the same code
+OK   a song without a code is only a copy of itself
+OK   only the later copies of the same song are marked, and nothing is removed
+OK   one copy of each song always stays
+OK   the first press only asks
+OK   the chosen copies stay in their places and the others go
+OK   two releases of a recording wait for the user
+OK   undo returns each copy to its place
+OK   a playlist that changed on the phone is read again before touching it
+OK   a long playlist is read whole, by pages
+OK   a playlist without copies says so
+OK   if Spotify fails halfway, Aura remembers the song that has to return
+OK   it does not forget it by going to another page
+OK   trying again returns it to its place
+OK   if Spotify left a copy, Aura does not add another one
+OK   another release of a song that is there is told before adding it
+OK   and it can be added anyway
+OK   the first time no playlist has a mark
+OK   a new version marks the playlist, and a new one starts clean
+OK   the marks are still there after closing Aura
+OK   the mark stays if Spotify did not give the songs
+OK   opening it reads the songs again and takes the mark away
+OK   a change made in Aura is not news, and does not hide an earlier one
+OK   the next change from outside is news again
+OK   the versions are encrypted, and a playlist that left is forgotten
+OK   signing out deletes the versions
+OK   headphones, USB and Bluetooth can leave; the speakers and a screen do not count
+OK   Windows tells which speakers it uses
+OK   the music stops once when the headphones leave
+OK   and Aura says why
+OK   it does not continue by itself unless the user wants it
+OK   with the option, the music continues when they return
+OK   choosing other speakers in Windows does not pause
+OK   the sound of a screen that turns off does not pause
+OK   music on another device goes on
+OK   what the user paused stays paused
+OK   also if the user played it through the speakers meanwhile
+OK   the option turns it off
+OK   the playlists played lately go first, and then the ones that changed
+OK   a playlist that is already on the page gives its place to its albums
+OK   four requests a day bring songs of several artists
+OK   nothing appears in two sections
+OK   nothing changes under the pointer or after going down
+OK   it changes at rest and on a new visit
+OK   the next start shows it at once, without asking Spotify
+OK   signing out deletes it
+Offline checks with simulated replies. No music was played.

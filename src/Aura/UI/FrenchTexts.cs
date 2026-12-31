@@ -219,6 +219,7 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Songs to discover"] = "Titres à découvrir",
         ["Headphones disconnected. Music paused."] = "Casque déconnecté. Musique en pause.",
         ["Pause without headphones"] = "Pause sans le casque",
         ["When they are unplugged or turn off, on Aura PC"] =

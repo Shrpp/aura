@@ -163,7 +163,7 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
     }
 
     /// <summary>A playlist with changes that the user has not seen.</summary>
-    private void DrawChangedDot(float x, float middle, bool isHovered)
+    internal void DrawChangedDot(float x, float middle, bool isHovered)
     {
         const float size = 8;
         Canvas.FillRoundedRect(x, middle - size / 2, size, size, ReadyColor, size / 2);
