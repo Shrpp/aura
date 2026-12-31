@@ -9,7 +9,7 @@ internal sealed partial class MainWindow
     /// <summary>Minimal local Soloist: records commands and answers like the real one.</summary>
     private sealed class FakeSoloistServer : IDisposable
     {
-        private readonly HttpListener _listener = new();
+        private HttpListener _listener = new();
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> Played = new();
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> Orders = new();
         public volatile bool RejectsPlay;
@@ -19,13 +19,25 @@ internal sealed partial class MainWindow
 
         public FakeSoloistServer()
         {
-            using (var probe = new TcpListener(IPAddress.Loopback, 0))
+            while (!_listener.IsListening)
             {
-                probe.Start();
-                Port = ((IPEndPoint)probe.LocalEndpoint).Port;
+                using (var probe = new TcpListener(IPAddress.Loopback, 0))
+                {
+                    probe.Start();
+                    Port = ((IPEndPoint)probe.LocalEndpoint).Port;
+                }
+                _listener.Prefixes.Clear();
+                _listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
+                try
+                {
+                    _listener.Start();
+                }
+                catch (HttpListenerException)
+                {
+                    // Another program took the port in between.
+                    _listener = new();
+                }
             }
-            _listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
-            _listener.Start();
             _ = Task.Run(ServeAsync);
         }
 

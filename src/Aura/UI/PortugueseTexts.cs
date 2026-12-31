@@ -57,8 +57,6 @@ internal static class PortugueseTexts
         ["You don't follow anyone yet"] = "Você ainda não segue ninguém",
         ["What you save on Spotify will appear here."] =
             "O que você salvar no Spotify vai aparecer aqui.",
-        ["Link Aura PC to Spotify from your phone the first time."] =
-            "Na primeira vez, vincule o Aura PC ao Spotify pelo celular.",
         ["Back   ·   Esc"] = "Voltar   ·   Esc",
         ["Create another queue"] = "Criar outra fila",
         ["Shuffle queue"] = "Embaralhar a fila",
@@ -134,8 +132,6 @@ internal static class PortugueseTexts
             "Cole a chave do Soloist. Ela não é o Client ID do Aura.",
         ["Press Start Soloist to listen here again."] =
             "Clique em Iniciar Soloist para voltar a ouvir aqui.",
-        ["In Spotify on your phone, choose Aura PC and check the connection again."] =
-            "No Spotify do celular, escolha Aura PC e verifique a conexão de novo.",
         ["Install it with one click"] = "Instale com um clique",
         ["Aura takes Soloist from Spotify and checks its signature. It's about 10 MB."] =
             "O Aura baixa o Soloist do Spotify e verifica a assinatura. São cerca de 10 MB.",
@@ -157,7 +153,6 @@ internal static class PortugueseTexts
             "O Soloist expirou. É preciso uma nova versão",
         ["That file isn't Soloist for Windows. Choose x86_64 Windows on the page."] =
             "Esse arquivo não é o Soloist para Windows. Escolha x86_64 Windows na página.",
-        ["Download Soloist"] = "Baixar Soloist",
         ["The Spotify player is missing"] = "Falta o player do Spotify",
         ["Soloist closed, and Aura is starting it again."] =
             "O Soloist fechou e o Aura está iniciando de novo.",
@@ -176,12 +171,7 @@ internal static class PortugueseTexts
         ["Get a key"] = "Obter chave",
         ["It's private. Soloist stores it in your Windows profile."] =
             "É privada. O Soloist a guarda no seu perfil do Windows.",
-        ["2. Link your phone, just once"] = "2. Vincule seu celular, só uma vez",
-        ["On the same network, open Spotify on your phone and choose Devices, Aura PC."] =
-            "Na mesma rede, abra o Spotify no celular e escolha Dispositivos, Aura PC.",
         ["Cancel"] = "Cancelar",
-        ["You can close Spotify on your phone and choose a song in Aura."] =
-            "Você pode fechar o Spotify no celular e escolher uma música no Aura.",
         ["View collection"] = "Ver coleção",
         ["Use this PC"] = "Usar este PC",
         ["Checking…"] = "Verificando…",
@@ -339,7 +329,6 @@ internal static class PortugueseTexts
         ["Keyboard"] = "Teclado",
         ["Keys and services"] = "Chaves e serviços",
         ["Language"] = "Idioma",
-        ["Data and version"] = "Dados e versão",
         ["Windows didn't allow saving the settings."] =
             "O Windows não permitiu salvar as configurações.",
         ["Connected in this Windows profile"] = "Conectado neste perfil do Windows",
@@ -367,9 +356,6 @@ internal static class PortugueseTexts
         ["The background takes the colours of what is playing"] =
             "O fundo assume as cores do que está tocando",
         ["Light intensity"] = "Intensidade da luz",
-        ["Soft"] = "Suave",
-        ["Medium"] = "Média",
-        ["Strong"] = "Forte",
         ["Interface size"] = "Tamanho da interface",
         ["Animations"] = "Animações",
         ["Windows can also turn them off for every app"] =
@@ -378,7 +364,6 @@ internal static class PortugueseTexts
         ["Uses the lyrics of another edition of the same length"] =
             "Usa a letra de outra edição com a mesma duração",
         ["Timing adjustment"] = "Ajuste de tempo",
-        ["Press the time to return to normal"] = "Clique no tempo para voltar ao normal",
         ["On time"] = "No tempo",
         ["{0} s later"] = "{0} s depois",
         ["{0} s earlier"] = "{0} s antes",
@@ -388,22 +373,17 @@ internal static class PortugueseTexts
         ["Previous or next"] = "Anterior ou próxima",
         ["Mini player"] = "Mini player",
         ["Back or close"] = "Voltar ou fechar",
-        ["The identifier of your personal app"] = "O identificador do seu aplicativo pessoal",
         ["Check"] = "Verificar",
         ["Add"] = "Adicionar",
         ["Not installed"] = "Não instalado",
-        ["Key stored by Soloist on this PC"] = "Chave guardada pelo Soloist neste PC",
         ["Your personal key is missing"] = "Falta sua chave pessoal",
         ["Manage"] = "Gerenciar",
         ["Key stored and encrypted on this PC"] = "Chave guardada e criptografada neste PC",
-        ["Global play counts. Optional and paid"] = "Reproduções globais. Opcional e pago",
-        ["Lyrics. Free, no key needed"] = "Letras. Grátis, sem chave",
         ["Spotify is responding."] = "O Spotify está respondendo.",
         ["LRCLIB is responding."] = "O LRCLIB está respondendo.",
         ["LRCLIB isn't responding right now."] = "O LRCLIB não está respondendo agora.",
         ["Same as Windows"] = "Igual ao Windows",
         ["Saved covers"] = "Capas salvas",
-        ["Up to 24 MB for seven days"] = "Até 24 MB por sete dias",
         ["Clear"] = "Limpar",
         ["What the DJ learned"] = "O que o DJ aprendeu",
         ["Skips, plays and related artists, encrypted on this PC"] =
@@ -453,16 +433,12 @@ internal static class PortugueseTexts
         ["Top and recent songs, for Home and the DJ"] =
             "Mais ouvidas e recentes, para o Início e o DJ",
         ["Artists you follow"] = "Artistas que você segue",
-        ["32-character Client ID"] = "Client ID de 32 caracteres",
         ["Connect your Spotify"] = "Conecte seu Spotify",
         ["Spotify permissions"] = "Permissões do Spotify",
         ["Asked only once. The session is stored encrypted on your PC."] =
             "Pedidas só uma vez. A sessão fica criptografada no seu PC.",
         ["Granted"] = "Concedida",
         ["Missing"] = "Falta",
-        ["Open dashboard"] = "Abrir painel",
-        ["Copy address"] = "Copiar endereço",
-        ["Address copied."] = "Endereço copiado.",
         ["Done"] = "Pronto",
         ["Continue with Spotify"] = "Continuar com o Spotify",
         ["Finish in your browser…"] = "Termine no navegador…",
@@ -617,8 +593,6 @@ internal static class PortugueseTexts
         ["Spotify doesn't allow viewing this playlist."] =
             "O Spotify não permite ver esta playlist.",
         ["Choose an output in Devices."] = "Escolha uma saída em Dispositivos.",
-        ["Spotify restricted Aura PC. Choose it from your phone to link it again."] =
-            "O Spotify restringiu o Aura PC. Escolha-o no celular para vincular de novo.",
         ["The output is no longer available. Choose a device again."] =
             "A saída não está mais disponível. Escolha um dispositivo de novo.",
         ["Spotify didn't move the audio. Choose Aura PC in Spotify and try again."] =
@@ -657,14 +631,6 @@ internal static class PortugueseTexts
         ["Spotify couldn't complete the request ("] =
             "O Spotify não conseguiu concluir a solicitação (",
         ["Trending"] = "Em alta",
-        ["Top 50 by country"] = "Top 50 por país",
-        ["Most played today"] = "As mais tocadas de hoje",
-        ["The week in review"] = "O resumo da semana",
-        ["Today's biggest hits"] = "Os maiores sucessos de hoje",
-        ["This week's releases"] = "Os lançamentos da semana",
-        ["New discoveries"] = "Novas descobertas",
-        ["Updated daily"] = "Atualizada todo dia",
-        ["Global weekly top"] = "Top global da semana",
         ["Top 50 Spain"] = "Top 50 Espanha",
         ["Top 50 Mexico"] = "Top 50 México",
         ["Top 50 Peru"] = "Top 50 Peru",
@@ -676,6 +642,14 @@ internal static class PortugueseTexts
         ["Top 50 Germany"] = "Top 50 Alemanha",
         ["Top 50 Italy"] = "Top 50 Itália",
         ["Top 50 Japan"] = "Top 50 Japão",
+        ["Top 50 by country"] = "Top 50 por país",
+        ["Most played today"] = "As mais tocadas de hoje",
+        ["The week in review"] = "O resumo da semana",
+        ["Today's biggest hits"] = "Os maiores sucessos de hoje",
+        ["This week's releases"] = "Os lançamentos da semana",
+        ["New discoveries"] = "Novas descobertas",
+        ["Updated daily"] = "Atualizada todo dia",
+        ["Global weekly top"] = "Top global da semana",
         ["Spotify shows this playlist's songs once it starts playing."] =
             "O Spotify mostra as músicas desta playlist quando ela começa a tocar.",
         ["Go to artist"] = "Ir para o artista",
@@ -687,8 +661,6 @@ internal static class PortugueseTexts
         ["Music will pause in {0} minutes."] = "A música vai pausar em {0} minutos.",
         ["Sleep timer: music paused."] = "Timer: música pausada.",
         ["Turn music off after"] = "Desligar a música após",
-        ["Never"] = "Nunca",
-        ["End of song"] = "Fim da música",
         ["Volume"] = "Volume",
         ["Fade between songs"] = "Transição entre músicas",
         ["Off"] = "Desligada",
@@ -731,43 +703,20 @@ internal static class PortugueseTexts
         ["Also delete my session and my settings"] =
             "Apagar também minha sessão e minhas configurações",
         ["Welcome to Aura"] = "Boas-vindas ao Aura",
-        ["This is what it will ask Spotify for, and why."] =
-            "Isto é o que ele vai pedir ao Spotify, e por quê.",
-        ["Spotify asks each person for a free app of their own."] =
-            "O Spotify pede um aplicativo gratuito por pessoa.",
         ["Install the player"] = "Instale o player",
-        ["Soloist, by Spotify, plays the music on this PC."] =
-            "O Soloist, do Spotify, toca a música neste PC.",
         ["Add your key"] = "Adicione sua chave",
-        ["It lets Soloist play with your account. It's free."] =
-            "Ela permite que o Soloist toque com sua conta. É grátis.",
-        ["Link your phone"] = "Vincule seu celular",
-        ["Only this once. Then you can close Spotify there."] =
-            "Só desta vez. Depois você pode fechar o Spotify lá.",
         ["Choose a song and it will sound here."] = "Escolha uma música e ela vai tocar aqui.",
         ["Choose music"] = "Escolher música",
         ["Your Spotify"] = "Seu Spotify",
         ["The player"] = "O player",
         ["Your key"] = "Sua chave",
         ["Your phone"] = "Seu celular",
-        ["Create an app"] = "Crie um aplicativo",
-        ["Any name and description will do."] = "Qualquer nome e descrição servem.",
         ["Paste this in Redirect URIs"] = "Cole isto em Redirect URIs",
         ["Press Add, tick Web API and save"] = "Clique em Add, marque Web API e salve",
         ["Leave everything else as it is."] = "Deixe todo o resto como está.",
-        ["Copy its Client ID and paste it here"] = "Copie o Client ID e cole aqui",
-        ["Not the Client Secret, which nobody should see."] =
-            "Não o Client Secret, que ninguém deve ver.",
-        ["Create a key"] = "Crie uma chave",
-        ["Use the same Premium account."] = "Use a mesma conta Premium.",
         ["Paste it here"] = "Cole aqui",
-        ["It's private. Soloist stores it on this PC."] = "É privada. O Soloist a guarda neste PC.",
-        ["Use the same Wi-Fi as this PC"] = "Use o mesmo Wi-Fi deste PC",
         ["If Windows asks about Soloist, allow it."] =
             "Se o Windows perguntar sobre o Soloist, permita.",
-        ["Open Spotify on your phone"] = "Abra o Spotify no celular",
-        ["Play any song and tap the devices icon."] =
-            "Toque qualquer música e abra o ícone de dispositivos.",
         ["Choose Aura PC"] = "Escolha Aura PC",
         ["Aura notices by itself. It can take a moment."] =
             "O Aura percebe sozinho. Pode demorar um pouco.",
@@ -799,9 +748,6 @@ internal static class PortugueseTexts
         ] =
             "Abra o painel de som e clique duas vezes em CABLE Output. Na aba Escutar, ative Escutar o dispositivo e clique em OK.",
         [
-            "Only the first time: open Spotify on your phone, on the same network, and choose Aura PC."
-        ] = "Só na primeira vez: abra o Spotify no celular, na mesma rede, e escolha Aura PC.",
-        [
             "Shows the global total of each song on the artist page. It needs a Spotontrack API plan, separate from Spotify Premium, and each visible song can use up your quota."
         ] =
             "Mostra o total global de cada música na página do artista. Exige um plano de API do Spotontrack, separado do Spotify Premium, e cada música visível pode gastar sua cota.",
@@ -818,7 +764,6 @@ internal static class PortugueseTexts
         ["Copy"] = "Copiar",
         ["Aura adds this"] = "O Aura adiciona isto",
         ["Report"] = "Relatar",
-        ["Tell the author of Aura what went wrong"] = "Conte ao autor do Aura o que deu errado",
         ["Looking for a new version…"] = "Procurando uma nova versão…",
         ["Couldn't look for a new version. Try again later."] =
             "Não foi possível procurar uma nova versão. Tente mais tarde.",
@@ -853,5 +798,121 @@ internal static class PortugueseTexts
         ["Lyrics in the mini player"] = "Letra no mini player",
         ["Shows the line that is sung until the pointer comes in"] =
             "Mostra o verso que toca até você aproximar o mouse",
+        ["In Spotify, on this PC or your phone, choose Aura PC and check the connection again."] =
+            "No Spotify, neste PC ou no celular, escolha Aura PC e verifique a conexão de novo.",
+        ["The first time, choose Aura PC in the devices of Spotify."] =
+            "Na primeira vez, escolha Aura PC nos dispositivos do Spotify.",
+        ["Spotify restricted Aura PC. Choose it again in the devices of Spotify."] =
+            "O Spotify restringiu o Aura PC. Escolha-o de novo nos dispositivos do Spotify.",
+        ["Client ID added. Now press Continue."] = "Client ID adicionado. Agora aperte Continuar.",
+        ["Choose Aura PC in Spotify"] = "Escolha Aura PC no Spotify",
+        ["Press Create app on Spotify's page"] = "Aperte Create app no Spotify",
+        ["Sign in with your usual Spotify. Any name will do."] =
+            "Entre com seu Spotify de sempre. Qualquer nome serve.",
+        ["Address copied. Now paste it on Spotify's page."] =
+            "Endereço copiado. Agora cole na página do Spotify.",
+        ["Copy the Client ID and come back"] = "Copie o Client ID e volte aqui",
+        ["Aura fills it in by itself. Never share the Client Secret."] =
+            "O Aura preenche sozinho. Nunca compartilhe o Client Secret.",
+        ["Create your key"] = "Crie sua chave",
+        ["On Spotify's page, with the same Premium account."] =
+            "Na página do Spotify, com a mesma conta Premium.",
+        ["With this PC"] = "Com este PC",
+        ["With my phone"] = "Com meu celular",
+        ["Play a song in Spotify, on your phone"] = "Toque uma música no Spotify, no celular",
+        ["With the same Wi-Fi as this PC."] = "Com o mesmo Wi-Fi deste PC.",
+        ["Play a song in Spotify, on this PC"] = "Toque uma música no Spotify, neste PC",
+        ["It has to be the Windows app, not the web page."] =
+            "Precisa ser o app do Windows, não a página web.",
+        ["Open Spotify"] = "Abrir o Spotify",
+        ["Download it"] = "Baixar",
+        ["Press the devices icon"] = "Aperte o ícone de dispositivos",
+        ["At the bottom, next to the song."] = "Embaixo, ao lado da música.",
+        ["At the bottom right, next to the volume."] = "Embaixo à direita, ao lado do volume.",
+        ["All done"] = "Tudo pronto",
+        ["Step {0} of {1}: {2}"] = "Passo {0} de {1}: {2}",
+        ["This computer"] = "Este computador",
+        ["Your Client ID"] = "Seu Client ID",
+        ["2. Choose Aura PC in Spotify, just once"] = "2. Escolha Aura PC no Spotify, só uma vez",
+        ["Open Spotify on this PC or your phone, press the devices icon and choose Aura PC."] =
+            "Abra o Spotify neste PC ou no celular, aperte o ícone de dispositivos e escolha Aura PC.",
+        ["You can close Spotify and choose a song in Aura."] =
+            "Você já pode fechar o Spotify e escolher uma música no Aura.",
+        [
+            "Only the first time: in Spotify, on this PC or your phone, choose Aura PC as the device."
+        ] =
+            "Só na primeira vez: no Spotify, neste PC ou no celular, escolha Aura PC como dispositivo.",
+        ["About Aura"] = "Sobre o Aura",
+        ["Address copied."] = "Endereço copiado.",
+        ["App"] = "Aplicativo",
+        ["Aura"] = "Aura",
+        ["Between songs"] = "Entre as músicas",
+        ["Connected"] = "Conectado",
+        ["Contact"] = "Contato",
+        ["Do you like Aura?"] = "Você gosta do Aura?",
+        ["Email"] = "E-mail",
+        ["Free, no key needed"] = "Grátis, sem chave",
+        ["Headphones"] = "Fones de ouvido",
+        ["If the lyrics arrive late, move it to the left. If early, to the right."] =
+            "Se a letra chega atrasada, mova para a esquerda. Se adiantada, para a direita.",
+        ["MIT licence"] = "Licença MIT",
+        ["Music"] = "Música",
+        ["On this PC"] = "Neste PC",
+        ["Privacy policy"] = "Política de privacidade",
+        ["Ready"] = "Pronto",
+        ["Sleep timer"] = "Timer",
+        ["Something else"] = "Outra coisa",
+        ["Source code"] = "Código-fonte",
+        ["The music stops at {0}"] = "A música para às {0}",
+        ["Third-party software"] = "Software de terceiros",
+        ["Timing"] = "Sincronia",
+        ["What would you like Aura to do?"] = "O que você gostaria que o Aura fizesse?",
+        ["What's new"] = "Novidades",
+        ["When this song ends"] = "Quando esta música acabar",
+        ["With Windows"] = "Com o Windows",
+        ["Write to the author"] = "Escrever para o autor",
+        ["Write your message first."] = "Escreva primeiro sua mensagem.",
+        ["You"] = "Você",
+        ["Your Client ID is missing"] = "Falta seu Client ID",
+        ["Your session"] = "Sua sessão",
+        ["Your sound"] = "Seu som",
+        ["{0} of {1} MB. They are renewed every seven days."] =
+            "{0} de {1} MB. São renovadas a cada sete dias.",
+        ["Background"] = "Fundo",
+        ["Open source, on GitHub"] = "De código aberto, no GitHub",
+        ["Give it a star on GitHub"] = "Dê uma estrela no GitHub",
+        ["Aura isn't affiliated with Spotify AB or endorsed by it."] =
+            "O Aura não é afiliado à Spotify AB nem endossado por ela.",
+        ["Required"] = "Necessários",
+        ["Optional"] = "Opcionais",
+        ["Paid"] = "Pago",
+        ["Your library and the playback controls"] = "Sua biblioteca e o controle da música",
+        ["Plays the music on this PC"] = "Toca a música neste PC",
+        ["Song lyrics"] = "Letras das músicas",
+        ["Worldwide play counts"] = "Reproduções no mundo todo",
+        ["Audio"] = "Áudio",
+        ["Options"] = "Opções",
+        ["Storage"] = "Armazenamento",
+        ["What Aura stores and sends"] = "O que o Aura guarda e envia",
+        ["Interface"] = "Interface",
+        ["Choose when the music stops"] = "Escolha quando a música para",
+        ["Applied when you release it"] = "Aplicado ao soltar",
+        ["The volume drops at the end of a song and rises with the next"] =
+            "O volume abaixa no fim de uma música e sobe com a próxima",
+        ["Public: anyone can read it"] = "Público: qualquer pessoa pode ler",
+        ["Your message"] = "Sua mensagem",
+        ["Suggest an idea"] = "Sugerir uma ideia",
+        ["You need a free Client ID from Spotify. Create it like this:"] =
+            "Você precisa de um Client ID grátis do Spotify. Crie assim:",
+        ["Aura plays music on this PC through Soloist, Spotify's own player."] =
+            "O Aura toca a música neste PC com o Soloist, o player do Spotify.",
+        ["Aura will ask Spotify for these permissions:"] =
+            "O Aura vai pedir estas permissões ao Spotify:",
+        ["Soloist uses it to play from your account. It's free."] =
+            "O Soloist a usa para tocar com sua conta. É grátis.",
+        ["Treat it like a password. It's only stored on this PC."] =
+            "Trate-a como uma senha. Ela só fica neste PC.",
+        ["This links the PC to your account. You only do it once."] =
+            "Isso vincula este PC à sua conta. Só é preciso uma vez.",
     };
 }

@@ -209,6 +209,51 @@ internal sealed partial class MainWindow
         }
     }
 
+    /// <summary>What used to end a mix by chance, when Soloist or an order was slow.</summary>
+    private static void TestDjInterruptions(
+        Action<bool, string> check,
+        MainWindow window,
+        FakeSoloistServer soloist,
+        FakeDjServer server
+    )
+    {
+        var player = window.Player;
+        string playing = player.CurrentTrack.Id;
+        int queued = player.Upcoming.Count;
+        PlaybackSource source = player.Source;
+        player.PendingChange = null;
+        player.ConfirmedAt = NowMs;
+        soloist.State = """{"type":"playback_state","status":"playing","item":null}""";
+        Pump(player.SyncAsync(true));
+        check(
+            player.CurrentTrack?.Id == playing
+                && player.IsPlaying
+                && !player.IsSuspended
+                && player.Upcoming.Count == queued
+                && player.Source == source,
+            "Soloist plays before it knows the song, and the mix goes on"
+        );
+        soloist.State = null;
+
+        player.Source = source with { Items = source.Items.Take(4).ToList() };
+        int plays = server.Plays.Count;
+        var slowOrder = new TaskCompletionSource();
+        var order = player.SendCommandAsync("/pause", transmit: () => slowOrder.Task);
+        var extension = window.Dj.ExtendAsync();
+        Application.DoEvents();
+        var before = player.CurrentTrack;
+        player.CurrentTrack = MakeTracks("other", 1, 1)[0];
+        slowOrder.SetResult();
+        Pump(order);
+        Pump(extension);
+        check(
+            server.Plays.Count == plays && player.CurrentTrack.Id == "spotify:track:other0",
+            "the DJ does not bring back a song that the user already left"
+        );
+        player.CurrentTrack = before;
+        player.Source = source;
+    }
+
     private void TestDj(Action<bool, string> check, string dir)
     {
         TestTasteAndMixer(check, dir);
@@ -328,6 +373,7 @@ internal sealed partial class MainWindow
                 && !window.Dj.IsEnding(),
             "the DJ adds more tracks and keeps the current one"
         );
+        TestDjInterruptions(check, window, soloist, server);
 
         File.Delete(portFile);
         window.CloseOverlay();

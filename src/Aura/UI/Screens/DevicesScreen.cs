@@ -65,7 +65,7 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
             Window.DrawSkeletonRows(y, 3);
         else if (Output.Devices.Count == 0)
             Canvas.DrawLabel(
-                Translate("Link Aura PC to Spotify from your phone the first time."),
+                Translate("The first time, choose Aura PC in the devices of Spotify."),
                 ContentLeft,
                 y,
                 ContentWidth,
@@ -105,7 +105,7 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
                 ShowToast(
                     Output.IsReceiverRestricted && local
                         ? Translate(
-                            "Spotify restricted Aura PC. Choose it from your phone to link it again."
+                            "Spotify restricted Aura PC. Choose it again in the devices of Spotify."
                         )
                         : Translate("The output is no longer available. Choose a device again.")
                 );

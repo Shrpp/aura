@@ -1,8 +1,17 @@
 namespace Aura;
 
-/// <summary>A form that prepares an email about a problem for the maintainer.</summary>
+/// <summary>A form that prepares an email for the maintainer.</summary>
 internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window)
 {
+    internal enum ReportTopic
+    {
+        Problem,
+        Idea,
+        Other,
+    }
+
+    private ReportTopic _topic;
+
     private const float ReportFieldY = 176;
     private const float ReportFieldHeight = 118;
     internal TextBox Box { get; } =
@@ -17,6 +26,14 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
         };
     private float ReportWidth =>
         Math.Min(Window.ClientSize.Width / Canvas.Scale - 2 * MainWindow.PageMargin, 720);
+
+    private string Question =>
+        _topic switch
+        {
+            ReportTopic.Problem => Translate("What happened?"),
+            ReportTopic.Idea => Translate("What would you like Aura to do?"),
+            _ => Translate("Your message"),
+        };
 
     internal void Initialize()
     {
@@ -33,7 +50,7 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
             && !Window.IsMiniPlayer;
         if (!Box.Visible)
             return;
-        Box.AccessibleName = Translate("What happened?");
+        Box.AccessibleName = Question;
         Window.PlaceField(Box, MainWindow.PageMargin + 14, ReportFieldY, ReportWidth - 28, 40, 15);
         Box.SetBounds(
             0,
@@ -44,8 +61,11 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
         );
     }
 
-    internal void Open()
+    internal void Open() => Open(ReportTopic.Problem);
+
+    internal void Open(ReportTopic topic)
     {
+        _topic = topic;
         if (Window.SoloistScreen.SoloistExpiresAt == null && Window.SoloistScreen.ReceiverInstalled)
             RunAndReport(Window.SoloistScreen.ReadSoloistExpiryAsync);
         Navigate(Page.Report);
@@ -90,14 +110,22 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
     internal string GetReport() =>
         string.Join(
             "\r\n\r\n",
-            new[] { Box.Text.Trim(), string.Join("\r\n", DescribeAura()) }.Where(part => part != "")
+            new[]
+            {
+                Box.Text.Trim(),
+                _topic == ReportTopic.Problem ? string.Join("\r\n", DescribeAura()) : "",
+            }.Where(part => part != "")
         );
 
     internal void OpenEmail()
     {
         if (Box.Text.Trim() == "")
         {
-            ShowToast(Translate("Write what happened first."));
+            ShowToast(
+                _topic == ReportTopic.Problem
+                    ? Translate("Write what happened first.")
+                    : Translate("Write your message first.")
+            );
             Box.Focus();
             return;
         }
@@ -127,17 +155,15 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
     internal void Draw()
     {
         const float lineHeight = 21;
-        Window.DrawPageTitle(Translate("Report a problem"));
-        Canvas.DrawLabel(
-            Translate("What happened?"),
-            ContentLeft,
-            140,
-            ReportWidth,
-            26,
-            16,
-            InkColor,
-            1
+        Window.DrawPageTitle(
+            _topic switch
+            {
+                ReportTopic.Problem => Translate("Report a problem"),
+                ReportTopic.Idea => Translate("Suggest an idea"),
+                _ => Translate("Write to the author"),
+            }
         );
+        Canvas.DrawLabel(Question, ContentLeft, 140, ReportWidth, 26, 16, InkColor, 1);
         Window.DrawField(Box, ContentLeft, ReportFieldY, ReportWidth, ReportFieldHeight);
         float y = ReportFieldY + ReportFieldHeight + 14;
         string write = Translate("Open the email");
@@ -156,6 +182,8 @@ internal sealed partial class ReportScreen(MainWindow window) : AppScreen(window
             Translate("Your email app opens with this written. You only have to send it."),
             y + 48
         );
+        if (_topic != ReportTopic.Problem)
+            return;
         y += 84;
         Canvas.DrawLabel(
             Translate("Aura adds this"),

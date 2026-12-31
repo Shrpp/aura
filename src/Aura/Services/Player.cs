@@ -18,6 +18,10 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
     internal long ConfirmedAt { get; set; }
     private int _syncTicket;
     private readonly SemaphoreSlim _commandGate = new(1, 1);
+
+    // How long a silence of Spotify or Soloist is believed to be a pause between two songs.
+    private const int StaleStateMs = 4200;
+    private const int MissingSongMs = 12000;
     private static readonly int[] ConfirmationDelaysMs = [90, 190, 370, 700, 1250];
     internal List<Song> Upcoming { get; } = [];
 
@@ -244,18 +248,31 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
                 var current = KeepDetails(Song.Parse(state?["item"]));
                 int remoteMs = GetNumber(state, "progress_ms");
                 bool running = current != null && state?["is_playing"]?.GetValue<bool>() == true;
+                // Soloist says that it plays before it knows the song. It is not a stop: taking it for
+                // one emptied the queue and ended the mix of the DJ.
+                bool isLoadingSong =
+                    current == null && state?["is_playing"]?.GetValue<bool>() == true;
                 if (change != null && change.IsStale(current, remoteMs, running))
                 {
                     if (attempt + 1 < attempts)
                         continue;
                     // After several stale states, allow one last attempt on the next tick.
-                    if (NowMs - change.SentAt < 4200 && !IsTestMode)
+                    int waitedMs = (int)(NowMs - change.SentAt);
+                    if (
+                        isLoadingSong && waitedMs < MissingSongMs
+                        || !IsTestMode && waitedMs < StaleStateMs
+                    )
                     {
                         NextPollAt = NowMs + 1250;
                         return;
                     }
                 }
-                if (state == null && change == null && IsPlaying && NowMs - ConfirmedAt < 12000)
+                if (
+                    (state == null || isLoadingSong)
+                    && change == null
+                    && IsPlaying
+                    && NowMs - ConfirmedAt < MissingSongMs
+                )
                 {
                     NextPollAt = NowMs + 1200;
                     return;

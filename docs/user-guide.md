@@ -143,7 +143,7 @@ The list icon with a **+**, at the top of the panel, creates a private playlist 
 
 ### Fade between songs
 
-In **Settings → Playback** choose 2, 4, 6 or 8 seconds. The song gets quieter at the end and the next one rises. They do not overlap, because Spotify does not allow other apps to do that. It only works on Aura PC and does not change your volume. Albums are left out unless you turn on **Fade in albums too**.
+In **Settings → Playback** move the bar up to 8 seconds. The drawing above it shows how the two songs change. The song gets quieter at the end and the next one rises. They do not overlap, because Spotify does not allow other apps to do that. It only works on Aura PC and does not change your volume. Albums are left out unless you turn on **Fade in albums too**.
 
 ### Equalizer
 
@@ -195,27 +195,34 @@ In **Settings → Playback** you can turn it off, or turn on **Continue when the
 
 ### Menu, links and sleep timer
 
-The right-click menu shows at the top the song, playlist or artist it refers to. On a song, it lets you add it to the queue, start a DJ mix from it, save it, go to its artist or album and copy the link. On a playlist or an album, it lets you play it without opening it. In **Search** you can paste a Spotify link to open it. In **Settings → Playback** you can stop the music after 15, 30 or 60 minutes, or at the end of the song. Aura remembers the size and position of the window.
+The right-click menu shows at the top the song, playlist or artist it refers to. On a song, it lets you add it to the queue, start a DJ mix from it, save it, go to its artist or album and copy the link. On a playlist or an album, it lets you play it without opening it. In **Search** you can paste a Spotify link to open it. In **Settings → Playback** the bar of the sleep timer stops the music after up to two hours, and the page says at what time. **When this song ends** stops it there. Aura remembers the size and position of the window.
 
 ### Closing the window
 
-If music is playing on Aura PC, it continues and Aura stays next to the clock. Click it to come back, or right-click to pause, change song or **Exit**. If nothing is playing, Aura closes. You can turn this off in **Settings → Playback → Keep playing when closed**.
+If music is playing on Aura PC, it continues and Aura stays next to the clock. Click it to come back, or right-click to pause, change song or **Exit**. If nothing is playing, Aura closes. You can turn this off in **Settings → On this PC → Keep playing when closed**.
 
 ### Settings
 
-**Settings** is divided into account, playback, equalizer, appearance, lyrics, keyboard, keys and services, language, and data. In appearance you choose the dark or light theme, or the one of Windows, and change the cover light, the size of the interface and the animations. In language you choose English, Spanish, Portuguese, French, German, Italian or the one Windows uses. In data you can clear the covers, delete what the DJ learned and open Aura with Windows.
+**Settings** has four groups:
+
+- **You.** Your account, and the keys and services that Aura uses, with the state of each one.
+- **Music.** Playback, equalizer and lyrics.
+- **App.** In **Appearance** you choose the dark or light theme, or the one of Windows, the light of the cover, the button of the DJ, the size of the interface and the animations. In **Language** you choose English, Spanish, Portuguese, French, German, Italian or the one Windows uses. **Keyboard** lists the shortcuts. In **On this PC** you can open Aura with Windows, clear the covers and delete what the DJ learned.
+- **Aura.** How to contact its author, the version, the source code and the legal texts.
+
+Each bar changes with the pointer. The size of the interface waits until you let go.
 
 ### Reporting a problem
 
-In **Settings → Data and version**, press **Report**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way.
+In **Settings → Contact**, choose **Report a problem**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way. **Suggest an idea** and **Something else** open the same form and add nothing to your text.
 
 ### Updating
 
-When Aura opens, and every six hours, it asks GitHub whether there is a new version. If there is, it downloads it in the background, about 1.4 MB, and checks that its author signed it. **Update** appears in the top bar when it is ready. Nothing is installed until you press it. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
+When Aura opens, every 15 minutes, and when you come back to its window after a while, it asks GitHub whether there is a new version. If there is, it downloads it in the background, about 1.4 MB, and checks that its author signed it. **Update** appears in the top bar when it is ready. Nothing is installed until you press it. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.
 
 Updates change Aura, but not the .NET that the setup installed. To renew .NET too, download and open the latest `AuraSetup.exe`.
 
-In **Settings → Data and version** you see your version, and **Check** looks for a new one at once.
+In **Settings → About Aura** you see your version, and **Check** looks for a new one at once.
 
 ### Covers
 

@@ -14,6 +14,17 @@ internal static class Language
         ("Italiano", "it"),
     ];
 
+    /// <summary>The language that Aura takes when it follows Windows.</summary>
+    internal static string WindowsLanguageName
+    {
+        get
+        {
+            string code = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            int index = Array.FindIndex(Languages, language => language.Code == code);
+            return Languages[Math.Max(0, index)].Name;
+        }
+    }
+
     private static Dictionary<string, string> _texts;
 
     /// <summary>Formats dates and numbers for the chosen language.</summary>

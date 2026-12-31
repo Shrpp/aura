@@ -98,67 +98,87 @@ internal sealed partial class SettingsScreen
         Window.ExecuteAndReport(Window.SoloistScreen.StartReceiver);
     }
 
-    private void DrawEqualizerSettings(float x, float width)
+    private void DrawEqualizerSettings()
     {
         if (!IsEqualizerReady)
-            DrawEqualizerSteps(x, width);
+            DrawEqualizerSteps(_left, _width);
         else
-            DrawSwitchSetting(
-                x,
-                width,
-                Translate("Use equalizer"),
-                Translate("Only changes the music from Aura PC"),
-                Settings.UsesEqualizer,
-                value =>
-                {
-                    Settings.UsesEqualizer = value;
-                    ApplyEqualizer();
-                }
+            DrawGroup(
+                "",
+                CreateSwitchRow(
+                    Translate("Use equalizer"),
+                    Translate("Only changes the music from Aura PC"),
+                    Settings.UsesEqualizer,
+                    value =>
+                    {
+                        Settings.UsesEqualizer = value;
+                        ApplyEqualizer();
+                    }
+                )
             );
         var gains = EqualizerGains;
         var presets = EqualizerPresets;
-        DrawChoiceSetting(
-            x,
-            width,
+        DrawCards(
             Translate("Preset"),
-            presets.Select((preset, i) => (preset.Name, i)).ToArray(),
+            presets.Length,
+            46,
+            [.. presets.Select(preset => preset.Name)],
             Array.FindIndex(presets, preset => preset.Gains.SequenceEqual(gains)),
             index =>
-            {
-                Settings.EqualizerGains = [.. presets[index].Gains];
-                ApplyEqualizer();
-            }
+                Window.ChangeSetting(() =>
+                {
+                    Settings.EqualizerGains = [.. presets[index].Gains];
+                    ApplyEqualizer();
+                }),
+            (area, index) => DrawPresetCurve(area, presets[index].Gains)
         );
-        DrawSettingCard(x, width, EqualizerHeight + 96);
-        DrawEqualizerBands(x, SettingY + 44, width, IsEqualizerReady && Settings.UsesEqualizer);
-        SettingY += EqualizerHeight + 96;
+        bool isOn = IsEqualizerReady && Settings.UsesEqualizer;
+        DrawGroup(
+            Translate("Your sound"),
+            new Row(EqualizerHeight + 74, y => DrawEqualizerBands(_left, y + 26, _width, isOn))
+        );
         // Once ready, the instructions stay below for when Windows changes something.
         if (IsEqualizerReady)
-            DrawEqualizerSteps(x, width);
+            DrawEqualizerSteps(_left, _width);
+    }
+
+    /// <summary>The shape of a preset, so that it can be chosen without knowing its name.</summary>
+    private void DrawPresetCurve(RectangleF area, int[] gains)
+    {
+        const float margin = 8;
+        float step = (area.Width - 2 * margin) / (gains.Length - 1);
+        float middle = area.Y + area.Height / 2 + 4;
+        // The strongest preset uses the whole height.
+        float unit = (area.Height / 2 - 6) / 6;
+        PointF[] points =
+        [
+            .. gains.Select(
+                (gain, i) => new PointF(area.X + margin + i * step, middle - gain * unit)
+            ),
+        ];
+        using var halo = CreateHaloBrush(area);
+        using var pen = new Pen(halo, 2.5f)
+        {
+            LineJoin = LineJoin.Round,
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+        };
+        Canvas.Graphics.DrawCurve(pen, points, .4f);
     }
 
     private void DrawEqualizerSteps(float x, float width)
     {
-        Canvas.DrawLabel(
-            Translate("How to set it up"),
-            x,
-            SettingY + 14,
-            width,
-            26,
-            18,
-            InkColor,
-            2
-        );
+        Canvas.DrawLabel(Translate("How to set it up"), x, _y + 14, width, 26, 18, InkColor, 2);
         float introduction = Canvas.DrawParagraph(
             Translate(
                 "You only do this once. It changes Aura's music and other programs sound the same."
             ),
             x,
-            SettingY + 44,
+            _y + 44,
             width,
             13
         );
-        SettingY += 44 + introduction + 18;
+        _y += 44 + introduction + 18;
         DrawEqualizerStep(
             x,
             width,
@@ -217,37 +237,28 @@ internal sealed partial class SettingsScreen
         const float numberWidth = 36;
         // Every step keeps the same column, with or without a button.
         const float buttonColumn = 124;
-        Canvas.DrawRule(x, SettingY, width);
+        Canvas.DrawRule(x, _y, width);
         if (isDone)
-            Canvas.DrawIcon(Icons.CheckMark, x + 9, SettingY + 25, 15);
+            Canvas.DrawIcon(Icons.CheckMark, x + 9, _y + 25, 15);
         else
-            Canvas.DrawLabel(
-                number.ToString(),
-                x,
-                SettingY + 13,
-                numberWidth,
-                24,
-                16,
-                MutedColor,
-                1
-            );
+            Canvas.DrawLabel(number.ToString(), x, _y + 13, numberWidth, 24, 16, MutedColor, 1);
         float textWidth = width - numberWidth - buttonColumn;
-        Canvas.DrawLabel(title, x + numberWidth, SettingY + 13, textWidth, 24, 16, InkColor, 1);
-        float height = Canvas.DrawParagraph(detail, x + numberWidth, SettingY + 41, textWidth, 13);
+        Canvas.DrawLabel(title, x + numberWidth, _y + 13, textWidth, 24, 16, InkColor, 1);
+        float height = Canvas.DrawParagraph(detail, x + numberWidth, _y + 41, textWidth, 13);
         if (action != "")
         {
             float buttonWidth = Canvas.MeasureText(action, 14, 1) + 32;
             Widgets.DrawButton(
                 action,
                 x + width - buttonWidth,
-                SettingY + 14,
+                _y + 14,
                 buttonWidth,
                 run,
                 !isDone,
                 36
             );
         }
-        SettingY += 41 + height + 18;
+        _y += 41 + height + 18;
     }
 
     private void DrawEqualizerBands(float x, float top, float width, bool isOn)
@@ -269,7 +280,11 @@ internal sealed partial class SettingsScreen
         for (int i = 0; i < gains.Length; i++)
             points[i] = new(
                 left + (i + .5f) * step,
-                middle - gains[i] * EqualizerHeight / 2 / SystemEqualizer.MaxGain
+                middle
+                    - Widgets.GlideTo("band/" + i, gains[i])
+                        * EqualizerHeight
+                        / 2
+                        / SystemEqualizer.MaxGain
             );
         var area = new RectangleF(left, top, width - scaleWidth, EqualizerHeight);
         using (var halo = CreateHaloBrush(area))

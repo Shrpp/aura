@@ -79,6 +79,8 @@ internal sealed partial class Widgets(
         return rect.Contains(Pointer);
     }
 
+    private bool IsUsingKeyboard => FocusedArea >= 0;
+
     /// <summary>Whether the last area is the one chosen with the keyboard.</summary>
     internal bool IsLastAreaFocused => FocusedArea == HitAreas.Count - 1;
 
