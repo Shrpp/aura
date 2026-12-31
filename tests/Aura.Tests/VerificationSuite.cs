@@ -2,9 +2,16 @@ namespace Aura;
 
 internal sealed partial class MainWindow
 {
-    internal void RunAll(string dir)
+    internal void RunAll(string dir, bool isSlowPart)
     {
         var report = new List<string>();
+        void Save(string file)
+        {
+            File.WriteAllLines(file, report);
+            int failures = report.Count(line => line.StartsWith("FAIL"));
+            if (failures > 0)
+                throw new Exception(failures + " checks failed. See " + Path.GetFileName(file));
+        }
         void Check(bool ok, string name)
         {
             // One run reports every failure.
@@ -34,6 +41,13 @@ internal sealed partial class MainWindow
             Widgets.HitAreas[k].Action();
             Widgets.Pointer = new(-1, -1);
         }
+        if (isSlowPart)
+        {
+            TestSelectionAndUpdates(Check, dir);
+            Save(SlowTests.GetReportFile(dir));
+            return;
+        }
+        var slowTests = SlowTests.Start(dir);
         Check(NativeEngine.GetProgress(1, 10, 9, true) == 9, "progress stops at the duration");
         Check(
             NativeEngine.ParseTimestamp("02:45.56") == 165560
@@ -398,7 +412,6 @@ internal sealed partial class MainWindow
         TestLimits(Check, dir);
         TestConveniences(Check);
         TestListEditing(Check);
-        TestSelectionAndUpdates(Check, dir);
         TestTransitions(Check, dir);
         TestFadeAndCredits(Check, dir);
         IsMiniPlayer = false;
@@ -496,10 +509,8 @@ internal sealed partial class MainWindow
         Snapshot("search-artists");
         SearchScreen.SetSearchFilter(SearchScreen.SearchFilter.Songs);
         Snapshot("search-tracks");
+        report.AddRange(SlowTests.Finish(slowTests, dir));
         report.Add("Offline checks with simulated replies. No music was played.");
-        File.WriteAllLines(Path.Combine(dir, "report.txt"), report);
-        int failures = report.Count(line => line.StartsWith("FAIL"));
-        if (failures > 0)
-            throw new Exception(failures + " checks failed. See report.txt");
+        Save(Path.Combine(dir, "report.txt"));
     }
 }

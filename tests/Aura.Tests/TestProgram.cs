@@ -66,7 +66,7 @@ internal static class TestProgram
         try
         {
             using var window = new MainWindow(true);
-            window.RunAll(outputFolder);
+            window.RunAll(outputFolder, isSlowPart: args.Contains(SlowTests.Option));
             return 0;
         }
         catch (Exception ex)

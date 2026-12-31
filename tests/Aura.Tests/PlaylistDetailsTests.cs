@@ -65,9 +65,9 @@ internal sealed partial class MainWindow
             "the chosen picture shows before saving"
         );
         window.RunAndReport(window.PlaylistDetails.SaveAsync);
-        Eventually(() => server.Requests.Count == 1);
+        Eventually(() => server.Requests.Count == 2);
         server.Reply("");
-        Eventually(() => server.Requests.Count == 1);
+        Eventually(() => server.Requests.Count == 3);
         byte[] sent = Convert.FromBase64String(server.Requests[2].Body);
         check(
             server.Requests[2].Path == "/v1/playlists/mine/images"
@@ -84,9 +84,9 @@ internal sealed partial class MainWindow
                 && IsLocal(window.Library.Playlists.Items[0].Cover),
             "the new name and cover show at once"
         );
-        Eventually(() => server.Requests.Count == 1);
+        Eventually(() => server.Requests.Count == 4);
         server.Reply("""{"images":[{"url":"old"}]}""");
-        Eventually(() => server.Requests.Count == 1);
+        Eventually(() => server.Requests.Count == 5);
         server.Reply("""{"images":[{"url":"new"}]}""");
         check(
             Eventually(() => window.CurrentItem.Cover == "new")
