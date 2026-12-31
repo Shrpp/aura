@@ -10,6 +10,9 @@ internal sealed class AppSettings
     public Theme Theme { get; set; }
     public bool UsesCoverLight { get; set; } = true;
     public int LightPercent { get; set; } = 100;
+
+    /// <summary>The button of the DJ has the picture of the cover instead of its colours.</summary>
+    public bool ShowsCoverOnDj { get; set; }
     public bool UsesAnimations { get; set; } = true;
     public int InterfacePercent { get; set; } = 100;
     public bool AcceptsOtherLyricVersions { get; set; } = true;

@@ -9,8 +9,8 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
     internal long PlayerCoverAt { get; set; }
 
     /// <summary>
-    /// A record with the cover of the song. It is the only picture among the controls, so the DJ is
-    /// easy to find.
+    /// The only control in full colour, so that the DJ is easy to find. It has the two main colours
+    /// of the cover or, if the user prefers, its picture.
     /// </summary>
     private void DrawDjButton(float centerX, float middle)
     {
@@ -21,20 +21,15 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         float grow = Widgets.GetHoverAmount(isHovered) - Widgets.GetPressAmount();
         var area = new RectangleF(centerX - size / 2, middle - size / 2, size, size);
         area.Inflate(grow, grow);
-        string url = Player.CurrentTrack?.Cover;
+        string url = Settings.ShowsCoverOnDj ? Player.CurrentTrack?.Cover : null;
         var cover = string.IsNullOrEmpty(url) ? null : Window.CoverStore.Find(url);
         if (cover != null)
+        {
             Canvas.DrawPicture(cover, area.X, area.Y, area.Width, area.Height, area.Width / 2);
+            DrawRecordDetails(centerX, middle, area.Width);
+        }
         else
-            Canvas.FillRoundedRect(
-                area.X,
-                area.Y,
-                area.Width,
-                area.Height,
-                Window.Backdrop.AccentColor,
-                area.Width / 2
-            );
-        DrawRecordDetails(centerX, middle, area.Width);
+            DrawCoverColors(area);
         if (Window.OpenOverlay == MainWindow.Overlay.Dj)
         {
             using var border = new Pen(ToColor(InkColor), 2);
@@ -42,6 +37,43 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         }
         if (isHovered)
             Widgets.SetTooltip(Translate("Aura DJ"), centerX, middle);
+    }
+
+    private void DrawCoverColors(RectangleF area)
+    {
+        var (main, second) = Window.Backdrop.CoverColors;
+        using var brush = new LinearGradientBrush(
+            RectangleF.Inflate(area, 1, 1),
+            ToColor(main),
+            ToColor(second),
+            LinearGradientMode.ForwardDiagonal
+        );
+        Canvas.Graphics.FillEllipse(brush, area);
+        // Black or white, whichever stands out more on the middle of both colours.
+        bool isBright = Backdrop.GetLuminance(BlendRgb(main, second, .5f)) > .18;
+        DrawSoundBars(
+            area.X + area.Width / 2,
+            area.Y + area.Height / 2,
+            isBright ? 0x000000 : 0xffffff
+        );
+    }
+
+    /// <summary>Four bars of sound, like those of a mixer.</summary>
+    private void DrawSoundBars(float centerX, float centerY, int color)
+    {
+        const float width = 2.6f;
+        const float step = 4.6f;
+        float[] heights = [7, 15, 10.5f, 5];
+        float left = centerX - (step * (heights.Length - 1) + width) / 2;
+        for (int i = 0; i < heights.Length; i++)
+            Canvas.FillRoundedRect(
+                left + i * step,
+                centerY - heights[i] / 2,
+                width,
+                heights[i],
+                color,
+                width / 2
+            );
     }
 
     /// <summary>A groove and the hole, which turn a round picture into a record.</summary>

@@ -362,6 +362,9 @@ internal static class GermanTexts
         ["Continue with recommendations"] = "Mit Empfehlungen weitermachen",
         ["After a song from Search or an artist, on Aura PC"] =
             "Nach einem Song aus der Suche oder von einem Künstler, auf Aura PC",
+        ["DJ button"] = "DJ-Taste",
+        ["Colours of the cover"] = "Farben des Covers",
+        ["Photo of the cover"] = "Bild des Covers",
         ["Cover light"] = "Coverlicht",
         ["The background takes the colours of what is playing"] =
             "Der Hintergrund nimmt die Farben der laufenden Musik an",

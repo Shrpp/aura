@@ -300,6 +300,14 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
         DrawChoiceSetting(
             x,
             width,
+            Translate("DJ button"),
+            [(Translate("Colours of the cover"), 0), (Translate("Photo of the cover"), 1)],
+            Settings.ShowsCoverOnDj ? 1 : 0,
+            value => Settings.ShowsCoverOnDj = value == 1
+        );
+        DrawChoiceSetting(
+            x,
+            width,
             Translate("Interface size"),
             [("90 %", 90), ("100 %", 100), ("110 %", 110), ("125 %", 125)],
             Settings.InterfacePercent,
