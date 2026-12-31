@@ -239,37 +239,69 @@ internal sealed partial class SettingsScreen
 
     private void DrawLanguageSettings()
     {
-        (string Name, string Code)[] languages =
-        [
-            (Translate("Same as Windows"), AppSettings.SystemLanguage),
-            .. Languages,
-        ];
-        DrawCards(
+        DrawGroup(
             "",
-            _width > 520 ? 3 : 2,
-            54,
-            [.. languages.Select(language => language.Name)],
-            Array.FindIndex(languages, language => language.Code == Settings.Language),
-            index => Window.ChangeSetting(() => Settings.Language = languages[index].Code),
-            (area, index) =>
-            {
-                string code = languages[index].Code;
-                float middle = area.Y + area.Height / 2 + 4;
-                if (code == AppSettings.SystemLanguage)
-                    Canvas.DrawIcon(Icons.Computer, area.X + area.Width / 2, middle, 24);
-                else
-                    Canvas.DrawLabel(
-                        code.ToUpperInvariant(),
-                        area.X,
-                        middle - 20,
-                        area.Width,
-                        40,
-                        26,
-                        InkColor,
-                        2,
-                        1
-                    );
-            }
+            [
+                CreateLanguageRow(
+                    Translate("Same as Windows"),
+                    AppSettings.SystemLanguage,
+                    WindowsLanguageName
+                ),
+                .. Languages.Select(language =>
+                    CreateLanguageRow(language.Name, language.Code, "")
+                ),
+            ]
         );
+    }
+
+    /// <param name="note">What the choice means today, on the right.</param>
+    private Row CreateLanguageRow(string name, string code, string note)
+    {
+        const float height = 56;
+        const float flagWidth = 36;
+        const float flagHeight = 24;
+        const float flagRadius = 5;
+        const float markRoom = 34;
+        bool isSelected = Settings.Language == code;
+        return new(height, y =>
+        {
+            float x = _left - CardPadding + 4;
+            float width = _width + 2 * CardPadding - 8;
+            bool isHovered = Widgets.AddHitArea(x, y + 4, width, height - 8, () =>
+                Window.ChangeSetting(() => Settings.Language = code)
+            );
+            float hover = Widgets.GetHoverAmount(isHovered);
+            float chosen = Widgets.GlideTo("language/" + code, isSelected ? 1 : 0);
+            Canvas.FillGlass(
+                x,
+                y + 4,
+                width,
+                height - 8,
+                .06f * Math.Max(hover, chosen),
+                ControlRadius
+            );
+            float middle = y + height / 2;
+            float top = middle - flagHeight / 2;
+            if (code == AppSettings.SystemLanguage)
+                Canvas.DrawIcon(Icons.Computer, _left + flagWidth / 2, middle, 20);
+            else
+            {
+                Canvas.DrawPicture(Flags.Get(code), _left, top, flagWidth, flagHeight, flagRadius);
+                // The black or the white of a flag would be lost on the background.
+                Canvas.DrawOutline(_left, top, flagWidth, flagHeight, .16f, flagRadius);
+            }
+            float textLeft = _left + flagWidth + 16;
+            float room = _left + _width - markRoom - textLeft;
+            Canvas.DrawLabel(name, textLeft, y, room, height, 16, InkColor, 1);
+            Canvas.DrawLabel(note, textLeft, y, room, height, 14, MutedColor, 0, 2);
+            if (chosen > 0)
+                Canvas.DrawIcon(
+                    Icons.CheckMark,
+                    _left + _width - 10,
+                    middle,
+                    16 * chosen,
+                    InkColor
+                );
+        });
     }
 }

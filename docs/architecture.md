@@ -152,7 +152,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Animations | `UI/Motion.cs`, `UI/MainWindow/MainWindow.Motion.cs` |
 | Saved drawings | `UI/RasterCache.cs` |
 | Dark and light theme | `UI/Palette.cs`, `UI/MainWindow/MainWindow.Theme.cs` |
-| Logo, name, gear, DJ record and icons | `UI/Artwork.cs`, `UI/IconShapes.cs` |
+| Logo, name, gear, DJ record, icons and flags | `UI/Artwork.cs`, `UI/IconShapes.cs`, `UI/Flags.cs` |
 | Language, and one table of texts for each | `UI/Language.cs`, `UI/*Texts.cs` |
 | **Outside the app** | |
 | README banner | `tests/Aura.Tests/Banner.cs` |
