@@ -151,7 +151,7 @@ internal sealed class SetupWindow : Form
         graphics.PixelOffsetMode = PixelOffsetMode.Half;
         graphics.ScaleTransform(_scale, _scale);
         _hitAreas.Clear();
-        Artwork.DrawLogo(graphics, Edge, 48, 34);
+        Artwork.DrawLogo(graphics, Edge, 48, 34, Ink);
         Artwork.DrawWordmark(graphics, Edge + 52, 54, 22, Ink);
         if (_step != Step.Working)
             DrawClose(graphics);

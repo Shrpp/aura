@@ -10,13 +10,9 @@ static class Artwork
 
     public static Color ToColor(int rgb) => Color.FromArgb(unchecked((int)0xff000000) | rgb);
 
-    /// <summary>Draws the mark in the colours of the icon.</summary>
-    public static void DrawLogo(Graphics graphics, float x, float y, float size)
-    {
-        var area = new RectangleF(x, y, size, size);
-        using var halo = CreateHaloBrush(area);
-        DrawLogo(graphics, area, halo, Color.White);
-    }
+    /// <summary>Draws the mark in white, as in the icon.</summary>
+    public static void DrawLogo(Graphics graphics, float x, float y, float size) =>
+        DrawLogo(graphics, x, y, size, Color.White);
 
     /// <summary>Draws the mark in a single colour, to go with text.</summary>
     public static void DrawLogo(Graphics graphics, float x, float y, float size, Color color)
@@ -120,40 +116,6 @@ static class Artwork
         graphics.Restore(state);
     }
 
-    /// <summary>A record made of the halo, with the bar as its arm.</summary>
-    public static void DrawRecord(
-        Graphics graphics,
-        float centerX,
-        float centerY,
-        float size,
-        Color color
-    )
-    {
-        float radius = size * .36f;
-        // The record leaves room for the arm on the right.
-        float x = centerX - size * .1f;
-        float y = centerY + size * .06f;
-        using var brush = new SolidBrush(color);
-        using var ring = new Pen(color, size * .15f);
-        graphics.DrawEllipse(ring, x - radius, y - radius, 2 * radius, 2 * radius);
-        float hole = size * .1f;
-        graphics.FillEllipse(brush, x - hole, y - hole, 2 * hole, 2 * hole);
-        using var arm = new Pen(color, size * .13f)
-        {
-            StartCap = LineCap.Round,
-            EndCap = LineCap.Round,
-            LineJoin = LineJoin.Round,
-        };
-        graphics.DrawLines(
-            arm,
-            [
-                new PointF(centerX + size * .46f, centerY - size * .46f),
-                new PointF(centerX + size * .46f, centerY + size * .12f),
-                new PointF(centerX + size * .3f, centerY + size * .34f),
-            ]
-        );
-    }
-
     private static void DrawLogo(
         Graphics graphics,
         RectangleF area,
@@ -194,16 +156,13 @@ static class Artwork
         graphics.PixelOffsetMode = PixelOffsetMode.Half;
         using (var tile = CreateTile(size))
             graphics.FillPath(Brushes.Black, tile);
-        // Small icons need a larger mark and no glow to stay readable.
+        // Small icons need a larger mark to stay readable.
         bool isSmall = size <= 32;
         float mark = MathF.Round(size * (isSmall ? .625f : .52f));
         // The same margin on both sides needs an even difference.
         mark += (size - mark) % 2;
         var area = new RectangleF((size - mark) / 2, (size - mark) / 2, mark, mark);
-        using var halo = CreateHaloBrush(area);
-        if (!isSmall)
-            DrawGlow(graphics, area);
-        DrawLogo(graphics, area, halo, Color.White, isSmall);
+        DrawLogo(graphics, area, Brushes.White, Color.White, isSmall);
         return bitmap;
     }
 
@@ -217,21 +176,6 @@ static class Artwork
         path.AddArc(0, size - corner, corner, corner, 90, 90);
         path.CloseFigure();
         return path;
-    }
-
-    /// <summary>Soft light around the halo, made of many faint rings.</summary>
-    private static void DrawGlow(Graphics graphics, RectangleF area)
-    {
-        const int rings = 26;
-        using var pen = new Pen(Color.FromArgb(5, ToColor(0xff5f86)));
-        var ring = RectangleF.Inflate(area, -area.Width * .11f, -area.Height * .11f);
-        ring.Offset(-area.Width * .035f, 0);
-        for (int i = 1; i <= rings; i++)
-        {
-            float distance = (float)i / rings;
-            pen.Width = area.Width * (.22f + .85f * distance * distance);
-            graphics.DrawEllipse(pen, ring);
-        }
     }
 
     /// <summary>Writes one picture per size, so that Windows never has to scale the icon.</summary>

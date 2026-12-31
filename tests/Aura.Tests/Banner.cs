@@ -41,7 +41,7 @@ internal static class Banner
         banner.Save(file, ImageFormat.Png);
     }
 
-    /// <summary>Light in the colours of Aura that fades before the edges.</summary>
+    /// <summary>White light that fades before the edges.</summary>
     private static void DrawLight(Graphics graphics, float centerX, float centerY)
     {
         const float radiusX = 1150;
@@ -54,9 +54,9 @@ internal static class Banner
             {
                 Colors =
                 [
-                    Color.FromArgb(0, Artwork.ToColor(0x8b5cff)),
-                    Color.FromArgb(34, Artwork.ToColor(0x8b5cff)),
-                    Color.FromArgb(88, Artwork.ToColor(0xff4f7b)),
+                    Color.FromArgb(0, Color.White),
+                    Color.FromArgb(10, Color.White),
+                    Color.FromArgb(34, Color.White),
                 ],
                 Positions = [0, .5f, 1],
             },
