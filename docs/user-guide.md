@@ -101,7 +101,7 @@ When you choose a song in Search or on an artist's page, Spotify continues with 
 
 ### Viewing the queue
 
-**Queue** opens with the list icon next to the microphone or with **Ctrl + Q**. The panel fades in over the bottom bar. Scroll with the wheel or the arrows and press a song to jump to it. The **List** tab appears when Aura knows the original selection, and shows the songs it has loaded. If you choose a song from a queue without context, Aura sends that song and the following ones to Spotify. To close the panel use **Esc**, the X or a click outside.
+**Queue** opens with the list icon next to the microphone or with **Ctrl + Q**. The panel fades in over the bottom bar. Scroll with the wheel or the arrows and press a song to jump to it. Your Liked Songs have a heart, and hovering over any other song lets you save it. The hearts come from what this PC already knows, and Aura asks Spotify once for the next 40 songs. The **List** tab appears when Aura knows the original selection, and shows the songs it has loaded. If you choose a song from a queue without context, Aura sends that song and the following ones to Spotify. To close the panel use **Esc**, the X or a click outside.
 
 ### Changing the queue
 

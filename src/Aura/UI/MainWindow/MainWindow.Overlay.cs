@@ -65,6 +65,8 @@ internal sealed partial class MainWindow
         Motion.Animate(205);
         LayoutInputs();
         Invalidate();
+        if (kind == Overlay.Queue && !IsTestMode && Spotify.Connected)
+            RunAndReport(() => LikedSongs.LoadQueueAsync(Player.Upcoming.ToList()));
         if (
             kind == Overlay.Queue
             && refresh

@@ -167,6 +167,55 @@ internal sealed partial class MainWindow
             "another edition is found on this PC and confirmed with Spotify"
         );
         window.DisposeGraphics();
+        TestListedHearts(check);
+    }
+
+    private static void TestListedHearts(Action<bool, string> check)
+    {
+        SlowServer server = new SlowServer();
+        using var likes = new LikedSongs(new SpotifyClient(server), true, () => null, () => []);
+        var liked = CreateListSong("a", "One") with { Isrc = "ONE" };
+        likes.Save(1, [liked]);
+        using var opened = new LikedSongs(new SpotifyClient(server), true, () => null, () => []);
+        bool wasUnknown = opened.FindSavedEdition(liked) == null;
+        Pump(opened.PrepareAsync());
+        check(
+            wasUnknown
+                && opened.FindSavedEdition(liked with { Isrc = "" }) == liked.Id
+                && opened.FindSavedEdition(CreateListSong("c", "One") with { Isrc = "ONE" })
+                    == liked.Id
+                && opened.FindSavedEdition(CreateListSong("b", "Two")) == null
+                && server.Requests.Count == 0,
+            "the hearts of the queue come from this PC and ask nothing to Spotify"
+        );
+        opened.Remember(liked, false);
+        check(
+            opened.FindSavedEdition(liked) == null,
+            "what Spotify answered counts more than the list of this PC"
+        );
+        opened.ForgetSaved();
+
+        var queue = Enumerable
+            .Range(0, 60)
+            .Select(i => CreateListSong("q" + i, "Queue " + i))
+            .ToList();
+        opened.AddListed([queue[0]]);
+        var asking = opened.LoadQueueAsync(queue);
+        Eventually(() => server.Requests.Count == 1);
+        server.Reply(
+            "["
+                + string.Join(",", Enumerable.Range(1, 39).Select(i => i == 1 ? "true" : "false"))
+                + "]"
+        );
+        Pump(asking);
+        Pump(opened.LoadQueueAsync(queue));
+        check(
+            server.Requests.Count == 1
+                && opened.FindSavedEdition(queue[0]) != null
+                && opened.FindSavedEdition(queue[1]) != null
+                && opened.FindSavedEdition(queue[2]) == null,
+            "opening the queue asks once, and only for the songs that are not known"
+        );
     }
 
     private sealed class FakeFeed : HttpMessageHandler

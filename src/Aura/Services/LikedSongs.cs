@@ -41,7 +41,9 @@ internal sealed class LikedSongs(
     private readonly HashSet<string> _checkedEditions = [];
     private int _revision;
     private Dictionary<string, string> _editions;
+    private readonly HashSet<string> _listedIds = [];
     private bool _hasReadEditions;
+    private bool _isPreparing;
     private bool _isDisposed;
 
     internal event Action Changed;
@@ -63,7 +65,7 @@ internal sealed class LikedSongs(
                 return _editions;
             _hasReadEditions = true;
             if ((DateTime.Now - File.GetLastWriteTime(SavedFile)).Days < KnownEditionsDays)
-                _editions = GetEditions(ReadSaved()?.Tracks);
+                UseList(ReadSaved()?.Tracks);
             return _editions;
         }
         set => _editions = value;
@@ -74,6 +76,53 @@ internal sealed class LikedSongs(
             ?.Where(track => track.Isrc != "")
             .DistinctBy(track => track.Isrc)
             .ToDictionary(track => track.Isrc, track => track.Id);
+
+    private void UseList(List<Song> tracks)
+    {
+        _editions = GetEditions(tracks);
+        AddListed(tracks ?? []);
+    }
+
+    /// <summary>Songs that were in Liked when this PC saved them, not long ago.</summary>
+    internal void AddListed(IEnumerable<Song> tracks) =>
+        _listedIds.UnionWith(tracks.Select(track => track.Id));
+
+    /// <summary>
+    /// Asks once for the hearts of the queue. Spotify would be asked for the same songs later,
+    /// when they play, so it costs little.
+    /// </summary>
+    internal async Task LoadQueueAsync(IEnumerable<Song> upcoming)
+    {
+        await PrepareAsync();
+        var unknown = upcoming
+            .Take(TracksPerRequest)
+            .Where(track => !IsFresh(track) && FindSavedEdition(track) == null)
+            .ToList();
+        if (unknown.Count > 0)
+            await LoadAsync(unknown);
+    }
+
+    /// <summary>
+    /// Reads the list of this PC without stopping the window, to show hearts without asking
+    /// Spotify. It only works once.
+    /// </summary>
+    internal async Task PrepareAsync()
+    {
+        if (_isPreparing || _hasReadEditions || !keepsFile)
+            return;
+        _isPreparing = true;
+        int sessionEpoch = spotify.SessionEpoch;
+        var saved = await Task.Run(() =>
+            (DateTime.Now - File.GetLastWriteTime(SavedFile)).Days < KnownEditionsDays
+                ? ReadSaved()
+                : null
+        );
+        if (IsOutdated(sessionEpoch) || _hasReadEditions)
+            return;
+        _hasReadEditions = true;
+        UseList(saved?.Tracks);
+        Changed?.Invoke();
+    }
 
     internal SavedList ReadSaved()
     {
@@ -99,7 +148,7 @@ internal sealed class LikedSongs(
         {
             var list = new SavedList(total, tracks);
             ServiceSecret.Save(SavedFile, JsonSerializer.Serialize(list));
-            _editions = GetEditions(list.Tracks);
+            UseList(list.Tracks);
             _hasReadEditions = true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -112,7 +161,8 @@ internal sealed class LikedSongs(
     {
         ServiceSecret.Delete(SavedFile);
         _editions = null;
-        _hasReadEditions = false;
+        _listedIds.Clear();
+        _hasReadEditions = _isPreparing = false;
     }
 
     internal void Reset()
@@ -142,7 +192,23 @@ internal sealed class LikedSongs(
     internal bool IsSaving(Song track) => _saving.Contains(track.Id);
 
     /// <summary>The saved track that is this song, or null.</summary>
-    internal string FindSavedEdition(Song track)
+    internal string FindSavedEdition(Song track) =>
+        FindCheckedEdition(track) ?? FindListedEdition(track);
+
+    /// <summary>
+    /// According to the list of this PC, which can be some days old. What Spotify answered later
+    /// counts more.
+    /// </summary>
+    private string FindListedEdition(Song track)
+    {
+        string id =
+            _listedIds.Contains(track.Id) ? track.Id
+            : track.Isrc != "" ? _editions?.GetValueOrDefault(track.Isrc)
+            : null;
+        return id != null && _likes.GetValueOrDefault(id, true) ? id : null;
+    }
+
+    private string FindCheckedEdition(Song track)
     {
         if (_likes.GetValueOrDefault(track.Id))
             return track.Id;
@@ -169,7 +235,7 @@ internal sealed class LikedSongs(
             await LoadAsync([current, .. next]);
             return;
         }
-        if (FindSavedEdition(current) != null)
+        if (FindCheckedEdition(current) != null)
             return;
         try
         {
@@ -204,7 +270,7 @@ internal sealed class LikedSongs(
                     if (!_saving.Contains(ids[i]) && _changes.GetValueOrDefault(ids[i]) <= revision)
                         Remember(group[i], flags[i]);
                 var current = getCurrent();
-                if (IsIn(group, current) && FindSavedEdition(current) == null)
+                if (IsIn(group, current) && FindCheckedEdition(current) == null)
                     await CheckOtherEditionsAsync(current, sessionEpoch, revision);
                 ForgetOldest();
                 if (!_isDisposed)
@@ -270,9 +336,11 @@ internal sealed class LikedSongs(
             _checkedEditions.Add(track.Id);
             for (int i = 0; i < options.Length; i++)
             {
-                if (_changes.GetValueOrDefault(options[i]) > revision || !flags[i])
+                if (_changes.GetValueOrDefault(options[i]) > revision)
                     continue;
-                _likes[options[i]] = true;
+                _likes[options[i]] = flags[i];
+                if (!flags[i])
+                    continue;
                 if (track.Isrc != "")
                     _savedEditions[track.Isrc] = options[i];
                 break;

@@ -434,6 +434,9 @@ OK   only a complete list in its own order can be moved by position
 OK   undo returns several songs and all their copies to their places
 OK   a song that is not in the saved Liked needs no search
 OK   another edition is found on this PC and confirmed with Spotify
+OK   the hearts of the queue come from this PC and ask nothing to Spotify
+OK   what Spotify answered counts more than the list of this PC
+OK   opening the queue asks once, and only for the songs that are not known
 OK   an update replaces the app and keeps the previous version
 OK   a failed update leaves the version that worked
 OK   only a newer and complete version is offered

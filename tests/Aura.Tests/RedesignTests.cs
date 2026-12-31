@@ -745,6 +745,8 @@ internal sealed partial class MainWindow
         save("demo-new-playlist", false);
         window.CloseOverlay();
         window.Player.Upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
+        window.LikedSongs.Remember(window.Player.Upcoming[0], true);
+        window.LikedSongs.Remember(window.Player.Upcoming[3], true);
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
         window.Widgets.Pointer = new(900, 380);

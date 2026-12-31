@@ -197,7 +197,10 @@ internal sealed partial class QueuePanel(MainWindow window) : AppScreen(window)
                 .08f * highlight,
                 ControlRadius
             );
-            bool showsTools = !fromList && (isDragged || row.Contains(Widgets.Pointer));
+            bool isPointed = isDragged || row.Contains(Widgets.Pointer);
+            bool showsTools = !fromList && isPointed;
+            bool showsHeart = isPointed || Window.FindSavedEdition(track) != null;
+            float textWidth = w - (showsHeart ? 216 : 170);
             Window.CoverStore.Draw(track.Cover, x + 24, top + 7, 42);
             if (isHovered)
                 Window.DrawPlayOverlay(x + 24, top + 7, 42);
@@ -206,14 +209,16 @@ internal sealed partial class QueuePanel(MainWindow window) : AppScreen(window)
                 track,
                 x + 82,
                 top + 7,
-                w - 170,
+                textWidth,
                 22,
                 15,
                 fromList && track.Id == current?.Id ? Window.Backdrop.AccentColor : InkColor,
                 1,
                 isHovered
             );
-            Canvas.DrawLabel(track.Artist, x + 82, top + 29, w - 170, 19, 13, MutedColor);
+            Canvas.DrawLabel(track.Artist, x + 82, top + 29, textWidth, 19, 13, MutedColor);
+            if (showsHeart)
+                Window.DrawHeart(track, x + w - 112, top + MainWindow.ScrollStep / 2);
             if (showsTools)
                 DrawRowTools(index, x + w - 14, top);
             else
