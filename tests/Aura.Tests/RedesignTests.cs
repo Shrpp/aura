@@ -744,6 +744,12 @@ internal sealed partial class MainWindow
         window._overlayOpenedAt = 0;
         save("demo-new-playlist", false);
         window.CloseOverlay();
+        var playing = window.Player.CurrentTrack;
+        window.Player.CurrentTrack = null;
+        window.Player.PendingChange = new(null, "spotify:track:next", 0, NowMs, true);
+        save("demo-switching", false);
+        window.Player.PendingChange = null;
+        window.Player.CurrentTrack = playing;
         window.PlaylistDetails.Show(window.Library.Playlists.Items[1]);
         window.PlaylistDetails.Box.Text = "Quiet songs for the last hours of the day";
         window._overlayOpenedAt = 0;

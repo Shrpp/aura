@@ -121,17 +121,22 @@ internal sealed partial class MainWindow
             );
     }
 
-    /// <summary>A dot that crosses a thin line from left to right while Spotify answers.</summary>
-    private void DrawLoadingIndicator(float y)
+    /// <summary>A dot that goes and comes back along a thin line while Spotify answers.</summary>
+    internal void DrawLoadingIndicator(float x, float y, float width)
     {
-        const float width = 128;
-        float x = ContentLeft + (ContentWidth - width) / 2;
-        float cycle = Motion.IsEnabled ? (NowMs - _loadingStartedAt) % 1100 / 1100f : .5f;
+        const int crossingMs = 1100;
+        const float radius = 3.5f;
+        float cycle = Motion.IsEnabled
+            ? (NowMs - _loadingStartedAt) % (2 * crossingMs) / (float)crossingMs
+            : .5f;
+        if (cycle > 1)
+            cycle = 2 - cycle;
+        // It asks for the next frame, so it moves for as long as somebody draws it.
+        Motion.Animate();
         float eased = cycle * cycle * (3 - 2 * cycle);
         Canvas.FillGlass(x, y - .5f, width, 1, .2f);
-        float radius = 3.5f * Math.Min(1, 6 * Math.Min(cycle, 1 - cycle));
         Canvas.FillRoundedRect(
-            x + width * eased - radius,
+            x + (width - 2 * radius) * eased,
             y - radius,
             2 * radius,
             2 * radius,

@@ -114,9 +114,13 @@ internal sealed partial class MiniPlayer(MainWindow window) : AppScreen(window)
                 15,
                 InkColor
             );
+        if (Player.IsWaitingForTrack)
+        {
+            Window.DrawLoadingIndicator(x, 50, Math.Min(room, 128));
+            return;
+        }
         Canvas.DrawLabel(
-            Player.CurrentTrack?.Artist
-                ?? (Player.IsWaitingForTrack ? "Spotify" : Translate("Not connected")),
+            Player.CurrentTrack?.Artist ?? Translate("Not connected"),
             x,
             38,
             room,
