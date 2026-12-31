@@ -10,7 +10,7 @@ internal static class TestProgram
         {
             Console.Error.WriteLine(
                 "Usage: Aura.Tests <output-folder>, --live-lyrics, --soloist-recovery, "
-                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --startup, --long-use=<seconds>, --palette or --window=<profile-folder> [--demo]"
+                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --startup, --long-use=<seconds>, --palette, --guide [language] or --window=<profile-folder> [--demo]"
             );
             return 2;
         }
@@ -52,6 +52,12 @@ internal static class TestProgram
             if (args.Contains("--demo"))
                 window.Shown += (s, e) => window.ShowDemo();
             Application.Run(window);
+            return 0;
+        }
+
+        if (args[0] == "--guide")
+        {
+            MainWindow.ShowGuideTour(args.Length > 1 ? args[1] : "en");
             return 0;
         }
 
