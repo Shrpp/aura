@@ -19,4 +19,5 @@ internal enum Page
     SavedAlbums,
     FollowedArtists,
     Releases,
+    Duplicates,
 }

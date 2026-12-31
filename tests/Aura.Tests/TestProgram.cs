@@ -10,7 +10,7 @@ internal static class TestProgram
         {
             Console.Error.WriteLine(
                 "Usage: Aura.Tests <output-folder>, --live-lyrics, "
-                    + "--banner=<file>, --paint-times, --frame-times or --window=<profile-folder> [--demo]"
+                    + "--banner=<file>, --paint-times, --frame-times, --palette or --window=<profile-folder> [--demo]"
             );
             return 2;
         }
@@ -55,6 +55,12 @@ internal static class TestProgram
             return 0;
         }
 
+        if (args[0] == "--palette")
+        {
+            MainWindow.ProbePalette();
+            return 0;
+        }
+
         if (args[0] == "--paint-times")
         {
             MainWindow.MeasurePaintTimes();
@@ -66,7 +72,7 @@ internal static class TestProgram
         try
         {
             using var window = new MainWindow(true);
-            window.RunAll(outputFolder);
+            window.RunAll(outputFolder, isSlowPart: args.Contains(SlowTests.Option));
             return 0;
         }
         catch (Exception ex)

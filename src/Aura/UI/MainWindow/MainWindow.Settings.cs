@@ -35,6 +35,7 @@ internal sealed partial class MainWindow
         ApplyTheme();
         ReadMotionPreference();
         ApplyInterfaceSize();
+        WatchSpeakers();
         ApplyGlobalShortcuts();
         Invalidate();
     }

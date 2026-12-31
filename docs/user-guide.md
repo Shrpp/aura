@@ -20,7 +20,11 @@ The app keeps this data in `%LOCALAPPDATA%\AuraMusic\resume.dat`, protected with
 
 ### Home
 
-**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Below it are your playlists, what you heard recently and what your artists released in the last 60 days. You will also find Spotify's playlists:
+**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Below it are your playlists, what you heard recently, six songs to discover and what your artists released in the last 60 days. Nothing appears in two sections, and what you are looking at does not change until you rest the pointer or come back.
+
+**Songs to discover** come from artists close to yours. Aura looks for them once a day and shows others each time it opens. Press one to play it, and the rest of the row follows.
+
+You will also find Spotify's playlists:
 
 - **Trending** gathers Top 50 Global, the weekly top, Today’s Top Hits, Viral Hits, New Music Friday and Fresh Finds.
 - **Top 50 by country** covers 18 countries and is updated daily. Spotify publishes 50 songs per list, not 100.
@@ -29,7 +33,11 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 ### Search
 
-**Search** opens from the search box in the top bar. Click it and type. The keys drawn on it, Ctrl + K, open the [quick palette](#quick-palette) instead. It gathers songs, artists and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see the last 20 songs, artists and playlists that you opened from Search, with their covers. Press a song to play it at once, or an artist or a playlist to open its page. If you pressed Enter and opened nothing, the text stays there to search it again. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
+**Search** opens from the search box in the top bar. Click it and type. The keys drawn on it, Ctrl + K, open the [quick palette](#quick-palette) instead. It gathers songs, artists, albums and playlists in a single request. Results update as you type, paste or delete. Aura waits 180 ms after the last key to group quick changes. Press Enter to search immediately. With an empty box you see the last 20 songs, artists, albums and playlists that you opened from Search, with their covers. Press a song to play it at once, or an artist, an album or a playlist to open its page. If you pressed Enter and opened nothing, the text stays there to search it again. They are kept encrypted on this PC, and you can delete one or all. Use the filters to expand a category. Each one scrolls continuously on its own. When you open an artist or a playlist and come back, the filter and the position are restored. If Spotify does not allow reading a playlist, Aura offers to open it in Spotify.
+
+**Typing mistakes.** If you write *the weknd* or *bad buny*, Aura corrects the name when it belongs to an artist of your music, and says so above the results. Press **Search “…” instead** to look for exactly what you typed. The artists come from your Liked Songs, the DJ and the ones you follow, so Aura asks Spotify nothing more. The quick palette forgives mistakes too, after the names that match exactly.
+
+**Your own words.** You can describe the music: *rock of the 2000s*, *reggaeton of the 2010s*, *calm songs* or *my songs by Bad Bunny*. Aura understands genres, decades, some moods, artists and “my”, in its six languages, and combines them. It uses fixed rules, not artificial intelligence. Genres and years become Spotify's own filters. Spotify has no filter for moods, so those also search for playlists. With “my”, Aura looks only in your Liked Songs, on this PC, and you must have opened that page once.
 
 ### The audio output
 
@@ -48,6 +56,10 @@ Drag the progress to see a preview. Aura jumps to that point when you release. O
 **Collection** gathers playlists, saved albums, artists you follow and their **Releases** of the last 60 days, by date. It is shown as covers. The icon on the right switches to a list of names, and Aura remembers your choice.
 
 **Releases** also opens with **See all**, next to **New from your artists** in Home. Spotify needs one request for each artist and can block an app that asks too much, so Aura looks at a few artists each day: 6 from Home and 12 more when you open this page. Until it has seen them all, the page says how many are left.
+
+### Playlists that changed
+
+A green dot next to a playlist means that it changed since you last opened it. It goes away when you open it. What you change in Aura does not count. Aura looks at this when it opens and when you enter **Collection**.
 
 ### Playlists and Liked Songs
 
@@ -73,7 +85,15 @@ If Liked Songs was saved on this PC less than seven days ago, Aura looks there f
 
 ### Changing your playlists
 
-Right-click a song: **Add to a playlist…** shows your own and collaborative playlists. **New playlist…** creates a private one with that song. There is also a button in Collection. In a playlist of yours you can choose **Remove from this playlist** and undo it from the notice. Spotify removes every copy of the song, and **Undo** returns the ones Aura had loaded.
+Right-click a song: **Add to a playlist…** shows your own and collaborative playlists. **New playlist…** creates a private one with that song. There is also a button in Collection. In a playlist of yours you can choose **Remove from this playlist** and undo it from the notice. Spotify removes every copy of the song, and **Undo** returns the ones Aura had loaded. If the song or another release of the same recording is already there, Aura tells you and lets you add it anyway. It checks the playlists you opened and those of up to 50 songs.
+
+### Songs that a playlist has twice
+
+Right-click a playlist of yours and choose **Find repeated songs**. Aura reads it whole and shows the copies in groups. **The same song** is there more than once. **The same recording on different releases** is, for example, a single that is also on the album. Remixes, live, acoustic and remastered versions do not count as copies.
+
+Aura marks the later copies of the same song. The releases are up to you. Press a copy to choose whether it stays; one always does. Then press **Remove copies** twice. You can undo it from the notice for 12 seconds.
+
+Spotify can only remove every copy of a song at once, so Aura adds again the ones that stay, in their places. Those get a new date in **Added**. If the connection fails halfway, the page tells you which songs are missing and **Try again** returns them. Do not close Aura before that.
 
 ### The cover, the name, the description and the privacy
 
@@ -107,7 +127,7 @@ When you choose a song in Search or on an artist's page, Spotify continues with 
 
 ### Shuffle
 
-**Shuffle** creates a new queue of up to 40 songs on every press. It takes the loaded songs of the list or search you have open, or of the current session. If there are too few, it also looks in your Liked Songs and playlists. It avoids duplicates and changes the first song whenever there are alternatives. If you click several times quickly, the last click wins. The song that is playing is not cut: Aura sends the mix to Spotify when it ends, or when you press **Next**. There may be a short pause between the two songs. Until then the mix only exists in Aura, so you will not see it on your phone, and it is lost if you exit Aura while another device plays. The mix replaces the playback queue without editing your saved playlists.
+**Shuffle** creates a new queue of up to 40 songs on every press. It chooses from the whole playlist or Liked Songs you have open, or from the list that plays, also the songs you have not scrolled to. In a list of more than 250 songs, each press looks at other parts of it chosen at random. Every mix joins songs you play often with others that seldom sound. What you heard in the last 12 hours and what was already coming next wait while there are other songs. If there are too few, it also looks in your Liked Songs and playlists. It never repeats a song within a mix. If you click several times quickly, the last click wins. The song that is playing is not cut: Aura sends the mix to Spotify when it ends, or when you press **Next**. There may be a short pause between the two songs. Until then the mix only exists in Aura, so you will not see it on your phone, and it is lost if you exit Aura while another device plays. The mix replaces the playback queue without editing your saved playlists.
 
 ### Viewing the queue
 
@@ -167,6 +187,12 @@ When you open an artist's page, Aura sends Spotontrack the ISRC code of the feat
 
 ## The app
 
+### When the headphones disconnect
+
+With the music on Aura PC, Aura pauses it when your headphones are unplugged or turn off, so that it does not go on through the speakers. It also works with USB and Bluetooth speakers. Choosing another output in Windows does not pause, and music on your phone or another device is never touched.
+
+In **Settings → Playback** you can turn it off, or turn on **Continue when they return**. Then the music goes on when the same headphones come back within 30 minutes, but only if Aura paused it and you did nothing meanwhile. Some PCs do not tell Windows when a cable is unplugged, and there Aura cannot know it.
+
 ### Menu, links and sleep timer
 
 The right-click menu shows at the top the song, playlist or artist it refers to. On a song, it lets you add it to the queue, start a DJ mix from it, save it, go to its artist or album and copy the link. On a playlist or an album, it lets you play it without opening it. In **Search** you can paste a Spotify link to open it. In **Settings → Playback** you can stop the music after 15, 30 or 60 minutes, or at the end of the song. Aura remembers the size and position of the window.
@@ -213,11 +239,28 @@ Press **Ctrl + K** anywhere and type. Aura finds actions, your playlists, albums
 
 The last row searches for the same text in Spotify. Pressing **Ctrl + K** again does that too.
 
+### Palette over other apps
+
+Turn it on in **Settings → Keyboard**. From then on **Ctrl + Alt + K** opens a small palette over whatever app you are using, in the middle of its screen, without opening the window of Aura. It works while Aura runs, also minimised or next to the clock. It finds songs, playlists, albums and artists, and before you type it shows what you opened last from Search.
+
+| Key | Action |
+| --- | --- |
+| Enter | Play the row. A Liked Song goes on with the ones after it |
+| Shift + Enter | Add the song to the queue |
+| Ctrl + L | Save the song to Liked Songs, or remove it. The palette stays so that you see the heart |
+| ↑ or ↓ | Choose a row |
+| Esc | Close |
+
+After playing or adding to the queue it closes and the keyboard returns to your app. If Spotify answers with an error, the palette stays and tells you. Typing asks Spotify for nothing. The last row makes one search in Spotify and shows the results there.
+
+You can change its keys with **Change keys**. Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24. Aura tells you if another app already has them, and does not accept keys that write a character on your keyboard, such as those of @ or €.
+
 ## Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
 | Ctrl + K | Quick palette. Press it again to search Spotify |
+| Ctrl + Alt + K | Palette over other apps. Off until you turn it on in Settings |
 | F11 | Full screen |
 | Ctrl + Q | Show or hide the queue |
 | Ctrl + Z | Undo the last change to the queue |

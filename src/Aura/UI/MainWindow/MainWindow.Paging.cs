@@ -24,6 +24,7 @@ internal sealed partial class MainWindow
         if (TrackListScreen.IsSpotifyList)
         {
             TrackListScreen.IsBlocked = true;
+            MarkPlaylistSeen();
             return;
         }
         int id = PageGeneration;
@@ -37,9 +38,11 @@ internal sealed partial class MainWindow
             if (TrackOffset == 0)
                 TrackListScreen.TracksReadAt = NowMs;
             AddTrackPage(result);
+            MarkPlaylistSeen();
         }
         catch (PlaylistAccessException) when (id == PageGeneration && Page == Page.Playlist)
         {
+            MarkPlaylistSeen();
             TrackListScreen.IsBlocked = true;
             HasMoreTracks = false;
         }
@@ -52,6 +55,13 @@ internal sealed partial class MainWindow
                 Invalidate();
             }
         }
+    }
+
+    /// <summary>The mark goes away once the new songs are here, or if Spotify never gives them.</summary>
+    private void MarkPlaylistSeen()
+    {
+        if (Page == Page.Playlist)
+            Library.Versions.MarkSeen(Library.FindPlaylist(CurrentItem));
     }
 
     internal string GetTrackPagePath(int offset)
@@ -121,6 +131,7 @@ internal sealed partial class MainWindow
         PageItems != null ? PageItems.IsLoading
         : Page == Page.Artist ? ArtistScreen.IsLoadingAlbums
         : Page == Page.Releases ? Releases.IsLoading
+        : Page == Page.Duplicates ? DuplicatesScreen.Remover.IsLoading
         : IsLoadingTracks;
 
     private bool ShouldShowLoader =>

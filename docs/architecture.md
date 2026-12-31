@@ -99,32 +99,40 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Memory while minimized | `UI/MainWindow/MainWindow.Memory.cs` |
 | **Services** | |
 | Synchronisation with Spotify and orders | `Services/Player.cs`, `Services/Player.Controls.cs` |
-| Queue, shuffle and edits of the queue | `Services/Player.Queue.cs`, `Services/Player.PendingQueue.cs`, `Services/Player.QueueEditing.cs`, `Services/Player.QueueUndo.cs` |
+| Queue, shuffle and edits of the queue | `Services/Player.Queue.cs`, `Services/Player.Shuffle.cs`, `Services/Player.PendingQueue.cs`, `Services/Player.QueueEditing.cs`, `Services/Player.QueueUndo.cs` |
 | Last session and sleep timer | `Services/Player.Session.cs`, `Services/Player.SleepTimer.cs` |
 | Fade between songs | `Services/TrackFader.cs`, `Models/TrackFade.cs`, `Infrastructure/ProcessVolume.cs` |
+| Songs to discover in Home | `Services/Dj.Suggestions.cs` |
 | DJ and the music saved for it | `Services/Dj.cs`, `Services/Dj.Music.cs`, `Dj/` |
+| Pause when the headphones leave | `Services/SmartPause.cs`, `Infrastructure/SpeakerWatcher.cs`, `Infrastructure/CoreAudio.cs` |
 | Audio output | `Services/AudioOutput.cs`, `Spotify/SoloistReceiver*.cs` |
 | Playlists, albums and artists of the user | `Services/Library.cs`, `Services/ItemList.cs` |
+| Mark on the playlists that changed | `Services/PlaylistVersions.cs` |
 | Liked Songs, also those saved on the PC | `Services/LikedSongs.cs`, `UI/MainWindow/MainWindow.Likes.cs` |
 | Lyrics of the current song | `Services/LyricsReader.cs` |
 | Order of the lyrics services, time limits and memory | `Services/LyricsFinder.cs` |
 | Each lyrics service, and which edition fits a song | `Lyrics/` |
 | Formats of the lyrics | `Models/Lyrics.cs`, `Models/EnhancedLrc.cs`, `Models/LyricsFile.cs`, `Models/TtmlLyrics.cs` |
 | New releases of the artists | `Services/ReleaseReader.cs`, `UI/Screens/ReleasesScreen.cs` |
+| Names with typing mistakes, sentences such as “rock of the 2000s” | `Search/NameMatch.cs`, `Search/SearchIntent.cs`, `aura.blood` |
+| Artists that this PC knows, to correct names | `Services/KnownMusic.cs` |
 | Search for genres | `Services/GenreReader.cs` |
 | **Screens** | |
-| Home and its data | `UI/Screens/HomeScreen*.cs` |
+| Home and its data. `HomeScreen.Content.cs` chooses what each section shows | `UI/Screens/HomeScreen*.cs` |
 | Search and recent searches | `UI/Screens/SearchScreen*.cs` |
 | Artists | `UI/Screens/ArtistScreen.cs`, `UI/ArtistPhoto.cs` |
 | Collection as covers or names | `UI/Screens/CollectionScreen*.cs` |
 | Following artists and saving albums | `UI/MainWindow/MainWindow.SavedItems.cs` |
 | Playlists, albums and Liked: table, filters, order, selection and saved lists | `UI/Screens/TrackListScreen*.cs`, `Models/ListView.cs` |
 | Adding to playlists and creating them | `UI/Screens/PlaylistEditor.cs` |
+| Repeated songs of a playlist: finding, removing and choosing | `Search/DuplicateFinder.cs`, `Services/DuplicateRemover.cs`, `UI/Screens/DuplicatesScreen*.cs` |
 | Now playing and lyrics | `UI/Screens/NowPlayingScreen*.cs` |
 | Queue panel and page | `UI/Screens/QueuePanel*.cs` |
 | DJ panel | `UI/Screens/DjPanel.cs` |
 | Credits | `UI/Screens/CreditsPanel.cs`, `Models/SongCredits.cs` |
 | Quick palette | `UI/Screens/QuickPalette.cs` |
+| Palette over the other apps | `UI/Screens/GlobalPalette.cs`, `Infrastructure/ShortcutKeys.cs`, `UI/MainWindow/MainWindow.Shortcuts.cs` |
+| What both palettes share: finding and drawing rows | `Search/PaletteSearch.cs`, `UI/Screens/PaletteRow.cs` |
 | Top bar and search box | `UI/Screens/TopBar*.cs` |
 | Player and mini player | `UI/Screens/PlayerBar.cs`, `UI/Screens/MiniPlayer.cs` |
 | Devices | `UI/Screens/DevicesScreen.cs` |

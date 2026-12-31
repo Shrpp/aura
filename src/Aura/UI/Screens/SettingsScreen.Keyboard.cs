@@ -49,6 +49,96 @@ internal sealed partial class SettingsScreen
                     (Translate("Save the song to Liked Songs"), "Ctrl Alt L"),
                 ]
             );
+        DrawSwitchSetting(
+            x,
+            width,
+            Translate("Palette over other apps"),
+            Translate("Play, queue or save music without opening Aura"),
+            Settings.UsesGlobalPalette,
+            value =>
+            {
+                IsChoosingKeys = false;
+                Settings.UsesGlobalPalette = value;
+            }
+        );
+        if (Settings.UsesGlobalPalette)
+            DrawPaletteKeys(x, width);
+    }
+
+    /// <summary>The next keys that the user presses become the shortcut of the palette.</summary>
+    internal bool IsChoosingKeys { get; private set; }
+
+    internal void StopChoosingKeys()
+    {
+        IsChoosingKeys = false;
+        Invalidate();
+    }
+
+    private void DrawPaletteKeys(float x, float width)
+    {
+        string action = IsChoosingKeys ? Translate("Press the keys…") : Translate("Change keys");
+        string keys = ShortcutKeys.Describe((Keys)Settings.PaletteKeys);
+        float buttonWidth = Canvas.MeasureText(action, 14, 1) + 32;
+        float keysWidth = Canvas.MeasureKeys(keys) + 16;
+        BeginSetting(
+            x,
+            width,
+            Translate("Keys of the palette"),
+            Window.IsPaletteShortcutTaken
+                ? string.Format(Translate("Another app already uses {0}."), keys)
+                : Translate("Two of Ctrl, Alt and Shift, and one more key"),
+            buttonWidth + keysWidth
+        );
+        float middle = SettingY - SettingRowHeight / 2;
+        Canvas.DrawKeys(keys, x + width - buttonWidth - 16, middle);
+        Widgets.DrawButton(
+            action,
+            x + width - buttonWidth,
+            middle - 18,
+            buttonWidth,
+            () =>
+            {
+                IsChoosingKeys = !IsChoosingKeys;
+                Invalidate();
+            },
+            IsChoosingKeys,
+            36
+        );
+    }
+
+    /// <summary>Takes the pressed keys while the user chooses. Esc keeps the earlier ones.</summary>
+    internal bool ChooseKeys(Keys keys)
+    {
+        if (!IsChoosingKeys)
+            return false;
+        if (Window.Page != Page.Settings || keys == Keys.Escape)
+        {
+            StopChoosingKeys();
+            return keys == Keys.Escape;
+        }
+        if (ShortcutKeys.IsOnlyModifier(keys))
+            return true;
+        if (!ShortcutKeys.IsAllowed(keys))
+        {
+            ShowToast(
+                Translate(
+                    "Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24."
+                )
+            );
+            return true;
+        }
+        if (ShortcutKeys.WritesCharacter(keys))
+        {
+            ShowToast(Translate("Those keys write a character on your keyboard. Choose others."));
+            return true;
+        }
+        int previous = Settings.PaletteKeys;
+        IsChoosingKeys = false;
+        Window.ChangeSetting(() => Settings.PaletteKeys = (int)keys);
+        // Aura already said which keys are taken.
+        if (Window.IsPaletteShortcutTaken)
+            Window.ChangeSetting(() => Settings.PaletteKeys = previous);
+        return true;
     }
 
     /// <summary>The shortcut that is worth learning first, with a way to try it.</summary>

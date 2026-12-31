@@ -9,6 +9,7 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
                 or Page.SavedAlbums
                 or Page.FollowedArtists
                 or Page.Releases
+                or Page.Duplicates
                 or Page.Liked
                 or Page.Playlist
                 or Page.Album
@@ -119,6 +120,7 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
             Page.Liked => Translate("Liked Songs"),
             Page.Playlists => Translate("Collection"),
             Page.Releases => Translate("Releases"),
+            Page.Duplicates => Translate("Repeated songs"),
             Page.Queue => Translate("Queue"),
             Page.Playlist => Window.CurrentItem?.Name ?? "Playlist",
             Page.Album => Window.CurrentItem?.Name ?? Translate("Album"),

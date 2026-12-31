@@ -140,12 +140,14 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
             item.Name,
             ContentLeft + 6 * hover,
             y,
-            width - 80,
+            width - 94,
             MainWindow.ScrollStep,
             26,
             BlendRgb(Shade(0x9c9c9c), InkColor, hover),
             1
         );
+        if (Library.Versions.IsChanged(item))
+            DrawChangedDot(ContentLeft + width - 74, y + MainWindow.ScrollStep / 2, isHovered);
         if (item.Count > 0)
             Canvas.DrawLabel(
                 item.Count.ToString("N0", CurrentCulture),
@@ -157,6 +159,19 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
                 MutedColor,
                 0,
                 2
+            );
+    }
+
+    /// <summary>A playlist with changes that the user has not seen.</summary>
+    internal void DrawChangedDot(float x, float middle, bool isHovered)
+    {
+        const float size = 8;
+        Canvas.FillRoundedRect(x, middle - size / 2, size, size, ReadyColor, size / 2);
+        if (isHovered)
+            Widgets.SetTooltip(
+                Translate("Changed since you last opened it"),
+                x + size / 2,
+                middle - 4
             );
     }
 

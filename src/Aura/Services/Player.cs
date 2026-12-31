@@ -30,6 +30,9 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
 
     internal bool IsSendingCommand { get; set; }
 
+    /// <summary>Changes with each order, except the volume, to know if the user did something.</summary>
+    internal int OrderCount { get; private set; }
+
     internal PendingTrackChange PendingChange { get; set; }
 
     internal Song PreviousTrack { get; set; }
@@ -433,6 +436,8 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
             if (IsClosed || sessionEpoch != Spotify.SessionEpoch || !Spotify.Connected)
                 return;
             IsSendingCommand = true;
+            if (!action.StartsWith("/volume"))
+                OrderCount++;
             InvalidatePlayback();
             var before = CurrentTrack;
             int positionMs = ProgressMs;

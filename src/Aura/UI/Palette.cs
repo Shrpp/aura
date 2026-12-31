@@ -24,6 +24,9 @@ internal static class Palette
     internal static int ReadyColor => IsLight ? 0x128a5c : 0x82e1b7;
     internal static int WaitingColor => IsLight ? 0xb36b00 : 0xffd27a;
 
+    /// <summary>Errors, and buttons that delete. White text can be read on it in both looks.</summary>
+    internal const int DangerColor = 0xd93a2b;
+
     /// <summary>Text and symbols over a darkened cover, which is the same in both looks.</summary>
     internal const int OnCoverColor = 0xffffff;
 

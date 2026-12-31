@@ -19,12 +19,14 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             DrawWelcomeHome();
             return;
         }
+        Arrange();
         float heroHeight = Math.Clamp((PlayerTop - MainWindow.TopBarHeight) * .42f, 210, 290);
         int shortcutColumns = ContentWidth > 1240 ? 4 : 3;
-        var shortcuts = GetShortcuts(shortcutColumns * 2);
+        var shortcuts = Shortcuts.Take(shortcutColumns * 2).ToList();
         int shortcutRows = (shortcuts.Count + shortcutColumns - 1) / shortcutColumns;
         float coversHeight = GetRecentHeight();
-        var releases = Window.Releases.Items.Take(ReleasesShown).ToList();
+        float suggestionsHeight = ShownSuggestions.Count == 0 ? 0 : FeaturedHeight;
+        var releases = ShownReleases;
         float releasesHeight =
             releases.Count == 0
                 ? 0
@@ -38,6 +40,7 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
                 + SectionGap
                 + FeaturedHeight
                 + coversHeight
+                + suggestionsHeight
                 + releasesHeight
                 + GetCountriesHeight(shortcutColumns)
         );
@@ -55,6 +58,9 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         if (coversHeight > 0)
             DrawRecent(y);
         y += coversHeight;
+        if (suggestionsHeight > 0 && Window.IsInViewport(y, suggestionsHeight))
+            DrawSuggestions(y);
+        y += suggestionsHeight;
         if (releasesHeight > 0)
             DrawNewReleases(releases, y);
         y += releasesHeight;
@@ -177,19 +183,6 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             );
     }
 
-    /// <summary>Liked first, then the playlists played lately, then the rest.</summary>
-    private List<MediaItem> GetShortcuts(int count)
-    {
-        var recent = RecentItems
-            .Select(item => Library.Playlists.Items.Find(known => known.Id == item.Id))
-            .OfType<MediaItem>();
-        return
-        [
-            Window.CollectionScreen.LikedShortcut,
-            .. recent.Concat(Library.Playlists.Items).DistinctBy(item => item.Id).Take(count - 1),
-        ];
-    }
-
     private void DrawShortcuts(List<MediaItem> items, int columns, float y)
     {
         const float gap = 28;
@@ -209,7 +202,11 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             float hover = Widgets.GetHoverAmount(isHovered);
             Window.DrawRowHighlight(x, top, width, ShortcutHeight, .09f * hover);
             DrawCover(item.Cover, x, top + 9, 44, isLiked ? Icons.HeartFilled : Icons.Library);
-            Canvas.DrawLabel(item.Name, x + 58, top + 10, width - 58, 22, 15, InkColor, 1);
+            bool isChanged = Library.Versions.IsChanged(item);
+            if (isChanged)
+                Window.CollectionScreen.DrawChangedDot(x + width - 14, top + 21, isHovered);
+            float nameWidth = width - (isChanged ? 80 : 58);
+            Canvas.DrawLabel(item.Name, x + 58, top + 10, nameWidth, 22, 15, InkColor, 1);
             Canvas.DrawLabel(
                 item.Count > 0 ? MainWindow.FormatTrackCount(item.Count) : item.Info,
                 x + 58,
@@ -234,7 +231,7 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
     /// <summary>One large cover beside four small ones.</summary>
     private float GetRecentHeight()
     {
-        if (RecentItems.Count < 5)
+        if (ShownRecent.Count == 0)
             return 0;
         var (small, gap) = RecentCell;
         return SectionTitleHeight + 2 * (small + RecentLabelHeight) + gap + SectionGap;
@@ -249,12 +246,12 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         y += SectionTitleHeight;
         var (small, gap) = RecentCell;
         float large = 2 * small + gap + RecentLabelHeight;
-        DrawRecentCover(RecentItems[0], ContentLeft, y, large);
+        DrawRecentCover(ShownRecent[0], ContentLeft, y, large);
         for (int i = 1; i < 5; i++)
         {
             int cell = i - 1;
             DrawRecentCover(
-                RecentItems[i],
+                ShownRecent[i],
                 ContentLeft + large + gap + cell % 2 * (small + gap),
                 y + cell / 2 * (small + RecentLabelHeight + gap),
                 small

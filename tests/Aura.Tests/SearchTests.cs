@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
             string path = Uri.UnescapeDataString(request.RequestUri.PathAndQuery);
             string body = "";
             var code = System.Net.HttpStatusCode.OK;
-            if (path == "/v1/search?type=track,artist,playlist&limit=10&q=gta 6&offset=0")
+            if (path == "/v1/search?type=track,artist,playlist,album&limit=10&q=gta 6&offset=0")
             {
                 Multi++;
                 body =

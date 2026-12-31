@@ -11,7 +11,9 @@ internal sealed partial class Widgets
         Action action,
         bool isPrimary = true,
         float height = 40,
-        bool showsPlay = false
+        bool showsPlay = false,
+        int? fill = null,
+        int? ink = null
     )
     {
         bool isHovered = AddHitArea(x, y, width, height, action);
@@ -22,18 +24,20 @@ internal sealed partial class Widgets
         y += inset;
         width -= 2 * inset;
         height -= 2 * inset;
+        int rest = fill ?? InkColor;
+        int pointed = fill == null ? Shade(0xd4d4d4) : BlendRgb(rest, 0x000000, .17f);
         if (isPrimary)
             canvas.FillRoundedRect(
                 x,
                 y,
                 width,
                 height,
-                BlendRgb(InkColor, Shade(0xd4d4d4), hover),
+                BlendRgb(rest, pointed, hover),
                 ControlRadius
             );
         else
             canvas.FillGlass(x, y, width, height, .13f + .09f * hover, ControlRadius);
-        int color = isPrimary ? BackgroundColor : InkColor;
+        int color = ink ?? (isPrimary ? BackgroundColor : InkColor);
         if (!showsPlay)
         {
             canvas.DrawLabel(label, x + 4, y, width - 8, height, 14, color, 1, 1);

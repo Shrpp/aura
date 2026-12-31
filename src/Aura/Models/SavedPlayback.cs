@@ -5,7 +5,8 @@ internal sealed record SavedPlayback(
     Song Track,
     [property: JsonPropertyName("Millis")] int PositionMs,
     Song[] Next,
-    string Source
+    string Source,
+    string ListPath = null
 )
 {
     internal const int MaxQueuedTracks = 79;
@@ -20,7 +21,8 @@ internal sealed record SavedPlayback(
         Song track,
         int positionMs,
         IEnumerable<Song> rest,
-        string name = ""
+        string name = "",
+        string listPath = null
     )
     {
         if (!IsValidTrack(track))
@@ -30,7 +32,8 @@ internal sealed record SavedPlayback(
             track,
             position,
             rest.Where(IsValidTrack).Take(MaxQueuedTracks).ToArray(),
-            name ?? ""
+            name ?? "",
+            PlaybackSource.IsListPath(listPath) ? listPath : null
         );
     }
 
@@ -58,7 +61,7 @@ internal sealed record SavedPlayback(
                 DataProtectionScope.CurrentUser
             );
             var item = JsonSerializer.Deserialize<SavedPlayback>(data);
-            return Create(item.Track, item.PositionMs, item.Next, item.Source);
+            return Create(item.Track, item.PositionMs, item.Next, item.Source, item.ListPath);
         }
         catch (Exception)
         {

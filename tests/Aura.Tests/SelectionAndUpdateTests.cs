@@ -358,9 +358,20 @@ internal sealed partial class MainWindow
             "AuraSoloist",
             "soloist.exe"
         );
+        // Windows takes seconds to read such a large program, and the rest does not need to wait.
+        var signature = File.Exists(soloist)
+            ? Task.Run(() => AcceptsOnlySpotifyAsync(soloist, dir))
+            : null;
         TestSoloistInstallation(check, dir, soloist);
-        if (!File.Exists(soloist))
-            return;
+        if (signature != null)
+            check(
+                signature.GetAwaiter().GetResult(),
+                "only an intact Soloist signed by Spotify is accepted"
+            );
+    }
+
+    private static async Task<bool> AcceptsOnlySpotifyAsync(string soloist, string dir)
+    {
         string altered = Path.Combine(dir, "altered.exe");
         File.Copy(soloist, altered, true);
         using (var file = File.OpenWrite(altered))
@@ -369,13 +380,13 @@ internal sealed partial class MainWindow
             file.WriteByte(0x5a);
             file.WriteByte(0xa5);
         }
-        check(
-            CodeSignature.IsSignedBy(soloist, "Spotify AB")
-                && !CodeSignature.IsSignedBy(soloist, "Spotify")
-                && !CodeSignature.IsSignedBy(altered, "Spotify AB"),
-            "only an intact Soloist signed by Spotify is accepted"
+        bool[] accepted = await Task.WhenAll(
+            Task.Run(() => CodeSignature.IsSignedBy(soloist, "Spotify AB")),
+            Task.Run(() => CodeSignature.IsSignedBy(soloist, "Spotify")),
+            Task.Run(() => CodeSignature.IsSignedBy(altered, "Spotify AB"))
         );
         File.Delete(altered);
+        return accepted is [true, false, false];
     }
 
     /// <summary>Answers like the server of Spotify, or with an error when there is no file.</summary>

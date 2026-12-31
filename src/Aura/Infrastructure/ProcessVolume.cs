@@ -1,3 +1,5 @@
+using static Aura.CoreAudio;
+
 namespace Aura;
 
 /// <summary>
@@ -7,8 +9,6 @@ namespace Aura;
 /// </summary>
 internal sealed class ProcessVolume
 {
-    private const int RenderDevices = 0;
-    private const int ActiveDevices = 1;
     private const int AnyContext = 23;
 
     private int _processId;
@@ -97,7 +97,7 @@ internal sealed class ProcessVolume
     private static List<IChannelAudioVolume> FindSessions(int processId)
     {
         List<IChannelAudioVolume> found = [];
-        var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        var enumerator = CreateEnumerator();
         enumerator.EnumAudioEndpoints(RenderDevices, ActiveDevices, out var devices);
         devices.GetCount(out uint deviceCount);
         for (uint i = 0; i < deviceCount; i++)
@@ -116,45 +116,6 @@ internal sealed class ProcessVolume
             }
         }
         return found;
-    }
-
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
-    private class MMDeviceEnumerator;
-
-    [
-        ComImport,
-        Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),
-        InterfaceType(ComInterfaceType.InterfaceIsIUnknown)
-    ]
-    private interface IMMDeviceEnumerator
-    {
-        void EnumAudioEndpoints(int direction, int states, out IMMDeviceCollection devices);
-    }
-
-    [
-        ComImport,
-        Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"),
-        InterfaceType(ComInterfaceType.InterfaceIsIUnknown)
-    ]
-    private interface IMMDeviceCollection
-    {
-        void GetCount(out uint count);
-        void Item(uint index, out IMMDevice device);
-    }
-
-    [
-        ComImport,
-        Guid("D666063F-1587-4E43-81F1-B948E807363F"),
-        InterfaceType(ComInterfaceType.InterfaceIsIUnknown)
-    ]
-    private interface IMMDevice
-    {
-        void Activate(
-            ref Guid id,
-            int context,
-            IntPtr parameters,
-            [MarshalAs(UnmanagedType.IUnknown)] out object result
-        );
     }
 
     [

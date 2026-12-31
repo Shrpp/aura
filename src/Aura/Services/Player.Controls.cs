@@ -98,6 +98,26 @@ internal sealed partial class Player
         SaveSession(true);
     }
 
+    /// <summary>Waits for an order on its way, instead of being ignored like a second click.</summary>
+    internal async Task PauseAsync()
+    {
+        if (!IsPlaying)
+            return;
+        ShowPlaying(false);
+        try
+        {
+            await SendCommandAsync("/pause");
+            // The order that was on its way may have started another song.
+            ShowPlaying(false);
+        }
+        catch
+        {
+            ShowPlaying(true);
+            throw;
+        }
+        SaveSession(true);
+    }
+
     private void ShowPlaying(bool isPlaying)
     {
         PositionMs = ProgressMs;

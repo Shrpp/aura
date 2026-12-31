@@ -20,6 +20,18 @@ internal static class NativeEngine
         return aura_parse_timestamp(bytes, (nuint)bytes.Length);
     }
 
+    /// <summary>
+    /// Letters that are missing, extra, different or swapped between two words, or -1 when one is
+    /// longer than 31 letters.
+    /// </summary>
+    internal static int CountTypingMistakes(ReadOnlySpan<char> typed, ReadOnlySpan<char> word) =>
+        aura_typing_mistakes(
+            ref MemoryMarshal.GetReference(typed),
+            (nuint)typed.Length,
+            ref MemoryMarshal.GetReference(word),
+            (nuint)word.Length
+        );
+
     /// <summary>Zero unless the last native call on this thread failed.</summary>
     internal static int GetLastError() => blood_last_trap_code();
 
@@ -31,6 +43,14 @@ internal static class NativeEngine
 
     [DllImport(Library)]
     private static extern int aura_parse_timestamp(byte[] text, nuint length);
+
+    [DllImport(Library, CharSet = CharSet.Unicode)]
+    private static extern int aura_typing_mistakes(
+        ref char typed,
+        nuint typedLength,
+        ref char word,
+        nuint wordLength
+    );
 
     [DllImport(Library)]
     private static extern int blood_last_trap_code();

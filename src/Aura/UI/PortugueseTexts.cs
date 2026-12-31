@@ -219,6 +219,52 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Songs to discover"] = "Músicas para descobrir",
+        ["Headphones disconnected. Music paused."] = "Fones desconectados. Música pausada.",
+        ["Pause without headphones"] = "Pausar sem os fones",
+        ["When they are unplugged or turn off, on Aura PC"] =
+            "Ao desconectá-los ou desligá-los, no Aura PC",
+        ["Continue when they return"] = "Continuar quando voltarem",
+        ["Only what Aura paused, in the next 30 minutes"] =
+            "Só o que o Aura pausou, nos 30 minutos seguintes",
+        ["Changed since you last opened it"] = "Mudou desde a última vez que você a abriu",
+        ["Repeated songs"] = "Músicas repetidas",
+        ["Find repeated songs"] = "Procurar músicas repetidas",
+        ["The same song"] = "A mesma música",
+        ["The same recording on different releases"] = "A mesma gravação em discos diferentes",
+        ["One copy has to stay."] = "Uma cópia precisa ficar.",
+        ["The playlist changed meanwhile. Aura read it again."] =
+            "A playlist mudou nesse meio-tempo. O Aura a leu de novo.",
+        ["No repeated songs"] = "Nenhuma música repetida",
+        ["Each song of this playlist is there once."] =
+            "Cada música desta playlist está uma só vez.",
+        ["Remove copies ({0})"] = "Remover cópias ({0})",
+        ["Press a copy to choose whether it stays."] =
+            "Pressione uma cópia para escolher se ela fica.",
+        ["Not back in {1} yet: {0}. Don't close Aura."] =
+            "Falta devolver a {1}: {0}. Não feche o Aura.",
+        ["Will be removed"] = "Será removida",
+        ["Stays"] = "Fica",
+        ["Back"] = "Voltar",
+        ["Spotify has not finished removing the copies. Try again in a moment."] =
+            "O Spotify não terminou de remover as cópias. Tente de novo daqui a pouco.",
+        ["Palette over other apps"] = "Paleta sobre outros aplicativos",
+        ["Play, queue or save music without opening Aura"] =
+            "Toque, adicione à fila ou salve músicas sem abrir o Aura",
+        ["Press the keys…"] = "Pressione as teclas…",
+        ["Change keys"] = "Mudar teclas",
+        ["Keys of the palette"] = "Teclas da paleta",
+        ["Two of Ctrl, Alt and Shift, and one more key"] =
+            "Duas entre Ctrl, Alt e Shift, e mais uma tecla",
+        ["Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24."] =
+            "Use duas entre Ctrl, Alt e Shift com uma letra, um número, Espaço ou de F1 a F24.",
+        ["Those keys write a character on your keyboard. Choose others."] =
+            "Essas teclas escrevem um caractere no seu teclado. Escolha outras.",
+        ["Playlists with “{0}”"] = "Playlists com “{0}”",
+        ["Results for “{0}”"] = "Resultados de “{0}”",
+        ["Search “{0}” instead"] = "Buscar “{0}”",
+        ["Open Liked Songs once, so that Aura can search inside it."] =
+            "Abra as Curtidas uma vez para o Aura poder buscar nelas.",
         ["Releases"] = "Lançamentos",
         ["See all"] = "Ver tudo",
         ["Last 7 days"] = "Últimos 7 dias",
@@ -364,7 +410,7 @@ internal static class PortugueseTexts
         ["Covers cleared. They download again when you see them."] =
             "Capas apagadas. Elas são baixadas de novo quando você as vê.",
         ["Press again"] = "Clique de novo",
-        ["Another app already uses Ctrl Alt {0}."] = "Outro aplicativo já usa Ctrl Alt {0}.",
+        ["Another app already uses {0}."] = "Outro aplicativo já usa {0}.",
         ["Check the Spotontrack key."] = "Confira a chave do Spotontrack.",
         ["Key saved. The totals appear on the artist page."] =
             "Chave salva. Os totais aparecem na página do artista.",

@@ -47,6 +47,12 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
         && !taste.HasPlayed(candidate.Track)
         && isKnown?.Invoke(candidate.Track) != true;
 
+    /// <summary>The same for a song that is not in the mix.</summary>
+    internal bool IsNew(Song track, ListeningTaste taste) =>
+        _candidates.TryGetValue(ListeningTaste.GetTrackKey(track), out var candidate)
+            ? IsNew(candidate, taste)
+            : !taste.HasPlayed(track) && isKnown?.Invoke(track) != true;
+
     internal List<Song> GetNewTracks(ListeningTaste taste) =>
         _candidates
             .Values.Where(candidate => IsNew(candidate, taste))

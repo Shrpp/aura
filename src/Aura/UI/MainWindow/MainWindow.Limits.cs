@@ -17,7 +17,7 @@ internal sealed partial class MainWindow
         {
             Page.Home => ["me/player/recently-played", "me/tracks", ArtistAlbumsKind],
             Page.Liked => ["me/tracks"],
-            Page.Playlist => ["playlists/*/items"],
+            Page.Playlist or Page.Duplicates => ["playlists/*/items"],
             Page.Album => ["albums/*/tracks"],
             Page.Playlists => ["me/playlists"],
             Page.SavedAlbums => ["me/albums"],
@@ -61,6 +61,8 @@ internal sealed partial class MainWindow
         }
         else if (Page == Page.Releases)
             ReleasesScreen.Load();
+        else if (Page == Page.Duplicates)
+            DuplicatesScreen.Load();
         else if (Page == Page.Artist && ArtistScreen.Releases.Count == 0)
             RunAndReport(ArtistScreen.LoadAlbumsAsync);
         else if (Page == Page.Search && SearchScreen.Offsets.All(offset => offset == 0))

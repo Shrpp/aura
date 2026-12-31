@@ -190,8 +190,12 @@ internal sealed partial class MainWindow
         base.WndProc(ref m);
     }
 
+    /// <summary>Home does not change what is under a pointer that moves.</summary>
+    internal long PointerMovedAt { get; set; } = -60000;
+
     protected override void OnMouseMove(MouseEventArgs e)
     {
+        PointerMovedAt = NowMs;
         if (Widgets.FocusedArea >= 0)
         {
             Widgets.FocusedArea = -1;
@@ -320,6 +324,8 @@ internal sealed partial class MainWindow
     {
         if (IsFullScreen && (key & Keys.KeyCode) == Keys.Tab)
             ShowControls();
+        if (SettingsScreen.ChooseKeys(key))
+            return true;
         if (QuickPalette.HandleKey(key) || HandleFocusKeys(key))
             return true;
         switch (key)

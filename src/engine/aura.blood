@@ -103,6 +103,55 @@ pub fn parse_timestamp(text: [u8]) -> i32 {
     (minutes * 60 + seconds) * 1000 + value
 }
 
+const LONGEST_WORD: u64 = 32
+
+fn smaller(first: i32, second: i32) -> i32 {
+    if first < second { first } else { second }
+}
+
+// How many typing mistakes separate two words: a letter that is missing, extra or
+// different, or two neighbours that were swapped. Returns -1 for very long words.
+@export("aura_typing_mistakes")
+pub fn typing_mistakes(typed: [u16], word: [u16]) -> i32 {
+    if typed.len() >= LONGEST_WORD || word.len() >= LONGEST_WORD { return NOT_FOUND }
+
+    // Each row holds the mistakes between the start of `typed` and every start of `word`.
+    // Only the last three rows are needed.
+    let before_last = [0i32; 32]
+    let last = [0i32; 32]
+    let row = [0i32; 32]
+    let j = 0u64
+    while j <= word.len() {
+        last[j] = j.to_i32()
+        j += 1
+    }
+
+    let i = 1u64
+    while i <= typed.len() {
+        row[0] = i.to_i32()
+        j = 1
+        while j <= word.len() {
+            let cost = if typed[i - 1] == word[j - 1] { 0i32 } else { 1i32 }
+            let best = smaller(last[j] + 1, row[j - 1] + 1)
+            best = smaller(best, last[j - 1] + cost)
+            if i > 1 && j > 1 {
+                let is_swapped = typed[i - 1] == word[j - 2] && typed[i - 2] == word[j - 1]
+                if is_swapped { best = smaller(best, before_last[j - 2] + 1) }
+            }
+            row[j] = best
+            j += 1
+        }
+        j = 0
+        while j <= word.len() {
+            before_last[j] = last[j]
+            last[j] = row[j]
+            j += 1
+        }
+        i += 1
+    }
+    last[word.len()]
+}
+
 test "active line" {
     let start_times = [1000i32, 2000i32, 5000i32]
     assert active_line(start_times, 999) == -1
@@ -115,4 +164,15 @@ test "progress stops at the end and while paused" {
     assert progress(700, 400, 1000, 1) == 1000
     assert progress(700, 400, 1000, 0) == 700
     assert progress(700, 200, 1000, 1) == 900
+}
+
+test "typing mistakes" {
+    let buny = [98u16, 117u16, 110u16, 121u16]
+    let bunny = [98u16, 117u16, 110u16, 110u16, 121u16]
+    let bnuy = [98u16, 110u16, 117u16, 121u16]
+    assert typing_mistakes(buny, buny) == 0
+    assert typing_mistakes(buny, bunny) == 1
+    assert typing_mistakes(bunny, buny) == 1
+    assert typing_mistakes(buny, bnuy) == 1
+    assert typing_mistakes(bnuy, bunny) == 2
 }

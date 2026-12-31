@@ -27,6 +27,7 @@ internal sealed partial class MainWindow : Form
     internal TrackListScreen TrackListScreen { get; }
     internal CollectionScreen CollectionScreen { get; }
     internal ReleasesScreen ReleasesScreen { get; }
+    internal DuplicatesScreen DuplicatesScreen { get; }
     internal DevicesScreen DevicesScreen { get; }
     internal HomeScreen HomeScreen { get; }
     internal SearchScreen SearchScreen { get; }
@@ -36,6 +37,7 @@ internal sealed partial class MainWindow : Form
     internal SpotifyClient Spotify { get; }
     internal List<Song> Tracks { get; } = [];
     internal GenreReader GenreReader { get; }
+    internal KnownMusic KnownMusic { get; }
     internal ReleaseReader Releases { get; }
     internal Library Library { get; }
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
@@ -68,12 +70,14 @@ internal sealed partial class MainWindow : Form
         Library.Changed += Invalidate;
         GenreReader = new(Spotify, !IsTestMode);
         Releases = new(Spotify, IsTestMode);
+        KnownMusic = new(LikedSongs, Library);
         Releases.Changed += Invalidate;
         DjPanel = new(this);
         QueuePanel = new(this);
         Player = new(this);
         Dj = new(this, Player);
         Fader = new(this, Player);
+        SmartPause = new(this, Player);
         Output = new(this);
         PlayerBar = new(this);
         TopBar = new(this);
@@ -93,6 +97,8 @@ internal sealed partial class MainWindow : Form
         TrackListScreen = new(this);
         CollectionScreen = new(this);
         ReleasesScreen = new(this);
+        DuplicatesScreen = new(this);
+        DuplicatesScreen.Remover.Changed += Invalidate;
         DevicesScreen = new(this);
         HomeScreen = new(this);
         SearchScreen = new(this);
@@ -181,12 +187,15 @@ internal sealed partial class MainWindow : Form
                     Spotify.Load();
                 });
                 if (Spotify.Connected)
+                    HomeScreen.ReadSaved();
+                if (Spotify.Connected)
                     Player.RestoreSession();
                 // Show the first picture now. Windows takes a while to prepare what follows.
                 Update();
                 InitializeMediaControls();
                 RunningCopy.Listen(this, ShowFromTray, ExitCompletely);
                 ApplyGlobalShortcuts();
+                WatchSpeakers();
                 SettingsScreen.ApplyEqualizer();
                 StreamCountsScreen.ApiKey = ServiceSecret.Read(
                     ServiceSecret.GetFile(StreamCountsScreen.Service)
@@ -228,6 +237,7 @@ internal sealed partial class MainWindow : Form
             _clockTimer.Stop();
             Fader.Timer.Dispose();
             _mediaControls?.Dispose();
+            _speakers?.Dispose();
             _taskbarButtons.Dispose();
             _tooltipTimer.Dispose();
             OpenMenu?.Dispose();
@@ -284,9 +294,9 @@ internal sealed partial class MainWindow : Form
             var field = QuickPalette.PaletteField;
             PlaceField(
                 InputBox,
-                field.X + QuickPalette.PaletteTextLeft,
+                field.X + PaletteRow.TextLeft,
                 field.Y,
-                field.Width - QuickPalette.PaletteTextLeft - 14,
+                field.Width - PaletteRow.TextLeft - 14,
                 field.Height - 1,
                 16
             );
@@ -370,6 +380,7 @@ internal sealed partial class MainWindow : Form
         CheckFullScreen(now);
         Updates.PlayOnStart(now);
         CheckPageLimits();
+        DuplicatesScreen.CheckButton();
         _mediaControls?.Show(Player.CurrentTrack, Player.IsPlaying);
         if (Player.IsPlaying && !Player.IsSendingCommand)
             Player.SaveSession();

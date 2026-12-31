@@ -229,6 +229,9 @@ internal sealed partial class MainWindow
         Song first = CreateListSong("a", "One");
         Song second = CreateListSong("b", "Two");
         window.RunAndReport(() => window.PlaylistEditor.AddToPlaylistAsync(mine, [first]));
+        // It looks first at what a short playlist has.
+        server.Reply("""{"items":[]}""");
+        Eventually(() => server.Requests.Count == 2);
         server.Reply("""{"snapshot_id":"x"}""", HttpStatusCode.Created);
         check(
             Eventually(() => window.Library.Playlists.Items[0].Count == 3)
@@ -271,14 +274,14 @@ internal sealed partial class MainWindow
             """{"id":"new1","name":"Journey","owner":{"id":"me","display_name":"Yo"}}""",
             HttpStatusCode.Created
         );
-        Eventually(() => server.Requests.Count == 5);
+        Eventually(() => server.Requests.Count == 6);
         server.Reply("""{"snapshot_id":"w"}""", HttpStatusCode.Created);
         check(
             Eventually(() => window.Library.Playlists.Items[0].Count == 1)
                 && window.Library.Playlists.Items[0].Name == "Journey"
-                && server.Requests[3].Path == "/v1/me/playlists"
-                && server.Requests[3].Body.Contains("\"public\":false")
-                && server.Requests[4].Path == "/v1/playlists/new1/items",
+                && server.Requests[4].Path == "/v1/me/playlists"
+                && server.Requests[4].Body.Contains("\"public\":false")
+                && server.Requests[5].Path == "/v1/playlists/new1/items",
             "create a private playlist with the song"
         );
         var limited = new SpotifyClient(new SlowServer(), "user-library-read");

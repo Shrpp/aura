@@ -55,6 +55,8 @@ internal sealed partial class MainWindow
             SearchScreen.CancelPending();
             SearchScreen.SaveState();
         }
+        if (Page == Page.Duplicates)
+            DuplicatesScreen.Remover.Cancel();
         TrackListScreen.IsBlocked = false;
         TrackListScreen.Remember();
         TrackListScreen.IsFilteringList = false;
@@ -107,6 +109,9 @@ internal sealed partial class MainWindow
         TrackOffset = ScrollTarget = ScrollLimit = 0;
         HasMoreTracks = IsLoadingTracks = false;
         Tracks.Clear();
+        // What this PC remembers of a playlist that changed is old.
+        if (Page == Page.Playlist && Library.Versions.IsChanged(Library.FindPlaylist(item)))
+            TrackListScreen.TrackLists.Remove(TrackListScreen.GetListKey(Page, item));
         bool isRemembered =
             Spotify.Connected && (TrackListScreen.Restore() || TrackListScreen.RestoreSavedLiked());
         NowPlayingScreen.FollowLyrics = true;
@@ -117,6 +122,8 @@ internal sealed partial class MainWindow
         }
         if (Page == Page.Search)
         {
+            if (!IsTestMode)
+                RunAndReport(KnownMusic.LoadAsync);
             SearchScreen.RestoreState();
             if (SearchScreen.SubmittedQuery == "")
                 SearchScreen.Schedule();
@@ -144,6 +151,8 @@ internal sealed partial class MainWindow
                 HomeScreen.Refresh();
             if (Page == Page.Releases)
                 ReleasesScreen.Load();
+            if (Page == Page.Duplicates)
+                DuplicatesScreen.Load();
             if (Page == Page.Devices)
                 RunAndReport(Output.RefreshAsync);
             if (Page == Page.Queue)

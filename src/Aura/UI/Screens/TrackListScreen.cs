@@ -286,7 +286,8 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         PlaybackSource playback = new PlaybackSource(
             Window.TopBar.GetPageCaption(),
             context,
-            source.ToList()
+            source.ToList(),
+            ListPath: Window.Page == Page.Liked ? PlaybackSource.LikedPath : null
         );
         if (
             Settings.ContinuesWithRecommendations

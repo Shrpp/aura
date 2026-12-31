@@ -114,6 +114,7 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
             {
                 Invalidate();
                 Window.OpenMenu?.Invalidate();
+                Window.GlobalPalette?.Invalidate();
             }
         }
     }
@@ -147,25 +148,36 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
     private static Color GetCoverVeil(float opacity) =>
         Color.FromArgb((int)(255 * opacity), ToColor(Shade(0x1b1b1b)));
 
-    internal void Draw(string url, float x, float y, float size, string icon = Icons.MusicNote)
+    /// <param name="canvas">Another window that shows the cover, or null for the main one.</param>
+    internal void Draw(
+        string url,
+        float x,
+        float y,
+        float size,
+        string icon = Icons.MusicNote,
+        Canvas canvas = null
+    )
     {
+        // Only the main window draws the frames of an animation.
+        bool canFade = canvas == null || canvas == Canvas;
+        canvas ??= Canvas;
         if (!string.IsNullOrEmpty(url))
         {
             string largeUrl = GetLargeCover(url);
-            bool wantsLarge = largeUrl != url && size * Canvas.Scale > CoverCache.DefaultSide;
+            bool wantsLarge = largeUrl != url && size * canvas.Scale > CoverCache.DefaultSide;
             var bitmap = (wantsLarge ? Find(largeUrl) : null) ?? Find(url);
             if (bitmap != null)
             {
-                Canvas.DrawPicture(bitmap, x, y, size, size, GetCoverRadius(size));
+                canvas.DrawPicture(bitmap, x, y, size, size, GetCoverRadius(size));
                 float hidden =
                     1 - Motion.GetProgress(_coverArrivedAt.GetValueOrDefault(url), CoverFadeMs);
-                if (hidden > 0)
-                    Canvas.FillShape(x, y, size, size, GetCoverVeil(hidden), GetCoverRadius(size));
+                if (hidden > 0 && canFade)
+                    canvas.FillShape(x, y, size, size, GetCoverVeil(hidden), GetCoverRadius(size));
                 return;
             }
         }
         bool isHeart = icon == Icons.HeartFilled;
-        Canvas.FillRoundedRect(
+        canvas.FillRoundedRect(
             x,
             y,
             size,
@@ -173,7 +185,7 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
             isHeart ? Window.Backdrop.AccentColor : Shade(0x1b1b1b),
             GetCoverRadius(size)
         );
-        Canvas.DrawIcon(
+        canvas.DrawIcon(
             icon,
             x + size / 2,
             y + size / 2,

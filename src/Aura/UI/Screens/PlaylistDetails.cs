@@ -220,6 +220,7 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
         finally
         {
             IsSaving = false;
+            Library.Versions.ExpectOwnChange(Library.FindPlaylist(new(id, name)));
             // It closed while it was saving, and Spotify refused the cover.
             if (Edited == null && !IsDisposed)
                 ForgetNewCover();

@@ -86,6 +86,14 @@ internal sealed class ListeningTaste
     internal bool HasPlayed(Song track) =>
         Entries.TryGetValue(GetTrackKey(track), out var entry) && entry.PlayedAt > 0;
 
+    /// <summary>The user finishes it or likes it more than they skip it.</summary>
+    internal bool IsFavourite(Song track, DateTimeOffset now) =>
+        GetScore(GetTrackKey(track), now) > 0;
+
+    internal bool WasPlayedSince(Song track, DateTimeOffset time) =>
+        Entries.TryGetValue(GetTrackKey(track), out var entry)
+        && entry.PlayedAt > time.ToUnixTimeSeconds();
+
     /// <summary>
     /// The same number for every edition of a song by an artist, because a remaster is not new.
     /// </summary>

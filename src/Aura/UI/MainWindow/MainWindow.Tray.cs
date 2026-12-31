@@ -77,7 +77,7 @@ internal sealed partial class MainWindow
         return icon;
     }
 
-    private void ShowFromTray()
+    internal void ShowFromTray()
     {
         Show();
         if (WindowState == FormWindowState.Minimized)

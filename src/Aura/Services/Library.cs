@@ -26,6 +26,8 @@ internal sealed class Library
     /// <summary>Whether each address that was asked, of an album, an artist or a playlist, is saved.</summary>
     internal Dictionary<string, bool> Saved { get; } = [];
 
+    internal PlaylistVersions Versions { get; } = new();
+
     internal bool IsSaving { get; private set; }
 
     internal void Reset()
@@ -34,12 +36,18 @@ internal sealed class Library
         Albums.Reset();
         Artists.Reset();
         Saved.Clear();
+        Versions.Forget();
     }
+
+    /// <summary>The playlist as the library has it now. A page can keep an earlier copy.</summary>
+    internal MediaItem FindPlaylist(MediaItem playlist) =>
+        Playlists.Items.Find(item => item.Id == playlist?.Id) ?? playlist;
 
     private async Task<ItemPage> ReadPlaylistsAsync(string start)
     {
         int offset = int.Parse(start);
         var page = await _spotify.GetPlaylistPageAsync(offset);
+        Versions.Learn(page.Items, offset == 0 && !page.More);
         return new(page.Items, page.More ? (offset + page.Count).ToString() : "", page.Total);
     }
 

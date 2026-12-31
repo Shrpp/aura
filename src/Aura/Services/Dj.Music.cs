@@ -55,8 +55,31 @@ internal sealed partial class Dj
         }
     }
 
+    /// <summary>The songs that Spotify says the user plays most, on any device.</summary>
+    internal HashSet<string> MostPlayed { get; private set; } = [];
+
+    /// <summary>For the shuffle, which mixes what sounds often with what seldom does.</summary>
+    private Player.Habits ReadHabits()
+    {
+        const int recentHours = 12;
+        var now = DateTimeOffset.UtcNow;
+        return new(
+            track =>
+                MostPlayed.Contains(ListeningTaste.GetTrackKey(track))
+                || Taste.IsFavourite(track, now),
+            track => Taste.WasPlayedSince(track, now.AddHours(-recentHours))
+        );
+    }
+
     private DjMixer CreateMixer(SavedMusic music, bool likedOnly)
     {
+        // The other groups are Liked Songs and playlists.
+        if (!likedOnly)
+            MostPlayed = music
+                .Groups.Where(group => !group.IsLiked && group.Playlist == null)
+                .SelectMany(group => group.Tracks)
+                .Select(ListeningTaste.GetTrackKey)
+                .ToHashSet();
         var known = music.Known ?? JoinKnown(null, music.Groups);
         var mixer = new DjMixer(Random.Shared, track =>
             known.Contains(ListeningTaste.GetRecordingNumber(track))

@@ -68,7 +68,7 @@ internal sealed partial class MainWindow
     }
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    internal static extern IntPtr GetForegroundWindow();
 
     private static MenuHeader GetMenuHeader(MenuTarget target) =>
         target.Track != null
@@ -256,6 +256,14 @@ internal sealed partial class MainWindow
                     Icons.Edit
                 )
             );
+        if (page == Page.Playlist && FindEditable(item) is MediaItem editable)
+            actions.Add(
+                new(
+                    Translate("Find repeated songs"),
+                    () => DuplicatesScreen.Open(editable),
+                    Icons.Search
+                )
+            );
         if (page == Page.Playlist && CanSaveItem(item, page))
         {
             bool isSaved = IsItemSaved(item, page);
@@ -274,6 +282,12 @@ internal sealed partial class MainWindow
         );
         return actions;
     }
+
+    /// <summary>The playlist of the library, if the user can change it.</summary>
+    internal MediaItem FindEditable(MediaItem playlist) =>
+        Library.Playlists.Items.Find(known =>
+            known.Id == playlist?.Id && PlaylistEditor.CanEdit(known)
+        );
 
     internal static string GetLinkKind(Page page) => page.ToString().ToLowerInvariant();
 

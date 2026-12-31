@@ -5,11 +5,11 @@ internal sealed partial class MainWindow
     private static void TestPalette(Action<bool, string> check, string dir)
     {
         check(
-            QuickPalette.RankMatch("Canción de verano", "", "cancion") == 0
-                && QuickPalette.RankMatch("La canción", "", "cancion") == 1
-                && QuickPalette.RankMatch("Encanto", "", "can") == 2
-                && QuickPalette.RankMatch("Night Drive", "Luna Park", "luna night") == 3
-                && QuickPalette.RankMatch("Night Drive", "Luna Park", "sun") == null,
+            NameMatch.Rank("Canción de verano", "", "cancion") == 0
+                && NameMatch.Rank("La canción", "", "cancion") == 1
+                && NameMatch.Rank("Encanto", "", "can") == 2
+                && NameMatch.Rank("Night Drive", "Luna Park", "luna night") == 3
+                && NameMatch.Rank("Night Drive", "Luna Park", "sun") == null,
             "the palette ranks names by how they match"
         );
         FakeSpotifyServer server = new FakeSpotifyServer();
@@ -23,7 +23,7 @@ internal sealed partial class MainWindow
             window.QuickPalette.PaletteRows[window.QuickPalette.PaletteIndex].Name;
         void WaitForSongs()
         {
-            for (int i = 0; i < 200 && window.QuickPalette.PaletteSongs.Count == 0; i++)
+            for (int i = 0; i < 200 && window.QuickPalette.Finder.Songs.Count == 0; i++)
             {
                 Application.DoEvents();
                 Thread.Sleep(10);
@@ -35,7 +35,7 @@ internal sealed partial class MainWindow
             window.OpenOverlay == Overlay.Palette
                 && window.Page == Page.Home
                 && window.QuickPalette.PaletteRows.Count == QuickPalette.MaxPaletteRows
-                && window.QuickPalette.PaletteSongs.Count > 0,
+                && window.QuickPalette.Finder.Songs.Count > 0,
             "Ctrl K opens the palette over the page, with actions ready"
         );
         SaveReportSnapshot(window, dir, "palette-empty", new(1170, 758));
@@ -63,7 +63,7 @@ internal sealed partial class MainWindow
             window.OpenOverlay == Overlay.None
                 && window.Page == Page.Settings
                 && window.SettingsScreen.Section == SettingsScreen.SettingsSection.Appearance
-                && window.QuickPalette.PaletteSongs.Count == 0,
+                && window.QuickPalette.Finder.Songs.Count == 0,
             "a setting opens its section and the palette forgets the songs"
         );
         var playlist = window.Library.Playlists.Items[0];
@@ -97,11 +97,11 @@ internal sealed partial class MainWindow
         );
 
         // A long list of liked songs, to know that each key stays quick.
-        window.QuickPalette.PaletteSongs = Enumerable
+        window.QuickPalette.Finder.Songs = Enumerable
             .Range(0, 10000)
             .Select(i => new Song("spotify:track:" + i, "Invented song " + i, "Artist " + i, 1000))
             .ToList();
-        window.QuickPalette.PaletteLikedCount = 9000;
+        window.QuickPalette.Finder.LikedCount = 9000;
         window.ToggleOverlay(Overlay.Palette);
         window.InputBox.Text = "song 8999";
         var watch = System.Diagnostics.Stopwatch.StartNew();

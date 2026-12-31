@@ -94,7 +94,7 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
                 y + pictureInset,
                 ToastPicture,
                 ToastPicture,
-                0xd93a2b,
+                DangerColor,
                 GetCoverRadius(ToastPicture)
             );
             Canvas.DrawIcon(Icons.Warning, pictureX + ToastPicture / 2, y + ToastHeight / 2, 20);
@@ -169,19 +169,9 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
         );
     }
 
-    internal void ShowError(Exception ex)
-    {
-        if (IsDisposed)
-            return;
-        // Several reads in the background meet the same limit.
-        if (ex is RateLimitedException)
-        {
-            if (NowMs < _nextLimitToastAt)
-                return;
-            _nextLimitToastAt = NowMs + 30000;
-        }
-        ProblemReport.Note(ex);
-        string message = ex switch
+    /// <summary>What to tell the user about an error.</summary>
+    internal static string Describe(Exception ex) =>
+        ex switch
         {
             OperationCanceledException => Translate("The request was cancelled or timed out."),
             HttpRequestException => Translate(
@@ -197,6 +187,20 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
             ),
             _ => Translate("Couldn't update Spotify. Choose the song again."),
         };
+
+    internal void ShowError(Exception ex)
+    {
+        if (IsDisposed)
+            return;
+        // Several reads in the background meet the same limit.
+        if (ex is RateLimitedException)
+        {
+            if (NowMs < _nextLimitToastAt)
+                return;
+            _nextLimitToastAt = NowMs + 30000;
+        }
+        ProblemReport.Note(ex);
+        string message = Describe(ex);
         // An error that Aura does not expect is worth telling.
         bool isUnknown =
             ex

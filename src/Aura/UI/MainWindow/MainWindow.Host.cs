@@ -48,6 +48,7 @@ internal sealed partial class MainWindow : IAppHost
         Player.QueueRead += OnQueueRead;
         Player.Shuffled += QueuePanel.Open;
         Dj.Follow();
+        SmartPause.Follow();
         Dj.MixChosen += () =>
         {
             if (OpenOverlay != Overlay.None)

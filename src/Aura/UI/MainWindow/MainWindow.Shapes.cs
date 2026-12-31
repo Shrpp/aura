@@ -22,7 +22,7 @@ internal sealed partial class MainWindow
     );
 
     /// <summary>Windows 11 rounds and shades the window. Windows 10 ignores the request.</summary>
-    private static void RoundWindow(IntPtr window, bool isRounded = true)
+    internal static void RoundWindow(IntPtr window, bool isRounded = true)
     {
         int corners = isRounded ? RoundCorners : SquareCorners;
         _ = DwmSetWindowAttribute(window, RoundCornersAttribute, ref corners, sizeof(int));

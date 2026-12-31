@@ -44,6 +44,7 @@ internal sealed partial class Player
             Source = source with
             {
                 ContextUri = null,
+                ListPath = null,
                 Items = [.. source.Items.Take(current + 1), .. order],
                 FollowsQueue = true,
             };

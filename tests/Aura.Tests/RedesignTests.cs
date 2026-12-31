@@ -578,6 +578,9 @@ internal sealed partial class MainWindow
         window.ScrollTarget = 9;
         window.SnapScroll();
         Save("demo-home-trending");
+        window.ScrollTarget = 21;
+        window.SnapScroll();
+        Save("demo-home-discover", 1170, 900);
         window.ScrollTarget = 99;
         window.SnapScroll();
         Save("demo-home-countries", 1170, 900);
@@ -825,13 +828,20 @@ internal sealed partial class MainWindow
                 .Range(0, 5)
                 .Select(i => new MediaItem("artist" + i, artists[i], DemoCovers.GetUrl(i)))
         );
-        HomeScreen.RecentItems.AddRange(Enumerable.Range(1, 7).Select(CreateItem));
+        HomeScreen.RecentItems.AddRange(Enumerable.Range(1, 2).Select(CreateItem));
+        HomeScreen.RecentItems.AddRange(
+            Enumerable.Range(1, 5).Select(i => CreateItem(i) with { Id = "heard" + i })
+        );
+        Dj.ShowSuggestions(Enumerable.Range(10, 6).Select(CreateSong).ToList());
         HomeScreen.HasRecentHistory = true;
         Releases.Items.AddRange(
             Enumerable
                 .Range(3, 4)
                 .Select(i => new ReleaseReader.Release(
-                    CreateItem(i),
+                    CreateItem(i) with
+                    {
+                        Id = "release" + i,
+                    },
                     DateTime.Today.AddDays(3 - 3 * i)
                 ))
         );

@@ -39,5 +39,10 @@ internal static class ServiceSecret
         }
     }
 
-    internal static void Delete(string file) => File.Delete(file);
+    internal static void Delete(string file)
+    {
+        // Deleting inside a folder that does not exist yet is an error for Windows.
+        if (File.Exists(file))
+            File.Delete(file);
+    }
 }

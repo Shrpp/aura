@@ -61,7 +61,7 @@ internal sealed partial class MainWindow
         }
     }
 
-    private async Task ToggleLikeAsync(Song track)
+    internal async Task ToggleLikeAsync(Song track)
     {
         if (!Spotify.Connected)
         {

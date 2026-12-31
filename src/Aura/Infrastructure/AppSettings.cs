@@ -19,9 +19,17 @@ internal sealed class AppSettings
     public bool UsesCollectionGrid { get; set; } = true;
     public bool KeepsPlayingOnClose { get; set; } = true;
 
+    /// <summary>Pauses Aura PC when the headphones go away.</summary>
+    public bool PausesOnUnplug { get; set; } = true;
+    public bool ResumesOnReconnect { get; set; }
+
     /// <summary>Whether the user was already told where Aura goes when its window closes.</summary>
     public bool KnowsTray { get; set; }
     public bool UsesGlobalShortcuts { get; set; }
+
+    /// <summary>The palette opens over the other apps with its own keys.</summary>
+    public bool UsesGlobalPalette { get; set; }
+    public int PaletteKeys { get; set; } = (int)(Keys.Control | Keys.Alt | Keys.K);
 
     /// <summary>
     /// Last volume of Aura PC, because Soloist forgets it when it closes. It starts at the value
