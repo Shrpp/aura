@@ -4,7 +4,7 @@ namespace Aura;
 /// The songs that a playlist has more than once, in groups. The user marks which copies go, and
 /// nothing is removed without a second press.
 /// </summary>
-internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(window)
+internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
 {
     private const float HeaderHeight = 118;
     private const float GroupTitleHeight = 46;
@@ -13,17 +13,17 @@ internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(wi
     private const float CoverSize = 44;
     private const float ChoiceWidth = 150;
     private const float ButtonHeight = 40;
-    private const int ConfirmMs = 4000;
     private const int UndoSeconds = 12;
     private const int PauseMs = 350;
 
     private readonly HashSet<int> _marked = [];
-    private long _confirmUntil;
 
     internal DuplicateRemover Remover { get; } =
         new(window.Spotify, window.IsTestMode ? 1 : PauseMs);
     internal List<DuplicateGroup> Groups { get; private set; } = [];
     internal bool HasRead { get; private set; }
+
+    internal StepButton Button { get; } = new(window, isPrimary: true);
 
     /// <summary>The places of the copies that go.</summary>
     internal IReadOnlySet<int> Marked => _marked;
@@ -57,7 +57,7 @@ internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(wi
     private void ShowGroups()
     {
         _marked.Clear();
-        StopAsking();
+        Button.StopAsking();
         Groups = DuplicateFinder.Find(Remover.Rows);
     }
 
@@ -66,7 +66,7 @@ internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(wi
     {
         if (Remover.IsRemoving)
             return;
-        StopAsking();
+        Button.StopAsking();
         bool isLastOne = group.Rows.Count(copy => !_marked.Contains(copy.Position)) == 1;
         if (_marked.Contains(row.Position))
             _marked.Remove(row.Position);
@@ -80,14 +80,29 @@ internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(wi
     /// <summary>The first press only asks.</summary>
     internal void PressRemove()
     {
-        if (NowMs >= _confirmUntil)
+        if (Button.Confirm())
+            RunAndReport(RemoveMarkedAsync);
+    }
+
+    /// <param name="change">Gives false if nothing changed.</param>
+    private async Task<bool> ShowProgressAsync(Func<Task<bool>> change)
+    {
+        Button.Change(StepLook.Working);
+        bool isDone = false;
+        try
         {
-            _confirmUntil = NowMs + ConfirmMs;
-            ChangeLook(RemoveButtonLook.Asking);
-            return;
+            isDone = await change();
+            return isDone;
         }
-        _confirmUntil = 0;
-        RunAndReport(RemoveMarkedAsync);
+        finally
+        {
+            // An old "Undo" can be refused while another change is still going on.
+            Button.Change(
+                isDone ? StepLook.Done
+                : Remover.IsRemoving ? StepLook.Working
+                : StepLook.Normal
+            );
+        }
     }
 
     private async Task RemoveMarkedAsync()
@@ -235,7 +250,20 @@ internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(wi
 
     private void DrawHeader(float y)
     {
-        float width = ContentWidth - DrawRemoveButton(y + 26);
+        bool isMissing = Remover.Missing.Count > 0;
+        string action =
+            isMissing ? Translate("Try again")
+            : _marked.Count > 0 ? string.Format(Translate("Remove copies ({0})"), _marked.Count)
+            : "";
+        float buttonWidth = Button.Draw(
+            action,
+            ContentRight,
+            y + 26,
+            ButtonHeight,
+            44,
+            isMissing ? () => RunAndReport(ReturnMissingAsync) : PressRemove
+        );
+        float width = ContentWidth - (buttonWidth > 0 ? buttonWidth + 24 : 0);
         Canvas.DrawLabel(
             Translate("Repeated songs"),
             ContentLeft,

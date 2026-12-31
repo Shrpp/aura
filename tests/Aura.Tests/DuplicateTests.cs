@@ -183,14 +183,14 @@ internal sealed partial class MainWindow
         screen.PressRemove();
         Application.DoEvents();
         check(
-            server.Changes.Count == 0 && screen.Look == RemoveButtonLook.Asking,
+            server.Changes.Count == 0 && screen.Button.Look == StepLook.Asking,
             "the first press only asks"
         );
         SaveReportSnapshot(window, dir, "duplicates-asking", new(1170, 758));
         var gate = new TaskCompletionSource();
         server.Gate = gate.Task;
         screen.PressRemove();
-        check(screen.Look == RemoveButtonLook.Working, "the button waits for Spotify");
+        check(screen.Button.Look == StepLook.Working, "the button waits for Spotify");
         SaveReportSnapshot(window, dir, "duplicates-working", new(1170, 758));
         gate.SetResult();
         check(
@@ -206,13 +206,13 @@ internal sealed partial class MainWindow
                 && window.Library.Playlists.Items[0].Count == 7,
             "two releases of a recording wait for the user"
         );
-        check(screen.Look == RemoveButtonLook.Done, "the button tells that they went");
+        check(screen.Button.Look == StepLook.Done, "the button tells that they went");
         SaveReportSnapshot(window, dir, "duplicates-done", new(1170, 758));
         check(
             Eventually(() =>
             {
-                screen.CheckButton();
-                return screen.Look == RemoveButtonLook.Normal;
+                screen.Button.OnClockTick();
+                return screen.Button.Look == StepLook.Normal;
             }),
             "and it goes back to how it was"
         );
@@ -261,7 +261,7 @@ internal sealed partial class MainWindow
             Eventually(() => screen.Remover.Missing.Count == 1 && !screen.Remover.IsRemoving)
                 && server.Text == "ac"
                 && window.Notices.Current.IsError
-                && screen.Look == RemoveButtonLook.Normal,
+                && screen.Button.Look == StepLook.Normal,
             "if Spotify fails halfway, Aura remembers the song that has to return"
         );
         SaveReportSnapshot(window, dir, "duplicates-missing", new(1170, 758));
