@@ -127,6 +127,10 @@ internal sealed partial class SearchScreen
             detail = Translate("Song") + "   ·   " + search.Song.Artist;
             isPlaying = Player.CurrentTrack?.Id == search.Song.Id;
             DrawCover(search.Song.Cover, ContentLeft, coverTop, RecentCoverSize);
+            if (isHovered)
+                Window.DrawPlayOverlay(ContentLeft, coverTop, RecentCoverSize);
+            else if (isPlaying)
+                Window.DrawCurrentOverlay(ContentLeft, coverTop, RecentCoverSize);
             Window.MenuTargets.Add((row, new(search.Song)));
         }
         else if (search.Artist != null)

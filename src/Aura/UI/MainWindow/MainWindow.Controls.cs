@@ -98,6 +98,13 @@ internal sealed partial class MainWindow
         Canvas.DrawPlayPauseIcon(x + size / 2, y + size / 2, false, OnCoverColor);
     }
 
+    /// <summary>Darkens the cover of the current song and shows the moving bars over it.</summary>
+    internal void DrawCurrentOverlay(float x, float y, float size)
+    {
+        Canvas.FillShape(x, y, size, size, Color.FromArgb(150, Color.Black), GetCoverRadius(size));
+        DrawEqualizer(x + size / 2 - 5, y + size / 2 + 6, isOnCover: true);
+    }
+
     internal void DrawPageTitle(string text) =>
         Canvas.DrawTitle(text, ContentLeft, 72, ContentWidth, 52, 38);
 
