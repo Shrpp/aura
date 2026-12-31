@@ -130,13 +130,28 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
     private void DrawListHeader(float y, float coverSize)
     {
         bool isLiked = Window.Page == Page.Liked;
-        DrawCover(
-            isLiked ? "" : Window.CurrentItem.Cover,
-            ContentLeft,
-            y,
-            coverSize,
-            isLiked ? Icons.HeartFilled : Icons.Library
-        );
+        var own =
+            Window.Page == Page.Playlist
+                ? Window.PlaylistDetails.FindOwn(Window.CurrentItem)
+                : null;
+        void EditDetails() => Window.PlaylistDetails.Open(own);
+        if (own != null)
+            Window.PlaylistDetails.DrawEditableCover(
+                own.Cover,
+                ContentLeft,
+                y,
+                coverSize,
+                Translate("Edit details"),
+                EditDetails
+            );
+        else
+            DrawCover(
+                isLiked ? "" : Window.CurrentItem.Cover,
+                ContentLeft,
+                y,
+                coverSize,
+                isLiked ? Icons.HeartFilled : Icons.Library
+            );
         float x = ContentLeft + coverSize + 32;
         float width = ContentRight - x;
         string title = Window.TopBar.GetPageCaption();
@@ -144,15 +159,26 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         while (titleSize > 30 && Canvas.MeasureText(title, titleSize, 2) > width)
             titleSize -= 3;
         float bottom = y + coverSize;
+        string description = Window.Page == Page.Playlist ? Window.CurrentItem.Description : "";
+        float descriptionHeight = description == "" ? 0 : 26;
         Canvas.DrawLabel(
             title,
             x - titleSize * .04f,
-            bottom - 88 - titleSize * 1.2f,
+            bottom - 88 - descriptionHeight - titleSize * 1.2f,
             width,
             titleSize * 1.2f,
             titleSize,
             InkColor,
             2
+        );
+        Canvas.DrawLabel(
+            description,
+            x,
+            bottom - 82 - descriptionHeight,
+            Math.Min(width, 760),
+            24,
+            15,
+            InkColor
         );
         Canvas.DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
         bool isPlayingHere = IsPlayingThisList && Player.IsPlaying;
@@ -172,8 +198,20 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             },
             showsPlay: !isPlayingHere
         );
+        bool canSave = Window.CanSaveItem(Window.CurrentItem, Window.Page);
+        void DrawSaveButton(float centerX) =>
+            Widgets.DrawIconButton(
+                Window.IsPageItemSaved ? Icons.HeartFilled : Icons.Heart,
+                centerX,
+                bottom - 20,
+                () => RunAndReport(Window.TogglePageItemAsync),
+                17
+            );
         if (Window.Tracks.Count == 0 && IsSpotifyList)
+        {
+            DrawSaveButton(x + 168);
             return;
+        }
         Widgets.DrawIconButton(
             Icons.Shuffle,
             x + 168,
@@ -189,18 +227,14 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             16,
             IsFilteringList
         );
-        if (Window.Page == Page.Album)
-            Widgets.DrawIconButton(
-                Window.IsPageItemSaved ? Icons.HeartFilled : Icons.Heart,
-                x + 256,
-                bottom - 20,
-                () => RunAndReport(Window.TogglePageItemAsync),
-                17
-            );
+        if (canSave)
+            DrawSaveButton(x + 256);
+        else if (own != null)
+            Widgets.DrawIconButton(Icons.Edit, x + 256, bottom - 20, EditDetails, 17);
         if (Player.CurrentTrack != null)
             Widgets.DrawIconButton(
                 Icons.Locate,
-                x + (Window.Page == Page.Album ? 300 : 256),
+                x + (canSave || own != null ? 300 : 256),
                 bottom - 20,
                 () => RunAndReport(GoToCurrentTrackAsync),
                 17
@@ -242,7 +276,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             await Player.PlayFromQueueAsync(track, index);
             return;
         }
-        Window.SearchScreen.Remember();
+        Window.SearchScreen.RememberFound(new(Song: track));
         string context = Window.Page is Page.Playlist or Page.Album
             ? "spotify:"
                 + (Window.Page == Page.Playlist ? "playlist" : "album")

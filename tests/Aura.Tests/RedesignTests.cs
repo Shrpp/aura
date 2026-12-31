@@ -531,6 +531,20 @@ internal sealed partial class MainWindow
             window.GuideScreen.OpenWelcome();
             Save("language-" + code + "-permissions", 880, 610);
             window.CloseOverlay();
+            PlaybackSource shownSource = window.Player.Source;
+            window.Player.Source = new(PlaybackSource.DjName, null, [.. window._demoSongs]);
+            window.ToggleOverlay(Overlay.Dj, false);
+            Save("language-" + code + "-dj-playing", 880, 610);
+            var links = window
+                .Widgets.HitAreas.Where(area => area.Bounds.Height == 26)
+                .TakeLast(2)
+                .ToList();
+            check(
+                links.Count == 2 && links[0].Bounds.Right < links[1].Bounds.Left,
+                code + ": the links of the DJ do not overlap"
+            );
+            window.CloseOverlay();
+            window.Player.Source = shownSource;
             // German has the longest words, so it shows what no longer fits.
             if (code == "de")
                 SaveLongestTexts(window, name => Save("language-de-" + name, 880, 610));
@@ -696,6 +710,8 @@ internal sealed partial class MainWindow
         window.Library.Playlists.Items[1] = window.Library.Playlists.Items[1] with
         {
             OwnerId = "me",
+            Description = "Quiet songs for the last hours of the day",
+            IsPublic = false,
         };
         window.CurrentItem = window.Library.Playlists.Items[1];
         window.TrackOffset = window.Tracks.Count;
@@ -730,14 +746,37 @@ internal sealed partial class MainWindow
         window._overlayOpenedAt = 0;
         save("demo-new-playlist", false);
         window.CloseOverlay();
+        var playing = window.Player.CurrentTrack;
+        window.Player.CurrentTrack = null;
+        window.Player.PendingChange = new(null, "spotify:track:next", 0, NowMs, true);
+        save("demo-switching", false);
+        window.Player.PendingChange = null;
+        window.Player.CurrentTrack = playing;
+        window.PlaylistDetails.Show(window.Library.Playlists.Items[1]);
+        window._overlayOpenedAt = 0;
+        save("demo-playlist-details", false);
+        save("demo-playlist-details-compact", true);
+        window.Widgets.Pointer = new(380, 300);
+        save("demo-playlist-details-cover", false);
+        window.Widgets.Pointer = new(-1, -1);
+        window.CloseOverlay();
         window.Player.Upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
+        window.LikedSongs.Remember(window.Player.Upcoming[0], true);
+        window.LikedSongs.Remember(window.Player.Upcoming[3], true);
         window.ToggleOverlay(Overlay.Queue);
         window._overlayOpenedAt = 0;
         window.Widgets.Pointer = new(900, 380);
         save("demo-queue-tools", false);
         window.Widgets.Pointer = new(-1, -1);
         window.CloseOverlay();
-        window.SearchScreen.Recent = ["april moon", "costa norte", "rain and coffee"];
+        window.SearchScreen.Recent =
+        [
+            new(Song: window._demoSongs[0]),
+            new(Artist: window.Library.Artists.Items[1]),
+            new(Playlist: window.Library.Playlists.Items[3]),
+            new(Song: window.Player.CurrentTrack),
+            new("rain and coffee"),
+        ];
         window.Page = Page.Search;
         save("demo-recent-searches", false);
         window.Page = Page.Playlist;

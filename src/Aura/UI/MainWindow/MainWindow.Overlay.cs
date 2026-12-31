@@ -19,15 +19,21 @@ internal sealed partial class MainWindow
         NewPlaylist,
         Credits,
         Palette,
+        PlaylistDetails,
     }
+
+    /// <summary>These panels borrow the text box of the page.</summary>
+    private static bool IsTypingOverlay(Overlay kind) =>
+        kind is Overlay.NewPlaylist or Overlay.Palette or Overlay.PlaylistDetails;
 
     internal void CloseOverlay()
     {
         StartCrossfade();
         if (OpenOverlay == Overlay.Dj)
             Dj.Cancel();
-        bool wasTyping = OpenOverlay is Overlay.NewPlaylist or Overlay.Palette;
+        bool wasTyping = IsTypingOverlay(OpenOverlay);
         QuickPalette.Forget();
+        PlaylistDetails.Forget();
         OpenOverlay = Overlay.None;
         // The page shares the text box with this panel.
         if (wasTyping)
@@ -52,7 +58,7 @@ internal sealed partial class MainWindow
         }
         if (OpenOverlay != Overlay.None)
             CloseOverlay();
-        if (kind is Overlay.NewPlaylist or Overlay.Palette)
+        if (IsTypingOverlay(kind))
             QuickPalette.PagePlaceholder = InputBox.PlaceholderText;
         OpenOverlay = kind;
         _overlayOpenedAt = NowMs;
@@ -65,6 +71,8 @@ internal sealed partial class MainWindow
         Motion.Animate(205);
         LayoutInputs();
         Invalidate();
+        if (kind == Overlay.Queue && !IsTestMode && Spotify.Connected)
+            RunAndReport(() => LikedSongs.LoadQueueAsync(Player.Upcoming.ToList()));
         if (
             kind == Overlay.Queue
             && refresh
@@ -102,9 +110,12 @@ internal sealed partial class MainWindow
         };
         float x = WindowWidth - width - FloatingMargin;
         float y = PlayerTop - height - FloatingMargin;
-        if (OpenOverlay == Overlay.Palette)
+        if (OpenOverlay is Overlay.Palette or Overlay.PlaylistDetails)
         {
-            var place = QuickPalette.GetBounds();
+            var place =
+                OpenOverlay == Overlay.Palette
+                    ? QuickPalette.GetBounds()
+                    : PlaylistDetails.GetBounds();
             (x, y, width, height) = (place.X, place.Y, place.Width, place.Height);
         }
         OverlayBounds = new(x, y, width, height);
@@ -125,6 +136,8 @@ internal sealed partial class MainWindow
                 CreditsPanel.Draw(x, y, width, height);
             else if (OpenOverlay == Overlay.NewPlaylist)
                 PlaylistEditor.DrawNewPlaylistOverlay(x, y);
+            else if (OpenOverlay == Overlay.PlaylistDetails)
+                PlaylistDetails.Draw(x, y);
             else if (OpenOverlay == Overlay.Palette)
                 QuickPalette.Draw(x, y, width);
             else

@@ -29,8 +29,14 @@ internal sealed partial class MainWindow
     /// <summary>
     /// Signs in again so that Spotify can grant permissions added in newer versions.
     /// </summary>
-    private async Task RequestPermissionAsync(string prompt)
+    internal async Task RequestPermissionAsync(string prompt)
     {
+        // Asking again stops the earlier wait.
+        if (_likeLogin != null)
+        {
+            _likeLogin.Cancel();
+            return;
+        }
         _likeLogin = new(TimeSpan.FromMinutes(4));
         try
         {

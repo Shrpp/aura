@@ -178,7 +178,7 @@ internal sealed partial class MainWindow
             DrawPage();
             FillViewport();
             if (ShouldShowLoader)
-                DrawLoadingIndicator(PlayerTop - 14);
+                DrawLoadingIndicator(ContentLeft + (ContentWidth - 128) / 2, PlayerTop - 14, 128);
             if (!IsFullScreen)
                 TopBar.Draw();
             Widgets.Pointer = actualPointer;

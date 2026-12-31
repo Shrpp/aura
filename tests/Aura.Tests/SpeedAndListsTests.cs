@@ -48,6 +48,21 @@ internal sealed partial class MainWindow
         TestSpotifyLists(check);
     }
 
+    /// <summary>Where the dot is in the bar of the player, at a moment of its trip.</summary>
+    private static int FindLoadingDot(MainWindow window, int elapsedMs)
+    {
+        using var picture = new Bitmap(1170, 758);
+        using var graphics = Graphics.FromImage(picture);
+        window.Motion.IsEnabled = true;
+        window._loadingStartedAt = NowMs - elapsedMs;
+        window.DrawWindow(graphics);
+        window.Motion.IsEnabled = false;
+        int row = (int)(window.PlayerTop + PlayerHeight / 2 + 1 + 13 + 2);
+        return Enumerable
+            .Range(80, 130)
+            .FirstOrDefault(x => picture.GetPixel(x, row).GetBrightness() > .6f);
+    }
+
     private static void TestImmediateControls(Action<bool, string> check)
     {
         SlowServer server = new SlowServer();
@@ -153,6 +168,14 @@ internal sealed partial class MainWindow
         );
         window.RunAndReport(() => window.TrackListScreen.PlayWholeListAsync(chart, Page.Playlist));
         check(window.Player.IsWaitingForTrack, "the player shows that the playlist is starting");
+        window.ClientSize = new(1170, 758);
+        float early = FindLoadingDot(window, 200);
+        float late = FindLoadingDot(window, 800);
+        float returning = FindLoadingDot(window, 2000);
+        check(
+            early > 0 && late > early + 20 && returning < late - 20,
+            "a dot goes and comes back while the playlist starts"
+        );
         server.Reply("");
         Eventually(() => window.Player.Source != null);
         var (path, body) = server.Requests[0];

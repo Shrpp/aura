@@ -150,15 +150,18 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
                 InkColor,
                 1
             );
-            Canvas.DrawLabel(
-                Player.IsWaitingForTrack ? "Spotify" : Translate("Choose a song"),
-                x,
-                middle + 1,
-                room,
-                20,
-                13,
-                MutedColor
-            );
+            if (Player.IsWaitingForTrack)
+                Window.DrawLoadingIndicator(x, middle + 13, Math.Min(room, 128));
+            else
+                Canvas.DrawLabel(
+                    Translate("Choose a song"),
+                    x,
+                    middle + 1,
+                    room,
+                    20,
+                    13,
+                    MutedColor
+                );
             return;
         }
         float titleWidth = Math.Min(room, Canvas.MeasureText(Player.CurrentTrack.Title, 15, 1) + 4);

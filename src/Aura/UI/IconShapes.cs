@@ -26,6 +26,12 @@ internal static class IconShapes
             .Line(5.5f, 3, 18.5f, 3, 18.5f, 21, 5.5f, 21, 5.5f, 3, 18.5f, 3)
             .Halo(12, 14.5f, 3)
             .Dot(12, 7.3f, 1.4f),
+        [Icons.Phone] = new Shape()
+            .Line(7, 2.5f, 17, 2.5f, 17, 21.5f, 7, 21.5f, 7, 2.5f, 17, 2.5f)
+            .Line(11, 18, 13, 18),
+        [Icons.Edit] = new Shape()
+            .Line(4, 20, 5, 15, 16, 4, 20, 8, 9, 19, 4, 20, 5, 15)
+            .Line(13, 7, 17, 11),
         [Icons.Exit] = new Shape().Line(5.5f, 5.5f, 18.5f, 18.5f).Line(18.5f, 5.5f, 5.5f, 18.5f),
         [Icons.ExitFullScreen] = new Shape()
             .Line(9, 4, 9, 9, 4, 9)

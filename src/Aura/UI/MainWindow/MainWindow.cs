@@ -23,6 +23,7 @@ internal sealed partial class MainWindow : Form
     internal MiniPlayer MiniPlayer { get; }
     internal NowPlayingScreen NowPlayingScreen { get; }
     internal PlaylistEditor PlaylistEditor { get; }
+    internal PlaylistDetails PlaylistDetails { get; }
     internal TrackListScreen TrackListScreen { get; }
     internal CollectionScreen CollectionScreen { get; }
     internal DevicesScreen DevicesScreen { get; }
@@ -84,6 +85,7 @@ internal sealed partial class MainWindow : Form
         MiniPlayer = new(this);
         NowPlayingScreen = new(this);
         PlaylistEditor = new(this);
+        PlaylistDetails = new(this);
         TrackListScreen = new(this);
         CollectionScreen = new(this);
         DevicesScreen = new(this);
@@ -116,6 +118,7 @@ internal sealed partial class MainWindow : Form
         InitializeMotion();
         StreamCountsScreen.Initialize();
         ReportScreen.Initialize();
+        PlaylistDetails.Initialize();
         Controls.Add(InputBox);
         InputBox.Visible = false;
         SearchScreen.Initialize();
@@ -130,6 +133,8 @@ internal sealed partial class MainWindow : Form
                     RunAndReport(GuideScreen.RequestSignInAsync);
                 else if (OpenOverlay == Overlay.NewPlaylist)
                     RunAndReport(PlaylistEditor.CreatePlaylistAsync);
+                else if (OpenOverlay == Overlay.PlaylistDetails)
+                    RunAndReport(PlaylistDetails.SaveAsync);
                 else if (OpenOverlay == Overlay.Palette)
                     QuickPalette.RunPaletteRow(QuickPalette.PaletteIndex);
                 else if (Page == Page.Search)
@@ -142,7 +147,10 @@ internal sealed partial class MainWindow : Form
         };
         InputBox.TextChanged += (s, e) =>
         {
-            if (OpenOverlay is Overlay.Welcome or Overlay.NewPlaylist)
+            // Its button to save depends on the text.
+            if (OpenOverlay == Overlay.PlaylistDetails)
+                Invalidate();
+            if (OpenOverlay is Overlay.Welcome or Overlay.NewPlaylist or Overlay.PlaylistDetails)
                 return;
             if (OpenOverlay == Overlay.Palette)
                 QuickPalette.FindInPalette();
@@ -239,14 +247,18 @@ internal sealed partial class MainWindow : Form
         SoloistScreen.Layout();
         StreamCountsScreen.Layout();
         ReportScreen.Layout();
+        PlaylistDetails.Layout();
         bool isWelcome = GuideScreen.IsGuideAt(GuideScreen.GuideStep.Account);
         bool isNaming = OpenOverlay == Overlay.NewPlaylist;
+        bool isEditing = OpenOverlay == Overlay.PlaylistDetails;
         bool isInPalette = OpenOverlay == Overlay.Palette;
         bool isTyping =
             OpenOverlay == Overlay.None && (Page == Page.Search || TrackListScreen.IsFilteringList);
-        bool isShown = !IsMiniPlayer && (isWelcome || isNaming || isInPalette || isTyping);
+        bool isShown =
+            !IsMiniPlayer && (isWelcome || isNaming || isEditing || isInPalette || isTyping);
         InputBox.Visible = isShown;
-        if (!isShown)
+        // The details place it next to their other field.
+        if (!isShown || isEditing)
             return;
         if (isWelcome)
             PlaceField(

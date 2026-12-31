@@ -12,6 +12,8 @@ internal sealed partial class MainWindow
         TestRecentSearches(check);
         TestClosingToTray(check);
         TestPlaylistEditing(check);
+        TestPlaylistDetails(check);
+        TestCoverUpload(check);
         TestSavedItems(check);
         TestQueueEditing(check);
     }
@@ -126,24 +128,70 @@ internal sealed partial class MainWindow
 
     private static void TestRecentSearches(Action<bool, string> check)
     {
-        using var window = new MainWindow(true);
+        SlowServer server = new SlowServer();
+        using var window = new MainWindow(true, testApi: new SpotifyClient(server));
+        var search = window.SearchScreen;
         window.Page = Page.Search;
-        window.SearchScreen.Recent = [];
+        search.Recent = [];
         for (int i = 0; i < SearchScreen.MaxRecentSearches + 2; i++)
         {
-            window.SearchScreen.SubmittedQuery = "search " + i;
-            window.SearchScreen.Remember();
+            search.SubmittedQuery = "search " + i;
+            search.Remember();
         }
-        window.SearchScreen.SubmittedQuery = "SEARCH 5";
-        window.SearchScreen.Remember();
+        search.SubmittedQuery = "SEARCH 5";
+        search.Remember();
         check(
-            window.SearchScreen.RecentSearches.Count == SearchScreen.MaxRecentSearches
-                && window.SearchScreen.RecentSearches[0] == "SEARCH 5"
-                && !window.SearchScreen.RecentSearches.Contains("search 5"),
+            search.RecentSearches.Count == SearchScreen.MaxRecentSearches
+                && search.RecentSearches[0].Text == "SEARCH 5"
+                && !search.RecentSearches.Exists(known => known.Text == "search 5"),
             "recent searches are few, without copies and with the last one first"
         );
-        window.SearchScreen.ForgetRecent();
-        check(window.SearchScreen.RecentSearches.Count == 0, "signing out forgets the searches");
+
+        search.Recent = [];
+        search.SubmittedQuery = "sail";
+        search.Remember();
+        Song song = CreateListSong("a", "One");
+        search.RememberFound(new(Artist: new("sail", "Sail")));
+        search.RememberFound(new(Playlist: new("trip", "Trip")));
+        search.RememberFound(new(Song: song));
+        search.RememberFound(new(Artist: new("sail", "Sail", "newer cover")));
+        check(
+            search.RecentSearches.Count == 3
+                && search.RecentSearches[0].Artist.Cover == "newer cover"
+                && search.RecentSearches[1].Song == song
+                && search.RecentSearches[2].Playlist.Name == "Trip",
+            "what was opened replaces the text that found it"
+        );
+        var restored = RecentSearch.ParseList(JsonSerializer.Serialize(search.RecentSearches));
+        check(
+            restored.SequenceEqual(search.RecentSearches),
+            "what was opened comes back after closing Aura"
+        );
+        check(
+            RecentSearch.ParseList("""["mist","rain"]""").Select(known => known.Text).ToArray()
+                is ["mist", "rain"]
+                && RecentSearch.ParseList("{").Count == 0,
+            "the searches of earlier versions are still read"
+        );
+
+        search.SubmittedQuery = search.SearchText = "";
+        window.Output.PrefersLocalOutput = false;
+        search.OpenRecent(search.RecentSearches[1]);
+        check(
+            window.Page == Page.Search
+                && window.Player.CurrentTrack?.Id == song.Id
+                && search.RecentSearches[0].Song == song
+                && server.Requests[0].Path.StartsWith("/v1/me/player/play"),
+            "a recent song plays at once, without searching"
+        );
+        server.Reply("");
+        search.OpenRecent(search.RecentSearches[1]);
+        check(
+            window.Page == Page.Artist && window.CurrentItem.Name == "Sail",
+            "a recent artist opens its page"
+        );
+        search.ForgetRecent();
+        check(search.RecentSearches.Count == 0, "signing out forgets the searches");
         window.DisposeGraphics();
     }
 
@@ -266,6 +314,50 @@ internal sealed partial class MainWindow
         check(
             Eventually(() => !window.IsPageItemSaved) && window.Library.Artists.Items.Count == 1,
             "stop following an artist"
+        );
+        Eventually(() => !window.Library.IsSaving);
+
+        window.PlaylistEditor.OwnUserId = "me";
+        MediaItem theirs = new("theirs", "Trip", OwnerId: "other");
+        MediaItem mine = new("mine", "Mornings", OwnerId: "me");
+        window.Library.Playlists.Items.Add(mine);
+        check(
+            window.CanSaveItem(theirs, Page.Playlist)
+                && window.CanSaveItem(SpotifyLists.Featured[0], Page.Playlist)
+                && !window.CanSaveItem(mine, Page.Playlist)
+                && !window.CanSaveItem(new("mine", "Mornings"), Page.Playlist)
+                && !window.CanSaveItem(new("unknown", "Who"), Page.Playlist),
+            "a playlist of the user, or without a known owner, never offers to stop following it"
+        );
+        int before = server.Requests.Count;
+        window.RunAndReport(() => window.ToggleItemAsync(mine, Page.Playlist));
+        check(server.Requests.Count == before, "a playlist of the user is never removed");
+        window.Page = Page.Playlist;
+        window.CurrentItem = theirs;
+        window.RunAndReport(window.TogglePageItemAsync);
+        server.Reply("");
+        check(
+            Eventually(() => window.IsPageItemSaved)
+                && server.Requests[^1].Path == "/v1/me/library?uris=spotify%3Aplaylist%3Atheirs"
+                && window.Library.Playlists.Items[0] == theirs,
+            "save a playlist of somebody else"
+        );
+        Eventually(() => !window.Library.IsSaving);
+        window.Library.Saved.Clear();
+        check(window.IsPageItemSaved, "a playlist in the library shows as saved without asking");
+        window.RunAndReport(window.TogglePageItemAsync);
+        server.Reply("");
+        check(
+            Eventually(() => window.Notices.Current?.Action != null)
+                && !window.IsPageItemSaved
+                && window.Library.Playlists.Items.Count == 1,
+            "remove the playlist of somebody else"
+        );
+        window.Notices.Current.Action();
+        server.Reply("");
+        check(
+            Eventually(() => window.IsPageItemSaved) && window.Library.Playlists.Items.Count == 2,
+            "undo saves the playlist again"
         );
         window.DisposeGraphics();
     }

@@ -30,7 +30,9 @@ internal sealed partial class DevicesScreen(MainWindow window) : AppScreen(windo
             float hover = Widgets.GetHoverAmount(isHovered);
             Window.DrawRowHighlight(ContentLeft, y, ContentWidth, 64, .05f + .05f * hover);
             Canvas.DrawIcon(
-                device.Name == SoloistReceiver.DeviceName ? Icons.Computer : Icons.Devices,
+                device.Name == SoloistReceiver.DeviceName ? Icons.Computer
+                    : device is OutputDevice { IsPhone: true } ? Icons.Phone
+                    : Icons.Devices,
                 ContentLeft + 22,
                 y + 32,
                 20,

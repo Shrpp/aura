@@ -71,7 +71,11 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
         )
             SetAccentFromCover(Player.CurrentTrack.Cover, playing);
         else if (Player.CurrentTrack == null)
+        {
+            // The same cover can come back, and its colour with it.
+            AccentSource = "";
             SetAccent(InkColor);
+        }
         if (source == "" || !Settings.UsesCoverLight)
         {
             ReplaceLight(null, "");

@@ -101,7 +101,29 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
         IsBuilding = false;
     }
 
-    internal async Task StartAsync(bool likedOnly)
+    internal Task StartAsync(bool likedOnly) => StartAsync(likedOnly, null);
+
+    /// <summary>A mix that opens with this song and stays close to it.</summary>
+    internal Task StartFromAsync(Song seed) => StartAsync(false, () => Task.FromResult(seed));
+
+    internal Task StartFromAsync(MediaItem artist) =>
+        StartAsync(false, () => FindArtistTrackAsync(artist));
+
+    /// <summary>Not always the same song, so that each mix of an artist starts differently.</summary>
+    private async Task<Song> FindArtistTrackAsync(MediaItem artist)
+    {
+        const int bestKnown = 5;
+        var result = await Spotify.SendAsync(ArtistScreen.BuildArtistTracksPath(artist.Name));
+        var tracks = SpotifyClient
+            .ParseTracks(result?["tracks"])
+            .Where(track => track.ArtistId == artist.Id && track.Id != player.CurrentTrack?.Id)
+            .Take(bestKnown)
+            .ToList();
+        return tracks.Count == 0 ? null : tracks[Random.Shared.Next(tracks.Count)];
+    }
+
+    /// <param name="findSeed">Gives the song that opens the mix. Without it, the DJ chooses.</param>
+    private async Task StartAsync(bool likedOnly, Func<Task<Song>> findSeed)
     {
         if (IsBuilding)
             return;
@@ -119,10 +141,30 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
         try
         {
             var level = likedOnly ? DjLevel.Familiar : Taste.Level;
+            Song seed = null;
+            if (findSeed != null)
+            {
+                ShowToast(Translate("Finding songs for you…"), 8);
+                seed = await findSeed();
+                if (!IsCurrent())
+                    return;
+                if (seed == null)
+                {
+                    ShowToast(Translate("Spotify has no songs to start this mix."));
+                    return;
+                }
+            }
             // Home already prepared this mix and shows its first track.
-            var order = likedOnly ? [] : TakeDailyMix();
+            var order = likedOnly || seed != null ? [] : TakeDailyMix();
             var mixer = DailyMixer;
-            if (order.Count == 0)
+            if (seed != null)
+            {
+                mixer = await BuildMixerAsync(false, IsCurrent);
+                if (mixer == null)
+                    return;
+                order = [seed];
+            }
+            else if (order.Count == 0)
             {
                 mixer = await BuildMixerAsync(likedOnly, IsCurrent);
                 if (mixer == null)
@@ -147,17 +189,32 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
             player.SpotifyShuffle = false;
             player.ClearShuffle();
             var opener = order[0];
-            await player.SendCommandAsync("/play", selected: opener, transmit: async () =>
-            {
-                int openerPositionMs = 0;
-                if (level != DjLevel.Familiar)
-                    (order, openerPositionMs) = await AddDiscoveriesAsync(mixer, level, order);
-                await player.TransmitCommandAsync(
-                    "/play",
-                    "PUT",
-                    player.GetContinueCommand(opener, order.Skip(1).ToList(), openerPositionMs)
-                );
-            });
+            // A mix from the song that sounds goes on from the same second.
+            bool goesOn = opener.Id == player.CurrentTrack?.Id && player.IsPlaying;
+            await player.SendCommandAsync(
+                "/play",
+                selected: goesOn ? null : opener,
+                transmit: async () =>
+                {
+                    int openerPositionMs = 0;
+                    // What Spotify relates to the seed also tells which songs of the user fit with it.
+                    if (level != DjLevel.Familiar || seed != null)
+                        (order, openerPositionMs) = await AddDiscoveriesAsync(
+                            mixer,
+                            level,
+                            order,
+                            seed,
+                            goesOn
+                        );
+                    if (goesOn)
+                        openerPositionMs = player.ProgressMs;
+                    await player.TransmitCommandAsync(
+                        "/play",
+                        "PUT",
+                        player.GetContinueCommand(opener, order.Skip(1).ToList(), openerPositionMs)
+                    );
+                }
+            );
             if (sessionEpoch != Spotify.SessionEpoch || IsClosed)
                 return;
             SessionMixer = mixer;
@@ -180,13 +237,16 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
     private async Task<(List<Song> Order, int PositionMs)> AddDiscoveriesAsync(
         DjMixer mixer,
         DjLevel level,
-        List<Song> order
+        List<Song> order,
+        Song seed,
+        bool goesOn
     )
     {
         var opener = order[0];
         int? positionMs = null;
         var sincePosition = new Stopwatch();
-        if (Output.PrefersLocalOutput && Output.IsReceiverRunning)
+        // Soloist only recommends after it starts the song again.
+        if (!goesOn && Output.PrefersLocalOutput && Output.IsReceiverRunning)
         {
             ShowToast(Translate("Finding songs for you…"), 8);
             try
@@ -204,7 +264,7 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
             }
         }
         if (!mixer.HasNewTracks)
-            await AddArtistTracksAsync(mixer);
+            await AddArtistTracksAsync(mixer, seed);
         Host.HideToast();
         order =
         [
@@ -227,19 +287,28 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
     }
 
     /// <summary>Less adventurous than recommendations, but works on any output.</summary>
-    private async Task AddArtistTracksAsync(DjMixer mixer)
+    private async Task AddArtistTracksAsync(DjMixer mixer, Song seed)
     {
-        var artists = mixer.PickArtists(3);
+        const int artistCount = 3;
+        var artists =
+            seed == null
+                ? mixer.PickArtists(artistCount).Select(track => track.PrimaryArtist).ToList()
+                : Taste
+                    .GetRelatedArtists(seed)
+                    .Prepend(seed.PrimaryArtist)
+                    .Distinct()
+                    .Take(artistCount)
+                    .ToList();
         var results = await Task.WhenAll(
             artists.Select(artist =>
-                Spotify.TrySendAsync(ArtistScreen.BuildArtistTracksPath(artist.PrimaryArtist))
+                Spotify.TrySendAsync(ArtistScreen.BuildArtistTracksPath(artist))
             )
         );
         for (int i = 0; i < artists.Count; i++)
             mixer.AddRecommended(
                 SpotifyClient
                     .ParseTracks(results[i]?["tracks"])
-                    .Where(track => track.ArtistId == artists[i].ArtistId)
+                    .Where(track => track.PrimaryArtist == artists[i])
                     .ToList()
             );
     }

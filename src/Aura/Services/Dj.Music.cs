@@ -48,7 +48,11 @@ internal sealed partial class Dj
     {
         var mixer = new DjMixer(Random.Shared);
         foreach (MusicGroup group in music.Groups.Where(group => group.IsLiked || !likedOnly))
+        {
             mixer.AddKnown(group.Tracks, group.Affinity, group.Playlist);
+            if (group.IsLiked)
+                LikedSongs.AddListed(group.Tracks);
+        }
         PoolSize = mixer.Count;
         LikedSongs.Total = music.LikedTotal;
         Invalidate();

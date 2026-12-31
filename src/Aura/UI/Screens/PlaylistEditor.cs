@@ -249,6 +249,11 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
         var tracks = Window.QueuePanel.ShowingSourceList
             ? Player.Source.Items.ToList()
             : new[] { Player.CurrentTrack }.Concat(Player.Upcoming).OfType<Song>().ToList();
+        SaveAsPlaylist(tracks);
+    }
+
+    internal void SaveAsPlaylist(IEnumerable<Song> tracks)
+    {
         string name = Player.Source?.Name ?? Translate("Queue");
         string day = DateTime.Today.ToString("d MMM", CurrentCulture);
         OpenNewPlaylist(tracks.DistinctBy(track => track.Id).ToList(), $"{name} · {day}");
@@ -303,7 +308,8 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
             id,
             name,
             Info: GetText(answer["owner"], "display_name"),
-            OwnerId: GetText(answer["owner"], "id")
+            OwnerId: GetText(answer["owner"], "id"),
+            IsPublic: false
         );
         Library.Playlists.Insert(playlist);
         if (tracks.Count > 0)

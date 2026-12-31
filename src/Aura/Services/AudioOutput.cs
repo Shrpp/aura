@@ -161,12 +161,12 @@ internal sealed partial class AudioOutput(IAppHost host) : AppService(host)
                 if (active)
                     ActiveDeviceId = id;
                 Devices.Add(
-                    new(
+                    new OutputDevice(
                         id,
                         name,
-                        "",
                         GetKindName(GetText(device, "type"))
-                            + (active ? "    ·    " + Translate("Active") : "")
+                            + (active ? "    ·    " + Translate("Active") : ""),
+                        GetText(device, "type").ToLowerInvariant() == "smartphone"
                     )
                 );
             }

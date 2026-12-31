@@ -172,7 +172,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                     GetImageUrl(t),
                     artists ? Translate("Artist")
                         : owner == "" ? "Playlist"
-                        : Translate("By") + " " + owner
+                        : Translate("By") + " " + owner,
+                    OwnerId: GetText(t["owner"], "id")
                 )
             );
         }
@@ -279,7 +280,7 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
 
     private void OpenSearchMatch(MediaItem item, bool isArtist)
     {
-        Remember();
+        RememberFound(isArtist ? new(Artist: item) : new(Playlist: item));
         if (isArtist)
             Window.OpenArtist(item);
         else

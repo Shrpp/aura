@@ -23,6 +23,7 @@ internal sealed partial class MainWindow
                 SoloistScreen.ReceiverKeyBox,
                 StreamCountsScreen.KeyBox,
                 ReportScreen.Box,
+                PlaylistDetails.Box,
             }
         )
         {

@@ -12,7 +12,7 @@ Everything is in `%LOCALAPPDATA%\AuraMusic`.
 | Last song, position and queue | Continuing where you left off | Yes | Yes |
 | Taste learned by the DJ | Choosing the mix | Yes | Yes |
 | Liked Songs, genres, new releases and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
-| Recent searches | Showing them in Search | Yes | Yes |
+| Recent searches and what you opened from them | Showing them in Search | Yes | Yes |
 | Covers and the picture of your account, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → Data and version** |
 | Preferences and last volume of Aura PC | Remembering your settings | No | No |
 | Spotontrack key, if you add one | Looking up play counts | Yes | No. Delete it in **Settings → Keys and services** |
@@ -22,7 +22,7 @@ Encryption uses DPAPI, the Windows protection tied to your user. It does not pro
 
 ## What it sends, and to whom
 
-- **Spotify.** Your searches, playback commands and the changes you make to your library. If you press **Install Soloist** or **Renew**, Aura downloads that program from Spotify's server. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
+- **Spotify.** Your searches, playback commands and the changes you make to your library. If you change the cover of a playlist, Aura sends the square of the picture that you see in the panel, without the place or the date that a photo can carry. If you press **Install Soloist** or **Renew**, Aura downloads that program from Spotify's server. Spotify applies [its privacy policy](https://www.spotify.com/legal/privacy-policy/).
 - **LRCLIB.** Title, artist, album and length of the song, only while the lyrics view or the mini player is open. You can turn off the lyrics of the mini player in **Settings → Lyrics**.
 - **GitHub.** Aura asks for the number of the latest version when it opens and every six hours, and downloads it if it is newer than yours. It installs it only if you press **Update**. It sends no data about you or your music. GitHub applies [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - **The author of Aura.** Nothing by itself. **Report a problem** opens an email in your own app, with what you wrote and the details that the page shows. It arrives only if you send it, from your address.

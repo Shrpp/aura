@@ -99,6 +99,11 @@ internal sealed partial class MainWindow
                 Icons.Queue
             ),
             new(
+                Translate("DJ mix from this song"),
+                () => RunAndReport(() => Dj.StartFromAsync(track)),
+                Icons.MusicNote
+            ),
+            new(
                 isLiked ? Translate("Remove from Liked Songs") : Translate("Add to Liked Songs"),
                 () => RunAndReport(() => ToggleLikeAsync(track)),
                 isLiked ? Icons.HeartFilled : Icons.Heart
@@ -221,6 +226,14 @@ internal sealed partial class MainWindow
                     Icons.Play
                 )
             );
+        if (page == Page.Artist)
+            actions.Add(
+                new(
+                    Translate("DJ mix from this artist"),
+                    () => RunAndReport(() => Dj.StartFromAsync(item)),
+                    Icons.MusicNote
+                )
+            );
         actions.Add(
             new(
                 Translate("Open"),
@@ -234,6 +247,28 @@ internal sealed partial class MainWindow
                 Icons.Forward
             )
         );
+        if (page == Page.Playlist && PlaylistDetails.FindOwn(item) is MediaItem own)
+            actions.Add(
+                // This menu must close before the panel takes the keyboard.
+                new(
+                    Translate("Edit details"),
+                    () => BeginInvoke(() => PlaylistDetails.Open(own)),
+                    Icons.Edit
+                )
+            );
+        if (page == Page.Playlist && CanSaveItem(item, page))
+        {
+            bool isSaved = IsItemSaved(item, page);
+            actions.Add(
+                new(
+                    isSaved
+                        ? Translate("Remove from your collection")
+                        : Translate("Save to your collection"),
+                    () => RunAndReport(() => ToggleItemAsync(item, page)),
+                    isSaved ? Icons.HeartFilled : Icons.Heart
+                )
+            );
+        }
         actions.Add(
             new(Translate("Copy link"), () => CopyLink(GetLinkKind(page), item.Id), Icons.Link)
         );

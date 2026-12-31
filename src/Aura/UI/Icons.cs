@@ -16,6 +16,7 @@ internal static class Icons
     internal const string Contrast = "\uE793";
     internal const string Computer = "\uE7F8";
     internal const string Devices = "\uE772";
+    internal const string Edit = "\uE70F";
     internal const string Exit = "\uE711";
     internal const string ExitFullScreen = "\uE73F";
     internal const string Forward = "\uE72A";
@@ -39,6 +40,7 @@ internal static class Icons
     internal const string Next = "\uE893";
     internal const string Pause = "\uE769";
     internal const string Person = "\uE77B";
+    internal const string Phone = "\uE8EA";
     internal const string Play = "\uE768";
     internal const string Previous = "\uE892";
     internal const string Queue = "\uE90B";

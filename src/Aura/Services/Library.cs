@@ -23,7 +23,7 @@ internal sealed class Library
     internal ItemList Albums { get; }
     internal ItemList Artists { get; }
 
-    /// <summary>Whether each address that was asked, of an album or an artist, is saved.</summary>
+    /// <summary>Whether each address that was asked, of an album, an artist or a playlist, is saved.</summary>
     internal Dictionary<string, bool> Saved { get; } = [];
 
     internal bool IsSaving { get; private set; }
@@ -86,7 +86,7 @@ internal sealed class Library
             ))
             .ToList();
 
-    /// <summary>Asks once whether an album or an artist is saved.</summary>
+    /// <summary>Asks once whether an album, an artist or a playlist is saved.</summary>
     internal async Task CheckSavedAsync(string uri)
     {
         if (uri == "" || Saved.ContainsKey(uri))
@@ -102,17 +102,16 @@ internal sealed class Library
     }
 
     /// <summary>
-    /// Follows an artist or saves an album, or undoes it. Both are the same request.
+    /// Follows an artist, saves an album or a playlist, or undoes it. All are the same request.
     /// </summary>
-    internal async Task SetSavedAsync(string uri, MediaItem item, bool isArtist, bool save)
+    internal async Task SetSavedAsync(string uri, MediaItem item, ItemList list, bool save)
     {
         IsSaving = true;
         try
         {
             await _spotify.SetSavedAsync(uri, save);
             Saved[uri] = save;
-            var list = isArtist ? Artists : Albums;
-            list.Items.RemoveAll(known => known.Id == item.Id);
+            list.Remove(item.Id);
             if (save && list.Items.Count > 0)
                 list.Insert(item);
         }
