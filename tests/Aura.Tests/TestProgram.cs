@@ -28,6 +28,12 @@ internal static class TestProgram
             return 0;
         }
 
+        if (args[0] == "--soloist-owner")
+        {
+            MainWindow.OwnSoloist(args[1]);
+            return 0;
+        }
+
         if (args[0] == "--soloist-recovery")
         {
             MainWindow.CheckSoloistRecovery();

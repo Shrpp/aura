@@ -21,8 +21,8 @@ internal sealed partial class SoloistReceiver
         _process is { HasExited: true } && !HasExpired && NowMs - _startedAt >= StableMs;
 
     /// <summary>
-    /// If Aura was closed from the Task Manager, its Soloist is still there and the next one could
-    /// not use the folder.
+    /// Earlier versions of Aura left Soloist open when they were closed from the Task Manager, and
+    /// Windows can refuse the leash. The next one could not use the folder.
     /// </summary>
     internal void StopLeftover()
     {

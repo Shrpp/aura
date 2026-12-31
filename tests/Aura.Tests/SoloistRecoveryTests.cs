@@ -85,6 +85,18 @@ internal sealed partial class MainWindow
         );
     }
 
+    /// <summary>Plays the part of an Aura that somebody closes from outside.</summary>
+    internal static void OwnSoloist(string root)
+    {
+        var receiver = new SoloistReceiver(
+            Path.Combine(root, "profile"),
+            Path.Combine(root, "programs", "soloist.exe")
+        );
+        receiver.Start();
+        Thread.Sleep(30000);
+        receiver.Stop();
+    }
+
     /// <summary>
     /// Closes the processes of the real Soloist one by one, with a false key and a folder of its
     /// own. It never touches the one that plays.
@@ -135,7 +147,23 @@ internal sealed partial class MainWindow
         );
         next.Stop();
         Thread.Sleep(1000);
-        Console.WriteLine($"left at the end: {FindMine().Count}");
+        // The same as "End task": this process has no chance to close anything.
+        using (
+            var owner = Process.Start(
+                new ProcessStartInfo(Environment.ProcessPath)
+                {
+                    ArgumentList = { "--soloist-owner", root },
+                    CreateNoWindow = true,
+                }
+            )
+        )
+        {
+            Thread.Sleep(5000);
+            Console.WriteLine($"with its owner: {FindMine().Count} processes");
+            owner.Kill();
+            Thread.Sleep(1500);
+        }
+        Console.WriteLine($"left after ending the task of the owner: {FindMine().Count}");
         Directory.Delete(root, true);
     }
 }
