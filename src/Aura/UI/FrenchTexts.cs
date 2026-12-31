@@ -361,6 +361,9 @@ internal static class FrenchTexts
         ["Continue with recommendations"] = "Continuer avec des recommandations",
         ["After a song from Search or an artist, on Aura PC"] =
             "Après un titre de la recherche ou d'un artiste, sur Aura PC",
+        ["DJ button"] = "Bouton du DJ",
+        ["Colours of the cover"] = "Couleurs de la pochette",
+        ["Photo of the cover"] = "Photo de la pochette",
         ["Cover light"] = "Lumière de la pochette",
         ["The background takes the colours of what is playing"] =
             "Le fond prend les couleurs de ce que vous écoutez",

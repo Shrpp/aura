@@ -362,6 +362,9 @@ internal static class SpanishTexts
         ["Continue with recommendations"] = "Seguir con recomendadas",
         ["After a song from Search or an artist, on Aura PC"] =
             "Tras una canción de Buscar o de un artista, en Aura PC",
+        ["DJ button"] = "Botón del DJ",
+        ["Colours of the cover"] = "Colores de la portada",
+        ["Photo of the cover"] = "Foto de la portada",
         ["Cover light"] = "Luz de la portada",
         ["The background takes the colours of what is playing"] =
             "El fondo toma los colores de lo que suena",

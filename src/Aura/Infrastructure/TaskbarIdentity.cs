@@ -11,8 +11,8 @@ internal static class TaskbarIdentity
 {
     private const string AppId = "Aura.Player";
 
-    // The compiler gives this number to the icon of the program. The minus sign means that it is
-    // an identifier and not a position, so Explorer does not reuse the copy it had saved.
+    // The icon inside the program, for a folder where Aura cannot write. The compiler gives it
+    // this number, and the minus sign means that it is an identifier and not a position.
     private const string IconReference = ",-32512";
 
     private const ushort UnicodeStringType = 31;
@@ -27,7 +27,11 @@ internal static class TaskbarIdentity
         SetText(store, 5, AppId);
         SetText(store, 2, $"\"{program}\"");
         SetText(store, 4, "Aura");
-        SetText(store, 3, program + IconReference);
+        SetText(
+            store,
+            3,
+            PinnedIcon.Prepare() ? PinnedIcon.IconFile + ",0" : program + IconReference
+        );
         Marshal.ReleaseComObject(store);
     }
 

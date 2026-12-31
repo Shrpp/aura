@@ -358,6 +358,9 @@ internal static class ItalianTexts
         ["Continue with recommendations"] = "Continua con i consigliati",
         ["After a song from Search or an artist, on Aura PC"] =
             "Dopo un brano della ricerca o di un artista, su Aura PC",
+        ["DJ button"] = "Pulsante del DJ",
+        ["Colours of the cover"] = "Colori della copertina",
+        ["Photo of the cover"] = "Foto della copertina",
         ["Cover light"] = "Luce della copertina",
         ["The background takes the colours of what is playing"] =
             "Lo sfondo prende i colori di ciò che ascolti",

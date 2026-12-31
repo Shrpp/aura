@@ -360,6 +360,9 @@ internal static class PortugueseTexts
         ["Continue with recommendations"] = "Continuar com recomendações",
         ["After a song from Search or an artist, on Aura PC"] =
             "Depois de uma música da busca ou de um artista, no Aura PC",
+        ["DJ button"] = "Botão do DJ",
+        ["Colours of the cover"] = "Cores da capa",
+        ["Photo of the cover"] = "Foto da capa",
         ["Cover light"] = "Luz da capa",
         ["The background takes the colours of what is playing"] =
             "O fundo assume as cores do que está tocando",

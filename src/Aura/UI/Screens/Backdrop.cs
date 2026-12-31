@@ -18,6 +18,43 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
     internal int AccentColor =>
         BlendRgb(AccentFrom, AccentTo, Motion.GetProgress(_accentChangedAt, ColorChangeMs));
 
+    private (int Main, int Second) _coverFrom = (InkColor, InkColor);
+    private (int Main, int Second) _coverTo = (InkColor, InkColor);
+    private long _coverColorsAt;
+
+    /// <summary>The two main colours of the current cover, as they are. The ink without one.</summary>
+    internal (int Main, int Second) CoverColors
+    {
+        get
+        {
+            var target = Player.CurrentTrack == null ? (InkColor, InkColor) : _coverTo;
+            float progress = Motion.GetProgress(_coverColorsAt, ColorChangeMs);
+            return (
+                BlendRgb(_coverFrom.Main, target.Item1, progress),
+                BlendRgb(_coverFrom.Second, target.Item2, progress)
+            );
+        }
+    }
+
+    private void SetCoverColors((int Main, int Second) colors)
+    {
+        if (colors == _coverTo)
+            return;
+        _coverFrom = CoverColors;
+        _coverTo = colors;
+        _coverColorsAt = NowMs;
+        Motion.Animate(ColorChangeMs);
+    }
+
+    /// <summary>A very dark colour would be lost on the bar.</summary>
+    private static int GetVisible(int color)
+    {
+        float white = 0;
+        while (GetLuminance(BlendRgb(color, 0xffffff, white)) < .1)
+            white += .04f;
+        return BlendRgb(color, 0xffffff, white);
+    }
+
     private void SetAccent(int color)
     {
         if (color == AccentTo)
@@ -123,7 +160,9 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
         if (AccentSource == url)
             return;
         AccentSource = url;
-        SetAccent(GetReadableAccent(ArtistScreen.ExtractPalette(cover).main));
+        var (main, second) = ArtistScreen.ExtractPalette(cover);
+        SetAccent(GetReadableAccent(main));
+        SetCoverColors((GetVisible(main), GetVisible(second)));
     }
 
     private async void RenderLight(

@@ -675,8 +675,34 @@ internal sealed partial class MainWindow
             Save("demo-settings-" + section.ToString().ToLowerInvariant());
         }
         TestConfirmedSetting(check, window, Save);
+        TestDjButton(check, window, Save);
         window.DisposeGraphics();
         window.StreamCountsScreen.Timer.Dispose();
+    }
+
+    private static void TestDjButton(
+        Action<bool, string> check,
+        MainWindow window,
+        Action<string, int, int> save
+    )
+    {
+        window.SettingsScreen.Open(SettingsScreen.SettingsSection.Appearance);
+        save("dj-button-colors", 1170, 758);
+        var (main, second) = window.Backdrop.CoverColors;
+        check(
+            main != second && main != InkColor && !window.Settings.ShowsCoverOnDj,
+            "the DJ has two colours of the cover unless the user prefers the photo"
+        );
+        window.Settings.ShowsCoverOnDj = true;
+        save("dj-button-photo", 1170, 758);
+        window.Settings.ShowsCoverOnDj = false;
+        var track = window.Player.CurrentTrack;
+        window.Player.CurrentTrack = null;
+        check(
+            window.Backdrop.CoverColors == (InkColor, InkColor),
+            "without music it has the colour of the text"
+        );
+        window.Player.CurrentTrack = track;
     }
 
     private static void TestConfirmedSetting(
