@@ -256,6 +256,19 @@ internal sealed partial class MainWindow
                     Icons.Edit
                 )
             );
+        if (page == Page.Playlist && CanSaveItem(item, page))
+        {
+            bool isSaved = IsItemSaved(item, page);
+            actions.Add(
+                new(
+                    isSaved
+                        ? Translate("Remove from your collection")
+                        : Translate("Save to your collection"),
+                    () => RunAndReport(() => ToggleItemAsync(item, page)),
+                    isSaved ? Icons.HeartFilled : Icons.Heart
+                )
+            );
+        }
         actions.Add(
             new(Translate("Copy link"), () => CopyLink(GetLinkKind(page), item.Id), Icons.Link)
         );

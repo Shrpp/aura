@@ -198,8 +198,20 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             },
             showsPlay: !isPlayingHere
         );
+        bool canSave = Window.CanSaveItem(Window.CurrentItem, Window.Page);
+        void DrawSaveButton(float centerX) =>
+            Widgets.DrawIconButton(
+                Window.IsPageItemSaved ? Icons.HeartFilled : Icons.Heart,
+                centerX,
+                bottom - 20,
+                () => RunAndReport(Window.TogglePageItemAsync),
+                17
+            );
         if (Window.Tracks.Count == 0 && IsSpotifyList)
+        {
+            DrawSaveButton(x + 168);
             return;
+        }
         Widgets.DrawIconButton(
             Icons.Shuffle,
             x + 168,
@@ -215,20 +227,14 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             16,
             IsFilteringList
         );
-        if (Window.Page == Page.Album)
-            Widgets.DrawIconButton(
-                Window.IsPageItemSaved ? Icons.HeartFilled : Icons.Heart,
-                x + 256,
-                bottom - 20,
-                () => RunAndReport(Window.TogglePageItemAsync),
-                17
-            );
+        if (canSave)
+            DrawSaveButton(x + 256);
         else if (own != null)
             Widgets.DrawIconButton(Icons.Edit, x + 256, bottom - 20, EditDetails, 17);
         if (Player.CurrentTrack != null)
             Widgets.DrawIconButton(
                 Icons.Locate,
-                x + (Window.Page == Page.Album || own != null ? 300 : 256),
+                x + (canSave || own != null ? 300 : 256),
                 bottom - 20,
                 () => RunAndReport(GoToCurrentTrackAsync),
                 17

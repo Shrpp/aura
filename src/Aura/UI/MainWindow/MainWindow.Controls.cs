@@ -26,8 +26,12 @@ internal sealed partial class MainWindow
             Icons.Add => Translate("Add to queue"),
             Icons.Refresh => Translate("Refresh"),
             Icons.Search => Translate("Search in this list"),
-            Icons.Heart => Translate("Save the album"),
-            Icons.HeartFilled => Translate("Remove the album from your collection"),
+            Icons.Heart => Page == Page.Playlist
+                ? Translate("Save to your collection")
+                : Translate("Save the album"),
+            Icons.HeartFilled => Page == Page.Playlist
+                ? Translate("Remove from your collection")
+                : Translate("Remove the album from your collection"),
             Icons.SaveList => Translate("Save as a playlist"),
             Icons.Grid => Translate("Show covers"),
             Icons.List => Translate("Show names"),

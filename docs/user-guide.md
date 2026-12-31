@@ -77,6 +77,10 @@ Right-click a song: **Add to a playlist…** shows your own and collaborative pl
 
 In a playlist of yours, press its cover or the pencil, or right-click it and choose **Edit details**. Press the cover in the panel to choose a picture from your PC. Aura takes the square in the middle and reduces it to what Spotify accepts. **Public** playlists show on your Spotify profile and **Private** ones do not. Nothing changes until you press **Save**, which lights up when there is something to save. The description also shows under the name of the playlist. The first time you change a cover, Aura opens Spotify in your browser to ask for that permission. Then come back and choose the picture. Playlists of other people do not offer this, even if you can add songs to them.
 
+### Saving playlists of other people
+
+Open a playlist of another person or of Spotify and press the heart next to **Play**, or right-click it and choose **Save to your collection**. It appears in **Collection** and in Spotify. Press it again to remove it, and **Undo** brings it back. Your own playlists have the pencil instead: for Spotify, to stop following one of yours is to delete it, so Aura does not offer it.
+
 ### Ordering a playlist of yours
 
 Hover over a row and drag the three lines that appear instead of the number. Right-click offers **Move up** and **Move down**. The change is saved in Spotify. It only works without filters or another order. If the playlist changed elsewhere, Aura moves nothing and tells you.

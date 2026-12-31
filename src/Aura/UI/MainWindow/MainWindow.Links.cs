@@ -61,7 +61,9 @@ internal sealed partial class MainWindow
                 id,
                 GetText(result, "name"),
                 GetImageUrl(result),
-                GetText(result?["owner"], "display_name")
+                GetText(result?["owner"], "display_name"),
+                GetNumber(result?["items"] ?? result?["tracks"], "total"),
+                GetText(result?["owner"], "id")
             );
         }
         catch (PlaylistAccessException)

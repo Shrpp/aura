@@ -269,6 +269,50 @@ internal sealed partial class MainWindow
             Eventually(() => !window.IsPageItemSaved) && window.Library.Artists.Items.Count == 1,
             "stop following an artist"
         );
+        Eventually(() => !window.Library.IsSaving);
+
+        window.PlaylistEditor.OwnUserId = "me";
+        MediaItem theirs = new("theirs", "Trip", OwnerId: "other");
+        MediaItem mine = new("mine", "Mornings", OwnerId: "me");
+        window.Library.Playlists.Items.Add(mine);
+        check(
+            window.CanSaveItem(theirs, Page.Playlist)
+                && window.CanSaveItem(SpotifyLists.Featured[0], Page.Playlist)
+                && !window.CanSaveItem(mine, Page.Playlist)
+                && !window.CanSaveItem(new("mine", "Mornings"), Page.Playlist)
+                && !window.CanSaveItem(new("unknown", "Who"), Page.Playlist),
+            "a playlist of the user, or without a known owner, never offers to stop following it"
+        );
+        int before = server.Requests.Count;
+        window.RunAndReport(() => window.ToggleItemAsync(mine, Page.Playlist));
+        check(server.Requests.Count == before, "a playlist of the user is never removed");
+        window.Page = Page.Playlist;
+        window.CurrentItem = theirs;
+        window.RunAndReport(window.TogglePageItemAsync);
+        server.Reply("");
+        check(
+            Eventually(() => window.IsPageItemSaved)
+                && server.Requests[^1].Path == "/v1/me/library?uris=spotify%3Aplaylist%3Atheirs"
+                && window.Library.Playlists.Items[0] == theirs,
+            "save a playlist of somebody else"
+        );
+        Eventually(() => !window.Library.IsSaving);
+        window.Library.Saved.Clear();
+        check(window.IsPageItemSaved, "a playlist in the library shows as saved without asking");
+        window.RunAndReport(window.TogglePageItemAsync);
+        server.Reply("");
+        check(
+            Eventually(() => window.Notices.Current?.Action != null)
+                && !window.IsPageItemSaved
+                && window.Library.Playlists.Items.Count == 1,
+            "remove the playlist of somebody else"
+        );
+        window.Notices.Current.Action();
+        server.Reply("");
+        check(
+            Eventually(() => window.IsPageItemSaved) && window.Library.Playlists.Items.Count == 2,
+            "undo saves the playlist again"
+        );
         window.DisposeGraphics();
     }
 

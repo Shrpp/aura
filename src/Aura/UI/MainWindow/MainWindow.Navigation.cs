@@ -147,8 +147,8 @@ internal sealed partial class MainWindow
             if (Page == Page.Queue)
                 RunAndReport(Player.RefreshQueueAsync);
         }
-        if (Spotify.Connected && !IsTestMode && PageItemUri != "")
-            RunAndReport(() => Library.CheckSavedAsync(PageItemUri));
+        if (Spotify.Connected && !IsTestMode)
+            CheckPageItem();
         if (visit != null && Page is not (Page.Artist or Page.Search))
             ScrollTarget = visit.Scroll;
         Invalidate();

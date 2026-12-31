@@ -69,6 +69,16 @@ internal sealed class ItemList(Func<string, Task<ItemPage>> read)
             Next = (offset + 1).ToString();
     }
 
+    /// <summary>Takes out what the user no longer saves, without reading the list again.</summary>
+    internal void Remove(string id)
+    {
+        if (Items.RemoveAll(item => item.Id == id) == 0)
+            return;
+        Total = Math.Max(0, Total - 1);
+        if (int.TryParse(Next, out int offset))
+            Next = Math.Max(0, offset - 1).ToString();
+    }
+
     internal void Reset()
     {
         _ticket++;

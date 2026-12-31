@@ -172,7 +172,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                     GetImageUrl(t),
                     artists ? Translate("Artist")
                         : owner == "" ? "Playlist"
-                        : Translate("By") + " " + owner
+                        : Translate("By") + " " + owner,
+                    OwnerId: GetText(t["owner"], "id")
                 )
             );
         }
