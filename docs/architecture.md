@@ -105,6 +105,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | DJ and the music saved for it | `Services/Dj.cs`, `Services/Dj.Music.cs`, `Dj/` |
 | Audio output | `Services/AudioOutput.cs`, `Spotify/SoloistReceiver*.cs` |
 | Playlists, albums and artists of the user | `Services/Library.cs`, `Services/ItemList.cs` |
+| Mark on the playlists that changed | `Services/PlaylistVersions.cs` |
 | Liked Songs, also those saved on the PC | `Services/LikedSongs.cs`, `UI/MainWindow/MainWindow.Likes.cs` |
 | Lyrics of the current song | `Services/LyricsReader.cs` |
 | Order of the lyrics services, time limits and memory | `Services/LyricsFinder.cs` |
@@ -122,6 +123,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Following artists and saving albums | `UI/MainWindow/MainWindow.SavedItems.cs` |
 | Playlists, albums and Liked: table, filters, order, selection and saved lists | `UI/Screens/TrackListScreen*.cs`, `Models/ListView.cs` |
 | Adding to playlists and creating them | `UI/Screens/PlaylistEditor.cs` |
+| Repeated songs of a playlist: finding, removing and choosing | `Search/DuplicateFinder.cs`, `Services/DuplicateRemover.cs`, `UI/Screens/DuplicatesScreen.cs` |
 | Now playing and lyrics | `UI/Screens/NowPlayingScreen*.cs` |
 | Queue panel and page | `UI/Screens/QueuePanel*.cs` |
 | DJ panel | `UI/Screens/DjPanel.cs` |

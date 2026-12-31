@@ -8,6 +8,7 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
     internal const float NewPlaylistHeight = 196;
     private const int MaxPlaylistChoices = 40;
     private const int TracksPerRequest = 100;
+    private const int TracksPerPage = 50;
     internal string OwnUserId { get; set; } = "";
     internal List<Song> NewPlaylistTracks { get; set; } = [];
 
@@ -76,15 +77,19 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
         bool allowsCopies = false
     )
     {
-        var known = Window.TrackListScreen.TrackLists.TryGetValue(
-            TrackListScreen.GetListKey(Page.Playlist, playlist),
-            out TrackListScreen.TrackList list
-        )
-            ? list.Tracks.Select(track => track.Id).ToHashSet()
-            : [];
-        var added = allowsCopies
-            ? tracks
-            : tracks.Where(track => !known.Contains(track.Id)).ToList();
+        var added = tracks;
+        if (!allowsCopies)
+        {
+            // Another release of the same recording is a copy too.
+            var known = (await ReadKnownTracksAsync(playlist))
+                .SelectMany(track => new[] { track.Id, track.RecordingKey })
+                .ToHashSet();
+            if (IsDisposed)
+                return;
+            added = tracks
+                .Where(track => !known.Contains(track.Id) && !known.Contains(track.RecordingKey))
+                .ToList();
+        }
         if (added.Count == 0)
         {
             ShowPlaylistToast("Already in {0}", playlist, tracks, Translate("Add anyway"), () =>
@@ -101,6 +106,25 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
         }
         Window.TrackListScreen.ClearSelection();
         ShowPlaylistToast("Added to {0}", playlist, added);
+    }
+
+    /// <summary>
+    /// What Aura already has in memory. A short playlist that was not opened takes one request, and
+    /// a long one is not read only for this.
+    /// </summary>
+    private async Task<List<Song>> ReadKnownTracksAsync(MediaItem playlist)
+    {
+        if (
+            Window.TrackListScreen.TrackLists.TryGetValue(
+                TrackListScreen.GetListKey(Page.Playlist, playlist),
+                out TrackListScreen.TrackList list
+            )
+        )
+            return list.Tracks;
+        if (playlist.Count is 0 or > TracksPerPage)
+            return [];
+        var page = await Spotify.TrySendAsync(GetItemsPath(playlist) + "?limit=" + TracksPerPage);
+        return SpotifyClient.ParseTracks(page).ToList();
     }
 
     private static string[] GetIds(IEnumerable<Song> tracks) =>
@@ -199,11 +223,12 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
         "playlists/" + playlist.Id + "/items";
 
     /// <summary>The songs of the playlist are read again the next time it opens.</summary>
-    private void ForgetPlaylistTracks(MediaItem playlist, int change)
+    internal void ForgetPlaylistTracks(MediaItem playlist, int change)
     {
         Window.TrackListScreen.TrackLists.Remove(
             TrackListScreen.GetListKey(Page.Playlist, playlist)
         );
+        Library.Versions.ExpectOwnChange(Library.FindPlaylist(playlist));
         int index = Library.Playlists.Items.FindIndex(item => item.Id == playlist.Id);
         if (index >= 0)
             Library.Playlists.Items[index] = Library.Playlists.Items[index] with

@@ -119,6 +119,7 @@ internal sealed partial class TrackListScreen
                 }
             );
             TrackLists.Remove(GetListKey(Page.Playlist, playlist));
+            Library.Versions.ExpectOwnChange(Library.FindPlaylist(playlist));
         }
         catch
         {

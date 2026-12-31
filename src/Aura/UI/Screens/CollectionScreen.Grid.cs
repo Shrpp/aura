@@ -88,7 +88,11 @@ internal sealed partial class CollectionScreen
             Canvas.DrawRoundPlayButton(buttonX, buttonY, button);
         }
         int alignment = isArtist ? 1 : 0;
-        Canvas.DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1, alignment);
+        bool isChanged = Library.Versions.IsChanged(item);
+        if (isChanged)
+            DrawChangedDot(x + size - 8, y + size + 18, isHovered);
+        float nameWidth = size - (isChanged ? 18 : 0);
+        Canvas.DrawLabel(item.Name, x, y + size + 7, nameWidth, 21, 15, InkColor, 1, alignment);
         Canvas.DrawLabel(detail, x, y + size + 28, size, 19, 13, MutedColor, 0, alignment);
     }
 

@@ -121,6 +121,9 @@ internal sealed partial class MainWindow
             case Page.Releases:
                 ReleasesScreen.Draw();
                 break;
+            case Page.Duplicates:
+                DuplicatesScreen.Draw();
+                break;
             case Page.Playlist:
             case Page.Liked:
             case Page.Album:

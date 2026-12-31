@@ -223,6 +223,26 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["Changed since you last opened it"] = "Cambió desde la última vez que la abriste",
+        ["Repeated songs"] = "Canciones repetidas",
+        ["Find repeated songs"] = "Buscar canciones repetidas",
+        ["The same song"] = "La misma canción",
+        ["The same recording on different releases"] = "La misma grabación en discos distintos",
+        ["One copy has to stay."] = "Tiene que quedar una copia.",
+        ["The playlist changed meanwhile. Aura read it again."] =
+            "La playlist cambió mientras tanto. Aura la leyó de nuevo.",
+        ["No repeated songs"] = "No hay canciones repetidas",
+        ["Each song of this playlist is there once."] =
+            "Cada canción de esta playlist está una sola vez.",
+        ["Remove copies ({0})"] = "Quitar copias ({0})",
+        ["Press a copy to choose whether it stays."] = "Pulsa una copia para elegir si se queda.",
+        ["Not back in {1} yet: {0}. Don't close Aura."] =
+            "Falta devolver a {1}: {0}. No cierres Aura.",
+        ["Will be removed"] = "Se quitará",
+        ["Stays"] = "Se queda",
+        ["Back"] = "Volver",
+        ["Spotify has not finished removing the copies. Try again in a moment."] =
+            "Spotify no terminó de quitar las copias. Reintenta en un momento.",
         ["Palette over other apps"] = "Paleta sobre otras aplicaciones",
         ["Play, queue or save music without opening Aura"] =
             "Reproduce, añade a la cola o guarda música sin abrir Aura",

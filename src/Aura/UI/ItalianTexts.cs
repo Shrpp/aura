@@ -218,6 +218,26 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Changed since you last opened it"] = "Cambiata dall'ultima volta che l'hai aperta",
+        ["Repeated songs"] = "Brani ripetuti",
+        ["Find repeated songs"] = "Cerca brani ripetuti",
+        ["The same song"] = "Lo stesso brano",
+        ["The same recording on different releases"] = "La stessa registrazione in dischi diversi",
+        ["One copy has to stay."] = "Una copia deve restare.",
+        ["The playlist changed meanwhile. Aura read it again."] =
+            "La playlist è cambiata nel frattempo. Aura l'ha riletta.",
+        ["No repeated songs"] = "Nessun brano ripetuto",
+        ["Each song of this playlist is there once."] =
+            "Ogni brano di questa playlist c'è una volta sola.",
+        ["Remove copies ({0})"] = "Rimuovi copie ({0})",
+        ["Press a copy to choose whether it stays."] = "Premi una copia per scegliere se resta.",
+        ["Not back in {1} yet: {0}. Don't close Aura."] =
+            "Da rimettere in {1}: {0}. Non chiudere Aura.",
+        ["Will be removed"] = "Verrà rimossa",
+        ["Stays"] = "Resta",
+        ["Back"] = "Indietro",
+        ["Spotify has not finished removing the copies. Try again in a moment."] =
+            "Spotify non ha finito di rimuovere le copie. Riprova tra un momento.",
         ["Palette over other apps"] = "Tavolozza sopra le altre app",
         ["Play, queue or save music without opening Aura"] =
             "Riproduci, metti in coda o salva musica senza aprire Aura",

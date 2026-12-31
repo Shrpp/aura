@@ -219,6 +219,28 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Changed since you last opened it"] = "Modifiée depuis votre dernière visite",
+        ["Repeated songs"] = "Titres en double",
+        ["Find repeated songs"] = "Chercher les titres en double",
+        ["The same song"] = "Le même titre",
+        ["The same recording on different releases"] =
+            "Le même enregistrement sur des disques différents",
+        ["One copy has to stay."] = "Une copie doit rester.",
+        ["The playlist changed meanwhile. Aura read it again."] =
+            "La playlist a changé entre-temps. Aura l'a relue.",
+        ["No repeated songs"] = "Aucun titre en double",
+        ["Each song of this playlist is there once."] =
+            "Chaque titre de cette playlist y est une seule fois.",
+        ["Remove copies ({0})"] = "Retirer les copies ({0})",
+        ["Press a copy to choose whether it stays."] =
+            "Appuyez sur une copie pour choisir si elle reste.",
+        ["Not back in {1} yet: {0}. Don't close Aura."] =
+            "À remettre dans {1} : {0}. Ne fermez pas Aura.",
+        ["Will be removed"] = "Sera retirée",
+        ["Stays"] = "Reste",
+        ["Back"] = "Retour",
+        ["Spotify has not finished removing the copies. Try again in a moment."] =
+            "Spotify n'a pas fini de retirer les copies. Réessayez dans un instant.",
         ["Palette over other apps"] = "Palette par-dessus les autres applis",
         ["Play, queue or save music without opening Aura"] =
             "Écouter, ajouter à la file ou enregistrer sans ouvrir Aura",

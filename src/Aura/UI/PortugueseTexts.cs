@@ -219,6 +219,27 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Changed since you last opened it"] = "Mudou desde a última vez que você a abriu",
+        ["Repeated songs"] = "Músicas repetidas",
+        ["Find repeated songs"] = "Procurar músicas repetidas",
+        ["The same song"] = "A mesma música",
+        ["The same recording on different releases"] = "A mesma gravação em discos diferentes",
+        ["One copy has to stay."] = "Uma cópia precisa ficar.",
+        ["The playlist changed meanwhile. Aura read it again."] =
+            "A playlist mudou nesse meio-tempo. O Aura a leu de novo.",
+        ["No repeated songs"] = "Nenhuma música repetida",
+        ["Each song of this playlist is there once."] =
+            "Cada música desta playlist está uma só vez.",
+        ["Remove copies ({0})"] = "Remover cópias ({0})",
+        ["Press a copy to choose whether it stays."] =
+            "Pressione uma cópia para escolher se ela fica.",
+        ["Not back in {1} yet: {0}. Don't close Aura."] =
+            "Falta devolver a {1}: {0}. Não feche o Aura.",
+        ["Will be removed"] = "Será removida",
+        ["Stays"] = "Fica",
+        ["Back"] = "Voltar",
+        ["Spotify has not finished removing the copies. Try again in a moment."] =
+            "O Spotify não terminou de remover as cópias. Tente de novo daqui a pouco.",
         ["Palette over other apps"] = "Paleta sobre outros aplicativos",
         ["Play, queue or save music without opening Aura"] =
             "Toque, adicione à fila ou salve músicas sem abrir o Aura",

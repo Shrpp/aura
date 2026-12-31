@@ -44,6 +44,10 @@ internal sealed partial class MainWindow
         if (isSlowPart)
         {
             TestSelectionAndUpdates(Check, dir);
+            TestSmartSearch(Check, dir);
+            TestGlobalPalette(Check, dir);
+            TestDuplicates(Check, dir);
+            TestChangedPlaylists(Check, dir);
             Save(SlowTests.GetReportFile(dir));
             return;
         }
@@ -401,8 +405,6 @@ internal sealed partial class MainWindow
         TestSession(dir, Check);
         TestSearch(Check);
         TestLiveSearchAndLyrics(Check, dir);
-        TestSmartSearch(Check, dir);
-        TestGlobalPalette(Check, dir);
         TestRecommendations(Check, dir);
         TestDj(Check, dir);
         TestMediaKeys(Check);

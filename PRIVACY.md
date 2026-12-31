@@ -13,6 +13,7 @@ Everything is in `%LOCALAPPDATA%\AuraMusic`.
 | Taste learned by the DJ, with what you played lately and numbers that identify the songs you know | Choosing the mix and telling new songs from known ones | Yes | Yes |
 | Liked Songs, genres, new releases and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
 | Recent searches and what you opened from them | Showing them in Search | Yes | Yes |
+| Which version of each playlist you saw last | Marking the ones that changed | Yes | Yes |
 | Covers and the picture of your account, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → Data and version** |
 | Preferences and last volume of Aura PC | Remembering your settings | No | No |
 | Spotontrack key, if you add one | Looking up play counts | Yes | No. Delete it in **Settings → Keys and services** |

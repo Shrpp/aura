@@ -148,6 +148,13 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             Player.IsPlaying ? Icons.Pause : Icons.Play,
             () => RunAndReport(Player.TogglePlaybackAsync)
         );
+        if (
+            Window.Page == Page.Playlist
+            && Window.FindEditable(Window.CurrentItem) is MediaItem own
+        )
+            yield return CreateCommand(Translate("Find repeated songs"), "", Icons.Search, () =>
+                Window.DuplicatesScreen.Open(own)
+            );
         yield return CreateCommand(Translate("New playlist"), "", Icons.Add, () =>
             Window.PlaylistEditor.OpenNewPlaylist()
         );

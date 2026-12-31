@@ -516,7 +516,8 @@ internal sealed class SpotifyClient
                     GetText(row["owner"], "id"),
                     row["collaborative"]?.GetValue<bool>() == true,
                     ReadDescription(row),
-                    row["public"]?.GetValue<bool>()
+                    row["public"]?.GetValue<bool>(),
+                    GetText(row, "snapshot_id")
                 )
             );
         }

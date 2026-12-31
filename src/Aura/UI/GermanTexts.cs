@@ -221,6 +221,27 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Changed since you last opened it"] = "Seit dem letzten Öffnen geändert",
+        ["Repeated songs"] = "Doppelte Songs",
+        ["Find repeated songs"] = "Doppelte Songs suchen",
+        ["The same song"] = "Derselbe Song",
+        ["The same recording on different releases"] = "Dieselbe Aufnahme auf verschiedenen Alben",
+        ["One copy has to stay."] = "Eine Kopie muss bleiben.",
+        ["The playlist changed meanwhile. Aura read it again."] =
+            "Die Playlist hat sich inzwischen geändert. Aura hat sie neu gelesen.",
+        ["No repeated songs"] = "Keine doppelten Songs",
+        ["Each song of this playlist is there once."] =
+            "Jeder Song dieser Playlist ist nur einmal da.",
+        ["Remove copies ({0})"] = "Kopien entfernen ({0})",
+        ["Press a copy to choose whether it stays."] =
+            "Klicke auf eine Kopie, um zu wählen, ob sie bleibt.",
+        ["Not back in {1} yet: {0}. Don't close Aura."] =
+            "Noch nicht zurück in {1}: {0}. Schließe Aura nicht.",
+        ["Will be removed"] = "Wird entfernt",
+        ["Stays"] = "Bleibt",
+        ["Back"] = "Zurück",
+        ["Spotify has not finished removing the copies. Try again in a moment."] =
+            "Spotify ist mit dem Entfernen der Kopien noch nicht fertig. Versuche es gleich noch einmal.",
         ["Palette over other apps"] = "Palette über anderen Apps",
         ["Play, queue or save music without opening Aura"] =
             "Musik abspielen, einreihen oder speichern, ohne Aura zu öffnen",

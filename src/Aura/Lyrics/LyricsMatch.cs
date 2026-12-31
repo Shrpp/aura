@@ -61,7 +61,8 @@ internal static class LyricsMatch
     internal static double GetDifference(Song track, double seconds) =>
         track.Duration <= 0 ? 0 : Math.Abs(seconds - track.Duration / 1000.0);
 
-    private static string GetEdition(string title, string album)
+    /// <summary>The kind of version that the notes of the title name, or nothing.</summary>
+    internal static string GetEdition(string title, string album)
     {
         string notes = string.Concat(Notes.Matches(title).Select(match => match.Value));
         var names = Editions

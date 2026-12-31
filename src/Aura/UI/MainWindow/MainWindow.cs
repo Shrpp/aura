@@ -27,6 +27,7 @@ internal sealed partial class MainWindow : Form
     internal TrackListScreen TrackListScreen { get; }
     internal CollectionScreen CollectionScreen { get; }
     internal ReleasesScreen ReleasesScreen { get; }
+    internal DuplicatesScreen DuplicatesScreen { get; }
     internal DevicesScreen DevicesScreen { get; }
     internal HomeScreen HomeScreen { get; }
     internal SearchScreen SearchScreen { get; }
@@ -95,6 +96,8 @@ internal sealed partial class MainWindow : Form
         TrackListScreen = new(this);
         CollectionScreen = new(this);
         ReleasesScreen = new(this);
+        DuplicatesScreen = new(this);
+        DuplicatesScreen.Remover.Changed += Invalidate;
         DevicesScreen = new(this);
         HomeScreen = new(this);
         SearchScreen = new(this);
@@ -372,6 +375,7 @@ internal sealed partial class MainWindow : Form
         CheckFullScreen(now);
         Updates.PlayOnStart(now);
         CheckPageLimits();
+        DuplicatesScreen.CheckConfirmation();
         _mediaControls?.Show(Player.CurrentTrack, Player.IsPlaying);
         if (Player.IsPlaying && !Player.IsSendingCommand)
             Player.SaveSession();

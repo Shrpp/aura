@@ -53,6 +53,10 @@ Drag the progress to see a preview. Aura jumps to that point when you release. O
 
 **Releases** also opens with **See all**, next to **New from your artists** in Home. Spotify needs one request for each artist and can block an app that asks too much, so Aura looks at a few artists each day: 6 from Home and 12 more when you open this page. Until it has seen them all, the page says how many are left.
 
+### Playlists that changed
+
+A green dot next to a playlist means that it changed since you last opened it. It goes away when you open it. What you change in Aura does not count. Aura looks at this when it opens and when you enter **Collection**.
+
 ### Playlists and Liked Songs
 
 The **Genre**, **Artist** and **Era** buttons filter the list and can be combined. Press an active filter to remove it. Press **Title**, **Artist**, **Album**, **Added** or **Duration** to sort. A second press reverses the order and a third restores the original. **Play** and **Shuffle** use what you see. The magnifier searches by title, artist or album, ignoring accents. With a filter, an order or the magnifier, Aura first loads the whole list. Long lists take a few seconds. The target, or **Ctrl + J**, goes to the song that is playing. Press **+** to send a song to the queue.
@@ -77,7 +81,15 @@ If Liked Songs was saved on this PC less than seven days ago, Aura looks there f
 
 ### Changing your playlists
 
-Right-click a song: **Add to a playlist…** shows your own and collaborative playlists. **New playlist…** creates a private one with that song. There is also a button in Collection. In a playlist of yours you can choose **Remove from this playlist** and undo it from the notice. Spotify removes every copy of the song, and **Undo** returns the ones Aura had loaded.
+Right-click a song: **Add to a playlist…** shows your own and collaborative playlists. **New playlist…** creates a private one with that song. There is also a button in Collection. In a playlist of yours you can choose **Remove from this playlist** and undo it from the notice. Spotify removes every copy of the song, and **Undo** returns the ones Aura had loaded. If the song or another release of the same recording is already there, Aura tells you and lets you add it anyway. It checks the playlists you opened and those of up to 50 songs.
+
+### Songs that a playlist has twice
+
+Right-click a playlist of yours and choose **Find repeated songs**. Aura reads it whole and shows the copies in groups. **The same song** is there more than once. **The same recording on different releases** is, for example, a single that is also on the album. Remixes, live, acoustic and remastered versions do not count as copies.
+
+Aura marks the later copies of the same song. The releases are up to you. Press a copy to choose whether it stays; one always does. Then press **Remove copies** twice. You can undo it from the notice for 12 seconds.
+
+Spotify can only remove every copy of a song at once, so Aura adds again the ones that stay, in their places. Those get a new date in **Added**. If the connection fails halfway, the page tells you which songs are missing and **Try again** returns them. Do not close Aura before that.
 
 ### The cover, the name, the description and the privacy
 

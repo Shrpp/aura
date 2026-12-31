@@ -2,7 +2,7 @@ namespace Aura;
 
 /// <summary>
 /// Checking real signatures of Windows takes a quarter of a minute, so those tests run in another
-/// process, next to the rest. It has its own profile, and both write to the same report.
+/// process, next to the rest, with others that need nothing from the main window. It has its own profile, and both write to the same report.
 /// </summary>
 internal static class SlowTests
 {
