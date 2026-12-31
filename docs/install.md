@@ -21,7 +21,7 @@ To remove it, open **Installed apps** in the Windows settings and choose **Aura 
 
 ## 2. Follow the guide
 
-The first time, Aura explains what it asks Spotify for and then guides you through four steps. It marks each one when it is done. You can stop with **Not now** and finish later in **Settings → Playback → Audio on this PC**.
+The first time, Aura explains what it asks Spotify for and then guides you through four steps. A small picture beside each one shows what you will see. Aura marks each step when it is done. You can stop with **Not now** and finish later in **Settings → Playback → Audio on this PC**.
 
 ### Your Spotify
 
@@ -30,7 +30,7 @@ Each person creates their own **Client ID**. It is free. Do not use someone else
 1. Press **Open dashboard** and choose **Create app**. Any name and description will do.
 2. Press **Copy address** and paste it in **Redirect URIs**. It must be exactly `http://127.0.0.1:43821/callback`, with no trailing slash. Press **Add**.
 3. Tick **Web API**, read Spotify's terms and save.
-4. Copy the **Client ID** and paste it into Aura. Do not use the **Client Secret**.
+4. Copy the **Client ID** and return to Aura, which fills it in. You can also paste it yourself. Do not use the **Client Secret**.
 5. Press **Continue with Spotify**, authorise it in the browser and return to Aura.
 
 During sign-in, Aura listens only on your PC for up to four minutes. If you see an address error, check port 43821 and the `/callback` path.
@@ -45,11 +45,14 @@ Press **Install Soloist**. Aura downloads it from Spotify, checks that Spotify s
 
 Press **Get a key** and create it in the [Soloist dashboard](https://developer.spotify.com/dashboard/soloist) with the same Premium account. Paste it into Aura and press **Save and start**. It is not the Client ID. Do not share it.
 
-### Your phone
+### Connect it to Spotify
 
-With your phone on the same network, open Spotify, go to the device picker and choose **Aura PC**. Spotify for desktop also works. When Aura says that it is ready, you can close Spotify and choose a song.
+Tell Spotify once that this player is yours. Choose how in the guide:
 
-You only need the phone the first time, or if you change the key or the account.
+- **With this PC.** Open the Spotify app for Windows, play any song, press the device icon at the bottom right and choose **Aura PC**.
+- **With your phone.** On the same network as the PC, open Spotify, play any song, tap the device icon and choose **Aura PC**.
+
+When Aura says that it is ready, you can close Spotify and choose a song. You only do this again if you change the key or the account.
 
 ### Renewing Soloist
 
@@ -60,7 +63,7 @@ Spotify makes each version of Soloist **expire 90 days after it was built**. Fro
 | Problem | What to do |
 | --- | --- |
 | Aura does not open | Open `AuraSetup.exe` again and press **Install**. Your session and settings are kept. |
-| Aura PC does not appear on the phone | Check that both use the same network and account, and that Windows allows access on your private network. |
+| Aura PC does not appear in Spotify | Check that Spotify uses the same account and, with a phone, the same network. Windows must allow access on your private network. |
 | Soloist closes | It may have expired, or the key is not valid. Renew it or use **Change key**. |
 | “Spotify has limited…” | Wait until the time shown in the notice. Everything else keeps working. |
 

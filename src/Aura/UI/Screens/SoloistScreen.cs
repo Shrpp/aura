@@ -243,9 +243,9 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
     internal void PollReceiver(long now)
     {
         Receiver.WatchWorker();
-        // Whoever has the guide open may still be looking for the phone.
+        // Whoever has the guide open may still be on the way to Spotify.
         if (
-            Window.GuideScreen.IsGuideAt(GuideScreen.GuideStep.Phone)
+            Window.GuideScreen.IsGuideAt(GuideScreen.GuideStep.Connect)
             && Receiver.Running
             && now > Output.ReceiverScanUntil
         )
@@ -345,11 +345,11 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
             Translate("It's private. Soloist stores it in your Windows profile."),
             306
         );
-        string second = Translate("2. Link your phone, just once");
+        string second = Translate("2. Choose Aura PC in Spotify, just once");
         Canvas.DrawLabel(second, ContentLeft, 362, ContentWidth, 30, 17, InkColor, 1);
         Window.DrawHintText(
             Translate(
-                "On the same network, open Spotify on your phone and choose Devices, Aura PC."
+                "Open Spotify on this PC or your phone, press the devices icon and choose Aura PC."
             ),
             394
         );
@@ -386,10 +386,7 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
         Action action;
         if (isReady)
         {
-            Window.DrawHintText(
-                Translate("You can close Spotify on your phone and choose a song in Aura."),
-                212
-            );
+            Window.DrawHintText(Translate("You can close Spotify and choose a song in Aura."), 212);
             label = Output.PrefersLocalOutput
                 ? Translate("View collection")
                 : Translate("Use this PC");
@@ -401,7 +398,7 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
         {
             Window.DrawHintText(
                 Translate(
-                    "Only the first time: open Spotify on your phone, on the same network, and choose Aura PC."
+                    "Only the first time: in Spotify, on this PC or your phone, choose Aura PC as the device."
                 ),
                 212
             );

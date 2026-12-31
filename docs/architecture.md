@@ -139,7 +139,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Devices | `UI/Screens/DevicesScreen.cs` |
 | Soloist: page, installation, renewal and silence | `UI/Screens/SoloistScreen*.cs`, `Infrastructure/SoundCheck.cs`, `Infrastructure/CodeSignature.cs` |
 | Settings, keyboard page and equalizer | `UI/Screens/SettingsScreen*.cs`, `Infrastructure/SystemEqualizer.cs` |
-| Guide of the first day and permissions | `UI/Screens/GuideScreen*.cs` |
+| Guide of the first day and permissions | `UI/Screens/GuideScreen*.cs`, with its moving pictures in `GuideScreen.Pictures.cs` |
 | Problem reports | `UI/Screens/ReportScreen.cs`, `Infrastructure/ProblemReport.cs` |
 | Global play counts | `UI/Screens/StreamCountsScreen.cs` |
 | Notices | `UI/Screens/Notices.cs`, `UI/Toast.cs` |
@@ -148,7 +148,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | **Drawing** | |
 | Texts, shapes, outlines and keys | `UI/Canvas/` |
 | Radii and rounded covers | `UI/Canvas/Shapes.cs`, `UI/MainWindow/MainWindow.Shapes.cs` |
-| Buttons, tabs, sliders and tooltips | `UI/Widgets/` |
+| Buttons, tabs, sliders, switches and tooltips | `UI/Widgets/` |
 | Animations | `UI/Motion.cs`, `UI/MainWindow/MainWindow.Motion.cs` |
 | Saved drawings | `UI/RasterCache.cs` |
 | Dark and light theme | `UI/Palette.cs`, `UI/MainWindow/MainWindow.Theme.cs` |

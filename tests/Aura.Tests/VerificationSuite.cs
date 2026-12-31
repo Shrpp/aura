@@ -193,6 +193,16 @@ internal sealed partial class MainWindow
             GuideScreen.IsGuideAt(GuideScreen.GuideStep.Account),
             "the guide explains the permissions before asking"
         );
+        GuideScreen.FillClientId("not a Client ID");
+        bool ignoresOthers = InputBox.Text == "";
+        GuideScreen.FillClientId("0123456789abcdef0123456789abcdef");
+        Check(
+            ignoresOthers && InputBox.Text.Length == 32,
+            "the guide fills in the Client ID that was copied, and nothing else"
+        );
+        Snapshot("guide-1-account-filled");
+        InputBox.Text = "";
+        Notices.Hide();
         Snapshot("guide-1-account");
         Snapshot("guide-1-account-compact", 880, 610);
         CloseOverlay();

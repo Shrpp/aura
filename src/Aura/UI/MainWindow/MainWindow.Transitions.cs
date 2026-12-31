@@ -119,7 +119,8 @@ internal sealed partial class MainWindow
         Motion.Animate(CrossfadeMs);
     }
 
-    private void DrawCrossfade()
+    /// <param name="height">The player at the bottom does not change with the page.</param>
+    private void DrawCrossfade(int height)
     {
         if (_oldFrame == IntPtr.Zero)
             return;
@@ -129,7 +130,6 @@ internal sealed partial class MainWindow
             ReleaseOldFrame();
             return;
         }
-        int height = Canvas.ToPixels(PlayerTop);
         BlendFunction blend = new BlendFunction { Opacity = (byte)(255 * (1 - progress)) };
         IntPtr target = Canvas.Graphics.GetHdc();
         try

@@ -280,7 +280,12 @@ internal sealed partial class MainWindow
         SaveStep("3-key");
         Set(true, true, true, false);
         seen.Add(window.GuideScreen.Step);
-        SaveStep("4-phone");
+        SaveStep("4-connect");
+        // The pictures and the numbers of the rows change together, on this PC and on the phone.
+        SaveGuideScenes(window, (name, width, height) =>
+            save("guide-scene-" + name, width, height)
+        );
+        window.GuideScreen.RefreshGuide();
         window.SoloistScreen.EditReceiverKey();
         seen.Add(window.GuideScreen.Step);
         window.SoloistScreen.CancelKeyChange();
@@ -292,7 +297,7 @@ internal sealed partial class MainWindow
                 && seen.SequenceEqual([
                     GuideScreen.GuideStep.Player,
                     GuideScreen.GuideStep.Key,
-                    GuideScreen.GuideStep.Phone,
+                    GuideScreen.GuideStep.Connect,
                     GuideScreen.GuideStep.Key,
                     GuideScreen.GuideStep.Done,
                 ])

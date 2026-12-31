@@ -174,6 +174,13 @@ internal sealed partial class MainWindow
         ScrollLimit = 0;
         if (IsMiniPlayer)
             MiniPlayer.Draw();
+        else if (OpenOverlay == Overlay.Welcome)
+        {
+            // It covers everything, so there is no need to draw what is behind.
+            GuideScreen.DrawWelcome();
+            DrawCrossfade(ClientSize.Height);
+            Notices.Draw();
+        }
         else
         {
             var actualPointer = Widgets.Pointer;
@@ -189,13 +196,11 @@ internal sealed partial class MainWindow
                 TopBar.Draw();
             Widgets.Pointer = actualPointer;
             DrawOverlay();
-            DrawCrossfade();
+            DrawCrossfade(Canvas.ToPixels(PlayerTop));
             if (IsFullScreen)
                 DrawFullScreenControls();
             else
                 PlayerBar.Draw();
-            if (OpenOverlay == Overlay.Welcome)
-                GuideScreen.DrawWelcome();
             Notices.Draw();
         }
         Widgets.DrawFocus();

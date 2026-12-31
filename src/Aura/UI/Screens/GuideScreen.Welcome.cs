@@ -9,6 +9,8 @@ internal sealed partial class GuideScreen
 
     internal float WelcomeFieldWidth { get; set; }
 
+    private float PictureWidth => Window.WindowWidth * .42f;
+
     /// <summary>In the smallest window, the rows give up room for the buttons.</summary>
     private float WelcomeRowHeight => Window.WindowHeight < 660 ? 48 : 58;
 
@@ -54,8 +56,9 @@ internal sealed partial class GuideScreen
         Window.ToggleOverlay(MainWindow.Overlay.Welcome);
         IsGuideOpen = !Spotify.Connected || Settings.IsGuidePending;
         Window.SoloistScreen.ReadReceiverState();
+        FindSpotifyApp();
         Step = FindGuideStep();
-        Window.InputBox.PlaceholderText = Translate("32-character Client ID");
+        Window.InputBox.PlaceholderText = Translate("Your Client ID");
         Window.InputBox.Text = Spotify.ClientId;
         Window.LayoutInputs();
         FocusGuideField();
@@ -100,7 +103,7 @@ internal sealed partial class GuideScreen
         Window.MenuTargets.Clear();
         Window.OverlayBounds = new RectangleF(0, 0, Window.WindowWidth, Window.WindowHeight);
         Canvas.FillRoundedRect(0, 0, Window.WindowWidth, Window.WindowHeight, BackgroundColor);
-        float pictureWidth = Window.WindowWidth * .42f;
+        float pictureWidth = PictureWidth;
         float x = pictureWidth + Math.Clamp(Window.WindowWidth * .05f, 40, 84);
         float width = Math.Min(Window.WindowWidth - x - 44, 520);
         if (IsGuideOpen)
@@ -198,6 +201,11 @@ internal sealed partial class GuideScreen
             size,
             ToColor(InkColor)
         );
+        if (!IsGuideOpen)
+            return;
+        DrawMovingBars(width / 2, (Window.WindowHeight + size) / 2 + 70, .7f);
+        if (Motion.IsEnabled)
+            KeepMoving();
     }
 
     internal void DrawTextLink(string text, float x, float y, Action action)

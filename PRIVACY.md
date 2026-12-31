@@ -31,6 +31,10 @@ Encryption uses DPAPI, the Windows protection tied to your user. It does not pro
 
 As with any connection, these services see your IP address.
 
+## The clipboard
+
+In the first step of the guide, when you return to Aura, it looks at the text you copied. If it is exactly a Client ID (32 letters and digits), Aura writes it in its box. Anything else is ignored, and nothing is stored or sent. It does not look at the clipboard anywhere else.
+
 ## Permissions
 
 Aura's first window explains each Spotify permission before asking for it. Aura never sees your password: you type it on Spotify's page.

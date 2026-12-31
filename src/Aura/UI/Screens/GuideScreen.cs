@@ -5,7 +5,14 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
 {
     private const float GuideRowHeight = 54;
     private const float GuideNumberSize = 26;
+    private const string DashboardAddress = "https://developer.spotify.com/dashboard";
+    private const string SpotifyAppAddress = "spotify:";
+    private const string SpotifyDownloadAddress = "https://www.spotify.com/download/windows/";
     internal bool IsGuideOpen { get; set; }
+
+    /// <summary>Spotify on this PC links Aura PC as well as the phone does.</summary>
+    internal bool IsLinkingFromPhone { get; set; }
+    private bool _hasSpotifyApp;
     private bool _hasStartedGuide;
     internal GuideStep Step { get; set; }
 
@@ -15,7 +22,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         Account,
         Player,
         Key,
-        Phone,
+        Connect,
         Done,
     }
 
@@ -32,7 +39,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
                 : Window.SoloistScreen.NeedsReceiverKey
                     ? GuideStep.Key
                     : !Output.IsReceiverReady
-                        ? GuideStep.Phone
+                        ? GuideStep.Connect
                         : GuideStep.Done;
 
     /// <summary>Moves to the step that is missing now. Painting must not decide it.</summary>
@@ -51,6 +58,41 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         Window.LayoutInputs();
         FocusGuideField();
         Invalidate();
+    }
+
+    /// <summary>
+    /// The number was copied in the browser, so nobody has to paste it. Only the shape of a Client
+    /// ID is taken, and only while Aura asks for it.
+    /// </summary>
+    internal void ReadCopiedClientId()
+    {
+        if (!IsGuideAt(GuideStep.Account) || Window.InputBox.Text != "")
+            return;
+        try
+        {
+            FillClientId(Clipboard.GetText().Trim());
+        }
+        catch (ExternalException)
+        {
+            // Another program is using it. The user can still paste.
+        }
+    }
+
+    internal void FillClientId(string copied)
+    {
+        if (!Regex.IsMatch(copied, "^[0-9a-f]{32}$"))
+            return;
+        Window.InputBox.Text = copied;
+        ShowToast(Translate("Client ID added. Now press Continue."), 6);
+    }
+
+    private void FindSpotifyApp()
+    {
+        using var opener = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(
+            @"spotify\shell\open\command"
+        );
+        _hasSpotifyApp = IsTestMode || opener != null;
+        IsLinkingFromPhone = !_hasSpotifyApp;
     }
 
     private void FocusGuideField()
@@ -94,7 +136,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         if (Step is GuideStep.Welcome)
             DrawWelcomePicture(panelWidth);
         else
-            DrawGuideSteps(panelWidth);
+            DrawGuidePicture(panelWidth);
         Window.TopBar.DrawWindowButtons();
         float height = Step switch
         {
@@ -102,7 +144,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             GuideStep.Account => 420,
             GuideStep.Player => 292,
             GuideStep.Key => 310,
-            GuideStep.Phone => 326,
+            GuideStep.Connect => 372,
             _ => 150,
         };
         float y = Math.Max(52, (Window.WindowHeight - height) / 2);
@@ -124,8 +166,8 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             case GuideStep.Key:
                 DrawGuideKey(x, y, width);
                 break;
-            case GuideStep.Phone:
-                DrawGuidePhone(x, y, width);
+            case GuideStep.Connect:
+                DrawGuideConnection(x, y, width);
                 break;
             default:
                 DrawGuideAction(Translate("Choose music"), x, y, Window.CloseOverlay);
@@ -138,108 +180,26 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         {
             GuideStep.Welcome => (
                 Translate("Welcome to Aura"),
-                Translate("This is what it will ask Spotify for, and why.")
+                Translate("Four short steps, only once. This is what Aura will ask for:")
             ),
             GuideStep.Account => (
                 Translate("Connect your Spotify"),
-                Translate("Spotify asks each person for a free app of their own.")
+                Translate("Spotify gives everyone a free pass. Let's get yours.")
             ),
             GuideStep.Player => (
                 Translate("Install the player"),
-                Translate("Soloist, by Spotify, plays the music on this PC.")
+                Translate("It's called Soloist, it's from Spotify and it makes the sound.")
             ),
             GuideStep.Key => (
                 Translate("Add your key"),
-                Translate("It lets Soloist play with your account. It's free.")
+                Translate("It lets the player use your account. It's free.")
             ),
-            GuideStep.Phone => (
-                Translate("Link your phone"),
-                Translate("Only this once. Then you can close Spotify there.")
+            GuideStep.Connect => (
+                Translate("Choose Aura PC in Spotify"),
+                Translate("Only this once, so that Spotify knows this PC is yours.")
             ),
             _ => (Translate("Aura is ready"), Translate("Choose a song and it will sound here.")),
         };
-
-    /// <summary>The whole path, with what is done and what is left.</summary>
-    private void DrawGuideSteps(float width)
-    {
-        const float rowHeight = 62;
-        const float circle = 32;
-        Canvas.FillRoundedRect(0, 0, width, Window.WindowHeight, Shade(0x0d0d0d));
-        float x = Math.Clamp(width * .16f, 48, 90);
-        DrawWordmark(Canvas.Graphics, x, 54, 20, ToColor(InkColor));
-        (GuideStep Step, string Name)[] steps =
-        [
-            (GuideStep.Account, Translate("Your Spotify")),
-            (GuideStep.Player, Translate("The player")),
-            (GuideStep.Key, Translate("Your key")),
-            (GuideStep.Phone, Translate("Your phone")),
-        ];
-        float y = (Window.WindowHeight - steps.Length * rowHeight) / 2;
-        for (int i = 0; i < steps.Length; i++)
-        {
-            bool isDone = steps[i].Step < Step;
-            bool isCurrent = steps[i].Step == Step;
-            if (i < steps.Length - 1)
-                Canvas.FillGlass(
-                    x + circle / 2 - 1,
-                    y + circle + 5,
-                    2,
-                    rowHeight - circle - 10,
-                    isDone ? .5f : .12f,
-                    1
-                );
-            DrawGuideNumber(i + 1, x, y, circle, isDone, isCurrent);
-            Canvas.DrawLabel(
-                steps[i].Name,
-                x + circle + 18,
-                y,
-                width - x - circle - 30,
-                circle,
-                18,
-                isDone || isCurrent ? InkColor : FaintColor,
-                isCurrent ? 2 : 1
-            );
-            y += rowHeight;
-        }
-    }
-
-    private void DrawGuideNumber(
-        int number,
-        float x,
-        float y,
-        float size,
-        bool isDone,
-        bool isCurrent
-    )
-    {
-        if (isDone)
-        {
-            using var circle = CreateRoundedRect(x, y, size, size, size / 2);
-            using var brush = CreateHaloBrush(new(x, y, size, size));
-            Canvas.Graphics.FillPath(brush, circle);
-            using var pen = new Pen(Color.White, 2.6f)
-            {
-                StartCap = LineCap.Round,
-                EndCap = LineCap.Round,
-                LineJoin = LineJoin.Round,
-            };
-            Canvas.Graphics.DrawLines(
-                pen,
-                [
-                    new PointF(x + size * .31f, y + size * .52f),
-                    new PointF(x + size * .44f, y + size * .65f),
-                    new PointF(x + size * .69f, y + size * .38f),
-                ]
-            );
-            return;
-        }
-        if (isCurrent)
-            Canvas.FillRoundedRect(x, y, size, size, InkColor, size / 2);
-        else
-            Canvas.FillGlass(x, y, size, size, .1f, size / 2);
-        int color = isCurrent ? BackgroundColor : MutedColor;
-        Canvas.DrawLabel(number.ToString(), x, y, size, size, size * .45f, color, 1, 1);
-    }
 
     private void DrawGuideWelcome(float x, float y, float width)
     {
@@ -258,13 +218,17 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
     {
         DrawGuideRow(
             1,
-            Translate("Create an app"),
-            Translate("Any name and description will do."),
+            Translate("Press Create app on Spotify's page"),
+            Translate("Sign in with your usual Spotify. Any name will do."),
             x,
             y,
             width,
-            Translate("Open dashboard"),
-            () => OpenUrl("https://developer.spotify.com/dashboard")
+            Translate("Open the page"),
+            () =>
+            {
+                ChooseScene(0);
+                OpenUrl(DashboardAddress);
+            }
         );
         DrawGuideRow(
             2,
@@ -273,11 +237,12 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             x,
             y + GuideRowHeight,
             width,
-            Translate("Copy address"),
+            Translate("Copy"),
             () =>
             {
+                ChooseScene(1);
                 Clipboard.SetText(SpotifyClient.RedirectUri);
-                ShowToast(Translate("Address copied."), 3);
+                ShowToast(Translate("Address copied. Now paste it on Spotify's page."), 4);
             }
         );
         DrawGuideRow(
@@ -290,8 +255,8 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         );
         DrawGuideRow(
             4,
-            Translate("Copy its Client ID and paste it here"),
-            Translate("Not the Client Secret, which nobody should see."),
+            Translate("Copy the Client ID and come back"),
+            Translate("Aura fills it in by itself. Never share the Client Secret."),
             x,
             y + 3 * GuideRowHeight,
             width
@@ -325,8 +290,8 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
     {
         DrawGuideRow(
             1,
-            Translate("Create a key"),
-            Translate("Use the same Premium account."),
+            Translate("Create your key"),
+            Translate("On Spotify's page, with the same Premium account."),
             x,
             y,
             width,
@@ -336,7 +301,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         DrawGuideRow(
             2,
             Translate("Paste it here"),
-            Translate("It's private. Soloist stores it on this PC."),
+            Translate("It works like a password. It stays on this PC."),
             x,
             y + GuideRowHeight,
             width
@@ -366,20 +331,54 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             Widgets.DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
 
-    private void DrawGuidePhone(float x, float y, float width)
+    private void DrawGuideConnection(float x, float y, float width)
     {
-        DrawGuideRow(
-            1,
-            Translate("Use the same Wi-Fi as this PC"),
-            Translate("If Windows asks about Soloist, allow it."),
+        Widgets.DrawSegments(
+            "guide-device",
             x,
             y,
-            width
+            [Translate("With this PC"), Translate("With my phone")],
+            IsLinkingFromPhone ? 1 : 0,
+            choice =>
+            {
+                IsLinkingFromPhone = choice == 1;
+                ShowScenesInTurn();
+                Invalidate();
+            }
         );
+        y += 54;
+        if (IsLinkingFromPhone)
+            DrawGuideRow(
+                1,
+                Translate("Play a song in Spotify, on your phone"),
+                Translate("With the same Wi-Fi as this PC."),
+                x,
+                y,
+                width
+            );
+        else
+            DrawGuideRow(
+                1,
+                Translate("Play a song in Spotify, on this PC"),
+                _hasSpotifyApp
+                    ? Translate("If Windows asks about Soloist, allow it.")
+                    : Translate("It has to be the Windows app, not the web page."),
+                x,
+                y,
+                width,
+                _hasSpotifyApp ? Translate("Open Spotify") : Translate("Download it"),
+                () =>
+                {
+                    ChooseScene(0);
+                    OpenUrl(_hasSpotifyApp ? SpotifyAppAddress : SpotifyDownloadAddress);
+                }
+            );
         DrawGuideRow(
             2,
-            Translate("Open Spotify on your phone"),
-            Translate("Play any song and tap the devices icon."),
+            Translate("Press the devices icon"),
+            IsLinkingFromPhone
+                ? Translate("At the bottom, next to the song.")
+                : Translate("At the bottom right, next to the volume."),
             x,
             y + GuideRowHeight,
             width
@@ -396,7 +395,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             y + 2 * GuideRowHeight,
             width
         );
-        y += 3 * GuideRowHeight + 14;
+        y += 3 * GuideRowHeight + 10;
         float right = DrawGuideAction(
             !Output.ReceiverRunning ? Translate("Start Soloist")
                 : Output.IsScanning ? Translate("Checking…")
@@ -420,6 +419,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
         Widgets.DrawTab(Translate("Not now"), right, y + 5, false, LeaveGuide, 14);
     }
 
+    /// <summary>One thing to do. Its number is lit while the picture shows it.</summary>
     private void DrawGuideRow(
         int number,
         string title,
@@ -432,7 +432,20 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
     )
     {
         const float indent = GuideNumberSize + 14;
-        Canvas.FillGlass(x, y + 6, GuideNumberSize, GuideNumberSize, .1f, GuideNumberSize / 2);
+        // First, so that the link stays on top of it.
+        Widgets.AddHitArea(x - 6, y - 4, width + 12, GuideRowHeight - 6, () =>
+            ChooseScene(number - 1)
+        );
+        bool isShown = GetPicture(CountScenes()).Scene == number - 1;
+        float light = Widgets.GlideTo("guide-row-" + number, isShown ? 1 : 0);
+        Canvas.FillShape(
+            x,
+            y + 6,
+            GuideNumberSize,
+            GuideNumberSize,
+            GetClearInk(.1f + .9f * light),
+            GuideNumberSize / 2
+        );
         Canvas.DrawLabel(
             number.ToString(),
             x,
@@ -440,7 +453,7 @@ internal sealed partial class GuideScreen(MainWindow window) : AppScreen(window)
             GuideNumberSize,
             GuideNumberSize,
             12,
-            InkColor,
+            BlendRgb(InkColor, BackgroundColor, light),
             1,
             1
         );

@@ -85,7 +85,7 @@ internal sealed partial class AudioOutput(IAppHost host) : AppService(host)
             Host.AskForOutput();
             throw new InvalidOperationException(
                 Translate(
-                    "In Spotify on your phone, choose Aura PC and check the connection again."
+                    "In Spotify, on this PC or your phone, choose Aura PC and check the connection again."
                 )
             );
         }

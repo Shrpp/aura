@@ -44,9 +44,11 @@ internal sealed partial class MainWindow
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
+        if (IsTestMode)
+            return;
+        GuideScreen.ReadCopiedClientId();
         if (
-            IsTestMode
-            || Page != Page.Settings
+            Page != Page.Settings
             || SettingsScreen.Section != SettingsScreen.SettingsSection.Equalizer
         )
             return;

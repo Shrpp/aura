@@ -62,7 +62,11 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
         );
         float room =
             (
-                Window.OpenOverlay is MainWindow.Overlay.None or MainWindow.Overlay.Palette
+                Window.OpenOverlay
+                    is MainWindow.Overlay.None
+                        or MainWindow.Overlay.Palette
+                        // It covers the whole window, so there is no free side to stay in.
+                        or MainWindow.Overlay.Welcome
                     ? Window.WindowWidth
                     : Window.OverlayBounds.X
             )
