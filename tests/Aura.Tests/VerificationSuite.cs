@@ -50,6 +50,7 @@ internal sealed partial class MainWindow
             TestChangedPlaylists(Check, dir);
             TestSmartPause(Check, dir);
             TestDynamicHome(Check, dir);
+            TestFairShuffle(Check);
             Save(SlowTests.GetReportFile(dir));
             return;
         }

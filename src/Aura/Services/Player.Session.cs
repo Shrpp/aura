@@ -25,7 +25,13 @@ internal sealed partial class Player
                 : Upcoming;
         if (QueueOwnerId != "" && QueueOwnerId != CurrentTrack.Id)
             return;
-        Checkpoint = SavedPlayback.Create(CurrentTrack, ProgressMs, queue, Source?.Name);
+        Checkpoint = SavedPlayback.Create(
+            CurrentTrack,
+            ProgressMs,
+            queue,
+            Source?.Name,
+            Source?.GetListPath()
+        );
         _sessionSavedAt = NowMs;
         if (IsTestMode || Checkpoint == null)
             return;
@@ -85,7 +91,8 @@ internal sealed partial class Player
         Source = new(
             string.IsNullOrEmpty(state.Source) ? Translate("Last session") : state.Source,
             null,
-            [state.Track, .. state.Next]
+            [state.Track, .. state.Next],
+            ListPath: state.ListPath
         );
         SetPlaybackState(state.Track, state.PositionMs, false);
         Host.PrepareCovers(state.Next.Take(3));

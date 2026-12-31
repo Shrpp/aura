@@ -99,7 +99,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Memory while minimized | `UI/MainWindow/MainWindow.Memory.cs` |
 | **Services** | |
 | Synchronisation with Spotify and orders | `Services/Player.cs`, `Services/Player.Controls.cs` |
-| Queue, shuffle and edits of the queue | `Services/Player.Queue.cs`, `Services/Player.PendingQueue.cs`, `Services/Player.QueueEditing.cs`, `Services/Player.QueueUndo.cs` |
+| Queue, shuffle and edits of the queue | `Services/Player.Queue.cs`, `Services/Player.Shuffle.cs`, `Services/Player.PendingQueue.cs`, `Services/Player.QueueEditing.cs`, `Services/Player.QueueUndo.cs` |
 | Last session and sleep timer | `Services/Player.Session.cs`, `Services/Player.SleepTimer.cs` |
 | Fade between songs | `Services/TrackFader.cs`, `Models/TrackFade.cs`, `Infrastructure/ProcessVolume.cs` |
 | Songs to discover in Home | `Services/Dj.Suggestions.cs` |

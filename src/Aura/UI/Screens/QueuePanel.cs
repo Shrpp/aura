@@ -318,6 +318,14 @@ internal sealed partial class QueuePanel(MainWindow window) : AppScreen(window)
         var tracks = Window.TrackListScreen.CanFilterList
             ? Window.TrackListScreen.ShownTracks
             : Window.Tracks;
-        return Player.ShuffleAsync(new(Window.TopBar.GetPageCaption(), null, tracks.ToList()));
+        // A long list is on screen only as far as the user went down. A filter asks for it whole.
+        string path =
+            !Window.HasMoreTracks || Window.TrackListScreen.ListView.IsRefined ? null
+            : Window.Page == Page.Liked ? PlaybackSource.LikedPath
+            : Window.Page == Page.Playlist ? PlaybackSource.GetPlaylistPath(Window.CurrentItem.Id)
+            : null;
+        return Player.ShuffleAsync(
+            new(Window.TopBar.GetPageCaption(), null, tracks.ToList(), ListPath: path)
+        );
     }
 }

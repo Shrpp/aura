@@ -666,4 +666,20 @@ OK   nothing changes under the pointer or after going down
 OK   it changes at rest and on a new visit
 OK   the next start shows it at once, without asking Spotify
 OK   signing out deletes it
+OK   every song of the list has the same chance
+OK   a mix has songs played often and others that seldom sound
+OK   what sounded a while ago waits while there are other songs
+OK   the songs change from one mix to the next
+OK   two mixes in a row repeat nothing in a long list
+OK   a list of 1 gives all it can, without copies
+OK   a list of 2 gives all it can, without copies
+OK   a list of 7 gives all it can, without copies
+OK   a list of 39 gives all it can, without copies
+OK   a list of 41 gives all it can, without copies
+OK   Playlist: a shuffle reaches the songs that are not on screen
+OK   Liked: a shuffle reaches the songs that are not on screen
+OK   several quick presses ask Spotify nothing more
+OK   from any page, it takes the whole list that plays
+OK   without Spotify it uses the songs it has
+OK   the next start remembers the list, and only a valid address
 Offline checks with simulated replies. No music was played.

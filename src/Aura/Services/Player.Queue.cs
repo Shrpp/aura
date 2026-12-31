@@ -196,41 +196,6 @@ internal sealed partial class Player
         await PlaySourceAsync(new(Translate("Queue"), null, snapshot), 0);
     }
 
-    private static List<Song> ShuffleTracks(
-        IEnumerable<Song> songs,
-        string currentId,
-        string avoidFirstId,
-        int count = 40
-    )
-    {
-        var pool = songs
-            .Where(track => track.Id != currentId)
-            .DistinctBy(track => track.Id)
-            .ToList();
-        var result = new List<Song>();
-        while (pool.Count > 0 && result.Count < count)
-        {
-            int first = Random.Shared.Next(pool.Count);
-            int chosen = first;
-            for (int step = 0; step < pool.Count; step++)
-            {
-                int candidate = (first + step) % pool.Count;
-                if (
-                    result.Count == 0
-                        ? pool[candidate].Id != avoidFirstId
-                        : pool[candidate].Artist != result[^1].Artist
-                )
-                {
-                    chosen = candidate;
-                    break;
-                }
-            }
-            result.Add(pool[chosen]);
-            pool.RemoveAt(chosen);
-        }
-        return result;
-    }
-
     private async Task<List<Song>> LoadShufflePoolAsync(bool favorites, int sessionEpoch)
     {
         var pool = new List<Song>();
@@ -299,7 +264,6 @@ internal sealed partial class Player
         int sessionEpoch = Spotify.SessionEpoch;
         string id = CurrentTrack?.Id;
         source ??= Source;
-        var pool = source?.Items.Count > 0 ? source.Items.ToList() : Upcoming.ToList();
         var previous = Upcoming.ToList();
         IsShuffling = true;
         IsQueueEdited = false;
@@ -307,6 +271,8 @@ internal sealed partial class Player
         Invalidate();
         try
         {
+            var known = source == null ? [] : await ReadWholeSourceAsync(source, sessionEpoch);
+            var pool = known.Count > 0 ? known.ToList() : Upcoming.ToList();
             if (pool.Count(track => track.Id != id) < 2)
                 pool.AddRange(await LoadShufflePoolAsync(false, sessionEpoch));
             if (
@@ -316,7 +282,7 @@ internal sealed partial class Player
                 || CurrentTrack?.Id != id
             )
                 return;
-            var order = ShuffleTracks(pool, id, Upcoming.FirstOrDefault()?.Id);
+            var order = ShuffleTracks(pool, id, Upcoming, ReadHabits?.Invoke());
             if (order.Count == 0)
             {
                 ShowToast(Translate("Choose a list with more songs to shuffle."));
@@ -325,12 +291,20 @@ internal sealed partial class Player
             Shuffled?.Invoke();
             if (id == null)
             {
-                await PlaySourceAsync(new(Translate("Shuffle"), null, order), 0);
+                await PlaySourceAsync(
+                    new(Translate("Shuffle"), null, order, ListPath: source?.GetListPath()),
+                    0
+                );
                 return;
             }
             await HoldQueueAsync(id, order);
             if (ticket == _shuffleTicket)
-                Source = new(source?.Name ?? Translate("Shuffle"), null, pool);
+                Source = new(
+                    source?.Name ?? Translate("Shuffle"),
+                    null,
+                    pool,
+                    ListPath: source?.GetListPath()
+                );
         }
         catch
         {

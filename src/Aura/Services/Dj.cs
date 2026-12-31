@@ -39,6 +39,7 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
     {
         SessionMixer = null;
         LoadedTaste = null;
+        MostPlayed = [];
         if (IsTestMode)
             return;
         try
@@ -81,6 +82,7 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
         player.RecommendationsRead += (track, recommended) =>
             Learn(() => Taste.RecordRelated(track, recommended));
         player.ReplanAfterSkip = TryReplanAsync;
+        player.ReadHabits = ReadHabits;
         player.TrackConfirmed += () =>
         {
             if (!IsTestMode && IsEnding())

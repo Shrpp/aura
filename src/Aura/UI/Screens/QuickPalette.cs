@@ -314,7 +314,12 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     {
         bool isLiked = index < likedCount;
         PlaybackSource source = isLiked
-            ? new PlaybackSource(Translate("Liked Songs"), null, songs.Take(likedCount).ToList())
+            ? new PlaybackSource(
+                Translate("Liked Songs"),
+                null,
+                songs.Take(likedCount).ToList(),
+                ListPath: PlaybackSource.LikedPath
+            )
             : new PlaybackSource(Translate("Search"), null, [songs[index]]);
         int start = isLiked ? index : 0;
         return
