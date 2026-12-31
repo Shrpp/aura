@@ -174,6 +174,7 @@ internal sealed partial class SoloistReceiver : IDisposable
                 Translate("Copy the whole Soloist key, without spaces.")
             );
         Stop();
+        StopLeftover();
         using var setup = Launch(true);
         try
         {
@@ -207,11 +208,13 @@ internal sealed partial class SoloistReceiver : IDisposable
         if (!Configured)
             throw new InvalidOperationException(Translate("Set up your Soloist key first."));
         Stop();
+        StopLeftover();
         // A receiver that was killed leaves its old port behind.
         File.Delete(PortFile);
         var process = Launch(false);
         WasReplaced = false;
         _process = process;
+        _startedAt = NowMs;
         process.Exited += (_, _) =>
         {
             if (!_disposed && process == _process)
@@ -350,6 +353,7 @@ internal sealed partial class SoloistReceiver : IDisposable
     {
         var process = _process;
         _process = null;
+        ForgetWorker();
         if (process == null)
             return;
         try

@@ -58,6 +58,7 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
                             if (IsDisposed || Receiver.Running || !Output.PrefersLocalOutput)
                                 return;
                             bool wasReplaced = Receiver.WasReplaced;
+                            bool closedAfterWorking = Receiver.ClosedAfterWorking;
                             ReadReceiverState();
                             ReceiverFailed = true;
                             Output.IsReceiverLoggedIn = false;
@@ -70,6 +71,15 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
                             }
                             if (wasReplaced)
                             {
+                                Window.ExecuteAndReport(StartReceiver);
+                                return;
+                            }
+                            if (closedAfterWorking)
+                            {
+                                ShowToast(
+                                    Translate("Soloist closed, and Aura is starting it again."),
+                                    6
+                                );
                                 Window.ExecuteAndReport(StartReceiver);
                                 return;
                             }
@@ -232,6 +242,7 @@ internal sealed partial class SoloistScreen(MainWindow window) : AppScreen(windo
 
     internal void PollReceiver(long now)
     {
+        Receiver.WatchWorker();
         // Whoever has the guide open may still be looking for the phone.
         if (
             Window.GuideScreen.IsGuideAt(GuideScreen.GuideStep.Phone)

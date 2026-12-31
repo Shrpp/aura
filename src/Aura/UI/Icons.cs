@@ -1,7 +1,9 @@
 namespace Aura;
 
-/// <summary>Names of the icons. <see cref="IconShapes"/> draws most of them, and the rest are glyphs
-/// from the Segoe Fluent Icons font that ships with Windows 11.</summary>
+/// <summary>
+/// Names of the icons. <see cref="IconShapes"/> draws all of them, because the fonts of Windows
+/// change with its version: Windows 10 does not have the one of Windows 11.
+/// </summary>
 internal static class Icons
 {
     internal const string Add = "\uE710";
@@ -9,9 +11,7 @@ internal static class Icons
     internal const string Back = "\uE72B";
     internal const string CheckMark = "\uE73E";
     internal const string ChevronDown = "\uE70D";
-    internal const string ChevronRight = "\uE76C";
     internal const string ChevronUp = "\uE70E";
-    internal const string Clock = "\uE917";
     internal const string Close = "\uE8BB";
     internal const string Contrast = "\uE793";
     internal const string Computer = "\uE7F8";

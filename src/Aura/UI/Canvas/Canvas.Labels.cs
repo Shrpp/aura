@@ -30,7 +30,6 @@ internal sealed partial class Canvas
             font = weight switch
             {
                 4 => new Font("Segoe UI Emoji", size, GraphicsUnit.Pixel),
-                3 => new Font("Segoe Fluent Icons", size, GraphicsUnit.Pixel),
                 2 => new Font(Typeface.Bold, size, FontStyle.Bold, GraphicsUnit.Pixel),
                 1 => new Font(Typeface.SemiBold, size, FontStyle.Regular, GraphicsUnit.Pixel),
                 _ => new Font(Typeface.Regular, size, FontStyle.Regular, GraphicsUnit.Pixel),

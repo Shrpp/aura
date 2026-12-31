@@ -9,7 +9,7 @@ internal static class TestProgram
         if (args.Length == 0)
         {
             Console.Error.WriteLine(
-                "Usage: Aura.Tests <output-folder>, --live-lyrics, "
+                "Usage: Aura.Tests <output-folder>, --live-lyrics, --soloist-recovery, "
                     + "--banner=<file>, --paint-times, --frame-times, --startup, --long-use=<seconds>, --palette or --window=<profile-folder> [--demo]"
             );
             return 2;
@@ -25,6 +25,12 @@ internal static class TestProgram
         if (args[0] == "--live-lyrics")
         {
             MainWindow.CheckLiveLyrics();
+            return 0;
+        }
+
+        if (args[0] == "--soloist-recovery")
+        {
+            MainWindow.CheckSoloistRecovery();
             return 0;
         }
 

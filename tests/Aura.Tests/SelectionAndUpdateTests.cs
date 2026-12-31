@@ -362,6 +362,8 @@ internal sealed partial class MainWindow
         var signature = File.Exists(soloist)
             ? Task.Run(() => AcceptsOnlySpotifyAsync(soloist, dir))
             : null;
+        TestLeftoverSoloist(check, dir);
+        TestIconShapes(check);
         TestSoloistInstallation(check, dir, soloist);
         if (signature != null)
             check(
