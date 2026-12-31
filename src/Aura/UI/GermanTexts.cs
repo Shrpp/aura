@@ -221,6 +221,16 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Edit details"] = "Details bearbeiten",
+        ["Add a description"] = "Beschreibung hinzufügen",
+        ["Description"] = "Beschreibung",
+        ["Choose a picture"] = "Bild auswählen",
+        ["Pictures"] = "Bilder",
+        ["Playlist updated."] = "Playlist aktualisiert.",
+        ["Aura can't use that picture."] = "Aura kann dieses Bild nicht verwenden.",
+        ["Allow Aura to change covers in your browser, then come back."] =
+            "Erlaube Aura im Browser, Cover zu ändern, und komm zurück.",
+        ["Ready. Now choose the picture."] = "Fertig. Wähle jetzt das Bild.",
         ["DJ mix from this song"] = "DJ-Mix ausgehend von diesem Titel",
         ["DJ mix from this artist"] = "DJ-Mix ausgehend von diesem Künstler",
         ["Save this mix"] = "Diesen Mix speichern",
@@ -369,8 +379,8 @@ internal static class GermanTexts
             "Spotify teilt die Songs dieser Playlist nicht mit anderen Apps.",
         ["Choose a song and the music continues."] = "Wähle einen Song, und die Musik geht weiter.",
         ["Your library"] = "Deine Bibliothek",
-        ["See and save Liked Songs, albums and playlists"] =
-            "Lieblingssongs, Alben und Playlists verwalten",
+        ["See and change Liked Songs, albums, playlists and covers"] =
+            "Lieblingssongs, Alben, Playlists und Cover verwalten",
         ["Play, pause and change songs"] = "Abspielen, pausieren und Songs wechseln",
         ["Your taste"] = "Dein Geschmack",
         ["Top and recent songs, for Home and the DJ"] =

@@ -247,6 +247,15 @@ internal sealed partial class MainWindow
                 Icons.Forward
             )
         );
+        if (page == Page.Playlist && PlaylistDetails.FindOwn(item) is MediaItem own)
+            actions.Add(
+                // This menu must close before the panel takes the keyboard.
+                new(
+                    Translate("Edit details"),
+                    () => BeginInvoke(() => PlaylistDetails.Open(own)),
+                    Icons.Edit
+                )
+            );
         actions.Add(
             new(Translate("Copy link"), () => CopyLink(GetLinkKind(page), item.Id), Icons.Link)
         );

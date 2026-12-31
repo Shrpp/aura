@@ -12,6 +12,12 @@ internal sealed class SpotifyClient
     private const string TokenEndpoint = "https://accounts.spotify.com/api/token";
     private const string Scopes =
         "playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-read-playback-state user-modify-playback-state user-top-read user-read-recently-played user-follow-read user-follow-modify playlist-modify-private playlist-modify-public";
+
+    /// <summary>
+    /// It is requested with the others, but a session without it is complete: only changing a cover
+    /// needs it.
+    /// </summary>
+    private const string CoverScope = "ugc-image-upload";
     private static readonly HttpClient SharedHttp = new(
         new HttpClientHandler { AllowAutoRedirect = false }
     )
@@ -25,7 +31,10 @@ internal sealed class SpotifyClient
         _http = SharedHttp;
     }
 
-    internal SpotifyClient(HttpMessageHandler fixture, string grantedScopes = Scopes)
+    internal SpotifyClient(
+        HttpMessageHandler fixture,
+        string grantedScopes = Scopes + " " + CoverScope
+    )
     {
         _http = new HttpClient(fixture);
         _grantedScopes = grantedScopes;
@@ -41,6 +50,7 @@ internal sealed class SpotifyClient
     internal bool CanFollow => HasPermission("user-follow-modify");
     internal bool CanEditPlaylists =>
         HasPermission("playlist-modify-private") && HasPermission("playlist-modify-public");
+    internal bool CanChangeCovers => HasPermission(CoverScope);
     internal bool CanReadTop => HasPermission("user-top-read");
     internal bool CanReadRecent => HasPermission("user-read-recently-played");
     internal bool CanReadFollowed => HasPermission("user-follow-read");
@@ -185,7 +195,7 @@ internal sealed class SpotifyClient
                 + "&redirect_uri="
                 + Uri.EscapeDataString(RedirectUri)
                 + "&scope="
-                + Uri.EscapeDataString(Scopes)
+                + Uri.EscapeDataString(Scopes + " " + CoverScope)
                 + "&code_challenge_method=S256&code_challenge="
                 + challenge
                 + "&state="
@@ -371,7 +381,13 @@ internal sealed class SpotifyClient
             "https://api.spotify.com/v1/" + path
         );
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
-        if (body != null)
+        // Spotify takes pictures as Base64 text.
+        if (body is byte[] picture)
+            request.Content = new StringContent(
+                Convert.ToBase64String(picture),
+                new MediaTypeHeaderValue("image/jpeg")
+            );
+        else if (body != null)
             request.Content = new StringContent(
                 JsonSerializer.Serialize(body),
                 Encoding.UTF8,

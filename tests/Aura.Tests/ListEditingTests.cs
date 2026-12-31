@@ -12,6 +12,8 @@ internal sealed partial class MainWindow
         TestRecentSearches(check);
         TestClosingToTray(check);
         TestPlaylistEditing(check);
+        TestPlaylistDetails(check);
+        TestCoverUpload(check);
         TestSavedItems(check);
         TestQueueEditing(check);
     }

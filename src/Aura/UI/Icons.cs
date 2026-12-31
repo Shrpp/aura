@@ -16,6 +16,7 @@ internal static class Icons
     internal const string Contrast = "\uE793";
     internal const string Computer = "\uE7F8";
     internal const string Devices = "\uE772";
+    internal const string Edit = "\uE70F";
     internal const string Exit = "\uE711";
     internal const string ExitFullScreen = "\uE73F";
     internal const string Forward = "\uE72A";

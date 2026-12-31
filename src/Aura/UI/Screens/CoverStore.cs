@@ -3,6 +3,8 @@ namespace Aura;
 /// <summary>Keeps the pictures of the covers and draws them.</summary>
 internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
 {
+    /// <summary>Marks a picture of the user that has no address in Spotify yet.</summary>
+    internal const string LocalPrefix = "local:";
     internal const int MaxCoversInMemory = 40;
     internal HashSet<string> VisibleCovers { get; } = [];
     private readonly HashSet<string> _loadingCovers = [];
@@ -21,7 +23,11 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
         if (Pictures.Count <= MaxCoversInMemory)
             return;
         var victims = Pictures
-            .Keys.Where(url => url != Player.CurrentTrack?.Cover && !VisibleCovers.Contains(url))
+            .Keys.Where(url =>
+                url != Player.CurrentTrack?.Cover
+                && !VisibleCovers.Contains(url)
+                && !url.StartsWith(LocalPrefix)
+            )
             .OrderBy(url => CoverUsage.GetValueOrDefault(url))
             .Take(Pictures.Count - MaxCoversInMemory)
             .ToArray();
@@ -38,6 +44,18 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
         Pictures.Remove(url);
         _coverArrivedAt.Remove(url);
         CoverUsage.Remove(url);
+    }
+
+    /// <summary>The same picture has another address now.</summary>
+    internal void Rename(string url, string newUrl)
+    {
+        if (!Pictures.Remove(url, out var picture))
+            return;
+        CoverUsage.Remove(url);
+        if (Pictures.ContainsKey(newUrl))
+            Remove(newUrl);
+        Pictures[newUrl] = picture;
+        CoverUsage[newUrl] = ++_coverUsageCounter;
     }
 
     internal void Request(string url)

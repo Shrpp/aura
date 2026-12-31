@@ -130,13 +130,27 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
     private void DrawListHeader(float y, float coverSize)
     {
         bool isLiked = Window.Page == Page.Liked;
-        DrawCover(
-            isLiked ? "" : Window.CurrentItem.Cover,
-            ContentLeft,
-            y,
-            coverSize,
-            isLiked ? Icons.HeartFilled : Icons.Library
-        );
+        var own =
+            Window.Page == Page.Playlist
+                ? Window.PlaylistDetails.FindOwn(Window.CurrentItem)
+                : null;
+        void EditDetails() => Window.PlaylistDetails.Open(own);
+        if (own != null)
+            Window.PlaylistDetails.DrawEditableCover(
+                own.Cover,
+                ContentLeft,
+                y,
+                coverSize,
+                EditDetails
+            );
+        else
+            DrawCover(
+                isLiked ? "" : Window.CurrentItem.Cover,
+                ContentLeft,
+                y,
+                coverSize,
+                isLiked ? Icons.HeartFilled : Icons.Library
+            );
         float x = ContentLeft + coverSize + 32;
         float width = ContentRight - x;
         string title = Window.TopBar.GetPageCaption();
@@ -197,10 +211,12 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
                 () => RunAndReport(Window.TogglePageItemAsync),
                 17
             );
+        else if (own != null)
+            Widgets.DrawIconButton(Icons.Edit, x + 256, bottom - 20, EditDetails, 17);
         if (Player.CurrentTrack != null)
             Widgets.DrawIconButton(
                 Icons.Locate,
-                x + (Window.Page == Page.Album ? 300 : 256),
+                x + (Window.Page == Page.Album || own != null ? 300 : 256),
                 bottom - 20,
                 () => RunAndReport(GoToCurrentTrackAsync),
                 17

@@ -11,6 +11,14 @@ internal sealed partial class MainWindow
         {
             if (Widgets.HitAreas.Count == 0)
                 return false;
+            // The only panel with two fields.
+            if (PlaylistDetails.Box.Visible)
+            {
+                if (key == Keys.Tab && InputBox.Focused)
+                    return PlaylistDetails.Box.Focus();
+                if (key != Keys.Tab && PlaylistDetails.Box.Focused)
+                    return InputBox.Focus();
+            }
             var field =
                 InputBox.Visible ? InputBox
                 : SoloistScreen.ReceiverKeyBox.Visible ? SoloistScreen.ReceiverKeyBox
@@ -361,7 +369,7 @@ internal sealed partial class MainWindow
                 var area = Widgets.HitAreas[Widgets.FocusedArea].Bounds;
                 ShowMenu(new(area.X + area.Width / 2, area.Y + area.Height / 2));
                 break;
-            case Keys.Control | Keys.A when TrackListScreen.CanFilterList && !InputBox.Focused:
+            case Keys.Control | Keys.A when TrackListScreen.CanFilterList && !IsTyping:
                 TrackListScreen.SelectAllShown();
                 break;
             case Keys.Control | Keys.Z when !IsTyping:
@@ -407,5 +415,6 @@ internal sealed partial class MainWindow
         InputBox.Focused
         || SoloistScreen.ReceiverKeyBox.Focused
         || StreamCountsScreen.KeyBox.Focused
-        || ReportScreen.Box.Focused;
+        || ReportScreen.Box.Focused
+        || PlaylistDetails.Box.Focused;
 }

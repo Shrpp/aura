@@ -32,6 +32,7 @@ internal sealed partial class MainWindow
             Icons.Grid => Translate("Show covers"),
             Icons.List => Translate("Show names"),
             Icons.Locate => Translate("Go to the current song   ·   Ctrl J"),
+            Icons.Edit => Translate("Edit details"),
             Icons.Queue => Translate("Queue   ·   Ctrl Q"),
             "play" => Player.IsSuspended ? Translate("Resume last session")
             : Player.IsPlaying ? Translate("Pause   ·   Space")

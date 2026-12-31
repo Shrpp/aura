@@ -219,6 +219,16 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Edit details"] = "Modifier les informations",
+        ["Add a description"] = "Ajoutez une description",
+        ["Description"] = "Description",
+        ["Choose a picture"] = "Choisir une image",
+        ["Pictures"] = "Images",
+        ["Playlist updated."] = "Playlist mise à jour.",
+        ["Aura can't use that picture."] = "Aura ne peut pas utiliser cette image.",
+        ["Allow Aura to change covers in your browser, then come back."] =
+            "Autorisez Aura à changer les pochettes dans le navigateur, puis revenez.",
+        ["Ready. Now choose the picture."] = "C’est prêt. Choisissez maintenant l’image.",
         ["DJ mix from this song"] = "Mix du DJ à partir de ce titre",
         ["DJ mix from this artist"] = "Mix du DJ à partir de cet artiste",
         ["Save this mix"] = "Enregistrer ce mix",
@@ -364,8 +374,8 @@ internal static class FrenchTexts
             "Spotify ne partage pas les titres de cette playlist avec d'autres applis.",
         ["Choose a song and the music continues."] = "Choisissez un titre et la musique continue.",
         ["Your library"] = "Votre bibliothèque",
-        ["See and save Liked Songs, albums and playlists"] =
-            "Voir et enregistrer Titres likés, albums et playlists",
+        ["See and change Liked Songs, albums, playlists and covers"] =
+            "Voir et modifier Titres likés, albums, playlists et pochettes",
         ["Play, pause and change songs"] = "Lire, mettre en pause et changer de titre",
         ["Your taste"] = "Vos goûts",
         ["Top and recent songs, for Home and the DJ"] =

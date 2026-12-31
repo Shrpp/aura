@@ -219,6 +219,16 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Edit details"] = "Editar detalhes",
+        ["Add a description"] = "Adicione uma descrição",
+        ["Description"] = "Descrição",
+        ["Choose a picture"] = "Escolher uma imagem",
+        ["Pictures"] = "Imagens",
+        ["Playlist updated."] = "Playlist atualizada.",
+        ["Aura can't use that picture."] = "O Aura não consegue usar essa imagem.",
+        ["Allow Aura to change covers in your browser, then come back."] =
+            "Permita no navegador que o Aura mude capas e volte.",
+        ["Ready. Now choose the picture."] = "Pronto. Agora escolha a imagem.",
         ["DJ mix from this song"] = "Mix do DJ a partir desta música",
         ["DJ mix from this artist"] = "Mix do DJ a partir deste artista",
         ["Save this mix"] = "Salvar este mix",
@@ -365,8 +375,8 @@ internal static class PortugueseTexts
             "O Spotify não compartilha as músicas desta playlist com outros aplicativos.",
         ["Choose a song and the music continues."] = "Escolha uma música e o som continua.",
         ["Your library"] = "Sua biblioteca",
-        ["See and save Liked Songs, albums and playlists"] =
-            "Ver e salvar Músicas Curtidas, álbuns e playlists",
+        ["See and change Liked Songs, albums, playlists and covers"] =
+            "Ver e mudar Músicas Curtidas, álbuns, playlists e capas",
         ["Play, pause and change songs"] = "Tocar, pausar e trocar de música",
         ["Your taste"] = "Seu gosto",
         ["Top and recent songs, for Home and the DJ"] =

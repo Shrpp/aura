@@ -744,6 +744,14 @@ internal sealed partial class MainWindow
         window._overlayOpenedAt = 0;
         save("demo-new-playlist", false);
         window.CloseOverlay();
+        window.PlaylistDetails.Show(window.Library.Playlists.Items[1]);
+        window.PlaylistDetails.Box.Text = "Quiet songs for the last hours of the day";
+        window._overlayOpenedAt = 0;
+        save("demo-playlist-details", false);
+        window.Widgets.Pointer = new(790, 440);
+        save("demo-playlist-details-cover", false);
+        window.Widgets.Pointer = new(-1, -1);
+        window.CloseOverlay();
         window.Player.Upcoming.AddRange(window._demoSongs.Skip(4).Take(12));
         window.LikedSongs.Remember(window.Player.Upcoming[0], true);
         window.LikedSongs.Remember(window.Player.Upcoming[3], true);

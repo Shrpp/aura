@@ -19,7 +19,7 @@ internal sealed partial class GuideScreen
         [
             (
                 Translate("Your library"),
-                Translate("See and save Liked Songs, albums and playlists"),
+                Translate("See and change Liked Songs, albums, playlists and covers"),
                 [
                     "playlist-read-private",
                     "playlist-read-collaborative",
@@ -27,6 +27,7 @@ internal sealed partial class GuideScreen
                     "user-library-modify",
                     "playlist-modify-private",
                     "playlist-modify-public",
+                    "ugc-image-upload",
                 ]
             ),
             (

@@ -218,6 +218,16 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Edit details"] = "Modifica dettagli",
+        ["Add a description"] = "Aggiungi una descrizione",
+        ["Description"] = "Descrizione",
+        ["Choose a picture"] = "Scegli un’immagine",
+        ["Pictures"] = "Immagini",
+        ["Playlist updated."] = "Playlist aggiornata.",
+        ["Aura can't use that picture."] = "Aura non può usare questa immagine.",
+        ["Allow Aura to change covers in your browser, then come back."] =
+            "Consenti ad Aura di cambiare le copertine nel browser, poi torna qui.",
+        ["Ready. Now choose the picture."] = "Fatto. Ora scegli l’immagine.",
         ["DJ mix from this song"] = "Mix del DJ da questo brano",
         ["DJ mix from this artist"] = "Mix del DJ da questo artista",
         ["Save this mix"] = "Salva questo mix",
@@ -363,8 +373,8 @@ internal static class ItalianTexts
             "Spotify non condivide i brani di questa playlist con altre app.",
         ["Choose a song and the music continues."] = "Scegli un brano e la musica continua.",
         ["Your library"] = "La tua libreria",
-        ["See and save Liked Songs, albums and playlists"] =
-            "Vedere e salvare brani, album e playlist",
+        ["See and change Liked Songs, albums, playlists and covers"] =
+            "Vedere e modificare brani, album, playlist e copertine",
         ["Play, pause and change songs"] = "Riprodurre, mettere in pausa e cambiare brano",
         ["Your taste"] = "I tuoi gusti",
         ["Top and recent songs, for Home and the DJ"] =

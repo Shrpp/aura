@@ -179,7 +179,9 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
     /// <summary>Liked first, then the playlists played lately, then the rest.</summary>
     private List<MediaItem> GetShortcuts(int count)
     {
-        var recent = RecentItems.Where(item => Library.Playlists.Items.Any(p => p.Id == item.Id));
+        var recent = RecentItems
+            .Select(item => Library.Playlists.Items.Find(known => known.Id == item.Id))
+            .OfType<MediaItem>();
         return
         [
             Window.CollectionScreen.LikedShortcut,

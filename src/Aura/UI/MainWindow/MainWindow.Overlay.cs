@@ -19,15 +19,21 @@ internal sealed partial class MainWindow
         NewPlaylist,
         Credits,
         Palette,
+        PlaylistDetails,
     }
+
+    /// <summary>These panels borrow the text box of the page.</summary>
+    private static bool IsTypingOverlay(Overlay kind) =>
+        kind is Overlay.NewPlaylist or Overlay.Palette or Overlay.PlaylistDetails;
 
     internal void CloseOverlay()
     {
         StartCrossfade();
         if (OpenOverlay == Overlay.Dj)
             Dj.Cancel();
-        bool wasTyping = OpenOverlay is Overlay.NewPlaylist or Overlay.Palette;
+        bool wasTyping = IsTypingOverlay(OpenOverlay);
         QuickPalette.Forget();
+        PlaylistDetails.Forget();
         OpenOverlay = Overlay.None;
         // The page shares the text box with this panel.
         if (wasTyping)
@@ -52,7 +58,7 @@ internal sealed partial class MainWindow
         }
         if (OpenOverlay != Overlay.None)
             CloseOverlay();
-        if (kind is Overlay.NewPlaylist or Overlay.Palette)
+        if (IsTypingOverlay(kind))
             QuickPalette.PagePlaceholder = InputBox.PlaceholderText;
         OpenOverlay = kind;
         _overlayOpenedAt = NowMs;
@@ -99,6 +105,7 @@ internal sealed partial class MainWindow
         {
             Overlay.Dj => DjPanel.Height,
             Overlay.NewPlaylist => PlaylistEditor.NewPlaylistHeight,
+            Overlay.PlaylistDetails => PlaylistDetails.Height,
             Overlay.Credits => CreditsPanel.GetHeight(),
             _ => 180 + 56 * rows,
         };
@@ -127,6 +134,8 @@ internal sealed partial class MainWindow
                 CreditsPanel.Draw(x, y, width, height);
             else if (OpenOverlay == Overlay.NewPlaylist)
                 PlaylistEditor.DrawNewPlaylistOverlay(x, y);
+            else if (OpenOverlay == Overlay.PlaylistDetails)
+                PlaylistDetails.Draw(x, y);
             else if (OpenOverlay == Overlay.Palette)
                 QuickPalette.Draw(x, y, width);
             else
