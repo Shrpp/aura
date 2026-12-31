@@ -68,6 +68,42 @@ internal sealed class ListeningTaste
         MarkPlayed(track, now);
     }
 
+    /// <summary>It says nothing about whether the user liked it, only that it is not new.</summary>
+    internal void RecordHeard(Song track, DateTimeOffset playedAt)
+    {
+        string key = GetTrackKey(track);
+        long time = playedAt.ToUnixTimeSeconds();
+        var entry = Entries.GetValueOrDefault(key);
+        if (entry.PlayedAt < time)
+            Entries[key] = entry with
+            {
+                UpdatedAt = Math.Max(entry.UpdatedAt, time),
+                PlayedAt = time,
+                Score = entry.UpdatedAt == 0 ? 0 : GetScore(key, playedAt),
+            };
+    }
+
+    internal bool HasPlayed(Song track) =>
+        Entries.TryGetValue(GetTrackKey(track), out var entry) && entry.PlayedAt > 0;
+
+    /// <summary>
+    /// The same number for every edition of a song by an artist, because a remaster is not new.
+    /// </summary>
+    internal static long GetRecordingNumber(Song track) =>
+        BitConverter.ToInt64(
+            SHA256.HashData(
+                Encoding.UTF8.GetBytes(
+                    (
+                        LyricsMatch.GetBaseTitle(track.Title) + "|" + track.PrimaryArtist
+                    ).ToLowerInvariant()
+                )
+            )
+        );
+
+    /// <summary>Artists that Spotify recommended after the music of the user.</summary>
+    internal IEnumerable<string> AllRelatedArtists =>
+        RelatedArtists.Values.SelectMany(artists => artists).Distinct();
+
     internal void RecordEnd(Song track, int positionMs, DateTimeOffset now)
     {
         if (track.Duration > 0 && positionMs >= track.Duration * FinishedFraction)

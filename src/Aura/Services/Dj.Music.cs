@@ -13,7 +13,18 @@ internal sealed partial class Dj
         bool IsLiked = false
     );
 
-    internal sealed record SavedMusic(DateTime Day, int LikedTotal, List<MusicGroup> Groups);
+    /// <param name="Known">
+    /// Every song of the user seen until now, as numbers. Each day only brings a sample of their
+    /// music, and this joins the samples so that nothing of theirs passes for new.
+    /// </param>
+    internal sealed record SavedMusic(
+        DateTime Day,
+        int LikedTotal,
+        List<MusicGroup> Groups,
+        HashSet<long> Known = null
+    );
+
+    private const int MaxKnownTracks = 20000;
 
     internal static string SavedMusicFile => ServiceSecret.GetFile("music");
 
@@ -46,7 +57,11 @@ internal sealed partial class Dj
 
     private DjMixer CreateMixer(SavedMusic music, bool likedOnly)
     {
-        var mixer = new DjMixer(Random.Shared);
+        var known = music.Known ?? JoinKnown(null, music.Groups);
+        var mixer = new DjMixer(Random.Shared, track =>
+            known.Contains(ListeningTaste.GetRecordingNumber(track))
+            || LikedSongs.FindSavedEdition(track) != null
+        );
         foreach (MusicGroup group in music.Groups.Where(group => group.IsLiked || !likedOnly))
         {
             mixer.AddKnown(group.Tracks, group.Affinity, group.Playlist);
@@ -57,6 +72,16 @@ internal sealed partial class Dj
         LikedSongs.Total = music.LikedTotal;
         Invalidate();
         return mixer;
+    }
+
+    private static HashSet<long> JoinKnown(HashSet<long> earlier, List<MusicGroup> groups)
+    {
+        var numbers = groups
+            .SelectMany(group => group.Tracks)
+            .Select(ListeningTaste.GetRecordingNumber)
+            .ToHashSet();
+        numbers.UnionWith((earlier ?? []).Take(MaxKnownTracks - numbers.Count));
+        return numbers;
     }
 
     /// <summary>Gathers the user's music. Returns null if the user cancelled meanwhile.</summary>
@@ -79,6 +104,7 @@ internal sealed partial class Dj
         }
         if (music == null)
             return null;
+        music = music with { Known = JoinKnown(saved?.Known, music.Groups) };
         if (!likedOnly && isComplete)
             SaveMusic(music);
         else if (!isComplete && saved != null)

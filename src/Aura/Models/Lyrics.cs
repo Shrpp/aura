@@ -4,6 +4,8 @@ internal readonly record struct LyricWord(string Text, int StartMs, int EndMs);
 
 internal class Lyrics
 {
+    private const int LongestWordMs = 2000;
+
     internal string[] Lines = [];
     internal int[] Times = [];
 
@@ -15,7 +17,7 @@ internal class Lyrics
 
     internal static Lyrics Parse(string raw)
     {
-        var rows = new List<(int t, string s)>();
+        var rows = new List<(int t, string s, LyricWord[] words)>();
         var plain = new List<string>();
         int offset = 0;
         foreach (string line in raw.Replace("\r", "").Split('\n').Take(5000))
@@ -45,19 +47,41 @@ internal class Lyrics
                 stamps.Add(startMs);
                 body = body[(close + 1)..].TrimStart();
             }
+            (body, var words) = EnhancedLrc.ReadLine(body);
             if (body.Length == 0)
                 continue;
             plain.Add(body);
             foreach (int startMs in stamps)
-                rows.Add((startMs, body));
+                // The words have only one time, so a repeated line follows the music as a whole.
+                rows.Add((startMs, body, stamps.Count == 1 ? words : []));
         }
         if (rows.Count == 0)
             return new() { Lines = plain.ToArray() };
         var ordered = rows.OrderBy(row => row.t).ToArray();
+        bool hasWords = ordered.Any(row => row.words.Length > 0);
         return new()
         {
             Lines = ordered.Select(row => row.s).ToArray(),
             Times = ordered.Select(row => Math.Max(0, row.t - offset)).ToArray(),
+            Words = hasWords ? ordered.Select(ReadWords).ToArray() : [],
         };
+
+        LyricWord[] ReadWords((int t, string s, LyricWord[] words) row, int index)
+        {
+            int nextMs = index + 1 < ordered.Length ? ordered[index + 1].t : int.MaxValue;
+            return row
+                .words.Select(word =>
+                {
+                    int endMs = word.EndMs;
+                    if (endMs == EnhancedLrc.UnknownEnd)
+                        endMs = Math.Clamp(nextMs, word.StartMs, word.StartMs + LongestWordMs);
+                    return word with
+                    {
+                        StartMs = Math.Max(0, word.StartMs - offset),
+                        EndMs = Math.Max(0, endMs - offset),
+                    };
+                })
+                .ToArray();
+        }
     }
 }

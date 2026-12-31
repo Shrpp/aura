@@ -152,6 +152,7 @@ internal sealed partial class MainWindow
         );
         TestLyricsStart(check, dir);
         LyricsReaderTests.RunAsync(check).GetAwaiter().GetResult();
+        Task.Run(() => LyricsFinderTests.RunAsync(check)).GetAwaiter().GetResult();
         ItemListTests.RunAsync(check).GetAwaiter().GetResult();
         PlayerTests.RunAsync(check).GetAwaiter().GetResult();
         TestMiniLyrics(check, dir);

@@ -8,7 +8,8 @@ internal sealed partial class NowPlayingScreen
     internal int LastLyricLine { get; set; } = -1;
     internal long LyricLineChangedAt { get; set; }
     internal bool FollowLyrics { get; set; } = true;
-    internal LyricsReader SongLyrics { get; } = new(LyricsClient.FindAsync);
+    internal LyricsReader SongLyrics { get; } =
+        new(new LyricsFinder(LyricsFinder.CreateActiveProviders()).FindAsync);
 
     /// <summary>Aura only asks for the lyrics while there is a place that shows them.</summary>
     internal bool ShowsLyrics =>

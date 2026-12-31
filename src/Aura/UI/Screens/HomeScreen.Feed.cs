@@ -86,6 +86,9 @@ internal sealed partial class HomeScreen
         JsonNode history = Spotify.CanReadRecent
             ? await Spotify.TrySendAsync("me/player/recently-played?limit=50")
             : null;
+        if (!isCurrent())
+            return;
+        Dj.RememberHeard(ParseHeard(history));
         var items = ParseRecentItems(history, KnownPlaylists);
         bool hasHistory = items.Count >= RecentItemCount;
         if (!hasHistory && Spotify.CanReadTop)
@@ -105,6 +108,20 @@ internal sealed partial class HomeScreen
             .. Library.Playlists.Items,
             .. SpotifyLists.Featured.Concat(SpotifyLists.Countries).Select(Localize),
         ];
+
+    internal static IEnumerable<(Song Track, DateTimeOffset PlayedAt)> ParseHeard(JsonNode history)
+    {
+        foreach (var row in history?["items"] as JsonArray ?? [])
+            if (
+                Song.Parse(row?["track"]) is Song track
+                && DateTimeOffset.TryParse(
+                    GetText(row, "played_at"),
+                    CultureInfo.InvariantCulture,
+                    out var playedAt
+                )
+            )
+                yield return (track, playedAt);
+    }
 
     private static MediaItem GetAlbumItem(Song track) =>
         new(track.AlbumId, track.Album, track.Cover, track.PrimaryArtist);

@@ -524,10 +524,10 @@ internal static class SpanishTexts
             "Spotify todavía no muestra Aura PC. Inténtalo en unos segundos.",
         ["Only your music: liked songs, playlists and most played."] =
             "Solo tu música: favoritos, playlists y lo más escuchado.",
-        ["Your music, with one new song in every five."] =
-            "Tu música, con una canción nueva de cada cinco.",
-        ["Mostly discoveries, about three in every five."] =
-            "Sobre todo descubrimientos, unas tres de cada cinco.",
+        ["Three songs of yours and two new in every five."] =
+            "De cada cinco canciones, tres tuyas y dos nuevas.",
+        ["One song of yours and four new in every five."] =
+            "De cada cinco canciones, una tuya y cuatro nuevas.",
         ["The DJ will choose the first song when it starts."] =
             "El DJ elegirá la primera canción al empezar.",
         ["Starts with {0}"] = "Empieza con {0}",

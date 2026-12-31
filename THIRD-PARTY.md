@@ -31,4 +31,6 @@ Spotify forbids redistributing Soloist. Do not include it in a copy of Aura. Whe
 | [LRCLIB](https://lrclib.net/docs) | Lyrics | While the lyrics view is open |
 | [Spotontrack](https://www.spotontrack.com/api-documentation) | Global play counts | Only if you add your key |
 
+Aura has code for two more lyrics services, but **it does not contact them**: [Karalyr](https://www.karalyr.com/docs) and the [AMLL TTML database](https://github.com/amll-dev/amll-ttml-db). Neither says under which terms an app may show its lyrics, and the [Spotify policy](https://developer.spotify.com/policy) does not allow joining its content with the lyrics of another service. They are only tried with simulated replies.
+
 Spotify is a trademark of Spotify AB. Aura is an independent project, not affiliated with Spotify or endorsed by it.

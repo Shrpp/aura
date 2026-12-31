@@ -427,7 +427,7 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
     {
         try
         {
-            await LyricsClient.CheckAsync();
+            await LrclibProvider.CheckAsync();
             ShowToast(Translate("LRCLIB is responding."), 3);
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)

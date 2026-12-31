@@ -150,17 +150,7 @@ internal sealed partial class TrackListScreen
             if (isHovered)
                 Window.DrawPlayOverlay(x, y + 7, 42);
             else if (isCurrent)
-            {
-                Canvas.FillShape(
-                    x,
-                    y + 7,
-                    42,
-                    42,
-                    Color.FromArgb(150, Color.Black),
-                    GetCoverRadius(42)
-                );
-                Window.DrawEqualizer(x + 16, y + 34, isOnCover: true);
-            }
+                Window.DrawCurrentOverlay(x, y + 7, 42);
             textX = x + 58;
         }
         else if (isHovered)
