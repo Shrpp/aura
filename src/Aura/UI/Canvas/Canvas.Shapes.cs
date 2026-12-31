@@ -62,9 +62,7 @@ internal sealed partial class Canvas
 
     internal void DrawIcon(string code, float x, float y, float size = 18, int? color = null)
     {
-        int ink = color ?? InkColor;
-        if (!IconShapes.TryDraw(Graphics, code, x, y, size, ToColor(ink)))
-            DrawLabel(code, x - size, y - size, 2 * size, 2 * size, size, ink, 3, 1);
+        IconShapes.TryDraw(Graphics, code, x, y, size, ToColor(color ?? InkColor));
     }
 
     internal void DrawPlayPauseIcon(float x, float y, bool pause, int color, float scale = 1)

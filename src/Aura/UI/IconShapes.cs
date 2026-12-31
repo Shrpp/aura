@@ -4,7 +4,7 @@ namespace Aura;
 
 /// <summary>
 /// The icons of Aura, made of halos and bars like its mark. They are drawn on a square of
-/// 24 units with one thick line. The buttons of the window keep the symbols of Windows.
+/// 24 units with one thick line.
 /// </summary>
 internal static class IconShapes
 {
@@ -18,6 +18,9 @@ internal static class IconShapes
         // It is drawn small, where the usual line looks too thin.
         [Icons.Back] = new Shape(3.2f).Line(20, 12, 4, 12).Line(11, 5, 4, 12, 11, 19),
         [Icons.CheckMark] = new Shape().Line(4, 12.5f, 9.5f, 18, 20, 6.5f),
+        [Icons.ChevronDown] = new Shape().Line(4, 8, 12, 16, 20, 8),
+        [Icons.ChevronUp] = new Shape().Line(4, 16, 12, 8, 20, 16),
+        [Icons.Close] = new Shape().Line(3, 3, 21, 21).Line(21, 3, 3, 21),
         [Icons.Contrast] = new Shape().Halo(12, 12, 8.5f).HalfDisc(12, 12, 8.5f),
         [Icons.Computer] = new Shape()
             .Line(3.5f, 5, 20.5f, 5, 20.5f, 16, 3.5f, 16, 3.5f, 5, 20.5f, 5)
@@ -81,6 +84,15 @@ internal static class IconShapes
             .Line(12, 19, 12, 21.5f)
             .Line(2.5f, 12, 5, 12)
             .Line(19, 12, 21.5f, 12),
+        [Icons.Maximize] = new Shape().Line(3, 3, 21, 3, 21, 21, 3, 21, 3, 3, 21, 3),
+        [Icons.Minimize] = new Shape().Line(3, 12, 21, 12),
+        [Icons.Restore] = new Shape()
+            .Line(3, 8, 16, 8, 16, 21, 3, 21, 3, 8, 16, 8)
+            .Line(8, 3, 21, 3, 21, 16),
+        [Icons.Warning] = new Shape()
+            .Line(12, 3.5f, 21.5f, 20.5f, 2.5f, 20.5f, 12, 3.5f, 21.5f, 20.5f)
+            .Line(12, 10, 12, 14)
+            .Dot(12, 17.3f, 1.3f),
         [Icons.Microphone] = new Shape().Capsule().Arc(12, 11, 7, 0, 180).Line(12, 18, 12, 21.5f),
         [Icons.MiniPlayer] = new Shape()
             .Line(11, 18.5f, 3.5f, 18.5f, 3.5f, 5, 20.5f, 5, 20.5f, 9.5f)
@@ -119,7 +131,7 @@ internal static class IconShapes
             .Arc(12, 12, 8.8f, -45, 90),
     };
 
-    /// <returns>False when the icon belongs to Windows.</returns>
+    /// <returns>False when nobody drew that icon.</returns>
     public static bool TryDraw(
         Graphics graphics,
         string icon,

@@ -159,6 +159,8 @@ internal static class GermanTexts
             "Diese Datei ist nicht Soloist für Windows. Wähle auf der Seite x86_64 Windows.",
         ["Download Soloist"] = "Soloist herunterladen",
         ["The Spotify player is missing"] = "Der Spotify-Player fehlt",
+        ["Soloist closed, and Aura is starting it again."] =
+            "Soloist wurde beendet, und Aura startet es neu.",
         ["Soloist closed. Check your key and start it again."] =
             "Soloist wurde beendet. Prüfe deinen Schlüssel und starte es erneut.",
         ["Linked and chosen as the output"] = "Verknüpft und als Ausgabe gewählt",
