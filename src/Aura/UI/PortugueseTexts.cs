@@ -219,6 +219,7 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Song"] = "Música",
         ["Save to your collection"] = "Salvar na sua coleção",
         ["Remove from your collection"] = "Remover da sua coleção",
         ["Playlist saved"] = "Playlist salva",

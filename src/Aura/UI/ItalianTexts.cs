@@ -218,6 +218,7 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Song"] = "Brano",
         ["Save to your collection"] = "Salva nella tua raccolta",
         ["Remove from your collection"] = "Rimuovi dalla tua raccolta",
         ["Playlist saved"] = "Playlist salvata",

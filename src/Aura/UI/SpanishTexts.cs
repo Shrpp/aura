@@ -223,6 +223,7 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["Song"] = "Canción",
         ["Save to your collection"] = "Guardar en tu colección",
         ["Remove from your collection"] = "Quitar de tu colección",
         ["Playlist saved"] = "Playlist guardada",

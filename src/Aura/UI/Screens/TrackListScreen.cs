@@ -276,7 +276,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             await Player.PlayFromQueueAsync(track, index);
             return;
         }
-        Window.SearchScreen.Remember();
+        Window.SearchScreen.RememberFound(new(Song: track));
         string context = Window.Page is Page.Playlist or Page.Album
             ? "spotify:"
                 + (Window.Page == Page.Playlist ? "playlist" : "album")

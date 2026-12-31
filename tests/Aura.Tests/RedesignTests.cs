@@ -769,7 +769,14 @@ internal sealed partial class MainWindow
         save("demo-queue-tools", false);
         window.Widgets.Pointer = new(-1, -1);
         window.CloseOverlay();
-        window.SearchScreen.Recent = ["april moon", "costa norte", "rain and coffee"];
+        window.SearchScreen.Recent =
+        [
+            new(Song: window._demoSongs[0]),
+            new(Artist: window.Library.Artists.Items[1]),
+            new(Playlist: window.Library.Playlists.Items[3]),
+            new(Song: window.Player.CurrentTrack),
+            new("rain and coffee"),
+        ];
         window.Page = Page.Search;
         save("demo-recent-searches", false);
         window.Page = Page.Playlist;

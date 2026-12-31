@@ -219,6 +219,7 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Song"] = "Titre",
         ["Save to your collection"] = "Enregistrer dans votre collection",
         ["Remove from your collection"] = "Retirer de votre collection",
         ["Playlist saved"] = "Playlist enregistrée",

@@ -221,6 +221,7 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Song"] = "Song",
         ["Save to your collection"] = "In deiner Sammlung speichern",
         ["Remove from your collection"] = "Aus deiner Sammlung entfernen",
         ["Playlist saved"] = "Playlist gespeichert",

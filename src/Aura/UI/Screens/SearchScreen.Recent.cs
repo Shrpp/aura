@@ -1,50 +1,49 @@
 namespace Aura;
 
 /// <summary>
-/// Offers the last searches again. Only those that led somewhere are kept, because Aura searches
-/// while the user is still typing.
+/// Offers again what the user opened from Search. A song plays at once, and an artist or a playlist
+/// opens its page, without searching again.
 /// </summary>
 internal sealed partial class SearchScreen
 {
-    internal const int MaxRecentSearches = 8;
-    private const float RecentSearchHeight = 48;
-    internal List<string> Recent { get; set; }
+    internal const int MaxRecentSearches = 20;
+    private const float RecentSearchHeight = 60;
+    private const float RecentCoverSize = 46;
+    internal List<RecentSearch> Recent { get; set; }
     private static string RecentSearchesFile => ServiceSecret.GetFile("searches");
 
-    internal List<string> RecentSearches => Recent ??= ReadRecentSearches();
+    internal List<RecentSearch> RecentSearches => Recent ??= ReadRecentSearches();
 
-    private static List<string> ReadRecentSearches()
+    private static List<RecentSearch> ReadRecentSearches()
     {
-        try
-        {
-            string text = ServiceSecret.Read(RecentSearchesFile);
-            return text == "" ? [] : JsonSerializer.Deserialize<List<string>>(text) ?? [];
-        }
-        catch (JsonException)
-        {
-            // A damaged file is replaced with the next search.
-            return [];
-        }
+        string text = ServiceSecret.Read(RecentSearchesFile);
+        return text == "" ? [] : RecentSearch.ParseList(text);
     }
 
-    internal void Remember()
+    /// <summary>Keeps the text, when Enter was pressed.</summary>
+    internal void Remember() => RememberFound(new(SubmittedQuery));
+
+    /// <summary>Keeps what was opened from the results, which says more than the text.</summary>
+    internal void RememberFound(RecentSearch found)
     {
-        string query = SubmittedQuery;
-        if (Window.Page != Page.Search || query == "")
+        if (Window.Page != Page.Search || SubmittedQuery == "")
             return;
-        RecentSearches.RemoveAll(known => IsSameSearch(known, query));
-        RecentSearches.Insert(0, query);
+        RecentSearches.RemoveAll(new RecentSearch(SubmittedQuery).IsSameAs);
+        MoveToTop(found);
+    }
+
+    private void MoveToTop(RecentSearch search)
+    {
+        RecentSearches.RemoveAll(search.IsSameAs);
+        RecentSearches.Insert(0, search);
         if (RecentSearches.Count > MaxRecentSearches)
             RecentSearches.RemoveAt(MaxRecentSearches);
         SaveRecentSearches();
     }
 
-    private static bool IsSameSearch(string first, string second) =>
-        string.Equals(first, second, StringComparison.CurrentCultureIgnoreCase);
-
-    private void ForgetSearch(string query)
+    private void ForgetSearch(RecentSearch search)
     {
-        RecentSearches.Remove(query);
+        RecentSearches.Remove(search);
         SaveRecentSearches();
     }
 
@@ -66,12 +65,28 @@ internal sealed partial class SearchScreen
         }
     }
 
-    private void SearchAgain(string query)
+    internal void OpenRecent(RecentSearch search)
     {
-        Window.InputBox.Text = query;
-        Window.InputBox.SelectionStart = query.Length;
-        Window.InputBox.Focus();
+        MoveToTop(search);
+        if (search.Song != null)
+            RunAndReport(() =>
+                Window.TrackListScreen.PlayFromListAsync(search.Song, [search.Song], 0)
+            );
+        else if (search.Artist != null)
+            Window.OpenArtist(search.Artist);
+        else if (search.Playlist != null)
+            Navigate(Page.Playlist, FindLatest(search.Playlist));
+        else
+        {
+            Window.InputBox.Text = search.Text;
+            Window.InputBox.SelectionStart = search.Text.Length;
+            Window.InputBox.Focus();
+        }
     }
+
+    /// <summary>Its name and cover may have changed since then.</summary>
+    private MediaItem FindLatest(MediaItem playlist) =>
+        Library.Playlists.Items.Find(known => known.Id == playlist.Id) ?? playlist;
 
     private void DrawRecentSearches(float y)
     {
@@ -84,43 +99,91 @@ internal sealed partial class SearchScreen
             ForgetRecent
         );
         y += HomeScreen.SectionTitleHeight;
-        foreach (string query in RecentSearches)
+        foreach (var search in RecentSearches)
         {
-            bool isHovered = Widgets.AddHitArea(
-                ContentLeft,
-                y,
-                ContentWidth,
-                RecentSearchHeight,
-                () => SearchAgain(query)
-            );
-            float hover = Widgets.GetHoverAmount(isHovered);
-            Window.DrawRowHighlight(ContentLeft, y, ContentWidth, RecentSearchHeight, .08f * hover);
-            Canvas.DrawIcon(
-                Icons.Clock,
-                ContentLeft + 14,
-                y + RecentSearchHeight / 2,
-                16,
-                MutedColor
-            );
-            float width = ContentWidth - 96;
-            Canvas.DrawLabel(
-                query,
-                ContentLeft + 40,
-                y,
-                width,
-                RecentSearchHeight,
-                16,
-                InkColor,
-                1
-            );
-            Widgets.DrawIconButton(
-                Icons.Close,
-                ContentRight - 22,
-                y + RecentSearchHeight / 2,
-                () => ForgetSearch(query),
-                10
-            );
+            if (Window.IsInViewport(y, RecentSearchHeight))
+                DrawRecentSearch(search, y);
             y += RecentSearchHeight;
         }
+    }
+
+    private void DrawRecentSearch(RecentSearch search, float y)
+    {
+        bool isHovered = Widgets.AddHitArea(ContentLeft, y, ContentWidth, RecentSearchHeight, () =>
+            OpenRecent(search)
+        );
+        float hover = Widgets.GetHoverAmount(isHovered);
+        Window.DrawRowHighlight(ContentLeft, y, ContentWidth, RecentSearchHeight, .08f * hover);
+
+        float middle = y + RecentSearchHeight / 2;
+        float coverTop = middle - RecentCoverSize / 2;
+        RectangleF row = new(ContentLeft, y, ContentWidth, RecentSearchHeight);
+        string name = search.Text;
+        string detail = Translate("Search");
+        bool isPlaying = false;
+        if (search.Song != null)
+        {
+            name = search.Song.Title;
+            detail = Translate("Song") + "   ·   " + search.Song.Artist;
+            isPlaying = Player.CurrentTrack?.Id == search.Song.Id;
+            DrawCover(search.Song.Cover, ContentLeft, coverTop, RecentCoverSize);
+            Window.MenuTargets.Add((row, new(search.Song)));
+        }
+        else if (search.Artist != null)
+        {
+            name = search.Artist.Name;
+            detail = Translate("Artist");
+            DrawRoundCover(search.Artist.Cover, ContentLeft, coverTop, RecentCoverSize);
+            Window.MenuTargets.Add((row, new(null, search.Artist, Page.Artist)));
+        }
+        else if (search.Playlist != null)
+        {
+            var playlist = FindLatest(search.Playlist);
+            name = playlist.Name;
+            detail = playlist.Info is "" or "Playlist"
+                ? "Playlist"
+                : "Playlist   ·   " + playlist.Info;
+            DrawCover(playlist.Cover, ContentLeft, coverTop, RecentCoverSize, Icons.Library);
+            Window.MenuTargets.Add((row, new(null, playlist, Page.Playlist)));
+        }
+        else
+        {
+            Canvas.FillGlass(
+                ContentLeft,
+                coverTop,
+                RecentCoverSize,
+                RecentCoverSize,
+                .06f,
+                GetCoverRadius(RecentCoverSize)
+            );
+            Canvas.DrawIcon(
+                Icons.Search,
+                ContentLeft + RecentCoverSize / 2,
+                middle,
+                17,
+                MutedColor
+            );
+        }
+
+        float textX = ContentLeft + RecentCoverSize + 16;
+        float textWidth = ContentRight - 48 - textX;
+        Canvas.DrawLabel(
+            name,
+            textX,
+            middle - 21,
+            textWidth,
+            22,
+            15,
+            isPlaying ? Window.Backdrop.AccentColor : InkColor,
+            1
+        );
+        Canvas.DrawLabel(detail, textX, middle + 1, textWidth, 19, 13, MutedColor);
+        Widgets.DrawIconButton(
+            Icons.Close,
+            ContentRight - 22,
+            middle,
+            () => ForgetSearch(search),
+            10
+        );
     }
 }
