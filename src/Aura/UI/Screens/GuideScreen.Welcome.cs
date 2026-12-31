@@ -191,7 +191,13 @@ internal sealed partial class GuideScreen
         // Without music yet, Aura shows its own mark.
         Canvas.FillRoundedRect(0, 0, width, Window.WindowHeight, Shade(0x0d0d0d));
         float size = Math.Min(width * .46f, 230);
-        DrawLogo(Canvas.Graphics, (width - size) / 2, (Window.WindowHeight - size) / 2, size);
+        DrawLogo(
+            Canvas.Graphics,
+            (width - size) / 2,
+            (Window.WindowHeight - size) / 2,
+            size,
+            ToColor(InkColor)
+        );
     }
 
     internal void DrawTextLink(string text, float x, float y, Action action)

@@ -8,7 +8,10 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
     private string _lastPlayerCover;
     internal long PlayerCoverAt { get; set; }
 
-    /// <summary>The only control in full colour, so that the DJ is easy to find.</summary>
+    /// <summary>
+    /// A record with the cover of the song. It is the only picture among the controls, so the DJ is
+    /// easy to find.
+    /// </summary>
     private void DrawDjButton(float centerX, float middle)
     {
         const float size = 36;
@@ -18,16 +21,52 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         float grow = Widgets.GetHoverAmount(isHovered) - Widgets.GetPressAmount();
         var area = new RectangleF(centerX - size / 2, middle - size / 2, size, size);
         area.Inflate(grow, grow);
-        using (var brush = CreateHaloBrush(area))
-            Canvas.Graphics.FillEllipse(brush, area);
+        string url = Player.CurrentTrack?.Cover;
+        var cover = string.IsNullOrEmpty(url) ? null : Window.CoverStore.Find(url);
+        if (cover != null)
+            Canvas.DrawPicture(cover, area.X, area.Y, area.Width, area.Height, area.Width / 2);
+        else
+            Canvas.FillRoundedRect(
+                area.X,
+                area.Y,
+                area.Width,
+                area.Height,
+                Window.Backdrop.AccentColor,
+                area.Width / 2
+            );
+        DrawRecordDetails(centerX, middle, area.Width);
         if (Window.OpenOverlay == MainWindow.Overlay.Dj)
         {
             using var border = new Pen(ToColor(InkColor), 2);
             Canvas.Graphics.DrawEllipse(border, area);
         }
-        DrawRecord(Canvas.Graphics, centerX, middle, 20, Color.Black);
         if (isHovered)
             Widgets.SetTooltip(Translate("Aura DJ"), centerX, middle);
+    }
+
+    /// <summary>A groove and the hole, which turn a round picture into a record.</summary>
+    private void DrawRecordDetails(float centerX, float centerY, float size)
+    {
+        float groove = size * .36f;
+        using var pen = new Pen(Color.FromArgb(90, Color.Black), 1.2f);
+        Canvas.Graphics.DrawEllipse(
+            pen,
+            centerX - groove,
+            centerY - groove,
+            2 * groove,
+            2 * groove
+        );
+        float label = size * .19f;
+        Canvas.FillRoundedRect(
+            centerX - label,
+            centerY - label,
+            2 * label,
+            2 * label,
+            BackgroundColor,
+            label
+        );
+        float hole = size * .06f;
+        Canvas.FillRoundedRect(centerX - hole, centerY - hole, 2 * hole, 2 * hole, InkColor, hole);
     }
 
     internal void Draw()

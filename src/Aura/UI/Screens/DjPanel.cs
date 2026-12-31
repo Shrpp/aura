@@ -66,10 +66,14 @@ internal sealed partial class DjPanel(MainWindow window) : AppScreen(window)
         float handleX = left + handle / 2 + position * (room - handle) / 2;
 
         Canvas.FillRoundedRect(left, y - 1.5f, room, 3, Shade(0x333333), 1.5f);
-        var filled = new RectangleF(left, y - 1.5f, Math.Max(3, handleX - left), 3);
-        // The colours belong to the whole line, so more of them appear as the level rises.
-        using (var halo = CreateHaloBrush(new RectangleF(left, y - 1.5f, room, 3)))
-            Canvas.Graphics.FillRectangle(halo, filled);
+        Canvas.FillRoundedRect(
+            left,
+            y - 1.5f,
+            Math.Max(3, handleX - left),
+            3,
+            Window.Backdrop.AccentColor,
+            1.5f
+        );
         for (int i = 0; i < Dj.Levels.Length; i++)
         {
             var (level, name) = Dj.Levels[i];
