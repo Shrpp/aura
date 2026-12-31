@@ -308,7 +308,8 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
             id,
             name,
             Info: GetText(answer["owner"], "display_name"),
-            OwnerId: GetText(answer["owner"], "id")
+            OwnerId: GetText(answer["owner"], "id"),
+            IsPublic: false
         );
         Library.Playlists.Insert(playlist);
         if (tracks.Count > 0)

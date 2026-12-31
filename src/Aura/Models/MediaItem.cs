@@ -1,5 +1,6 @@
 namespace Aura;
 
+/// <param name="IsPublic">Whether a playlist shows on the profile, or null if it is not known.</param>
 internal record MediaItem(
     string Id,
     string Name,
@@ -7,7 +8,9 @@ internal record MediaItem(
     string Info = "",
     int Count = 0,
     string OwnerId = "",
-    bool IsCollaborative = false
+    bool IsCollaborative = false,
+    string Description = "",
+    bool? IsPublic = null
 );
 
 /// <summary>A device where Spotify can play.</summary>

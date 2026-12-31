@@ -1,19 +1,8 @@
-using System.Net;
-
 namespace Aura;
 
-/// <summary>Changes the cover, the name and the description of a playlist of the user.</summary>
+/// <summary>Changes the cover, the name, the description and the privacy of a playlist of the user.</summary>
 internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(window)
 {
-    internal const float Height = 318;
-    private const float Margin = 24;
-    private const float CoverTop = 68;
-    private const float CoverSize = 148;
-    private const float FieldLeft = Margin + CoverSize + 18;
-    private const float NameHeight = 44;
-    private const float DescriptionTop = CoverTop + NameHeight + 10;
-    private const float DescriptionHeight = CoverSize - NameHeight - 10;
-
     /// <summary>The one of the app of Spotify.</summary>
     private const int MaxDescriptionLength = 300;
 
@@ -25,8 +14,8 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
     /// <summary>The playlist in the panel, or null when it is closed.</summary>
     internal MediaItem Edited { get; private set; }
 
-    /// <summary>The description in Spotify, or null while it is not known.</summary>
-    private string _savedDescription;
+    /// <summary>What is chosen in the panel. It has no value if Spotify did not say it.</summary>
+    private bool? _isPublic;
     private string _newCover = "";
     private byte[] _newJpeg;
     internal bool IsSaving { get; private set; }
@@ -47,6 +36,7 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
         Window.Controls.Add(Box);
         Box.GotFocus += (s, e) => Invalidate();
         Box.LostFocus += (s, e) => Invalidate();
+        Box.TextChanged += (s, e) => Invalidate();
         Box.KeyDown += (s, e) =>
         {
             if (e.KeyCode != Keys.Enter)
@@ -74,7 +64,6 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
         if (IsSaving || !Window.PlaylistEditor.HasPlaylistPermission())
             return;
         Show(playlist);
-        RunAndReport(ReadDescriptionAsync);
     }
 
     internal void Show(MediaItem playlist)
@@ -82,28 +71,28 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
         if (Window.OpenOverlay != MainWindow.Overlay.None)
             Window.CloseOverlay();
         Edited = playlist;
-        _savedDescription = null;
+        _isPublic = playlist.IsPublic;
         Window.ToggleOverlay(MainWindow.Overlay.PlaylistDetails);
         Window.InputBox.PlaceholderText = Translate("Name");
         Window.InputBox.Text = playlist.Name;
-        Box.Text = "";
+        Box.Text = playlist.Description;
         Box.PlaceholderText = Translate("Add a description");
         Window.LayoutInputs();
         Window.InputBox.Focus();
         Window.InputBox.SelectAll();
     }
 
-    private async Task ReadDescriptionAsync()
-    {
-        var playlist = Edited;
-        var answer = await Spotify.TrySendAsync($"playlists/{playlist.Id}?fields=description");
-        if (IsDisposed || Edited != playlist || answer == null)
-            return;
-        // Spotify sends it as it would go in a web page.
-        _savedDescription = WebUtility.HtmlDecode(GetText(answer, "description"));
-        if (Box.Text == "")
-            Box.Text = _savedDescription;
-    }
+    /// <summary>A single paragraph, as Spotify keeps it.</summary>
+    private string WrittenDescription => Regex.Replace(Box.Text, @"\s+", " ").Trim();
+
+    private bool HasChanges =>
+        Edited != null
+        && (
+            _newJpeg != null
+            || Window.InputBox.Text.Trim() != Edited.Name
+            || WrittenDescription != Edited.Description
+            || _isPublic != Edited.IsPublic
+        );
 
     /// <summary>Leaves what was not saved.</summary>
     internal void Forget()
@@ -172,9 +161,15 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
     {
         if (IsSaving || Edited == null)
             return;
+        if (!HasChanges)
+        {
+            Window.CloseOverlay();
+            return;
+        }
         string id = Edited.Id;
         string name = Window.InputBox.Text.Trim();
-        string description = Regex.Replace(Box.Text, @"\s+", " ").Trim();
+        string description = WrittenDescription;
+        bool? isPublic = _isPublic;
         if (name == "")
         {
             ShowToast(Translate("Write a name for the playlist."));
@@ -184,8 +179,10 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
         Dictionary<string, object> changes = [];
         if (name != Edited.Name)
             changes["name"] = name;
-        if (description != (_savedDescription ?? ""))
+        if (description != Edited.Description)
             changes["description"] = description;
+        if (isPublic != Edited.IsPublic)
+            changes["public"] = isPublic;
         IsSaving = true;
         Invalidate();
         try
@@ -195,13 +192,17 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
                 await Spotify.SendAsync("playlists/" + id, "PUT", changes);
                 if (IsDisposed)
                     return;
-                Update(id, item => item with { Name = name });
+                MediaItem Apply(MediaItem item) =>
+                    item with
+                    {
+                        Name = name,
+                        Description = description,
+                        IsPublic = isPublic,
+                    };
+                Update(id, Apply);
                 // If the cover fails, trying again only sends the cover.
                 if (Edited?.Id == id)
-                {
-                    Edited = Edited with { Name = name };
-                    _savedDescription = description;
-                }
+                    Edited = Apply(Edited);
             }
             if (_newJpeg != null)
             {
@@ -267,87 +268,5 @@ internal sealed partial class PlaylistDetails(MainWindow window) : AppScreen(win
                     Item = change(Window.History[i].Item),
                 };
         Invalidate();
-    }
-
-    private PointF Corner =>
-        new(
-            Window.ClientSize.Width / Canvas.Scale
-                - MainWindow.OverlayWidth
-                - MainWindow.FloatingMargin,
-            Window.ClientSize.Height / Canvas.Scale
-                - MainWindow.PlayerHeight
-                - MainWindow.FloatingMargin
-                - Height
-        );
-
-    private static float FieldWidth => MainWindow.OverlayWidth - FieldLeft - Margin;
-
-    internal void Layout()
-    {
-        bool isShown =
-            Window.OpenOverlay == MainWindow.Overlay.PlaylistDetails && !Window.IsMiniPlayer;
-        Box.Visible = isShown;
-        if (!isShown)
-            return;
-        Box.AccessibleName = Translate("Description");
-        var corner = Corner;
-        float x = corner.X + FieldLeft + 14;
-        float width = FieldWidth - 28;
-        Window.PlaceField(Window.InputBox, x, corner.Y + CoverTop, width, NameHeight - 1, 16);
-        Window.PlaceField(Box, x, corner.Y + DescriptionTop, width, 40, 14);
-        Box.SetBounds(
-            0,
-            Canvas.ToPixels(corner.Y + DescriptionTop + 10),
-            0,
-            Canvas.ToPixels(DescriptionHeight - 18),
-            BoundsSpecified.Y | BoundsSpecified.Height
-        );
-    }
-
-    internal void Draw(float x, float y)
-    {
-        Canvas.DrawLabel(Translate("Edit details"), x + Margin, y + 16, 380, 36, 21, InkColor, 1);
-        DrawEditableCover(
-            _newCover != "" ? _newCover : Edited?.Cover,
-            x + Margin,
-            y + CoverTop,
-            CoverSize,
-            ChooseCover
-        );
-        float left = x + FieldLeft;
-        Window.DrawField(Window.InputBox, left, y + CoverTop, FieldWidth, NameHeight);
-        Window.DrawField(Box, left, y + DescriptionTop, FieldWidth, DescriptionHeight);
-        float buttonsY = y + CoverTop + CoverSize + 28;
-        string save = IsSaving ? Translate("Saving…") : Translate("Save");
-        float saveWidth = Math.Max(120, Canvas.MeasureText(save, 14, 1) + 40);
-        Widgets.DrawButton(save, x + Margin, buttonsY, saveWidth, () => RunAndReport(SaveAsync));
-        string choose = Translate("Choose a picture");
-        Widgets.DrawButton(
-            choose,
-            x + Margin + saveWidth + 10,
-            buttonsY,
-            Canvas.MeasureText(choose, 14, 1) + 40,
-            ChooseCover,
-            false
-        );
-    }
-
-    /// <summary>A cover that offers to change it when the pointer is over it.</summary>
-    internal void DrawEditableCover(string cover, float x, float y, float size, Action action)
-    {
-        DrawCover(cover, x, y, size, Icons.Library);
-        bool isHovered = Widgets.AddHitArea(x, y, size, size, action);
-        float shown = Widgets.IsLastAreaFocused ? 1 : Widgets.GetHoverAmount(isHovered);
-        if (shown <= 0)
-            return;
-        Canvas.FillShape(
-            x,
-            y,
-            size,
-            size,
-            Color.FromArgb((int)(150 * shown), Color.Black),
-            GetCoverRadius(size)
-        );
-        Canvas.DrawIcon(Icons.Edit, x + size / 2, y + size / 2, size * .2f, 0xffffff);
     }
 }

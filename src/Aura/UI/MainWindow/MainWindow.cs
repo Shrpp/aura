@@ -147,6 +147,9 @@ internal sealed partial class MainWindow : Form
         };
         InputBox.TextChanged += (s, e) =>
         {
+            // Its button to save depends on the text.
+            if (OpenOverlay == Overlay.PlaylistDetails)
+                Invalidate();
             if (OpenOverlay is Overlay.Welcome or Overlay.NewPlaylist or Overlay.PlaylistDetails)
                 return;
             if (OpenOverlay == Overlay.Palette)

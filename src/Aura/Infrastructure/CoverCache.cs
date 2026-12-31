@@ -50,7 +50,9 @@ internal static class CoverCache
         : DefaultSide;
 
     internal static bool IsLarge(string url) =>
-        url.Contains("/ab67616d0000b273") || IsLargeArtistPhoto(url);
+        url.Contains("/ab67616d0000b273")
+        || url.Contains("mosaic.scdn.co/640/")
+        || IsLargeArtistPhoto(url);
 
     private static bool IsLargeArtistPhoto(string url) => url.Contains("/ab6761610000e5eb");
 

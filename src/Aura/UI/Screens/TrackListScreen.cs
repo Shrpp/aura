@@ -141,6 +141,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
                 ContentLeft,
                 y,
                 coverSize,
+                Translate("Edit details"),
                 EditDetails
             );
         else
@@ -158,15 +159,26 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         while (titleSize > 30 && Canvas.MeasureText(title, titleSize, 2) > width)
             titleSize -= 3;
         float bottom = y + coverSize;
+        string description = Window.Page == Page.Playlist ? Window.CurrentItem.Description : "";
+        float descriptionHeight = description == "" ? 0 : 26;
         Canvas.DrawLabel(
             title,
             x - titleSize * .04f,
-            bottom - 88 - titleSize * 1.2f,
+            bottom - 88 - descriptionHeight - titleSize * 1.2f,
             width,
             titleSize * 1.2f,
             titleSize,
             InkColor,
             2
+        );
+        Canvas.DrawLabel(
+            description,
+            x,
+            bottom - 82 - descriptionHeight,
+            Math.Min(width, 760),
+            24,
+            15,
+            InkColor
         );
         Canvas.DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
         bool isPlayingHere = IsPlayingThisList && Player.IsPlaying;

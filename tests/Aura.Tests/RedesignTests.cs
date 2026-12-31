@@ -710,6 +710,8 @@ internal sealed partial class MainWindow
         window.Library.Playlists.Items[1] = window.Library.Playlists.Items[1] with
         {
             OwnerId = "me",
+            Description = "Quiet songs for the last hours of the day",
+            IsPublic = false,
         };
         window.CurrentItem = window.Library.Playlists.Items[1];
         window.TrackOffset = window.Tracks.Count;
@@ -751,10 +753,10 @@ internal sealed partial class MainWindow
         window.Player.PendingChange = null;
         window.Player.CurrentTrack = playing;
         window.PlaylistDetails.Show(window.Library.Playlists.Items[1]);
-        window.PlaylistDetails.Box.Text = "Quiet songs for the last hours of the day";
         window._overlayOpenedAt = 0;
         save("demo-playlist-details", false);
-        window.Widgets.Pointer = new(790, 440);
+        save("demo-playlist-details-compact", true);
+        window.Widgets.Pointer = new(380, 300);
         save("demo-playlist-details-cover", false);
         window.Widgets.Pointer = new(-1, -1);
         window.CloseOverlay();

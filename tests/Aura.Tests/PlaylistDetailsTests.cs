@@ -10,7 +10,14 @@ internal sealed partial class MainWindow
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         _ = window.Handle;
         window.PlaylistEditor.OwnUserId = "me";
-        MediaItem mine = new("mine", "Mornings", "old", OwnerId: "me");
+        MediaItem mine = new(
+            "mine",
+            "Mornings",
+            "old",
+            OwnerId: "me",
+            Description: "Coffee & sun",
+            IsPublic: true
+        );
         MediaItem shared = new("shared", "Trip", OwnerId: "other", IsCollaborative: true);
         window.Library.Playlists.Items.AddRange([mine, shared]);
         check(
@@ -27,19 +34,17 @@ internal sealed partial class MainWindow
         window.CurrentItem = mine;
         window.History.Add(new(Page.Playlist, mine, 0, null));
         window.PlaylistDetails.Open(mine);
-        server.Reply("""{"description":"Coffee &amp; sun"}""");
         check(
-            Eventually(() => window.PlaylistDetails.Box.Text == "Coffee & sun")
-                && window.InputBox.Text == "Mornings",
+            window.PlaylistDetails.Box.Text == "Coffee & sun" && window.InputBox.Text == "Mornings",
             "the panel opens with the name and the description of Spotify"
         );
 
         window.InputBox.Text = "Sundays";
         window.RunAndReport(window.PlaylistDetails.SaveAsync);
         check(
-            Eventually(() => server.Requests.Count == 2)
-                && server.Requests[1].Path == "/v1/playlists/mine"
-                && server.Requests[1].Body == """{"name":"Sundays"}""",
+            Eventually(() => server.Requests.Count == 1)
+                && server.Requests[0].Path == "/v1/playlists/mine"
+                && server.Requests[0].Body == """{"name":"Sundays"}""",
             "saving sends only what changed"
         );
         server.Reply("", HttpStatusCode.InternalServerError);
@@ -60,12 +65,12 @@ internal sealed partial class MainWindow
             "the chosen picture shows before saving"
         );
         window.RunAndReport(window.PlaylistDetails.SaveAsync);
-        Eventually(() => server.Requests.Count == 3);
+        Eventually(() => server.Requests.Count == 1);
         server.Reply("");
-        Eventually(() => server.Requests.Count == 4);
-        byte[] sent = Convert.FromBase64String(server.Requests[3].Body);
+        Eventually(() => server.Requests.Count == 1);
+        byte[] sent = Convert.FromBase64String(server.Requests[2].Body);
         check(
-            server.Requests[3].Path == "/v1/playlists/mine/images"
+            server.Requests[2].Path == "/v1/playlists/mine/images"
                 && sent[0] == 0xff
                 && sent[1] == 0xd8,
             "the cover goes as a JPEG in Base64"
@@ -79,15 +84,69 @@ internal sealed partial class MainWindow
                 && IsLocal(window.Library.Playlists.Items[0].Cover),
             "the new name and cover show at once"
         );
-        Eventually(() => server.Requests.Count == 5);
+        Eventually(() => server.Requests.Count == 1);
         server.Reply("""{"images":[{"url":"old"}]}""");
-        Eventually(() => server.Requests.Count == 6);
+        Eventually(() => server.Requests.Count == 1);
         server.Reply("""{"images":[{"url":"new"}]}""");
         check(
             Eventually(() => window.CurrentItem.Cover == "new")
                 && window.CoverStore.Pictures.ContainsKey("new")
                 && !window.CoverStore.Pictures.Keys.Any(IsLocal),
             "the cover takes its address in Spotify when it is ready"
+        );
+
+        window.PlaylistDetails.Open(window.CurrentItem);
+        window.ClientSize = new(1170, 758);
+        using (var picture = new Bitmap(1170, 758))
+        using (var graphics = Graphics.FromImage(picture))
+        {
+            window._overlayOpenedAt = 0;
+            window.DrawWindow(graphics);
+            // The cover, public, private, save, cancel and the cross of the panel.
+            window.Widgets.HitAreas[2].Action();
+        }
+        window.PlaylistDetails.Box.Text = "";
+        window.RunAndReport(window.PlaylistDetails.SaveAsync);
+        check(
+            Eventually(() => server.Requests.Count == 6)
+                && server.Requests[5].Body == """{"description":"","public":false}""",
+            "the privacy is saved with the description"
+        );
+        server.Reply("");
+        Eventually(() => window.OpenOverlay == Overlay.None);
+        check(
+            window.CurrentItem is { IsPublic: false, Description: "" },
+            "the playlist remembers its privacy"
+        );
+        window.PlaylistDetails.Open(window.CurrentItem);
+        window.RunAndReport(window.PlaylistDetails.SaveAsync);
+        check(
+            window.OpenOverlay == Overlay.None && server.Requests.Count == 6,
+            "without changes nothing is sent"
+        );
+
+        var slow = new SlowServer();
+        var reading = new SpotifyClient(slow).GetPlaylistPageAsync(0);
+        slow.Reply(
+            """
+            {"items":[
+              {"id":"a","name":"A","description":"null","public":true},
+              {"id":"b","name":"B","description":"Rock &amp; roll","public":null}
+            ]}
+            """
+        );
+        Eventually(() => reading.IsCompleted);
+        var read = reading.Result.Items;
+        check(
+            read[0] is { Description: "", IsPublic: true }
+                && read[1] is { Description: "Rock & roll", IsPublic: null },
+            "read the description and the privacy of a playlist"
+        );
+        const string album = "ab67616d00001e02";
+        check(
+            CoverStore.GetLargeCover($"https://mosaic.scdn.co/300/{album}1{album}2")
+                == "https://mosaic.scdn.co/640/ab67616d0000b2731ab67616d0000b2732",
+            "the large mosaic keeps its four albums"
         );
 
         window.PlaylistDetails.Open(window.CurrentItem);

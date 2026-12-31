@@ -482,6 +482,16 @@ internal sealed class SpotifyClient
         }
     }
 
+    /// <summary>
+    /// Spotify sends it as it would go in a web page, and writes the word "null" in playlists that
+    /// never had one.
+    /// </summary>
+    private static string ReadDescription(JsonNode playlist)
+    {
+        string text = WebUtility.HtmlDecode(GetText(playlist, "description")).Trim();
+        return text == "null" ? "" : text;
+    }
+
     internal async Task<(
         List<MediaItem> Items,
         int Count,
@@ -504,7 +514,9 @@ internal sealed class SpotifyClient
                     GetText(row["owner"], "display_name"),
                     GetNumber(row["items"] ?? row["tracks"], "total"),
                     GetText(row["owner"], "id"),
-                    row["collaborative"]?.GetValue<bool>() == true
+                    row["collaborative"]?.GetValue<bool>() == true,
+                    ReadDescription(row),
+                    row["public"]?.GetValue<bool>()
                 )
             );
         }

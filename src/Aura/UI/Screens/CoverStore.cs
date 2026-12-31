@@ -5,6 +5,7 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
 {
     /// <summary>Marks a picture of the user that has no address in Spotify yet.</summary>
     internal const string LocalPrefix = "local:";
+    private const string MosaicAddress = "https://mosaic.scdn.co/";
     internal const int MaxCoversInMemory = 40;
     internal HashSet<string> VisibleCovers { get; } = [];
     private readonly HashSet<string> _loadingCovers = [];
@@ -121,7 +122,12 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
     /// Spotify serves album covers and artist photos in several sizes under related names.
     /// </summary>
     internal static string GetLargeCover(string url) =>
-        url.Replace("/ab67616d00001e02", "/ab67616d0000b273")
+        // The mosaic of four albums names them all, and only its size changes.
+        url.StartsWith(MosaicAddress + "300/")
+            ? url.Replace(MosaicAddress + "300/", MosaicAddress + "640/")
+                .Replace("ab67616d00001e02", "ab67616d0000b273")
+        : url.StartsWith(MosaicAddress) ? url
+        : url.Replace("/ab67616d00001e02", "/ab67616d0000b273")
             .Replace("/ab67616d00004851", "/ab67616d0000b273")
             .Replace("/ab67616100005174", "/ab6761610000e5eb")
             .Replace("/ab6761610000f178", "/ab6761610000e5eb");

@@ -73,9 +73,9 @@ If Liked Songs was saved on this PC less than seven days ago, Aura looks there f
 
 Right-click a song: **Add to a playlist…** shows your own and collaborative playlists. **New playlist…** creates a private one with that song. There is also a button in Collection. In a playlist of yours you can choose **Remove from this playlist** and undo it from the notice. Spotify removes every copy of the song, and **Undo** returns the ones Aura had loaded.
 
-### The cover, the name and the description
+### The cover, the name, the description and the privacy
 
-In a playlist of yours, press its cover or the pencil, or right-click it and choose **Edit details**. Press the cover in the panel to choose a picture from your PC. Aura takes the square in the middle and reduces it to what Spotify accepts. Nothing changes until you press **Save**. The first time you change a cover, Aura opens Spotify in your browser to ask for that permission. Then come back and choose the picture. Playlists of other people do not offer this, even if you can add songs to them.
+In a playlist of yours, press its cover or the pencil, or right-click it and choose **Edit details**. Press the cover in the panel to choose a picture from your PC. Aura takes the square in the middle and reduces it to what Spotify accepts. **Public** playlists show on your Spotify profile and **Private** ones do not. Nothing changes until you press **Save**, which lights up when there is something to save. The description also shows under the name of the playlist. The first time you change a cover, Aura opens Spotify in your browser to ask for that permission. Then come back and choose the picture. Playlists of other people do not offer this, even if you can add songs to them.
 
 ### Ordering a playlist of yours
 

@@ -4,7 +4,7 @@ namespace Aura;
 internal static class LyricsClient
 {
     private const string Service = "https://lrclib.net/api/";
-    private const string UserAgent = "AuraWindows/0.33.1";
+    private const string UserAgent = "AuraWindows/0.33.2";
 
     // Another edition of the same length has the same timings. A longer one does not.
     private const double MaxDurationDifference = 3;

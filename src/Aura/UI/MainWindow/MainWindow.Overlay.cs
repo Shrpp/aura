@@ -105,15 +105,17 @@ internal sealed partial class MainWindow
         {
             Overlay.Dj => DjPanel.Height,
             Overlay.NewPlaylist => PlaylistEditor.NewPlaylistHeight,
-            Overlay.PlaylistDetails => PlaylistDetails.Height,
             Overlay.Credits => CreditsPanel.GetHeight(),
             _ => 180 + 56 * rows,
         };
         float x = WindowWidth - width - FloatingMargin;
         float y = PlayerTop - height - FloatingMargin;
-        if (OpenOverlay == Overlay.Palette)
+        if (OpenOverlay is Overlay.Palette or Overlay.PlaylistDetails)
         {
-            var place = QuickPalette.GetBounds();
+            var place =
+                OpenOverlay == Overlay.Palette
+                    ? QuickPalette.GetBounds()
+                    : PlaylistDetails.GetBounds();
             (x, y, width, height) = (place.X, place.Y, place.Width, place.Height);
         }
         OverlayBounds = new(x, y, width, height);
