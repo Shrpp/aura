@@ -121,8 +121,8 @@ internal sealed partial class DjPanel(MainWindow window) : AppScreen(window)
             DjLevel.Familiar => Translate(
                 "Only your music: liked songs, playlists and most played."
             ),
-            DjLevel.Balanced => Translate("Your music, with one new song in every five."),
-            _ => Translate("Mostly discoveries, about three in every five."),
+            DjLevel.Balanced => Translate("Three songs of yours and two new in every five."),
+            _ => Translate("One song of yours and four new in every five."),
         };
 
     private void DrawOpener(Song opener, float left, float y, float room)

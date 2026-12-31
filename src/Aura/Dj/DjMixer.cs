@@ -12,7 +12,11 @@ internal enum DjLevel
 /// Chooses the DJ's tracks. It draws at random, but the odds depend on what the user plays most,
 /// what they skip and how well a track fits with the block being built.
 /// </summary>
-internal sealed class DjMixer(Random random)
+/// <param name="isKnown">
+/// Whether the user already has a song that is not among those added here. Without it, all the
+/// recommended ones are new.
+/// </param>
+internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
 {
     internal const int SessionLength = 40;
     private const int BlockLength = 5;
@@ -28,10 +32,26 @@ internal sealed class DjMixer(Random random)
     }
 
     private readonly Dictionary<string, Candidate> _candidates = [];
-    private readonly Dictionary<string, double> _artistInterest = [];
+    private readonly Dictionary<string, double> _artistInterest = new(
+        StringComparer.OrdinalIgnoreCase
+    );
 
     internal int Count => _candidates.Count;
-    internal bool HasNewTracks => _candidates.Values.Any(candidate => candidate.IsNew);
+
+    /// <summary>
+    /// Whether the user has not heard it, as far as Aura can tell. It is asked again for each mix,
+    /// because a song stops being new when it plays or when the user likes it.
+    /// </summary>
+    private bool IsNew(Candidate candidate, ListeningTaste taste) =>
+        candidate.IsNew
+        && !taste.HasPlayed(candidate.Track)
+        && isKnown?.Invoke(candidate.Track) != true;
+
+    internal List<Song> GetNewTracks(ListeningTaste taste) =>
+        _candidates
+            .Values.Where(candidate => IsNew(candidate, taste))
+            .Select(candidate => candidate.Track)
+            .ToList();
 
     /// <summary>Adds tracks from the user's library. Earlier tracks in the list count slightly more.</summary>
     internal void AddKnown(IReadOnlyList<Song> tracks, double affinity, string playlist = null)
@@ -90,10 +110,47 @@ internal sealed class DjMixer(Random random)
     private static bool WantsNewTrack(DjLevel level, int positionInBlock) =>
         level switch
         {
-            DjLevel.Balanced => positionInBlock == 2,
-            DjLevel.Discover => positionInBlock is 1 or 2 or 4,
+            // Three of the user and two new.
+            DjLevel.Balanced => positionInBlock is 2 or 4,
+            // One of the user, and four new that follow it.
+            DjLevel.Discover => positionInBlock != 0,
             _ => false,
         };
+
+    internal static int CountWantedNew(DjLevel level, int count) =>
+        Enumerable.Range(0, count).Count(position => WantsNewTrack(level, position % BlockLength));
+
+    /// <summary>
+    /// Artists that the user does not have, close to this song first and to the rest of their music
+    /// after. Their names are in lower case.
+    /// </summary>
+    internal List<string> PickNewArtists(ListeningTaste taste, Song leader, int count)
+    {
+        IEnumerable<string> ShuffleUnknown(IEnumerable<string> names) =>
+            names
+                .Where(name => !_artistInterest.ContainsKey(name))
+                .OrderBy(_ => random.Next())
+                .ToList();
+        return ShuffleUnknown(taste.GetRelatedArtists(leader))
+            .Concat(ShuffleUnknown(taste.AllRelatedArtists))
+            .Distinct()
+            .Take(count)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Among the songs of the user, those of their favourite artists come first. Among the new
+    /// ones it is the opposite: they have surely heard more of an artist they already follow.
+    /// </summary>
+    private double GetArtistWeight(Song track, bool isNew, DjLevel level)
+    {
+        double interest = GetInterest(track);
+        if (!isNew)
+            return 1 + Math.Min(1.4, .45 * Math.Log(1 + interest));
+        return interest == 0 ? 1
+            : level == DjLevel.Discover ? .2
+            : .6;
+    }
 
     /// <param name="opening">Tracks already decided. They count for spacing but are not returned.</param>
     /// <param name="excluded">Other tracks that must not appear.</param>
@@ -116,13 +173,16 @@ internal sealed class DjMixer(Random random)
                 !unavailableKeys.Contains(pair.Key) && !unavailableIds.Contains(pair.Value.Track.Id)
             )
             .Select(pair => pair.Value)
-            .Where(candidate => level != DjLevel.Familiar || !candidate.IsNew)
-            .Select(candidate =>
+            .Select(candidate => (Candidate: candidate, IsNew: IsNew(candidate, taste)))
+            // What was recommended and turned out to be heard is not music that the user chose.
+            .Where(entry => level != DjLevel.Familiar || !entry.Candidate.IsNew)
+            .Select(entry =>
                 (
-                    Candidate: candidate,
-                    BaseWeight: candidate.Affinity
-                        * (1 + Math.Min(1.4, .45 * Math.Log(1 + GetInterest(candidate.Track))))
-                        * taste.GetWeight(candidate.Track, now)
+                    entry.Candidate,
+                    entry.IsNew,
+                    BaseWeight: entry.Candidate.Affinity
+                        * GetArtistWeight(entry.Candidate.Track, entry.IsNew, level)
+                        * taste.GetWeight(entry.Candidate.Track, now)
                 )
             )
             .ToList();
@@ -148,10 +208,9 @@ internal sealed class DjMixer(Random random)
                 .ToHashSet();
 
             // Weighted random draw: the lowest value wins, and a higher weight lowers it.
-            double Draw((Candidate Candidate, double BaseWeight) entry)
+            double Draw((Candidate Candidate, bool IsNew, double BaseWeight) entry)
             {
                 string artist = entry.Candidate.Track.PrimaryArtist;
-                double kind = entry.Candidate.IsNew == wantsNew ? 1 : .01;
                 double cohesion =
                     ListeningTaste.IsBy(entry.Candidate.Track, relatedArtists) ? 10
                     : leaderPlaylists != null && entry.Candidate.Playlists.Overlaps(leaderPlaylists)
@@ -159,11 +218,13 @@ internal sealed class DjMixer(Random random)
                     : 1;
                 double spacing = recentArtists.Contains(artist) ? .02 : 1;
                 double variety = 1.0 / (1 + artistCounts.GetValueOrDefault(artist));
-                double weight = entry.BaseWeight * kind * cohesion * spacing * variety;
+                double weight = entry.BaseWeight * cohesion * spacing * variety;
                 return -Math.Log(1 - random.NextDouble()) / weight;
             }
 
-            var selected = pool.MinBy(Draw);
+            // The level decides the kind of song. The other kind only fills in when it runs out.
+            var fitting = pool.Where(entry => entry.IsNew == wantsNew).ToList();
+            var selected = (fitting.Count > 0 ? fitting : pool).MinBy(Draw);
             pool.Remove(selected);
             var chosen = selected.Candidate.Track;
             order.Add(chosen);

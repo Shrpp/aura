@@ -263,8 +263,7 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
                 // The mix is still valid without them.
             }
         }
-        if (!mixer.HasNewTracks)
-            await AddArtistTracksAsync(mixer, seed);
+        await FindNewTracksAsync(mixer, level, opener, seed);
         Host.HideToast();
         order =
         [
@@ -284,33 +283,6 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
                 ? startMs + (int)sincePosition.ElapsedMilliseconds + Player.PlayCommandLatencyMs
                 : 0
         );
-    }
-
-    /// <summary>Less adventurous than recommendations, but works on any output.</summary>
-    private async Task AddArtistTracksAsync(DjMixer mixer, Song seed)
-    {
-        const int artistCount = 3;
-        var artists =
-            seed == null
-                ? mixer.PickArtists(artistCount).Select(track => track.PrimaryArtist).ToList()
-                : Taste
-                    .GetRelatedArtists(seed)
-                    .Prepend(seed.PrimaryArtist)
-                    .Distinct()
-                    .Take(artistCount)
-                    .ToList();
-        var results = await Task.WhenAll(
-            artists.Select(artist =>
-                Spotify.TrySendAsync(ArtistScreen.BuildArtistTracksPath(artist))
-            )
-        );
-        for (int i = 0; i < artists.Count; i++)
-            mixer.AddRecommended(
-                SpotifyClient
-                    .ParseTracks(results[i]?["tracks"])
-                    .Where(track => track.PrimaryArtist == artists[i])
-                    .ToList()
-            );
     }
 
     private void ShowQueue(List<Song> items, Song current)
@@ -400,6 +372,9 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
                 SessionMixer = await BuildMixerAsync(false, IsCurrent);
             }
             if (SessionMixer == null || !IsCurrent())
+                return;
+            await FindNewTracksAsync(SessionMixer, SessionLevel, current, null);
+            if (!IsCurrent())
                 return;
             int index = source.Items.FindIndex(track => track.Id == current.Id);
             var kept = source.Items.Skip(Math.Max(0, index - PlaybackSource.DjPastTracks)).ToList();

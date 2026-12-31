@@ -35,8 +35,8 @@ internal sealed partial class MainWindow
         int balanced = CountNew(DjLevel.Balanced);
         int discover = CountNew(DjLevel.Discover);
         check(
-            CountNew(DjLevel.Familiar) == 0 && balanced is >= 6 and <= 12 && discover is >= 20,
-            "the DJ level sets how many new tracks are mixed in"
+            CountNew(DjLevel.Familiar) == 0 && balanced == 16 && discover == 32,
+            "of every five tracks, none, two or four are new"
         );
 
         var order = CreateMixer(2).Build(DjLevel.Balanced, new(), DjMixer.SessionLength, now);
@@ -46,6 +46,41 @@ internal sealed partial class MainWindow
         check(
             order.DistinctBy(track => track.Title).Count() == 40 && closeRepeats == 0,
             "40 distinct tracks without the same artist twice in a row"
+        );
+
+        var heard = new ListeningTaste();
+        foreach (var track in related.Take(20))
+            heard.RecordHeard(track, now.AddDays(-9));
+        var careful = new DjMixer(new Random(4), track => track.Title is "new 30" or "new 31");
+        careful.AddKnown(library, 1);
+        careful.AddRecommended(related);
+        var unheard = careful.GetNewTracks(heard).Select(track => track.Title).ToHashSet();
+        var strict = careful.Build(DjLevel.Discover, heard, DjMixer.SessionLength, now);
+        check(
+            unheard.Count == 38
+                && !unheard.Contains("new 3")
+                && !unheard.Contains("new 30")
+                && strict
+                    .Chunk(5)
+                    .All(block => block.Count(track => unheard.Contains(track.Title)) == 4),
+            "a song that was heard or saved never passes for new"
+        );
+        check(
+            ListeningTaste.GetRecordingNumber(library[0])
+                == ListeningTaste.GetRecordingNumber(
+                    library[0] with
+                    {
+                        Title = library[0].Title + " - Remastered 2011",
+                    }
+                ),
+            "a remaster of a known song is not new"
+        );
+        var explorer = new ListeningTaste();
+        explorer.RecordRelated(library[0], [.. related.Take(4), .. library.Take(3)]);
+        check(
+            CreateMixer(5).PickNewArtists(explorer, library[0], 10) is { Count: 4 } artists
+                && artists.TrueForAll(artist => artist.StartsWith("new")),
+            "discoveries come from related artists that the user does not have"
         );
 
         var related10 = MakeTracks("known", 10, 10);
@@ -131,6 +166,14 @@ internal sealed partial class MainWindow
                 text = Page("liked");
             else if (path.StartsWith("/v1/me/top/tracks?"))
                 text = Page("top");
+            else if (path.StartsWith("/v1/me/library/contains?"))
+            {
+                // One in ten of what Spotify recommends was already saved.
+                var ids = Uri.UnescapeDataString(path.Split("uris=")[1]).Split(',');
+                text = JsonSerializer.Serialize(
+                    ids.Select(id => id.StartsWith("spotify:track:new") && id.EndsWith('5'))
+                );
+            }
             else if (path == "/v1/me/player/devices")
                 text =
                     """{"devices":[{"id":"pc","name":"Aura PC","type":"Computer","is_active":true}]}""";
@@ -230,7 +273,10 @@ internal sealed partial class MainWindow
                 && window.Dj.Taste.GetRelatedArtists(items[0]).Contains("new artist 7")
                 && sent.SequenceEqual(items.Select(track => track.Id))
                 && items.Count == 40
-                && items.Count(track => track.Title.StartsWith("new")) >= 15
+                && items.Count(track =>
+                    track.Title.StartsWith("new") && !track.Title.EndsWith('5')
+                    || track.Title.StartsWith("search")
+                ) == 32
                 && server.Paths.Count(path => path.Contains("/me/top/")) == 3
                 && window.OpenOverlay == Overlay.None
                 && window.Notices.Text == "Mix ready"
@@ -259,6 +305,10 @@ internal sealed partial class MainWindow
         Pump(window.Player.SyncAsync(true));
         PlaybackSource source = window.Player.Source;
         window.Player.Source = source with { Items = source.Items.Take(4).ToList() };
+        // The whole mix sounded, so the next one needs songs that were not in it.
+        window.Dj.RememberHeard(
+            source.Items.Skip(4).Select(track => (track, DateTimeOffset.UtcNow))
+        );
         window.Player.IsPlaying = true;
         check(window.Dj.IsEnding(), "notice that the DJ is running out of tracks");
         string playing = window.Player.CurrentTrack.Id;
@@ -269,6 +319,9 @@ internal sealed partial class MainWindow
                 && extended["position_ms"] != null
                 && extended["uris"][GetNumber(extended["offset"], "position")].ToString() == playing
                 && window.Player.Source.Items.Count == 44
+                && window
+                    .Player.Source.Items.Skip(4)
+                    .Count(track => track.Title.StartsWith("search")) >= 16
                 && !window.Dj.IsEnding(),
             "the DJ adds more tracks and keeps the current one"
         );
