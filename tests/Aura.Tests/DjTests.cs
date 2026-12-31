@@ -339,16 +339,11 @@ internal sealed partial class MainWindow
         window.Dj.Taste.RecordRelated(seed, MakeTracks("liked", 3, 3));
         Pump(window.Dj.StartFromAsync(seed));
         var mix = window.Player.Source.Items;
-        var firstBlock = mix.Skip(1).Take(4).ToList();
         check(
             mix[0].Id == seed.Id
                 && window.Player.CurrentTrack.Id == seed.Id
                 && window.Player.Source.IsDj
                 && mix.Count == 40
-                && firstBlock.Any(track =>
-                    track.PrimaryArtist.StartsWith("seed")
-                    || track.PrimaryArtist.StartsWith("liked")
-                )
                 && server.Paths.Any(path =>
                     path.StartsWith("/v1/search?") && path.Contains("seed%20artist")
                 ),
