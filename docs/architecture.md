@@ -103,6 +103,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Last session and sleep timer | `Services/Player.Session.cs`, `Services/Player.SleepTimer.cs` |
 | Fade between songs | `Services/TrackFader.cs`, `Models/TrackFade.cs`, `Infrastructure/ProcessVolume.cs` |
 | DJ and the music saved for it | `Services/Dj.cs`, `Services/Dj.Music.cs`, `Dj/` |
+| Pause when the headphones leave | `Services/SmartPause.cs`, `Infrastructure/SpeakerWatcher.cs`, `Infrastructure/CoreAudio.cs` |
 | Audio output | `Services/AudioOutput.cs`, `Spotify/SoloistReceiver*.cs` |
 | Playlists, albums and artists of the user | `Services/Library.cs`, `Services/ItemList.cs` |
 | Mark on the playlists that changed | `Services/PlaylistVersions.cs` |

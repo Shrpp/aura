@@ -221,6 +221,13 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Headphones disconnected. Music paused."] = "Kopfhörer getrennt. Musik pausiert.",
+        ["Pause without headphones"] = "Pause ohne Kopfhörer",
+        ["When they are unplugged or turn off, on Aura PC"] =
+            "Beim Abziehen oder Ausschalten, auf Aura PC",
+        ["Continue when they return"] = "Weiter, wenn sie zurück sind",
+        ["Only what Aura paused, in the next 30 minutes"] =
+            "Nur was Aura pausiert hat, in den nächsten 30 Minuten",
         ["Changed since you last opened it"] = "Seit dem letzten Öffnen geändert",
         ["Repeated songs"] = "Doppelte Songs",
         ["Find repeated songs"] = "Doppelte Songs suchen",

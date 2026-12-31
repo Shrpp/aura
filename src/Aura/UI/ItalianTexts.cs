@@ -218,6 +218,13 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Headphones disconnected. Music paused."] = "Cuffie scollegate. Musica in pausa.",
+        ["Pause without headphones"] = "Pausa senza cuffie",
+        ["When they are unplugged or turn off, on Aura PC"] =
+            "Se si scollegano o si spengono, su Aura PC",
+        ["Continue when they return"] = "Continua quando tornano",
+        ["Only what Aura paused, in the next 30 minutes"] =
+            "Solo ciò che Aura ha messo in pausa, nei 30 minuti seguenti",
         ["Changed since you last opened it"] = "Cambiata dall'ultima volta che l'hai aperta",
         ["Repeated songs"] = "Brani ripetuti",
         ["Find repeated songs"] = "Cerca brani ripetuti",

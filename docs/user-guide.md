@@ -183,6 +183,12 @@ When you open an artist's page, Aura sends Spotontrack the ISRC code of the feat
 
 ## The app
 
+### When the headphones disconnect
+
+With the music on Aura PC, Aura pauses it when your headphones are unplugged or turn off, so that it does not go on through the speakers. It also works with USB and Bluetooth speakers. Choosing another output in Windows does not pause, and music on your phone or another device is never touched.
+
+In **Settings → Playback** you can turn it off, or turn on **Continue when they return**. Then the music goes on when the same headphones come back within 30 minutes, but only if Aura paused it and you did nothing meanwhile. Some PCs do not tell Windows when a cable is unplugged, and there Aura cannot know it.
+
 ### Menu, links and sleep timer
 
 The right-click menu shows at the top the song, playlist or artist it refers to. On a song, it lets you add it to the queue, start a DJ mix from it, save it, go to its artist or album and copy the link. On a playlist or an album, it lets you play it without opening it. In **Search** you can paste a Spotify link to open it. In **Settings → Playback** you can stop the music after 15, 30 or 60 minutes, or at the end of the song. Aura remembers the size and position of the window.

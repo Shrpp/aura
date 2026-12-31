@@ -223,6 +223,13 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["Headphones disconnected. Music paused."] = "Auriculares desconectados. Música en pausa.",
+        ["Pause without headphones"] = "Pausar sin auriculares",
+        ["When they are unplugged or turn off, on Aura PC"] =
+            "Al desenchufarlos o apagarse, en Aura PC",
+        ["Continue when they return"] = "Continuar cuando vuelvan",
+        ["Only what Aura paused, in the next 30 minutes"] =
+            "Solo lo que pausó Aura, en los siguientes 30 minutos",
         ["Changed since you last opened it"] = "Cambió desde la última vez que la abriste",
         ["Repeated songs"] = "Canciones repetidas",
         ["Find repeated songs"] = "Buscar canciones repetidas",

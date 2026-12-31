@@ -77,6 +77,7 @@ internal sealed partial class MainWindow : Form
         Player = new(this);
         Dj = new(this, Player);
         Fader = new(this, Player);
+        SmartPause = new(this, Player);
         Output = new(this);
         PlayerBar = new(this);
         TopBar = new(this);
@@ -192,6 +193,7 @@ internal sealed partial class MainWindow : Form
                 InitializeMediaControls();
                 RunningCopy.Listen(this, ShowFromTray, ExitCompletely);
                 ApplyGlobalShortcuts();
+                WatchSpeakers();
                 SettingsScreen.ApplyEqualizer();
                 StreamCountsScreen.ApiKey = ServiceSecret.Read(
                     ServiceSecret.GetFile(StreamCountsScreen.Service)
@@ -233,6 +235,7 @@ internal sealed partial class MainWindow : Form
             _clockTimer.Stop();
             Fader.Timer.Dispose();
             _mediaControls?.Dispose();
+            _speakers?.Dispose();
             _taskbarButtons.Dispose();
             _tooltipTimer.Dispose();
             OpenMenu?.Dispose();

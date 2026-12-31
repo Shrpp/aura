@@ -217,6 +217,23 @@ internal sealed partial class SettingsScreen(MainWindow window) : AppScreen(wind
             Settings.KeepsPlayingOnClose,
             value => Settings.KeepsPlayingOnClose = value
         );
+        DrawSwitchSetting(
+            x,
+            width,
+            Translate("Pause without headphones"),
+            Translate("When they are unplugged or turn off, on Aura PC"),
+            Settings.PausesOnUnplug,
+            value => Settings.PausesOnUnplug = value
+        );
+        if (Settings.PausesOnUnplug)
+            DrawSwitchSetting(
+                x,
+                width,
+                Translate("Continue when they return"),
+                Translate("Only what Aura paused, in the next 30 minutes"),
+                Settings.ResumesOnReconnect,
+                value => Settings.ResumesOnReconnect = value
+            );
         DrawChoiceSetting(
             x,
             width,

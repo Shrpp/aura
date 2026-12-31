@@ -219,6 +219,13 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Headphones disconnected. Music paused."] = "Casque déconnecté. Musique en pause.",
+        ["Pause without headphones"] = "Pause sans le casque",
+        ["When they are unplugged or turn off, on Aura PC"] =
+            "S'il est débranché ou s'éteint, sur Aura PC",
+        ["Continue when they return"] = "Reprendre à son retour",
+        ["Only what Aura paused, in the next 30 minutes"] =
+            "Seulement ce qu'Aura a mis en pause, pendant 30 minutes",
         ["Changed since you last opened it"] = "Modifiée depuis votre dernière visite",
         ["Repeated songs"] = "Titres en double",
         ["Find repeated songs"] = "Chercher les titres en double",

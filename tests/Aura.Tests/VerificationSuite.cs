@@ -48,6 +48,7 @@ internal sealed partial class MainWindow
             TestGlobalPalette(Check, dir);
             TestDuplicates(Check, dir);
             TestChangedPlaylists(Check, dir);
+            TestSmartPause(Check, dir);
             Save(SlowTests.GetReportFile(dir));
             return;
         }
