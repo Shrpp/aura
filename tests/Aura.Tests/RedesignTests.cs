@@ -173,8 +173,7 @@ internal sealed partial class MainWindow
             """
         );
         check(
-            HomeScreen.ParseReleases(albums, new DateTime(2026, 12, 30)).Single().Album.Id
-                == "nuevo",
+            ReleaseReader.Parse(albums, new DateTime(2026, 12, 30)).Single().Album.Id == "nuevo",
             "only releases of the last weeks are new"
         );
     }
@@ -738,6 +737,9 @@ internal sealed partial class MainWindow
         save("demo-album", false);
         window.Page = Page.FollowedArtists;
         save("demo-followed", false);
+        window.Page = Page.Releases;
+        save("demo-releases", false);
+        save("demo-releases-compact", true);
         window.Page = Page.Playlists;
         window.Settings.UsesCollectionGrid = false;
         save("demo-collection-names", false);
@@ -825,10 +827,10 @@ internal sealed partial class MainWindow
         );
         HomeScreen.RecentItems.AddRange(Enumerable.Range(1, 7).Select(CreateItem));
         HomeScreen.HasRecentHistory = true;
-        HomeScreen.NewReleases.AddRange(
+        Releases.Items.AddRange(
             Enumerable
                 .Range(3, 4)
-                .Select(i => new HomeScreen.Release(
+                .Select(i => new ReleaseReader.Release(
                     CreateItem(i),
                     DateTime.Today.AddDays(3 - 3 * i)
                 ))

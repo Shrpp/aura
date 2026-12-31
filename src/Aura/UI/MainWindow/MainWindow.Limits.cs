@@ -22,6 +22,7 @@ internal sealed partial class MainWindow
             Page.Playlists => ["me/playlists"],
             Page.SavedAlbums => ["me/albums"],
             Page.FollowedArtists => ["me/following"],
+            Page.Releases => [ArtistAlbumsKind],
             Page.Search => ["search"],
             Page.Artist => ["search", ArtistAlbumsKind],
             _ => [],
@@ -58,6 +59,8 @@ internal sealed partial class MainWindow
             if (Tracks.Count < ArtistScreen.FeaturedTrackCount)
                 RunAndReport(ArtistScreen.LoadTracksAsync);
         }
+        else if (Page == Page.Releases)
+            ReleasesScreen.Load();
         else if (Page == Page.Artist && ArtistScreen.Releases.Count == 0)
             RunAndReport(ArtistScreen.LoadAlbumsAsync);
         else if (Page == Page.Search && SearchScreen.Offsets.All(offset => offset == 0))

@@ -45,7 +45,9 @@ Drag the progress to see a preview. Aura jumps to that point when you release. O
 
 ### Collection
 
-**Collection** gathers playlists, saved albums and artists you follow. It is shown as covers. The icon on the right switches to a list of names, and Aura remembers your choice.
+**Collection** gathers playlists, saved albums, artists you follow and their **Releases** of the last 60 days, by date. It is shown as covers. The icon on the right switches to a list of names, and Aura remembers your choice.
+
+**Releases** also opens with **See all**, next to **New from your artists** in Home. Spotify needs one request for each artist and can block an app that asks too much, so Aura looks at a few artists each day: 6 from Home and 12 more when you open this page. Until it has seen them all, the page says how many are left.
 
 ### Playlists and Liked Songs
 

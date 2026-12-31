@@ -219,6 +219,16 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Releases"] = "Lançamentos",
+        ["See all"] = "Ver tudo",
+        ["Last 7 days"] = "Últimos 7 dias",
+        ["Last 30 days"] = "Últimos 30 dias",
+        ["Earlier"] = "Antes",
+        ["Nothing new yet"] = "Nada de novo por enquanto",
+        ["Follow more artists to see here what they release."] =
+            "Siga mais artistas para ver aqui o que eles lançam.",
+        ["{0} of {1} artists checked. Aura looks at a few more each day."] =
+            "{0} de {1} artistas verificados. O Aura olha mais alguns a cada dia.",
         ["Song"] = "Música",
         ["Save to your collection"] = "Salvar na sua coleção",
         ["Remove from your collection"] = "Remover da sua coleção",

@@ -218,6 +218,16 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Releases"] = "Novità",
+        ["See all"] = "Vedi tutto",
+        ["Last 7 days"] = "Ultimi 7 giorni",
+        ["Last 30 days"] = "Ultimi 30 giorni",
+        ["Earlier"] = "Prima",
+        ["Nothing new yet"] = "Ancora niente di nuovo",
+        ["Follow more artists to see here what they release."] =
+            "Segui altri artisti per vedere qui cosa pubblicano.",
+        ["{0} of {1} artists checked. Aura looks at a few more each day."] =
+            "{0} artisti controllati su {1}. Aura ne guarda qualcun altro ogni giorno.",
         ["Song"] = "Brano",
         ["Save to your collection"] = "Salva nella tua raccolta",
         ["Remove from your collection"] = "Rimuovi dalla tua raccolta",

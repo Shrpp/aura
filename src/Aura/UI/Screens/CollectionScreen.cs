@@ -3,7 +3,7 @@ namespace Aura;
 /// <summary>The playlists, albums and artists of the user, as names or as covers.</summary>
 internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(window)
 {
-    private const float IndexTop = 78;
+    internal const float IndexTop = 78;
     internal int IndexPreview { get; set; }
 
     /// <summary>Large names, with the cover of the one under the pointer beside them.</summary>
@@ -20,22 +20,13 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
             ? GetGridHeight(items.Count)
             : items.Count * MainWindow.ScrollStep;
         float y = Window.BeginScroll(IndexTop + listHeight + 40);
-        float x = ContentLeft;
-        x = Widgets.DrawTab("Playlists", x, y + 20, Window.Page == Page.Playlists, () =>
-            Navigate(Page.Playlists)
-        );
-        x = Widgets.DrawTab(Translate("Albums"), x, y + 20, Window.Page == Page.SavedAlbums, () =>
-            Navigate(Page.SavedAlbums)
-        );
-        Widgets.DrawTab(Translate("Artists"), x, y + 20, Window.Page == Page.FollowedArtists, () =>
-            Navigate(Page.FollowedArtists)
-        );
+        DrawTabs(y);
         DrawCollectionTools(y);
         float previewSize = Math.Clamp(ContentWidth * .27f, 200, 300);
         float width = ContentWidth - previewSize - 48;
         float top = y + IndexTop;
         if (isGrid)
-            DrawCollectionGrid(items, top);
+            DrawTiles(items, top);
         for (int i = 0; i < items.Count && !isGrid; i++)
             if (Window.IsInViewport(top + i * MainWindow.ScrollStep, MainWindow.ScrollStep))
                 DrawIndexRow(items[i], i, top + i * MainWindow.ScrollStep, width);
@@ -83,6 +74,28 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
             20,
             13,
             MutedColor
+        );
+    }
+
+    /// <summary>The parts of the collection. The releases have their own screen.</summary>
+    internal void DrawTabs(float y)
+    {
+        float x = ContentLeft;
+        x = Widgets.DrawTab("Playlists", x, y + 20, Window.Page == Page.Playlists, () =>
+            Navigate(Page.Playlists)
+        );
+        x = Widgets.DrawTab(Translate("Albums"), x, y + 20, Window.Page == Page.SavedAlbums, () =>
+            Navigate(Page.SavedAlbums)
+        );
+        x = Widgets.DrawTab(
+            Translate("Artists"),
+            x,
+            y + 20,
+            Window.Page == Page.FollowedArtists,
+            () => Navigate(Page.FollowedArtists)
+        );
+        Widgets.DrawTab(Translate("Releases"), x, y + 20, Window.Page == Page.Releases, () =>
+            Navigate(Page.Releases)
         );
     }
 

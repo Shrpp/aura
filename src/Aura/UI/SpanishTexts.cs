@@ -223,6 +223,16 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["Releases"] = "Novedades",
+        ["See all"] = "Ver todo",
+        ["Last 7 days"] = "Últimos 7 días",
+        ["Last 30 days"] = "Últimos 30 días",
+        ["Earlier"] = "Antes",
+        ["Nothing new yet"] = "Nada nuevo por ahora",
+        ["Follow more artists to see here what they release."] =
+            "Sigue a más artistas para ver aquí lo que publican.",
+        ["{0} of {1} artists checked. Aura looks at a few more each day."] =
+            "{0} de {1} artistas revisados. Aura mira algunos más cada día.",
         ["Song"] = "Canción",
         ["Save to your collection"] = "Guardar en tu colección",
         ["Remove from your collection"] = "Quitar de tu colección",

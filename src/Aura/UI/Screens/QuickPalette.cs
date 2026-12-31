@@ -177,6 +177,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         yield return CreateCommand(Translate("Collection"), "", Icons.Library, () =>
             Navigate(Page.Playlists)
         );
+        yield return CreateCommand(Translate("Releases"), "", Icons.Library, () =>
+            Navigate(Page.Releases)
+        );
         yield return CreateCommand(Translate("Devices"), "", Icons.Devices, () =>
             Navigate(Page.Devices)
         );

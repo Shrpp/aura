@@ -9,7 +9,7 @@ internal sealed partial class CollectionScreen
 
     private float GridTileSize => (ContentWidth + TileGap) / GridColumns - TileGap;
 
-    private float GetGridHeight(int count) =>
+    internal float GetGridHeight(int count) =>
         (count + GridColumns - 1) / GridColumns * (GridTileSize + TileTextHeight);
 
     private void DrawCollectionTools(float y)
@@ -43,7 +43,8 @@ internal sealed partial class CollectionScreen
         );
     }
 
-    private void DrawCollectionGrid(List<MediaItem> items, float top)
+    /// <param name="describe">The second line of each tile. Without it, what the item says.</param>
+    internal void DrawTiles(List<MediaItem> items, float top, Func<int, string> describe = null)
     {
         float size = GridTileSize;
         float rowHeight = size + TileTextHeight;
@@ -55,12 +56,13 @@ internal sealed partial class CollectionScreen
                     items[i],
                     ContentLeft + i % GridColumns * (size + TileGap),
                     y,
-                    size
+                    size,
+                    describe?.Invoke(i) ?? GetItemDetail(items[i])
                 );
         }
     }
 
-    private void DrawCollectionTile(MediaItem item, float x, float y, float size)
+    private void DrawCollectionTile(MediaItem item, float x, float y, float size, string detail)
     {
         bool isLiked = MainWindow.IsLikedShortcut(item);
         bool isArtist = Window.Page == Page.FollowedArtists;
@@ -87,23 +89,13 @@ internal sealed partial class CollectionScreen
         }
         int alignment = isArtist ? 1 : 0;
         Canvas.DrawLabel(item.Name, x, y + size + 7, size, 21, 15, InkColor, 1, alignment);
-        Canvas.DrawLabel(
-            GetItemDetail(item),
-            x,
-            y + size + 28,
-            size,
-            19,
-            13,
-            MutedColor,
-            0,
-            alignment
-        );
+        Canvas.DrawLabel(detail, x, y + size + 28, size, 19, 13, MutedColor, 0, alignment);
     }
 
     internal Page GetItemPage() =>
         Window.Page switch
         {
-            Page.SavedAlbums => Page.Album,
+            Page.SavedAlbums or Page.Releases => Page.Album,
             Page.FollowedArtists => Page.Artist,
             _ => Page.Playlist,
         };

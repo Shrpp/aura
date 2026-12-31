@@ -120,6 +120,7 @@ internal sealed partial class MainWindow
     internal bool IsFetching =>
         PageItems != null ? PageItems.IsLoading
         : Page == Page.Artist ? ArtistScreen.IsLoadingAlbums
+        : Page == Page.Releases ? Releases.IsLoading
         : IsLoadingTracks;
 
     private bool ShouldShowLoader =>

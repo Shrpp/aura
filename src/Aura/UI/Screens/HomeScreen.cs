@@ -24,10 +24,11 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         var shortcuts = GetShortcuts(shortcutColumns * 2);
         int shortcutRows = (shortcuts.Count + shortcutColumns - 1) / shortcutColumns;
         float coversHeight = GetRecentHeight();
+        var releases = Window.Releases.Items.Take(ReleasesShown).ToList();
         float releasesHeight =
-            NewReleases.Count == 0
+            releases.Count == 0
                 ? 0
-                : SectionTitleHeight + NewReleases.Count * ReleaseRowHeight + SectionGap;
+                : SectionTitleHeight + releases.Count * ReleaseRowHeight + SectionGap;
         float y = Window.BeginScroll(
             16
                 + heroHeight
@@ -55,7 +56,7 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             DrawRecent(y);
         y += coversHeight;
         if (releasesHeight > 0)
-            DrawNewReleases(y);
+            DrawNewReleases(releases, y);
         y += releasesHeight;
         DrawCountries(y, shortcutColumns);
         Window.EndScroll();
@@ -286,11 +287,18 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         );
     }
 
-    private void DrawNewReleases(float y)
+    private void DrawNewReleases(List<ReleaseReader.Release> releases, float y)
     {
         DrawSectionTitle(Translate("New from your artists"), y);
+        string all = Translate("See all");
+        Window.GuideScreen.DrawTextLink(
+            all,
+            ContentRight - Canvas.MeasureText(all, 13, 1),
+            y + 3,
+            () => Navigate(Page.Releases)
+        );
         y += SectionTitleHeight;
-        foreach (Release release in NewReleases)
+        foreach (var release in releases)
         {
             if (Window.IsInViewport(y, ReleaseRowHeight))
             {

@@ -221,6 +221,16 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Releases"] = "Neuheiten",
+        ["See all"] = "Alle ansehen",
+        ["Last 7 days"] = "Letzte 7 Tage",
+        ["Last 30 days"] = "Letzte 30 Tage",
+        ["Earlier"] = "Früher",
+        ["Nothing new yet"] = "Noch nichts Neues",
+        ["Follow more artists to see here what they release."] =
+            "Folge mehr Künstlern, um hier ihre Neuheiten zu sehen.",
+        ["{0} of {1} artists checked. Aura looks at a few more each day."] =
+            "{0} von {1} Künstlern geprüft. Aura sieht sich jeden Tag ein paar weitere an.",
         ["Song"] = "Song",
         ["Save to your collection"] = "In deiner Sammlung speichern",
         ["Remove from your collection"] = "Aus deiner Sammlung entfernen",
