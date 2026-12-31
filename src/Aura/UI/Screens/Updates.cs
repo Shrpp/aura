@@ -187,7 +187,7 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
             Canvas.FillGlass(buttonX, buttonY, buttonWidth, buttonHeight, .13f, ControlRadius);
             float center = buttonX + buttonWidth / 2;
             if (IsLookingForUpdate)
-                DrawSpinner(center, middle, 18);
+                Widgets.DrawSpinner(center, middle, 18, InkColor);
             else
                 Canvas.DrawIcon(
                     Icons.CheckMark,
@@ -228,22 +228,6 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
             isReady ? 1 : 0
         );
         Window.SettingsScreen.SettingY += height + 14;
-    }
-
-    private void DrawSpinner(float centerX, float centerY, float size)
-    {
-        var area = new RectangleF(centerX - size / 2, centerY - size / 2, size, size);
-        using var track = new Pen(GetClearInk(.18f), 2.6f);
-        Canvas.Graphics.DrawEllipse(track, area);
-        using var arc = new Pen(ToColor(InkColor), 2.6f)
-        {
-            StartCap = LineCap.Round,
-            EndCap = LineCap.Round,
-        };
-        // Without animations it stays still, and the text says what is happening.
-        float turn = Motion.IsEnabled ? NowMs % 900 * .4f : 0;
-        Canvas.Graphics.DrawArc(arc, area, turn - 90, 100);
-        Motion.Animate(60);
     }
 
     private void DrawVersionMark(float x, float y, float size, bool isOnColor)

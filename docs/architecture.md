@@ -125,7 +125,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Following artists and saving albums | `UI/MainWindow/MainWindow.SavedItems.cs` |
 | Playlists, albums and Liked: table, filters, order, selection and saved lists | `UI/Screens/TrackListScreen*.cs`, `Models/ListView.cs` |
 | Adding to playlists and creating them | `UI/Screens/PlaylistEditor.cs` |
-| Repeated songs of a playlist: finding, removing and choosing | `Search/DuplicateFinder.cs`, `Services/DuplicateRemover.cs`, `UI/Screens/DuplicatesScreen.cs` |
+| Repeated songs of a playlist: finding, removing and choosing | `Search/DuplicateFinder.cs`, `Services/DuplicateRemover.cs`, `UI/Screens/DuplicatesScreen*.cs` |
 | Now playing and lyrics | `UI/Screens/NowPlayingScreen*.cs` |
 | Queue panel and page | `UI/Screens/QueuePanel*.cs` |
 | DJ panel | `UI/Screens/DjPanel.cs` |

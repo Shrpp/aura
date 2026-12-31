@@ -4,7 +4,7 @@ namespace Aura;
 /// The songs that a playlist has more than once, in groups. The user marks which copies go, and
 /// nothing is removed without a second press.
 /// </summary>
-internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
+internal sealed partial class DuplicatesScreen(MainWindow window) : AppScreen(window)
 {
     private const float HeaderHeight = 118;
     private const float GroupTitleHeight = 46;
@@ -38,16 +38,6 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
 
     internal void Load() => RunAndReport(ReadAsync);
 
-    /// <summary>The button asks for the second press only for a while.</summary>
-    internal void CheckConfirmation()
-    {
-        if (_confirmUntil != 0 && NowMs >= _confirmUntil)
-        {
-            _confirmUntil = 0;
-            Invalidate();
-        }
-    }
-
     private async Task ReadAsync()
     {
         if (Remover.IsRemoving || Remover.Missing.Count > 0)
@@ -67,7 +57,7 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
     private void ShowGroups()
     {
         _marked.Clear();
-        _confirmUntil = 0;
+        StopAsking();
         Groups = DuplicateFinder.Find(Remover.Rows);
     }
 
@@ -76,7 +66,7 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
     {
         if (Remover.IsRemoving)
             return;
-        _confirmUntil = 0;
+        StopAsking();
         bool isLastOne = group.Rows.Count(copy => !_marked.Contains(copy.Position)) == 1;
         if (_marked.Contains(row.Position))
             _marked.Remove(row.Position);
@@ -93,7 +83,7 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
         if (NowMs >= _confirmUntil)
         {
             _confirmUntil = NowMs + ConfirmMs;
-            Invalidate();
+            ChangeLook(RemoveButtonLook.Asking);
             return;
         }
         _confirmUntil = 0;
@@ -108,7 +98,7 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
         bool isCurrent;
         try
         {
-            isCurrent = await Remover.RemoveAsync(removed);
+            isCurrent = await ShowProgressAsync(() => Remover.RemoveAsync(removed));
         }
         finally
         {
@@ -142,7 +132,11 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
         int total = Remover.Total;
         try
         {
-            await Remover.ReturnMissingAsync();
+            await ShowProgressAsync(async () =>
+            {
+                await Remover.ReturnMissingAsync();
+                return true;
+            });
         }
         finally
         {
@@ -154,7 +148,7 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
     private async Task UndoAsync(List<PlaylistRow> removed)
     {
         var playlist = Remover.Playlist;
-        bool isCurrent = await Remover.UndoAsync(removed);
+        bool isCurrent = await ShowProgressAsync(() => Remover.UndoAsync(removed));
         Window.PlaylistEditor.ForgetPlaylistTracks(playlist, isCurrent ? removed.Count : 0);
         if (!isCurrent)
             TellItChanged();
@@ -241,16 +235,7 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
 
     private void DrawHeader(float y)
     {
-        bool isBusy = Remover.IsRemoving;
-        bool isMissing = Remover.Missing.Count > 0;
-        string action =
-            isBusy ? Translate("Asking Spotify…")
-            : isMissing ? Translate("Try again")
-            : NowMs < _confirmUntil ? Translate("Press again")
-            : string.Format(Translate("Remove copies ({0})"), _marked.Count);
-        float buttonWidth = Canvas.MeasureText(action, 14, 1) + 44;
-        bool hasButton = isBusy || isMissing || _marked.Count > 0;
-        float width = ContentWidth - (hasButton ? buttonWidth + 24 : 0);
+        float width = ContentWidth - DrawRemoveButton(y + 26);
         Canvas.DrawLabel(
             Translate("Repeated songs"),
             ContentLeft,
@@ -262,24 +247,6 @@ internal sealed class DuplicatesScreen(MainWindow window) : AppScreen(window)
             2
         );
         Canvas.DrawLabel(Describe(), ContentLeft, y + 70, ContentWidth, 24, 15, MutedColor);
-        if (hasButton)
-            Widgets.DrawButton(
-                action,
-                ContentRight - buttonWidth,
-                y + 26,
-                buttonWidth,
-                () =>
-                {
-                    if (isBusy)
-                        return;
-                    if (isMissing)
-                        RunAndReport(ReturnMissingAsync);
-                    else
-                        PressRemove();
-                },
-                !isBusy,
-                ButtonHeight
-            );
     }
 
     private string Describe()

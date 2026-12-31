@@ -625,8 +625,11 @@ OK   a song without a code is only a copy of itself
 OK   only the later copies of the same song are marked, and nothing is removed
 OK   one copy of each song always stays
 OK   the first press only asks
+OK   the button waits for Spotify
 OK   the chosen copies stay in their places and the others go
 OK   two releases of a recording wait for the user
+OK   the button tells that they went
+OK   and it goes back to how it was
 OK   undo returns each copy to its place
 OK   a playlist that changed on the phone is read again before touching it
 OK   a long playlist is read whole, by pages

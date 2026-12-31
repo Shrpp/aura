@@ -94,7 +94,7 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
                 y + pictureInset,
                 ToastPicture,
                 ToastPicture,
-                0xd93a2b,
+                DangerColor,
                 GetCoverRadius(ToastPicture)
             );
             Canvas.DrawIcon(Icons.Warning, pictureX + ToastPicture / 2, y + ToastHeight / 2, 20);
