@@ -167,7 +167,11 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         Invalidate();
     }
 
-    private static void AddSearchMatches(JsonNode section, List<MediaItem> found, SearchFilter kind)
+    internal static void AddSearchMatches(
+        JsonNode section,
+        List<MediaItem> found,
+        SearchFilter kind
+    )
     {
         var known = found.Select(item => item.Id).ToHashSet();
         foreach (var t in section?["items"] as JsonArray ?? new())

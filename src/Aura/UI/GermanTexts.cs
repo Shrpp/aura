@@ -221,6 +221,18 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Palette over other apps"] = "Palette über anderen Apps",
+        ["Play, queue or save music without opening Aura"] =
+            "Musik abspielen, einreihen oder speichern, ohne Aura zu öffnen",
+        ["Press the keys…"] = "Tasten drücken…",
+        ["Change keys"] = "Tasten ändern",
+        ["Keys of the palette"] = "Tasten der Palette",
+        ["Two of Ctrl, Alt and Shift, and one more key"] =
+            "Zwei von Ctrl, Alt und Shift und eine weitere Taste",
+        ["Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24."] =
+            "Nimm zwei von Ctrl, Alt und Shift mit einem Buchstaben, einer Zahl, der Leertaste oder F1 bis F24.",
+        ["Those keys write a character on your keyboard. Choose others."] =
+            "Diese Tasten schreiben ein Zeichen auf deiner Tastatur. Wähle andere.",
         ["Playlists with “{0}”"] = "Playlists mit „{0}“",
         ["Results for “{0}”"] = "Ergebnisse für „{0}“",
         ["Search “{0}” instead"] = "Stattdessen „{0}“ suchen",
@@ -373,7 +385,7 @@ internal static class GermanTexts
         ["Covers cleared. They download again when you see them."] =
             "Cover gelöscht. Sie werden beim Ansehen neu geladen.",
         ["Press again"] = "Noch einmal klicken",
-        ["Another app already uses Ctrl Alt {0}."] = "Eine andere App nutzt bereits Ctrl Alt {0}.",
+        ["Another app already uses {0}."] = "Eine andere App nutzt bereits {0}.",
         ["Check the Spotontrack key."] = "Prüfe den Spotontrack-Schlüssel.",
         ["Key saved. The totals appear on the artist page."] =
             "Schlüssel gespeichert. Die Zahlen stehen auf der Künstlerseite.",

@@ -68,7 +68,7 @@ internal sealed partial class MainWindow
     }
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    internal static extern IntPtr GetForegroundWindow();
 
     private static MenuHeader GetMenuHeader(MenuTarget target) =>
         target.Track != null

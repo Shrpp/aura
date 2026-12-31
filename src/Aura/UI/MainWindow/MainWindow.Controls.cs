@@ -44,27 +44,44 @@ internal sealed partial class MainWindow
             _ => "",
         };
 
-    internal void DrawField(TextBox field, float x, float y, float width, float height)
+    internal void DrawField(
+        TextBox field,
+        float x,
+        float y,
+        float width,
+        float height,
+        Canvas canvas = null
+    )
     {
-        Canvas.FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
-        Canvas.DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
+        canvas ??= Canvas;
+        canvas.FillRoundedRect(x, y, width, height, FieldColor, ControlRadius);
+        canvas.DrawOutline(x, y, width, height, field.Focused ? .2f : .12f, ControlRadius);
     }
 
     /// <summary>Places a text box inside the frame that DrawField paints.</summary>
-    internal void PlaceField(TextBox field, float x, float y, float width, float height, float size)
+    internal void PlaceField(
+        TextBox field,
+        float x,
+        float y,
+        float width,
+        float height,
+        float size,
+        Canvas canvas = null
+    )
     {
-        float fontSize = size * Canvas.Scale;
+        canvas ??= Canvas;
+        float fontSize = size * canvas.Scale;
         if (Math.Abs(field.Font.Size - fontSize) > .01)
-            field.Font = Canvas.GetFont(fontSize, 0);
+            field.Font = canvas.GetFont(fontSize, 0);
         // The height that Windows prefers cuts the lower part of letters such as "y" in this font.
         field.AutoSize = false;
         int fieldHeight = (int)MathF.Ceiling(fontSize * 1.45f);
         // Windows leaves empty space above the text, so the box goes a little higher.
         int centredHeight = (int)(fontSize * 1.65f);
         field.SetBounds(
-            Canvas.ToPixels(x),
-            Canvas.ToPixels(y) + (Canvas.ToPixels(height) - centredHeight) / 2,
-            Canvas.ToPixels(width),
+            canvas.ToPixels(x),
+            canvas.ToPixels(y) + (canvas.ToPixels(height) - centredHeight) / 2,
+            canvas.ToPixels(width),
             fieldHeight
         );
     }

@@ -230,7 +230,7 @@ internal sealed partial class MainWindow
         window.FillWithDemoMusic();
         window.Motion.IsEnabled = false;
         window.ToggleOverlay(Overlay.Palette);
-        window.QuickPalette.PaletteSongs = Enumerable
+        window.QuickPalette.Finder.Songs = Enumerable
             .Range(0, 10000)
             .Select(i => new Song("spotify:track:" + i, "Invented song " + i, "Artist " + i, 1000))
             .Append(new("spotify:track:x", "Midnight Harbour", "Paper Boats", 1000))

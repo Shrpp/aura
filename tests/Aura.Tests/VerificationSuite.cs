@@ -402,6 +402,7 @@ internal sealed partial class MainWindow
         TestSearch(Check);
         TestLiveSearchAndLyrics(Check, dir);
         TestSmartSearch(Check, dir);
+        TestGlobalPalette(Check, dir);
         TestRecommendations(Check, dir);
         TestDj(Check, dir);
         TestMediaKeys(Check);

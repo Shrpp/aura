@@ -217,11 +217,28 @@ Press **Ctrl + K** anywhere and type. Aura finds actions, your playlists, albums
 
 The last row searches for the same text in Spotify. Pressing **Ctrl + K** again does that too.
 
+### Palette over other apps
+
+Turn it on in **Settings → Keyboard**. From then on **Ctrl + Alt + K** opens a small palette over whatever app you are using, in the middle of its screen, without opening the window of Aura. It works while Aura runs, also minimised or next to the clock. It finds songs, playlists, albums and artists, and before you type it shows what you opened last from Search.
+
+| Key | Action |
+| --- | --- |
+| Enter | Play the row. A Liked Song goes on with the ones after it |
+| Shift + Enter | Add the song to the queue |
+| Ctrl + L | Save the song to Liked Songs, or remove it. The palette stays so that you see the heart |
+| ↑ or ↓ | Choose a row |
+| Esc | Close |
+
+After playing or adding to the queue it closes and the keyboard returns to your app. If Spotify answers with an error, the palette stays and tells you. Typing asks Spotify for nothing. The last row makes one search in Spotify and shows the results there.
+
+You can change its keys with **Change keys**. Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24. Aura tells you if another app already has them, and does not accept keys that write a character on your keyboard, such as those of @ or €.
+
 ## Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
 | Ctrl + K | Quick palette. Press it again to search Spotify |
+| Ctrl + Alt + K | Palette over other apps. Off until you turn it on in Settings |
 | F11 | Full screen |
 | Ctrl + Q | Show or hide the queue |
 | Ctrl + Z | Undo the last change to the queue |

@@ -127,6 +127,8 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | DJ panel | `UI/Screens/DjPanel.cs` |
 | Credits | `UI/Screens/CreditsPanel.cs`, `Models/SongCredits.cs` |
 | Quick palette | `UI/Screens/QuickPalette.cs` |
+| Palette over the other apps | `UI/Screens/GlobalPalette.cs`, `Infrastructure/ShortcutKeys.cs`, `UI/MainWindow/MainWindow.Shortcuts.cs` |
+| What both palettes share: finding and drawing rows | `Search/PaletteSearch.cs`, `UI/Screens/PaletteRow.cs` |
 | Top bar and search box | `UI/Screens/TopBar*.cs` |
 | Player and mini player | `UI/Screens/PlayerBar.cs`, `UI/Screens/MiniPlayer.cs` |
 | Devices | `UI/Screens/DevicesScreen.cs` |

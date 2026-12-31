@@ -219,6 +219,18 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Palette over other apps"] = "Palette par-dessus les autres applis",
+        ["Play, queue or save music without opening Aura"] =
+            "Écouter, ajouter à la file ou enregistrer sans ouvrir Aura",
+        ["Press the keys…"] = "Appuyez sur les touches…",
+        ["Change keys"] = "Changer les touches",
+        ["Keys of the palette"] = "Touches de la palette",
+        ["Two of Ctrl, Alt and Shift, and one more key"] =
+            "Deux touches parmi Ctrl, Alt et Shift, et une autre",
+        ["Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24."] =
+            "Utilisez deux touches parmi Ctrl, Alt et Shift avec une lettre, un chiffre, Espace ou F1 à F24.",
+        ["Those keys write a character on your keyboard. Choose others."] =
+            "Ces touches écrivent un caractère sur votre clavier. Choisissez-en d'autres.",
         ["Playlists with “{0}”"] = "Playlists avec « {0} »",
         ["Results for “{0}”"] = "Résultats pour « {0} »",
         ["Search “{0}” instead"] = "Chercher « {0} »",
@@ -369,7 +381,7 @@ internal static class FrenchTexts
         ["Covers cleared. They download again when you see them."] =
             "Pochettes effacées. Elles se téléchargent à nouveau à l'affichage.",
         ["Press again"] = "Cliquez à nouveau",
-        ["Another app already uses Ctrl Alt {0}."] = "Une autre appli utilise déjà Ctrl Alt {0}.",
+        ["Another app already uses {0}."] = "Une autre appli utilise déjà {0}.",
         ["Check the Spotontrack key."] = "Vérifiez la clé Spotontrack.",
         ["Key saved. The totals appear on the artist page."] =
             "Clé enregistrée. Les totaux apparaissent sur la page de l'artiste.",

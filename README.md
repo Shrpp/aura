@@ -19,7 +19,7 @@ Windows may warn that it does not know the app, because it has no paid certifica
 - **Playlists your way.** Filter by genre, artist or era, sort by column and edit your playlists.
 - **A clear queue.** Move, remove or shuffle songs without cutting the one that is playing.
 - **Sound.** Fade between songs and an optional equalizer.
-- **Quick palette.** Ctrl K jumps to a song, a playlist or a setting as you type.
+- **Quick palette.** Ctrl K jumps to a song, a playlist or a setting as you type. It can also open over any other app.
 - **Full screen.** A large cover and lyrics for a television or a second monitor.
 - **Comfort.** Media keys, mini player, sleep timer and keyboard shortcuts.
 

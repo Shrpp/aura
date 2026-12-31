@@ -219,6 +219,18 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Palette over other apps"] = "Paleta sobre outros aplicativos",
+        ["Play, queue or save music without opening Aura"] =
+            "Toque, adicione à fila ou salve músicas sem abrir o Aura",
+        ["Press the keys…"] = "Pressione as teclas…",
+        ["Change keys"] = "Mudar teclas",
+        ["Keys of the palette"] = "Teclas da paleta",
+        ["Two of Ctrl, Alt and Shift, and one more key"] =
+            "Duas entre Ctrl, Alt e Shift, e mais uma tecla",
+        ["Use two of Ctrl, Alt and Shift with a letter, a number, Space or F1 to F24."] =
+            "Use duas entre Ctrl, Alt e Shift com uma letra, um número, Espaço ou de F1 a F24.",
+        ["Those keys write a character on your keyboard. Choose others."] =
+            "Essas teclas escrevem um caractere no seu teclado. Escolha outras.",
         ["Playlists with “{0}”"] = "Playlists com “{0}”",
         ["Results for “{0}”"] = "Resultados de “{0}”",
         ["Search “{0}” instead"] = "Buscar “{0}”",
@@ -369,7 +381,7 @@ internal static class PortugueseTexts
         ["Covers cleared. They download again when you see them."] =
             "Capas apagadas. Elas são baixadas de novo quando você as vê.",
         ["Press again"] = "Clique de novo",
-        ["Another app already uses Ctrl Alt {0}."] = "Outro aplicativo já usa Ctrl Alt {0}.",
+        ["Another app already uses {0}."] = "Outro aplicativo já usa {0}.",
         ["Check the Spotontrack key."] = "Confira a chave do Spotontrack.",
         ["Key saved. The totals appear on the artist page."] =
             "Chave salva. Os totais aparecem na página do artista.",

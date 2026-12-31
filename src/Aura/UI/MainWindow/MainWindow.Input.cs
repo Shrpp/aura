@@ -320,6 +320,8 @@ internal sealed partial class MainWindow
     {
         if (IsFullScreen && (key & Keys.KeyCode) == Keys.Tab)
             ShowControls();
+        if (SettingsScreen.ChooseKeys(key))
+            return true;
         if (QuickPalette.HandleKey(key) || HandleFocusKeys(key))
             return true;
         switch (key)

@@ -286,9 +286,9 @@ internal sealed partial class MainWindow : Form
             var field = QuickPalette.PaletteField;
             PlaceField(
                 InputBox,
-                field.X + QuickPalette.PaletteTextLeft,
+                field.X + PaletteRow.TextLeft,
                 field.Y,
-                field.Width - QuickPalette.PaletteTextLeft - 14,
+                field.Width - PaletteRow.TextLeft - 14,
                 field.Height - 1,
                 16
             );

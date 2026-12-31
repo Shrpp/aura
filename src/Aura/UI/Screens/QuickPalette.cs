@@ -8,38 +8,21 @@ namespace Aura;
 internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window)
 {
     private const float PaletteWidth = 620;
-    private const float PaletteRowHeight = 44;
     private const float PaletteFieldHeight = 42;
     private const float PalettePadding = 12;
     private const float PaletteListTop = PalettePadding + PaletteFieldHeight + 8;
-    private const float PaletteIconLeft = 23;
-    internal const float PaletteTextLeft = 50;
     internal const int MaxPaletteRows = 8;
 
-    /// <summary>Songs never fill the whole palette, so that a setting is always close.</summary>
-    private const int MaxPaletteSongs = 5;
-
     /// <summary>Songs on this PC. They are only in memory while the palette is open.</summary>
-    internal List<Song> PaletteSongs { get; set; } = [];
-    internal int PaletteLikedCount { get; set; }
+    internal PaletteSearch Finder { get; } = new();
     private List<PaletteEntry> _paletteItems = [];
     private List<PaletteEntry> _paletteSettings = [];
     internal List<PaletteEntry> PaletteRows { get; set; } = [];
     internal int PaletteIndex { get; set; }
     private int _paletteTicket;
-    private string[][] _songWords = [];
 
     /// <summary>What the shared text box said before a panel took it.</summary>
     internal string PagePlaceholder { get; set; } = "";
-
-    internal sealed record PaletteEntry(
-        string Name,
-        string Detail,
-        string Icon,
-        Action Run,
-        string Cover = null,
-        string Keys = ""
-    );
 
     internal RectangleF PaletteField
     {
@@ -63,9 +46,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             - MainWindow.PlayerHeight
             - MainWindow.TopBarHeight;
         // The top stays in place while the number of results changes.
-        float tallest = PaletteListTop + MaxPaletteRows * PaletteRowHeight + PalettePadding;
+        float tallest = PaletteListTop + MaxPaletteRows * PaletteRow.Height + PalettePadding;
         float top = MainWindow.TopBarHeight + Math.Max(4, (room - tallest) * .3f);
-        float height = PaletteListTop + PaletteRows.Count * PaletteRowHeight + PalettePadding;
+        float height = PaletteListTop + PaletteRows.Count * PaletteRow.Height + PalettePadding;
         return new((windowWidth - PaletteWidth) / 2, top, PaletteWidth, height);
     }
 
@@ -94,8 +77,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     internal void Forget()
     {
         _paletteTicket++;
-        PaletteSongs = [];
-        _songWords = [];
+        Finder.Songs = [];
         _paletteItems = [];
         _paletteSettings = [];
         PaletteRows = [];
@@ -105,18 +87,11 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     {
         int ticket = ++_paletteTicket;
         Song[] nearby = [.. Window.Tracks, .. Player.Upcoming];
-        var (songs, likedCount) = await Task.Run(() =>
-        {
-            var liked = LikedSongs.ReadSaved()?.Tracks ?? [];
-            var mixed = Dj.ReadSavedMusic()?.Groups.SelectMany(group => group.Tracks) ?? [];
-            var known = liked.Concat(nearby).Concat(mixed).DistinctBy(track => track.Id).ToList();
-            return (known, liked.DistinctBy(track => track.Id).Count());
-        });
+        var (songs, likedCount) = await PaletteSearch.ReadSongsAsync(LikedSongs, nearby);
         if (ticket != _paletteTicket || IsDisposed)
             return;
-        PaletteSongs = songs;
-        _songWords = [];
-        PaletteLikedCount = likedCount;
+        Finder.Songs = songs;
+        Finder.LikedCount = likedCount;
         FindInPalette();
     }
 
@@ -197,10 +172,14 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         );
     }
 
-    private IEnumerable<PaletteEntry> GetPaletteLists()
+    internal IEnumerable<PaletteEntry> GetPaletteLists()
     {
-        yield return new(Translate("Liked Songs"), "Playlist", Icons.HeartFilled, () =>
-            Navigate(Page.Liked)
+        yield return new(
+            Translate("Liked Songs"),
+            "Playlist",
+            Icons.HeartFilled,
+            () => Navigate(Page.Liked),
+            Page: Page.Liked
         );
         foreach (var item in Library.Playlists.Items)
             yield return new(
@@ -208,7 +187,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
                 "Playlist",
                 Icons.List,
                 () => Navigate(Page.Playlist, item),
-                item.Cover
+                item.Cover,
+                Item: item,
+                Page: Page.Playlist
             );
         foreach (var item in Library.Albums.Items)
             yield return new(
@@ -216,7 +197,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
                 Translate("Album"),
                 Icons.Album,
                 () => Navigate(Page.Album, item),
-                item.Cover
+                item.Cover,
+                Item: item,
+                Page: Page.Album
             );
         foreach (var item in Library.Artists.Items)
             yield return new(
@@ -224,7 +207,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
                 Translate("Artist"),
                 Icons.Person,
                 () => Window.OpenArtist(item),
-                item.Cover
+                item.Cover,
+                Item: item,
+                Page: Page.Artist
             );
     }
 
@@ -257,6 +242,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             (Translate("Lyrics in the mini player"), SettingsScreen.SettingsSection.Lyrics),
             (Translate("Timing adjustment"), SettingsScreen.SettingsSection.Lyrics),
             (Translate("Shortcuts across Windows"), SettingsScreen.SettingsSection.Keyboard),
+            (Translate("Palette over other apps"), SettingsScreen.SettingsSection.Keyboard),
             (Translate("Saved covers"), SettingsScreen.SettingsSection.Data),
             (Translate("What the DJ learned"), SettingsScreen.SettingsSection.Data),
             (Translate("Open with Windows"), SettingsScreen.SettingsSection.Data),
@@ -281,103 +267,43 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             PaletteRows = _paletteItems.Take(MaxPaletteRows).ToList();
         else
         {
-            const int room = MaxPaletteRows - 1;
-            var found = RankPalette(entry => NameMatch.Rank(entry.Name, entry.Detail, text));
-            // Names with mistakes only fill the room that the good ones leave.
-            if (found.Count < room)
-            {
-                string[] typed = NameMatch.SplitWords(text);
-                found.AddRange(
-                    RankPalette(entry =>
-                        NameMatch.Rank(entry.Name, entry.Detail, text) == null
-                            ? NameMatch.RankWithMistakes(entry.Words, typed)
-                            : null
-                    )
-                );
-            }
-            PaletteRows = found
-                .OrderBy(match => match.Rank)
-                .Take(room)
-                .Select(match => match.CreateRow())
-                .Append(
-                    new(
-                        string.Format(Translate("Search Spotify for “{0}”"), text),
-                        "",
-                        Icons.Search,
-                        () => SearchSpotify(text),
-                        Keys: TopBar.SearchKeys
-                    )
-                )
-                .ToList();
+            PaletteRows =
+            [
+                .. Finder.Find(
+                    text,
+                    MaxPaletteRows - 1,
+                    _paletteItems,
+                    _paletteSettings,
+                    CreateSongEntry
+                ),
+                new(
+                    string.Format(Translate("Search Spotify for “{0}”"), text),
+                    "",
+                    Icons.Search,
+                    () => SearchSpotify(text),
+                    Keys: TopBar.SearchKeys
+                ),
+            ];
         }
         Invalidate();
-    }
-
-    /// <summary>What the search compares. The words are prepared only if there are mistakes.</summary>
-    private readonly record struct PaletteName(string Name, string Detail, Func<string[]> GetWords)
-    {
-        internal string[] Words => GetWords();
-    }
-
-    /// <summary>The order is stable: actions, lists, songs and settings that match as well.</summary>
-    private List<(int Rank, Func<PaletteEntry> CreateRow)> RankPalette(Func<PaletteName, int?> rank)
-    {
-        IEnumerable<(int Rank, Func<PaletteEntry> CreateRow)> RankEntries(
-            List<PaletteEntry> entries
-        )
-        {
-            foreach (var entry in entries)
-                if (
-                    rank(new(entry.Name, entry.Detail, () => NameMatch.SplitWords(entry.Name)))
-                    is int place
-                )
-                    yield return (place, () => entry);
-        }
-
-        var songs = PaletteSongs
-            .Select(
-                (song, index) =>
-                    (Rank: rank(new(song.Title, song.Artist, () => GetSongWords(index))), index)
-            )
-            .Where(match => match.Rank != null)
-            .OrderBy(match => match.Rank)
-            .Take(MaxPaletteSongs)
-            .Select(match =>
-                (
-                    match.Rank.Value,
-                    (Func<PaletteEntry>)(
-                        () => CreateSongEntry(PaletteSongs[match.index], match.index)
-                    )
-                )
-            );
-        return [.. RankEntries(_paletteItems), .. songs, .. RankEntries(_paletteSettings)];
-    }
-
-    /// <summary>Kept while the palette is open, because each key asks for all of them again.</summary>
-    private string[] GetSongWords(int index)
-    {
-        if (_songWords.Length != PaletteSongs.Count)
-            _songWords = new string[PaletteSongs.Count][];
-        var song = PaletteSongs[index];
-        return _songWords[index] ??= NameMatch.SplitWords(song.Title + " " + song.Artist);
     }
 
     private PaletteEntry CreateSongEntry(Song song, int index)
     {
         // Closing the palette forgets the songs, so the row keeps the list it plays from.
-        var songs = PaletteSongs;
-        int likedCount = PaletteLikedCount;
+        var songs = Finder.Songs;
+        int likedCount = Finder.LikedCount;
         return new(
             song.Title,
             song.Artist,
             Icons.MusicNote,
-            () => RunAndReport(() => PlayFromPaletteAsync(songs, likedCount, index)),
+            () => RunAndReport(() => PlaySongAsync(songs, likedCount, index)),
             song.Cover
         );
     }
 
     /// <summary>A liked song goes on with the ones after it, as in its list.</summary>
-    private Task PlayFromPaletteAsync(List<Song> songs, int likedCount, int index)
+    internal Task PlaySongAsync(List<Song> songs, int likedCount, int index)
     {
         bool isLiked = index < likedCount;
         PlaybackSource source = isLiked
@@ -429,7 +355,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         Window.DrawField(Window.InputBox, field.X, field.Y, field.Width, field.Height);
         Canvas.DrawIcon(
             Icons.Search,
-            field.X + PaletteIconLeft,
+            field.X + PaletteRow.IconLeft,
             field.Y + field.Height / 2,
             17,
             MutedColor
@@ -438,9 +364,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         if (IsTestMode)
             Canvas.DrawLabel(
                 Window.InputBox.Text == "" ? Window.InputBox.PlaceholderText : Window.InputBox.Text,
-                field.X + PaletteTextLeft,
+                field.X + PaletteRow.TextLeft,
                 field.Y,
-                field.Width - PaletteTextLeft - 14,
+                field.Width - PaletteRow.TextLeft - 14,
                 field.Height,
                 16,
                 Window.InputBox.Text == "" ? MutedColor : InkColor
@@ -449,65 +375,23 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             DrawPaletteRow(
                 i,
                 x + PalettePadding,
-                y + PaletteListTop + i * PaletteRowHeight,
+                y + PaletteListTop + i * PaletteRow.Height,
                 width - 2 * PalettePadding
             );
     }
 
     private void DrawPaletteRow(int index, float x, float y, float width)
     {
-        const float pictureSize = 30;
-        PaletteEntry entry = PaletteRows[index];
-        if (Widgets.AddHitArea(x, y, width, PaletteRowHeight, () => RunPaletteRow(index)))
+        if (Widgets.AddHitArea(x, y, width, PaletteRow.Height, () => RunPaletteRow(index)))
             PaletteIndex = index;
-        bool isSelected = PaletteIndex == index;
-        if (isSelected)
-            Canvas.FillGlass(x, y + 1, width, PaletteRowHeight - 2, .1f, ControlRadius);
-        float middle = y + PaletteRowHeight / 2;
-        float iconX = x + PaletteIconLeft;
-        int iconColor = isSelected ? InkColor : MutedColor;
-        if (!string.IsNullOrEmpty(entry.Cover))
-            DrawCover(
-                entry.Cover,
-                iconX - pictureSize / 2,
-                middle - pictureSize / 2,
-                pictureSize,
-                entry.Icon
-            );
-        else if (entry.Icon == Icons.Settings)
-            DrawGear(Canvas.Graphics, iconX, middle, 18, ToColor(iconColor), 0);
-        else
-            Canvas.DrawIcon(entry.Icon, iconX, middle, 17, iconColor);
-        float detailWidth =
-            entry.Keys != ""
-                ? Canvas.MeasureKeys(entry.Keys)
-                : Math.Min(width * .36f, Canvas.MeasureText(entry.Detail, 13) + 4);
-        float nameWidth = width - PaletteTextLeft - detailWidth - 28;
-        Canvas.DrawLabel(
-            entry.Name,
-            x + PaletteTextLeft,
+        PaletteRow.Draw(
+            Canvas,
+            Window.CoverStore,
+            PaletteRows[index],
+            x,
             y,
-            nameWidth,
-            PaletteRowHeight,
-            15,
-            InkColor,
-            1
-        );
-        if (entry.Keys != "")
-        {
-            Canvas.DrawKeys(entry.Keys, x + width - 14, middle);
-            return;
-        }
-        Canvas.DrawLabel(
-            entry.Detail,
-            x + width - detailWidth - 14,
-            y,
-            detailWidth,
-            PaletteRowHeight,
-            13,
-            MutedColor,
-            0,
-            2
+            width,
+            PaletteIndex == index
         );
     }
 }

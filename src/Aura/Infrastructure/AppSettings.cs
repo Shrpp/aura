@@ -23,6 +23,10 @@ internal sealed class AppSettings
     public bool KnowsTray { get; set; }
     public bool UsesGlobalShortcuts { get; set; }
 
+    /// <summary>The palette opens over the other apps with its own keys.</summary>
+    public bool UsesGlobalPalette { get; set; }
+    public int PaletteKeys { get; set; } = (int)(Keys.Control | Keys.Alt | Keys.K);
+
     /// <summary>
     /// Last volume of Aura PC, because Soloist forgets it when it closes. It starts at the value
     /// Soloist uses by itself.
