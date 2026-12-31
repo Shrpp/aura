@@ -390,17 +390,26 @@ internal sealed partial class Dj(IAppHost host, Player player) : AppService(host
             if (added.Count == 0)
                 return;
             List<Song> items = [.. kept, .. added];
-            await player.SendCommandAsync(
-                "/play",
-                "PUT",
-                new
-                {
-                    uris = items.Select(track => track.Id).ToArray(),
-                    offset = new { position = kept.FindIndex(track => track.Id == current.Id) },
-                    position_ms = player.ProgressMs,
-                }
-            );
-            if (IsCurrent())
+            bool wasSent = false;
+            await player.SendCommandAsync("/play", transmit: async () =>
+            {
+                // Another order may have gone first. Sending this one now would bring back the
+                // song that the user left.
+                if (!IsCurrent())
+                    return;
+                await player.TransmitCommandAsync(
+                    "/play",
+                    "PUT",
+                    new
+                    {
+                        uris = items.Select(track => track.Id).ToArray(),
+                        offset = new { position = kept.FindIndex(track => track.Id == current.Id) },
+                        position_ms = player.ProgressMs,
+                    }
+                );
+                wasSent = true;
+            });
+            if (wasSent && IsCurrent())
                 ShowQueue(items, kept.First(track => track.Id == current.Id));
         }
         finally
