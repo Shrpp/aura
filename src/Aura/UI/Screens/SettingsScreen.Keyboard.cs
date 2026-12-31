@@ -24,6 +24,7 @@ internal sealed partial class SettingsScreen
                 (Translate("Lyrics"), "Ctrl L"),
                 (Translate("Full screen"), "F11"),
                 (Translate("Queue"), "Ctrl Q"),
+                (Translate("Undo a queue change"), "Ctrl Z"),
                 (Translate("Mini player"), "Ctrl M"),
                 (Translate("Go to the current song"), "Ctrl J"),
                 (Translate("Select the whole list"), "Ctrl A"),

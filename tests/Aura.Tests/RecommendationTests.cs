@@ -330,6 +330,10 @@ internal sealed partial class MainWindow
                 && window.Player.Source?.Name == "My list",
             "following the music of this PC asks nothing to Spotify"
         );
+        check(
+            window.Settings.ReceiverVolume == 40 && window.Player.LastVolume == 40,
+            "Aura remembers the volume of this PC"
+        );
         soloist.State = Describe("two", true);
         Pump(window.Player.SyncAsync(true));
         check(
@@ -375,6 +379,10 @@ internal sealed partial class MainWindow
             last.Contains($"\"volume\":{window.Player.Volume}")
                 && window.Player.Volume is >= 8 and <= 11,
             "the volume of the release is the last one that arrives"
+        );
+        check(
+            window.Settings.ReceiverVolume == window.Player.Volume,
+            "the volume chosen on this PC is kept for the next start"
         );
 
         soloist.State = Describe("three", true);

@@ -23,6 +23,12 @@ internal sealed class AppSettings
     public bool KnowsTray { get; set; }
     public bool UsesGlobalShortcuts { get; set; }
 
+    /// <summary>
+    /// Last volume of Aura PC, because Soloist forgets it when it closes. It starts at the value
+    /// Soloist uses by itself.
+    /// </summary>
+    public int ReceiverVolume { get; set; } = 40;
+
     /// <summary>Length of the soft change between songs, or 0 without it.</summary>
     public int FadeSeconds { get; set; }
     public bool FadesAlbums { get; set; }

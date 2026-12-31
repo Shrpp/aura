@@ -19,7 +19,11 @@ internal static class PlayerTests
                     {
                         "device": { "name": "Speaker" },
                         "item": { "uri": "spotify:track:{{Playing}}", "name": "{{Playing}}", "duration_ms": 200000 },
-                        "is_playing": true
+                        "is_playing": true,
+                        "devices": [
+                            { "id": "1", "name": "Mine", "type": "Smartphone", "is_active": true },
+                            { "id": "2", "name": "New", "type": "Hologram" }
+                        ]
                     }
                     """;
             else
@@ -96,6 +100,13 @@ internal static class PlayerTests
             "play without music asks for some"
         );
 
+        await host.Output.RefreshAsync();
+        check(
+            host.Output.Devices[0].Info.StartsWith("Phone ")
+                && host.Output.Devices[1].Info == "Other device",
+            "the kind of device has a name that can be translated"
+        );
+
         await player.PlaySourceAsync(new("List", null, [Track("a"), Track("b"), Track("c")]), 0);
         player.Upcoming.AddRange([Track("b"), Track("c")]);
         player.QueueOwnerId = "spotify:track:a";
@@ -123,5 +134,28 @@ internal static class PlayerTests
                 && server.Orders.Count == 2,
             "a shuffled queue waits for the song to end"
         );
+
+        string shuffled = Queue();
+        await player.ApplyQueueAsync(player.Upcoming.Skip(1).ToList());
+        bool wasEdited = player.IsQueueEdited;
+        check(
+            wasEdited && player.UndoQueueChange() && Queue() == shuffled && player.IsQueueShuffled,
+            "undoing a change keeps the shuffled queue"
+        );
+        check(!player.UndoQueueChange() && Queue() == shuffled, "there is nothing else to undo");
+
+        player.ClearShuffle();
+        player.SpotifyShuffle = true;
+        await player.ApplyQueueAsync(player.Upcoming.Skip(1).ToList());
+        check(
+            player.UndoQueueChange()
+                && Queue() == shuffled
+                && player.PendingShuffle?.Count == 3
+                && !player.SpotifyShuffle,
+            "without Spotify's shuffle, the restored order is sent when the song ends"
+        );
+        await player.ApplyQueueAsync(player.Upcoming.Skip(1).ToList());
+        await player.PlaySourceAsync(new("List", null, [Track("a"), Track("b")]), 0);
+        check(!player.UndoQueueChange(), "another song leaves nothing to undo");
     }
 }

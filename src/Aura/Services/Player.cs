@@ -327,6 +327,7 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
                         0,
                         100
                     );
+                    RememberVolume(current != null && output == SoloistReceiver.DeviceName);
                     RepeatMode = GetText(state, "repeat_state") switch
                     {
                         "track" => 2,

@@ -289,6 +289,18 @@ internal sealed partial class MainWindow
             window.Player.PendingShuffle.Count == 5 && server.Requests.Count == 0,
             "the new queue does not interrupt the song that plays"
         );
+        var message = new Message();
+        void PressUndo() => window.ProcessCmdKey(ref message, Keys.Control | Keys.Z);
+        PressUndo();
+        check(
+            JoinIds(window.Player.Upcoming) == "bcd"
+                && window.Player.PendingShuffle == null
+                && window.Player.Source.ContextUri == "spotify:playlist:x"
+                && !window.Player.IsQueueEdited
+                && server.Requests.Count == 0,
+            "Ctrl Z brings back the removed song and the playlist that Spotify already follows"
+        );
+        window.QueuePanel.Remove(1);
         window.Player.IsPlaying = false;
         window.Player.PlayNext(2);
         check(
@@ -303,6 +315,21 @@ internal sealed partial class MainWindow
         window.QueuePanel.DragRow(ScrollStep * 2.5f);
         window.QueuePanel.FinishDrag();
         check(JoinIds(window.Player.Upcoming) == "bdefg", "drag a song to another place");
+        PressUndo();
+        string beforeDrag = JoinIds(window.Player.Upcoming);
+        PressUndo();
+        check(
+            beforeDrag == "ebdfg"
+                && JoinIds(window.Player.Upcoming) == "bdefg"
+                && window.Player.PendingShuffle.Count == 5,
+            "Ctrl Z takes back one change at a time, also a drag"
+        );
+        window.Player.TryAddToPendingQueue([CreateListSong("h", "Th")]);
+        PressUndo();
+        check(
+            JoinIds(window.Player.Upcoming) == "bdefg",
+            "Ctrl Z takes back a song added to the changed queue"
+        );
         window.ToggleOverlay(Overlay.Queue, false);
         window.ClientSize = new(1170, 758);
         using var image = new Bitmap(1170, 758);

@@ -8,6 +8,7 @@ internal sealed partial class QueuePanel
 {
     private int _dragStartRow;
     private string _dragStartTrackId;
+    private List<Song> _dragStartOrder;
     internal float RowsTop { get; set; }
     internal int DraggedRow { get; set; } = -1;
 
@@ -17,8 +18,30 @@ internal sealed partial class QueuePanel
             return;
         Window.StartCrossfade();
         var order = Player.Upcoming.ToList();
+        var track = order[index];
         order.RemoveAt(index);
         RunAndReport(() => Player.ApplyQueueAsync(order));
+        ShowToast(
+            new Toast(
+                Translate("Removed from the queue"),
+                track.Title,
+                track.Cover,
+                Translate("Undo"),
+                Undo
+            ),
+            6
+        );
+    }
+
+    internal void Undo()
+    {
+        Window.StartCrossfade();
+        ShowToast(
+            Player.UndoQueueChange()
+                ? Translate("The queue is as it was before.")
+                : Translate("There are no queue changes to undo."),
+            3
+        );
     }
 
     internal void StartDrag(int index)
@@ -29,6 +52,7 @@ internal sealed partial class QueuePanel
         DraggedRow = _dragStartRow = index;
         Player.IsReordering = true;
         _dragStartTrackId = Player.CurrentTrack.Id;
+        _dragStartOrder = Player.Upcoming.ToList();
         Window.Capture = true;
         Invalidate();
     }
@@ -71,7 +95,7 @@ internal sealed partial class QueuePanel
             return;
         // A song that ended meanwhile changes the queue, so the old order no longer applies.
         if (Player.CurrentTrack?.Id == _dragStartTrackId)
-            RunAndReport(() => Player.ApplyQueueAsync(Player.Upcoming.ToList()));
+            RunAndReport(() => Player.ApplyQueueAsync(Player.Upcoming.ToList(), _dragStartOrder));
         else
             RunAndReport(() => Player.ReadQueueAsync(false));
     }

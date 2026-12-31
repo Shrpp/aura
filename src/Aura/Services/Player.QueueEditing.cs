@@ -25,11 +25,13 @@ internal sealed partial class Player
         RunAndReport(() => ApplyQueueAsync(order));
     }
 
-    internal async Task ApplyQueueAsync(List<Song> order)
+    /// <param name="previous">The queue before the change, if it no longer is the shown one.</param>
+    internal async Task ApplyQueueAsync(List<Song> order, List<Song> previous = null)
     {
         string id = CurrentTrack?.Id;
         if (id == null)
             return;
+        RememberQueue(previous ?? Upcoming);
         order = CompleteWithSource(order);
         _shuffleTicket++;
         IsQueueEdited = true;

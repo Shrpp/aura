@@ -96,7 +96,9 @@ internal sealed partial class QueuePanel(MainWindow window) : AppScreen(window)
         int rowCount = list.Count + (hasDivider ? 1 : 0);
         string section =
             ShowingSourceList ? source.Name
-            : Player.PendingShuffle != null ? Translate("When you resume")
+            : Player.PendingShuffle != null
+                ? Player.IsPlaying ? Translate("After this song")
+                    : Translate("When you resume")
             : Player.IsShuffling ? Translate("Shuffling…")
             : Player.IsLoadingQueue && list.Count == 0 ? Translate("Syncing queue…")
             : list.Count > 0 && Scroll >= recommendedStart ? Translate("Recommended for you")

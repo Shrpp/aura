@@ -28,6 +28,9 @@ internal sealed partial class SoloistReceiver : IDisposable
     private bool _disposed;
     internal bool Installed => File.Exists(_executablePath);
 
+    /// <summary>Soloist does not remember its volume, so each start says it.</summary>
+    internal int InitialVolume { get; set; } = 40;
+
     /// <summary>0 while Soloist is stopped.</summary>
     internal int ProcessId => Running ? _process.Id : 0;
 
@@ -125,6 +128,8 @@ internal sealed partial class SoloistReceiver : IDisposable
                     // Loopback only, on a random free port. Soloist writes the port to PortFile.
                     "--ws",
                     "127.0.0.1:0",
+                    "--initial-volume",
+                    Math.Clamp(InitialVolume, 0, 100).ToString(),
                 }
             )
                 info.ArgumentList.Add(arg);

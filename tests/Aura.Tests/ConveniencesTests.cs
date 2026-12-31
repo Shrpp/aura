@@ -235,6 +235,14 @@ internal sealed partial class MainWindow
                 .CreateStartInfo(false)
                 .ArgumentList.Contains("--audio-device");
             receiver.AudioDevice = heard.AudioDevice;
+            receiver.InitialVolume = 55;
+            check(
+                receiver
+                    .CreateStartInfo(false)
+                    .ArgumentList.SkipWhile(value => value != "--initial-volume")
+                    .ElementAtOrDefault(1) == "55",
+                "Soloist starts with the last volume"
+            );
             check(
                 !hadDevice
                     && receiver
