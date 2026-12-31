@@ -29,7 +29,7 @@ internal sealed partial class MainWindow
             string text;
             if (path.StartsWith("/v1/me/library/contains"))
                 text = JsonSerializer.Serialize(path.Split(',').Select(_ => false));
-            else if (path.StartsWith("/v1/me/top/artists") || path.StartsWith("/v1/me/following"))
+            else if (path.StartsWith("/v1/me/top/artists"))
                 text = JsonSerializer.Serialize(
                     new
                     {
@@ -38,6 +38,23 @@ internal sealed partial class MainWindow
                             .Select(i => new { id = new string('a', 20) + i }),
                     }
                 );
+            else if (path.StartsWith("/v1/me/following"))
+            {
+                // Two pages with ten artists each.
+                bool isLast = path.Contains("&after=");
+                string start = new string(isLast ? 'c' : 'b', 20);
+                text = JsonSerializer.Serialize(
+                    new
+                    {
+                        artists = new
+                        {
+                            items = Enumerable.Range(10, 10).Select(i => new { id = start + i }),
+                            next = isLast ? null : "more",
+                            cursors = new { after = isLast ? null : start + 19 },
+                        },
+                    }
+                );
+            }
             else if (path.StartsWith("/v1/artists/"))
                 text = """{"items":[]}""";
             else if (path.StartsWith("/v1/search"))
@@ -152,13 +169,14 @@ internal sealed partial class MainWindow
 
         server = new CountingServer();
         using var fresh = new MainWindow(true, testApi: new SpotifyClient(server));
-        Pump(fresh.HomeScreen.LoadNewReleasesAsync(() => true));
+        Pump(fresh.Releases.LoadForHomeAsync(() => true));
         check(
             server.Paths.Count(path => path.StartsWith("/v1/artists/"))
-                == HomeScreen.ReleaseArtistsPerDay
-                && fresh.HomeScreen.ShowSavedReleases(),
-            "new releases ask for half of the artists each day"
+                == ReleaseReader.ArtistsPerDay
+                && fresh.Releases.ReadSaved(),
+            "Home asks for the releases of a few artists each day"
         );
+        TestReleases(check, server, fresh);
 
         server.Paths.Clear();
         var queue = MakeTracks("queue", 21, 21)
@@ -179,7 +197,7 @@ internal sealed partial class MainWindow
 
         fresh.HomeScreen.Reset();
         check(
-            Dj.ReadSavedMusic() == null && !fresh.HomeScreen.ShowSavedReleases(),
+            Dj.ReadSavedMusic() == null && !fresh.Releases.ReadSaved(),
             "signing out deletes the saved music"
         );
         foreach (var used in new[] { window, fresh })
@@ -187,5 +205,50 @@ internal sealed partial class MainWindow
             used.DisposeGraphics();
             used.StreamCountsScreen.Timer.Dispose();
         }
+    }
+
+    private static void TestReleases(
+        Action<bool, string> check,
+        CountingServer server,
+        MainWindow window
+    )
+    {
+        List<string> FindAsked() =>
+            server.Paths.Where(path => path.StartsWith("/v1/artists/")).Distinct().ToList();
+        var first = FindAsked();
+        server.Paths.Clear();
+        window.Navigate(Page.Releases);
+        Eventually(() => !window.Releases.IsLoading);
+        var second = FindAsked();
+        server.Paths.Clear();
+        window.Navigate(Page.Home);
+        window.Navigate(Page.Releases);
+        check(
+            second.Count == ReleaseReader.ArtistsPerVisit
+                && !second.Intersect(first).Any()
+                && window.Releases.CheckedCount == first.Count + second.Count
+                && window.Releases.ArtistCount == 32
+                && FindAsked().Count == 0,
+            "the page of releases asks for other artists, once a day"
+        );
+
+        var today = DateTime.Today;
+        ReleaseReader.Release Create(int days) =>
+            new(new("a" + days, "Tide"), today.AddDays(-days));
+        var groups = ReleasesScreen.Group([Create(0), Create(6), Create(7), Create(45)], today);
+        check(
+            groups.Select(group => group.Items.Count).SequenceEqual([2, 1, 1]),
+            "releases are grouped by date"
+        );
+        // Home of the versions before 0.35 kept only the day and four albums.
+        ServiceSecret.Save(
+            ReleaseReader.SavedFile,
+            JsonSerializer.Serialize(new { Day = today.AddDays(-1), Items = new[] { Create(2) } })
+        );
+        var reader = new ReleaseReader(window.Spotify, true);
+        check(
+            !reader.ReadSaved() && reader.Items.Count == 1 && reader.CheckedCount == 0,
+            "the releases that an earlier version saved are still read"
+        );
     }
 }

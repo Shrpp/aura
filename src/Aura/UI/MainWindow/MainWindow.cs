@@ -26,6 +26,7 @@ internal sealed partial class MainWindow : Form
     internal PlaylistDetails PlaylistDetails { get; }
     internal TrackListScreen TrackListScreen { get; }
     internal CollectionScreen CollectionScreen { get; }
+    internal ReleasesScreen ReleasesScreen { get; }
     internal DevicesScreen DevicesScreen { get; }
     internal HomeScreen HomeScreen { get; }
     internal SearchScreen SearchScreen { get; }
@@ -35,6 +36,7 @@ internal sealed partial class MainWindow : Form
     internal SpotifyClient Spotify { get; }
     internal List<Song> Tracks { get; } = [];
     internal GenreReader GenreReader { get; }
+    internal ReleaseReader Releases { get; }
     internal Library Library { get; }
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
     internal TextBox InputBox { get; } =
@@ -65,6 +67,8 @@ internal sealed partial class MainWindow : Form
         Library = new(Spotify);
         Library.Changed += Invalidate;
         GenreReader = new(Spotify, !IsTestMode);
+        Releases = new(Spotify, IsTestMode);
+        Releases.Changed += Invalidate;
         DjPanel = new(this);
         QueuePanel = new(this);
         Player = new(this);
@@ -88,6 +92,7 @@ internal sealed partial class MainWindow : Form
         PlaylistDetails = new(this);
         TrackListScreen = new(this);
         CollectionScreen = new(this);
+        ReleasesScreen = new(this);
         DevicesScreen = new(this);
         HomeScreen = new(this);
         SearchScreen = new(this);

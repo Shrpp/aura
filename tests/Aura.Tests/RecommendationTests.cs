@@ -254,20 +254,15 @@ internal sealed partial class MainWindow
         );
 
         server.HidesReceiver = false;
-        Pump(window.HomeScreen.LoadNewReleasesAsync(() => true));
-        bool savedLimit = File.Exists(HomeScreen.ReleasesFile);
-        HomeScreen.Release release = new HomeScreen.Release(
-            new("a", "Tide", "", "Moon"),
-            DateTime.Today
-        );
+        Pump(window.Releases.LoadForHomeAsync(() => true));
+        bool savedLimit = File.Exists(ReleaseReader.SavedFile);
+        var release = new ReleaseReader.Release(new("a", "Tide", "", "Moon"), DateTime.Today);
         ServiceSecret.Save(
-            HomeScreen.ReleasesFile,
-            JsonSerializer.Serialize(new HomeScreen.SavedReleases(DateTime.Today, [release]))
+            ReleaseReader.SavedFile,
+            JsonSerializer.Serialize(new ReleaseReader.Saved(DateTime.Today, [release]))
         );
         check(
-            !savedLimit
-                && window.HomeScreen.ShowSavedReleases()
-                && window.HomeScreen.NewReleases.Single() == release,
+            !savedLimit && window.Releases.ReadSaved() && window.Releases.Items.Single() == release,
             "new releases are read once a day and a refusal is not saved"
         );
         window.HomeScreen.Reset();

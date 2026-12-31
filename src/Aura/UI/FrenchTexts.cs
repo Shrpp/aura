@@ -219,6 +219,16 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Releases"] = "Nouveautés",
+        ["See all"] = "Tout voir",
+        ["Last 7 days"] = "7 derniers jours",
+        ["Last 30 days"] = "30 derniers jours",
+        ["Earlier"] = "Avant",
+        ["Nothing new yet"] = "Rien de nouveau pour l’instant",
+        ["Follow more artists to see here what they release."] =
+            "Suivez plus d’artistes pour voir ici leurs sorties.",
+        ["{0} of {1} artists checked. Aura looks at a few more each day."] =
+            "{0} artistes vérifiés sur {1}. Aura en regarde quelques-uns de plus chaque jour.",
         ["Song"] = "Titre",
         ["Save to your collection"] = "Enregistrer dans votre collection",
         ["Remove from your collection"] = "Retirer de votre collection",

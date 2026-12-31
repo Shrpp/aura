@@ -7,27 +7,16 @@ internal sealed partial class HomeScreen
     // Spotify counts requests in windows of 30 seconds, so this part waits for the next one.
     private const int ReleasesDelayMs = 40000;
     private const int RecentItemCount = 5;
-    private const int ReleaseArtists = 12;
-    internal const int ReleaseArtistsPerDay = 6;
-    private const int ReleaseMaxAgeDays = 60;
     private const int ReleasesShown = 4;
     internal List<MediaItem> RecentItems { get; } = [];
-    internal List<Release> NewReleases { get; } = [];
     internal bool HasRecentHistory { get; set; }
     private bool _isLoadingHome;
     internal long HomeLoadedAt { get; set; }
 
-    internal sealed record Release(MediaItem Album, DateTime Date);
-
-    internal sealed record SavedReleases(DateTime Day, List<Release> Items);
-
-    internal static string ReleasesFile => ServiceSecret.GetFile("releases");
-
     internal void Reset()
     {
         RecentItems.Clear();
-        NewReleases.Clear();
-        ServiceSecret.Delete(ReleasesFile);
+        Window.Releases.Forget();
         ServiceSecret.Delete(Dj.SavedMusicFile);
         LikedSongs.ForgetSaved();
         TrackListScreen.ForgetSavedCharts();
@@ -63,10 +52,10 @@ internal sealed partial class HomeScreen
         {
             await LoadRecentAsync(IsCurrent);
             await Dj.PrepareDailyMixAsync(IsCurrent);
-            if (!ShowSavedReleases())
+            if (!Window.Releases.ReadSaved())
             {
                 await Task.Delay(ReleasesDelayMs);
-                await LoadNewReleasesAsync(IsCurrent);
+                await Window.Releases.LoadForHomeAsync(IsCurrent);
             }
             if (IsCurrent())
                 HomeLoadedAt = NowMs;
@@ -154,116 +143,4 @@ internal sealed partial class HomeScreen
             .Where(item => item.Id != "" && item.Cover != "")
             .DistinctBy(item => item.Id)
             .ToList();
-
-    /// <summary>
-    /// Asking for the releases of each artist takes many requests, and Spotify can answer with a
-    /// limit of several hours. Once a day is enough.
-    /// </summary>
-    /// <returns>True when the saved ones are from today.</returns>
-    internal bool ShowSavedReleases()
-    {
-        SavedReleases saved = null;
-        try
-        {
-            string text = ServiceSecret.Read(ReleasesFile);
-            saved = text == "" ? null : JsonSerializer.Deserialize<SavedReleases>(text);
-        }
-        catch (JsonException)
-        {
-            // A damaged file is replaced with the next load.
-        }
-        if (saved?.Items == null)
-            return false;
-        NewReleases.Clear();
-        NewReleases.AddRange(saved.Items);
-        Invalidate();
-        return saved.Day == DateTime.Today;
-    }
-
-    internal async Task LoadNewReleasesAsync(Func<bool> isCurrent)
-    {
-        if (Spotify.IsLimited(MainWindow.ArtistAlbumsKind))
-            return;
-        var artists = (await ReadFavouriteArtistsAsync()).Take(ReleaseArtists).ToList();
-        // Half of the artists each day. The others keep what was found the day before.
-        if (artists.Count > ReleaseArtistsPerDay)
-            artists = artists.Where((_, i) => i % 2 == DateTime.Today.DayOfYear % 2).ToList();
-        var found = NewReleases
-            .Where(release => (DateTime.Today - release.Date).Days <= ReleaseMaxAgeDays)
-            .ToList();
-        bool hasAnswer = false;
-        // One at a time, so that opening Aura does not use up Spotify's request limit.
-        foreach (string id in artists)
-        {
-            if (!isCurrent())
-                return;
-            var page = await Spotify.TrySendAsync(
-                MainWindow.ArtistAlbumsKind.Replace("*", id)
-                    + "?limit=5&include_groups=album,single"
-            );
-            hasAnswer |= page != null;
-            found.AddRange(ParseReleases(page, DateTime.Today));
-        }
-        // Without an answer from Spotify, keep the ones from another day.
-        if (!isCurrent() || !hasAnswer)
-            return;
-        NewReleases.Clear();
-        NewReleases.AddRange(
-            found
-                .DistinctBy(release => release.Album.Id)
-                .OrderByDescending(release => release.Date)
-                .Take(ReleasesShown)
-        );
-        ServiceSecret.Save(
-            ReleasesFile,
-            JsonSerializer.Serialize(new SavedReleases(DateTime.Today, NewReleases))
-        );
-        Invalidate();
-    }
-
-    private async Task<List<string>> ReadFavouriteArtistsAsync()
-    {
-        var ids = new List<string>();
-        void Add(JsonNode page) =>
-            ids.AddRange(
-                (page?["items"] as JsonArray ?? [])
-                    .Select(artist => GetText(artist, "id"))
-                    .Where(IsValidId)
-            );
-        if (Spotify.CanReadTop)
-            Add(await Spotify.TrySendAsync("me/top/artists?limit=8&time_range=short_term"));
-        if (Spotify.CanReadFollowed)
-            Add((await Spotify.TrySendAsync("me/following?type=artist&limit=20"))?["artists"]);
-        return ids.Distinct().ToList();
-    }
-
-    internal static IEnumerable<Release> ParseReleases(JsonNode page, DateTime today)
-    {
-        foreach (var album in page?["items"] as JsonArray ?? [])
-        {
-            // Old albums only give the year, so they are not new releases.
-            bool hasDate = DateTime.TryParseExact(
-                GetText(album, "release_date"),
-                "yyyy-MM-dd",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var date
-            );
-            if (
-                !hasDate
-                || !IsValidId(GetText(album, "id"))
-                || (today - date).Days is < 0 or > ReleaseMaxAgeDays
-            )
-                continue;
-            yield return new(
-                new(
-                    GetText(album, "id"),
-                    GetText(album, "name"),
-                    GetImageUrl(album),
-                    GetArtistNames(album)
-                ),
-                date
-            );
-        }
-    }
 }

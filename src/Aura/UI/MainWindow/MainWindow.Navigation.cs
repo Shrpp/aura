@@ -142,6 +142,8 @@ internal sealed partial class MainWindow
                 RunAndReport(ReloadPageItemsAsync);
             if (Page == Page.Home)
                 HomeScreen.Refresh();
+            if (Page == Page.Releases)
+                ReleasesScreen.Load();
             if (Page == Page.Devices)
                 RunAndReport(Output.RefreshAsync);
             if (Page == Page.Queue)

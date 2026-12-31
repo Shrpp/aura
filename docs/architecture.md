@@ -110,6 +110,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Order of the lyrics services, time limits and memory | `Services/LyricsFinder.cs` |
 | Each lyrics service, and which edition fits a song | `Lyrics/` |
 | Formats of the lyrics | `Models/Lyrics.cs`, `Models/EnhancedLrc.cs`, `Models/LyricsFile.cs`, `Models/TtmlLyrics.cs` |
+| New releases of the artists | `Services/ReleaseReader.cs`, `UI/Screens/ReleasesScreen.cs` |
 | Search for genres | `Services/GenreReader.cs` |
 | **Screens** | |
 | Home and its data | `UI/Screens/HomeScreen*.cs` |
