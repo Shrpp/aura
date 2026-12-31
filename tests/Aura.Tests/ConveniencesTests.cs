@@ -319,8 +319,45 @@ internal sealed partial class MainWindow
         window.StreamCountsScreen.Timer.Dispose();
     }
 
+    private static void TestPinnedIcon(Action<bool, string> check)
+    {
+        string folder = Path.Combine(Path.GetTempPath(), $"aura-pins-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string program = Environment.ProcessPath;
+            string other = Path.Combine(Environment.SystemDirectory, "PING.EXE");
+            string mine = Path.Combine(folder, "Aura.lnk");
+            string stranger = Path.Combine(folder, "Aura other.lnk");
+            string damaged = Path.Combine(folder, "Aura damaged.lnk");
+            Shortcut.Create(mine, program);
+            Shortcut.Create(stranger, other);
+            File.WriteAllText(damaged, "");
+            byte[] before = File.ReadAllBytes(stranger);
+            string icon = Path.Combine(folder, "new.ico");
+            WriteIcon(icon);
+            string[] shortcuts = [damaged, stranger, mine];
+            check(
+                PinnedIcon.Renew(shortcuts, program, icon)
+                    && !PinnedIcon.Renew(shortcuts, program, icon)
+                    && File.ReadAllBytes(stranger).SequenceEqual(before),
+                "a pinned Aura changes its icon once, and other programs keep theirs"
+            );
+            byte[] id = Encoding.Unicode.GetBytes("Aura.Player");
+            check(
+                File.ReadAllBytes(mine).AsSpan().IndexOf(id) >= 0,
+                "it keeps the identifier that joins it with the window"
+            );
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     private static void TestIconSizes(Action<bool, string> check)
     {
+        TestPinnedIcon(check);
         string file = Path.Combine(Path.GetTempPath(), $"aura-{Guid.NewGuid():N}.ico");
         try
         {

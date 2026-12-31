@@ -30,7 +30,7 @@ A change in behaviour needs its test in `tests/Aura.Tests`. Always separate what
 - No NuGet packages.
 - Format with `dotnet tool restore` the first time and then `dotnet csharpier format .`
 
-The banner of the README is drawn by the app's own code. After changing the logo, run `Aura.Tests.exe --banner=docs/images/banner.png`.
+The banner of the README is drawn by the app's own code. After changing the logo, run `Aura.Tests.exe --banner=docs/images/banner.png`, copy the `Aura.ico` that the tests leave in their results to `src/Aura/Assets`, and change the number in `PinnedIcon.FileName` so that pinned icons change too.
 
 ## Describing changes
 

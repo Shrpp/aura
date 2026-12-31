@@ -92,6 +92,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Right-click menu and pasted links | `UI/MainWindow/MainWindow.ContextMenu.cs`, `UI/MainWindow/MainWindow.MenuDrawing.cs`, `UI/MainWindow/MainWindow.Links.cs` |
 | Text boxes, empty pages, loading indicator and texts of the tooltips | `UI/MainWindow/MainWindow.Controls.cs` |
 | Full screen and window position | `UI/MainWindow/MainWindow.FullScreen.cs`, `UI/MainWindow/MainWindow.WindowPlace.cs` |
+| Icon on the taskbar, in Start and on the desktop | `Infrastructure/PinnedIcon.cs`, `Infrastructure/TaskbarIdentity.cs`, `Infrastructure/Shortcut.cs` |
 | Media keys, taskbar buttons and global shortcuts | `UI/MainWindow/MainWindow.MediaKeys.cs`, `UI/MainWindow/MainWindow.Shortcuts.cs`, `Infrastructure/TaskbarButtons.cs` |
 | Icon next to the clock and full exit | `UI/MainWindow/MainWindow.Tray.cs`, `Infrastructure/RunningCopy.cs` |
 | Account and its picture | `UI/MainWindow/MainWindow.Account.cs`, `UI/MainWindow/MainWindow.AccountPhoto.cs` |

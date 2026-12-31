@@ -67,7 +67,7 @@ function Build-Program([string] $File, [string[]] $Extra) {
         ForEach-Object { "-r:$framework\$_.dll" }
     $fonts = Get-ChildItem (Join-Path $shared 'Assets\Fonts\*.ttf') | ForEach-Object { "-res:$($_.FullName),$($_.Name)" }
     $code = @(Get-ChildItem $source -Filter *.cs | ForEach-Object FullName) + $information
-    foreach ($name in 'UI\Artwork.cs', 'UI\Typeface.cs', 'UI\Language.cs', 'UI\SpanishTexts.cs', 'UI\PortugueseTexts.cs', 'UI\FrenchTexts.cs', 'UI\GermanTexts.cs', 'UI\ItalianTexts.cs', 'Infrastructure\RunningCopy.cs') {
+    foreach ($name in 'UI\Artwork.cs', 'UI\Typeface.cs', 'UI\Language.cs', 'UI\SpanishTexts.cs', 'UI\PortugueseTexts.cs', 'UI\FrenchTexts.cs', 'UI\GermanTexts.cs', 'UI\ItalianTexts.cs', 'Infrastructure\RunningCopy.cs', 'Infrastructure\Shortcut.cs') {
         $code += Join-Path $shared $name
     }
     dotnet exec (Join-Path $compiler.FullName 'Roslyn\bincore\csc.dll') -nologo -noconfig -nostdlib+ -target:winexe -platform:x64 `

@@ -196,6 +196,7 @@ internal sealed partial class MainWindow : Form
                 RunningCopy.Listen(this, ShowFromTray, ExitCompletely);
                 ApplyGlobalShortcuts();
                 WatchSpeakers();
+                PinnedIcon.Renew();
                 SettingsScreen.ApplyEqualizer();
                 StreamCountsScreen.ApiKey = ServiceSecret.Read(
                     ServiceSecret.GetFile(StreamCountsScreen.Service)

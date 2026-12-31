@@ -3,7 +3,7 @@ using System.Runtime.InteropServices.ComTypes;
 namespace Aura;
 
 /// <summary>
-/// Creates a Windows shortcut with the identifier of Aura. With the same one in the shortcut
+/// Creates and corrects Windows shortcuts with the identifier of Aura. With the same one in the shortcut
 /// and in the window, the taskbar joins them in a single icon.
 /// </summary>
 internal static class Shortcut
@@ -11,6 +11,7 @@ internal static class Shortcut
     // The same as in TaskbarIdentity.
     private const string AppId = "Aura.Player";
     private const ushort UnicodeStringType = 31;
+    private const int MaxPath = 1024;
 
     internal static void Create(string file, string program)
     {
@@ -40,6 +41,36 @@ internal static class Shortcut
             Marshal.FinalReleaseComObject(link);
         }
     }
+
+    /// <summary>Changes only the icon, and only if the shortcut opens that program.</summary>
+    /// <returns>Whether it had another icon.</returns>
+    internal static bool ChangeIcon(string file, string program, string icon)
+    {
+        const int readAndWrite = 2;
+        var link = (IShellLink)new ShellLink();
+        IntPtr text = Marshal.AllocCoTaskMem(MaxPath * 2);
+        try
+        {
+            ((IPersistFile)link).Load(file, readAndWrite);
+            link.GetPath(text, MaxPath, IntPtr.Zero, 0);
+            if (!IsSame(Marshal.PtrToStringUni(text), program))
+                return false;
+            link.GetIconLocation(text, MaxPath, out _);
+            if (IsSame(Marshal.PtrToStringUni(text), icon))
+                return false;
+            link.SetIconLocation(icon, 0);
+            ((IPersistFile)link).Save(file, true);
+            return true;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+            Marshal.FinalReleaseComObject(link);
+        }
+    }
+
+    private static bool IsSame(string first, string second) =>
+        string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     private struct PropertyKey
