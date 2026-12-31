@@ -219,6 +219,11 @@ internal static class PortugueseTexts
             "Escolha uma lista com mais músicas para embaralhar.",
         ["List"] = "Lista",
         ["When you resume"] = "Ao retomar",
+        ["Playlists with “{0}”"] = "Playlists com “{0}”",
+        ["Results for “{0}”"] = "Resultados de “{0}”",
+        ["Search “{0}” instead"] = "Buscar “{0}”",
+        ["Open Liked Songs once, so that Aura can search inside it."] =
+            "Abra as Curtidas uma vez para o Aura poder buscar nelas.",
         ["Releases"] = "Lançamentos",
         ["See all"] = "Ver tudo",
         ["Last 7 days"] = "Últimos 7 dias",

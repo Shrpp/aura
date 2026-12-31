@@ -387,6 +387,7 @@ internal sealed partial class MainWindow
         TestSession(dir, Check);
         TestSearch(Check);
         TestLiveSearchAndLyrics(Check, dir);
+        TestSmartSearch(Check, dir);
         TestRecommendations(Check, dir);
         TestDj(Check, dir);
         TestMediaKeys(Check);

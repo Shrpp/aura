@@ -219,6 +219,11 @@ internal static class FrenchTexts
             "Choisissez une liste avec plus de titres pour la mélanger.",
         ["List"] = "Liste",
         ["When you resume"] = "À la reprise",
+        ["Playlists with “{0}”"] = "Playlists avec « {0} »",
+        ["Results for “{0}”"] = "Résultats pour « {0} »",
+        ["Search “{0}” instead"] = "Chercher « {0} »",
+        ["Open Liked Songs once, so that Aura can search inside it."] =
+            "Ouvrez une fois les titres likés pour qu’Aura puisse y chercher.",
         ["Releases"] = "Nouveautés",
         ["See all"] = "Tout voir",
         ["Last 7 days"] = "7 derniers jours",

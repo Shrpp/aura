@@ -5,11 +5,11 @@ internal sealed partial class MainWindow
     private static void TestPalette(Action<bool, string> check, string dir)
     {
         check(
-            QuickPalette.RankMatch("Canción de verano", "", "cancion") == 0
-                && QuickPalette.RankMatch("La canción", "", "cancion") == 1
-                && QuickPalette.RankMatch("Encanto", "", "can") == 2
-                && QuickPalette.RankMatch("Night Drive", "Luna Park", "luna night") == 3
-                && QuickPalette.RankMatch("Night Drive", "Luna Park", "sun") == null,
+            NameMatch.Rank("Canción de verano", "", "cancion") == 0
+                && NameMatch.Rank("La canción", "", "cancion") == 1
+                && NameMatch.Rank("Encanto", "", "can") == 2
+                && NameMatch.Rank("Night Drive", "Luna Park", "luna night") == 3
+                && NameMatch.Rank("Night Drive", "Luna Park", "sun") == null,
             "the palette ranks names by how they match"
         );
         FakeSpotifyServer server = new FakeSpotifyServer();

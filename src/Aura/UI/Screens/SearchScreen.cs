@@ -10,10 +10,11 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
     internal SearchFilter Filter { get; set; }
     internal List<MediaItem> FoundArtists { get; } = [];
     internal List<MediaItem> FoundPlaylists { get; } = [];
+    internal List<MediaItem> FoundAlbums { get; } = [];
     private readonly List<Song> _foundTracks = [];
-    private readonly int[] Scrolls = new int[4];
-    internal int[] Offsets { get; } = new int[4];
-    private readonly bool[] HasMore = new bool[4];
+    private readonly int[] Scrolls = new int[5];
+    internal int[] Offsets { get; } = new int[5];
+    private readonly bool[] HasMore = new bool[5];
     private const float SearchHeaderHeight = 64;
 
     internal async Task SubmitAsync()
@@ -34,11 +35,18 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         Clear();
         Filter = selected;
         SubmittedQuery = SearchText.Trim();
+        Interpret();
         Window.PageGeneration++;
         Window.HasMoreTracks = false;
         Window.Tracks.Clear();
         Window.ScrollTarget = Window.ScrollLimit = Window.TrackOffset = 0;
+        if (Intent?.IsMine == true)
+        {
+            await FindInLikedAsync();
+            return;
+        }
         await FetchAsync(true);
+        await RetryLiterallyAsync();
     }
 
     internal void Initialize()
@@ -81,6 +89,7 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         Songs,
         Artists,
         Playlists,
+        Albums,
     }
 
     internal int SearchCategory => Filter == SearchFilter.All ? 1 : (int)Filter;
@@ -91,6 +100,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         SubmittedQuery = "";
         FoundArtists.Clear();
         FoundPlaylists.Clear();
+        FoundAlbums.Clear();
+        ForgetInterpretation();
         _foundTracks.Clear();
         Array.Clear(Scrolls);
         Array.Clear(Offsets);
@@ -115,7 +126,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         Window.ScrollTarget = Window.ScrollLimit = Window.TrackOffset = 0;
         Window.HasMoreTracks = false;
         Window.Tracks.Clear();
-        SearchFilter current = Filter;
+        SearchFilter current = _filterBefore ?? Filter;
+        _isLiteral = false;
         Clear();
         if (!string.IsNullOrWhiteSpace(SearchText))
             Filter = current;
@@ -155,7 +167,7 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         Invalidate();
     }
 
-    private static void AddSearchMatches(JsonNode section, List<MediaItem> found, bool artists)
+    private static void AddSearchMatches(JsonNode section, List<MediaItem> found, SearchFilter kind)
     {
         var known = found.Select(item => item.Id).ToHashSet();
         foreach (var t in section?["items"] as JsonArray ?? new())
@@ -170,7 +182,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                     id,
                     title,
                     GetImageUrl(t),
-                    artists ? Translate("Artist")
+                    kind == SearchFilter.Artists ? Translate("Artist")
+                        : kind == SearchFilter.Albums ? GetArtistNames(t)
                         : owner == "" ? "Playlist"
                         : Translate("By") + " " + owner,
                     OwnerId: GetText(t["owner"], "id")
@@ -186,10 +199,11 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         int requestGeneration = Window.PageGeneration;
         int currentCategory = SearchCategory;
         string type =
-            all ? "track,artist,playlist"
+            all ? "track,artist,playlist,album"
             : currentCategory == 1 ? "track"
             : currentCategory == 2 ? "artist"
-            : "playlist";
+            : currentCategory == 3 ? "playlist"
+            : "album";
         int start = all ? 0 : Offsets[currentCategory];
         if (start > 990)
             return;
@@ -202,7 +216,7 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                 "search?type="
                     + type
                     + "&limit=10&q="
-                    + Uri.EscapeDataString(SubmittedQuery)
+                    + Uri.EscapeDataString(RequestQuery)
                     + "&offset="
                     + start,
                 cancellationToken: request.Token
@@ -213,14 +227,15 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                 || request.IsCancellationRequested
             )
                 return;
-            for (int category = 1; category <= 3; category++)
+            for (int category = 1; category <= 4; category++)
             {
                 if (!all && currentCategory != category)
                     continue;
                 var section = result?[
                     category == 1 ? "tracks"
                     : category == 2 ? "artists"
-                    : "playlists"
+                    : category == 3 ? "playlists"
+                    : "albums"
                 ];
                 int size = (section?["items"] as JsonArray)?.Count ?? 0;
                 if (category == 1)
@@ -237,8 +252,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
                 else
                     AddSearchMatches(
                         section,
-                        category == 2 ? FoundArtists : FoundPlaylists,
-                        category == 2
+                        GetMatches((SearchFilter)category),
+                        (SearchFilter)category
                     );
                 // Spotify includes null entries in some pages. The cursor counts them all.
                 Offsets[category] = start + size;
@@ -272,24 +287,40 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
             (Translate("All"), SearchFilter.All),
             (Translate("Songs"), SearchFilter.Songs),
             (Translate("Artists"), SearchFilter.Artists),
+            (Translate("Albums"), SearchFilter.Albums),
             ("Playlists", SearchFilter.Playlists),
         ];
         foreach (var (name, kind) in filters)
             x = Widgets.DrawTab(name, x, y, Filter == kind, () => SetSearchFilter(kind));
     }
 
-    private void OpenSearchMatch(MediaItem item, bool isArtist)
+    private List<MediaItem> GetMatches(SearchFilter kind) =>
+        kind switch
+        {
+            SearchFilter.Artists => FoundArtists,
+            SearchFilter.Albums => FoundAlbums,
+            _ => FoundPlaylists,
+        };
+
+    private void OpenSearchMatch(MediaItem item, SearchFilter kind)
     {
-        RememberFound(isArtist ? new(Artist: item) : new(Playlist: item));
-        if (isArtist)
+        RememberFound(
+            kind switch
+            {
+                SearchFilter.Artists => new(Artist: item),
+                SearchFilter.Albums => new(Album: item),
+                _ => new(Playlist: item),
+            }
+        );
+        if (kind == SearchFilter.Artists)
             Window.OpenArtist(item);
         else
-            Navigate(Page.Playlist, item);
+            Navigate(kind == SearchFilter.Albums ? Page.Album : Page.Playlist, item);
     }
 
     private void DrawSearchTile(
         MediaItem item,
-        bool isArtist,
+        SearchFilter kind,
         float x,
         float y,
         float width,
@@ -298,13 +329,11 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
     {
         if (!Window.IsInViewport(y, height))
             return;
-        bool isHovered = Widgets.AddHitArea(x, y, width, height, () =>
-            OpenSearchMatch(item, isArtist)
-        );
+        bool isHovered = Widgets.AddHitArea(x, y, width, height, () => OpenSearchMatch(item, kind));
         float hover = Widgets.GetHoverAmount(isHovered);
         Window.DrawRowHighlight(x, y, width, height, .08f * hover);
         float size = height - 14;
-        if (isArtist)
+        if (kind == SearchFilter.Artists)
             DrawRoundCover(item.Cover, x, y + 7, size);
         else
             DrawCover(item.Cover, x, y + 7, size, Icons.Library);
@@ -344,9 +373,8 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
 
     internal void Draw()
     {
-        bool isLists = Filter is SearchFilter.Artists or SearchFilter.Playlists;
-        bool showsArtists = Filter == SearchFilter.Artists;
-        var matches = showsArtists ? FoundArtists : FoundPlaylists;
+        bool isLists = Filter is not (SearchFilter.All or SearchFilter.Songs);
+        var matches = GetMatches(Filter);
         const float tileHeight = 64;
         bool isWaiting = Timer.Enabled || Window.IsLoadingTracks;
         bool hasResults = SubmittedQuery != "" && !Timer.Enabled;
@@ -358,10 +386,10 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
         const int sideItems = 10;
         const float sideTitleHeight = 40;
         const float sideGap = 36;
-        (List<MediaItem> Items, bool IsArtist)[] allLists =
+        (List<MediaItem> Items, SearchFilter Kind)[] allLists =
         [
-            (FoundArtists, true),
-            (FoundPlaylists, false),
+            (FoundArtists, SearchFilter.Artists),
+            (FoundPlaylists, SearchFilter.Playlists),
         ];
         var sideLists = allLists.Where(list => list.Items.Count > 0).ToArray();
         // Artists and playlists get a column each when there is room. Otherwise they share one.
@@ -377,15 +405,20 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
             SubmittedQuery == "" && !isWaiting && SearchText == "" && RecentSearches.Count > 0;
         if (offersRecent)
             listHeight = HomeScreen.SectionTitleHeight + RecentSearches.Count * RecentSearchHeight;
-        float contentHeight = SearchHeaderHeight + Math.Max(listHeight, sideHeight) + 44;
+        float noteHeight = hasResults && HasInterpretation ? InterpretationHeight : 0;
+        float contentHeight =
+            SearchHeaderHeight + noteHeight + Math.Max(listHeight, sideHeight) + 44;
         float y = Window.BeginScroll(contentHeight, SearchHeaderHeight - 12) + SearchHeaderHeight;
+        if (noteHeight > 0)
+            DrawInterpretation(y);
+        y += noteHeight;
         if (offersRecent)
             DrawRecentSearches(y);
         else if (hasResults && isLists)
             for (int i = 0; i < matches.Count; i++)
                 DrawSearchTile(
                     matches[i],
-                    showsArtists,
+                    Filter,
                     ContentLeft,
                     y + i * tileHeight,
                     ContentWidth,
@@ -415,20 +448,20 @@ internal sealed partial class SearchScreen(MainWindow window) : AppScreen(window
             );
             float sideX = ContentRight - columns * sideWidth - (columns - 1) * sideGap;
             float sideY = y - 8;
-            foreach (var (items, isArtist) in hasSide ? sideLists : [])
+            foreach (var (items, kind) in hasSide ? sideLists : [])
             {
                 Widgets.DrawTab(
-                    isArtist ? Translate("Artists") : "Playlists",
+                    kind == SearchFilter.Artists ? Translate("Artists") : "Playlists",
                     sideX,
                     sideY,
                     false,
-                    () => SetSearchFilter(isArtist ? SearchFilter.Artists : SearchFilter.Playlists),
+                    () => SetSearchFilter(kind),
                     17
                 );
                 for (int i = 0; i < Math.Min(sideShown, items.Count); i++)
                     DrawSearchTile(
                         items[i],
-                        isArtist,
+                        kind,
                         sideX,
                         sideY + sideTitleHeight + i * tileHeight,
                         sideWidth,

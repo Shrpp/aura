@@ -74,6 +74,8 @@ internal sealed partial class SearchScreen
             );
         else if (search.Artist != null)
             Window.OpenArtist(search.Artist);
+        else if (search.Album != null)
+            Navigate(Page.Album, search.Album);
         else if (search.Playlist != null)
             Navigate(Page.Playlist, FindLatest(search.Playlist));
         else
@@ -139,6 +141,13 @@ internal sealed partial class SearchScreen
             detail = Translate("Artist");
             DrawRoundCover(search.Artist.Cover, ContentLeft, coverTop, RecentCoverSize);
             Window.MenuTargets.Add((row, new(null, search.Artist, Page.Artist)));
+        }
+        else if (search.Album != null)
+        {
+            name = search.Album.Name;
+            detail = Translate("Album") + "   ·   " + search.Album.Info;
+            DrawCover(search.Album.Cover, ContentLeft, coverTop, RecentCoverSize, Icons.Album);
+            Window.MenuTargets.Add((row, new(null, search.Album, Page.Album)));
         }
         else if (search.Playlist != null)
         {

@@ -221,6 +221,11 @@ internal static class GermanTexts
             "Wähle zum Mischen eine Liste mit mehr Songs.",
         ["List"] = "Liste",
         ["When you resume"] = "Beim Fortsetzen",
+        ["Playlists with “{0}”"] = "Playlists mit „{0}“",
+        ["Results for “{0}”"] = "Ergebnisse für „{0}“",
+        ["Search “{0}” instead"] = "Stattdessen „{0}“ suchen",
+        ["Open Liked Songs once, so that Aura can search inside it."] =
+            "Öffne einmal deine Lieblingssongs, damit Aura darin suchen kann.",
         ["Releases"] = "Neuheiten",
         ["See all"] = "Alle ansehen",
         ["Last 7 days"] = "Letzte 7 Tage",

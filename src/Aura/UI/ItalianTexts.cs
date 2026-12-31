@@ -218,6 +218,11 @@ internal static class ItalianTexts
             "Scegli una lista con più brani per mescolarla.",
         ["List"] = "Lista",
         ["When you resume"] = "Alla ripresa",
+        ["Playlists with “{0}”"] = "Playlist con “{0}”",
+        ["Results for “{0}”"] = "Risultati per “{0}”",
+        ["Search “{0}” instead"] = "Cerca “{0}”",
+        ["Open Liked Songs once, so that Aura can search inside it."] =
+            "Apri una volta i brani preferiti, così Aura può cercarci dentro.",
         ["Releases"] = "Novità",
         ["See all"] = "Vedi tutto",
         ["Last 7 days"] = "Ultimi 7 giorni",

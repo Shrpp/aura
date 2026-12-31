@@ -111,6 +111,8 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Each lyrics service, and which edition fits a song | `Lyrics/` |
 | Formats of the lyrics | `Models/Lyrics.cs`, `Models/EnhancedLrc.cs`, `Models/LyricsFile.cs`, `Models/TtmlLyrics.cs` |
 | New releases of the artists | `Services/ReleaseReader.cs`, `UI/Screens/ReleasesScreen.cs` |
+| Names with typing mistakes, sentences such as “rock of the 2000s” | `Search/NameMatch.cs`, `Search/SearchIntent.cs`, `aura.blood` |
+| Artists that this PC knows, to correct names | `Services/KnownMusic.cs` |
 | Search for genres | `Services/GenreReader.cs` |
 | **Screens** | |
 | Home and its data | `UI/Screens/HomeScreen*.cs` |

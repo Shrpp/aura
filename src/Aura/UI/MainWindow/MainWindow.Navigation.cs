@@ -117,6 +117,8 @@ internal sealed partial class MainWindow
         }
         if (Page == Page.Search)
         {
+            if (!IsTestMode)
+                RunAndReport(KnownMusic.LoadAsync);
             SearchScreen.RestoreState();
             if (SearchScreen.SubmittedQuery == "")
                 SearchScreen.Schedule();

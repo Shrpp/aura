@@ -21,6 +21,7 @@ internal sealed partial class HomeScreen
         LikedSongs.ForgetSaved();
         TrackListScreen.ForgetSavedCharts();
         Window.GenreReader.Forget();
+        Window.KnownMusic.Forget();
         Dj.DailyMix = [];
         Dj.DailyMixer = null;
         HasRecentHistory = false;

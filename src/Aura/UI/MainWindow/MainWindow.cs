@@ -36,6 +36,7 @@ internal sealed partial class MainWindow : Form
     internal SpotifyClient Spotify { get; }
     internal List<Song> Tracks { get; } = [];
     internal GenreReader GenreReader { get; }
+    internal KnownMusic KnownMusic { get; }
     internal ReleaseReader Releases { get; }
     internal Library Library { get; }
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
@@ -68,6 +69,7 @@ internal sealed partial class MainWindow : Form
         Library.Changed += Invalidate;
         GenreReader = new(Spotify, !IsTestMode);
         Releases = new(Spotify, IsTestMode);
+        KnownMusic = new(LikedSongs, Library);
         Releases.Changed += Invalidate;
         DjPanel = new(this);
         QueuePanel = new(this);

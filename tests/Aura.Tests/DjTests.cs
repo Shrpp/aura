@@ -264,6 +264,9 @@ internal sealed partial class MainWindow
         window.Dj.Taste.Level = DjLevel.Discover;
         window.ToggleOverlay(Overlay.Dj);
         Pump(window.Dj.StartAsync(false));
+        // Once this was null by chance. The notice tells what stopped the DJ.
+        if (window.Player.Source == null)
+            throw new InvalidOperationException("The DJ did not start: " + window.Notices.Text);
         var items = window.Player.Source.Items;
         var sent = server.Plays[^1]["uris"].AsArray().Skip(1).Select(uri => uri.ToString());
         check(

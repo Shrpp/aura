@@ -223,6 +223,11 @@ internal static class SpanishTexts
             "Elige una lista con más canciones para mezclar.",
         ["List"] = "Lista",
         ["When you resume"] = "Al reanudar",
+        ["Playlists with “{0}”"] = "Playlists con «{0}»",
+        ["Results for “{0}”"] = "Resultados de «{0}»",
+        ["Search “{0}” instead"] = "Buscar «{0}»",
+        ["Open Liked Songs once, so that Aura can search inside it."] =
+            "Abre una vez Me gusta para que Aura pueda buscar ahí.",
         ["Releases"] = "Novedades",
         ["See all"] = "Ver todo",
         ["Last 7 days"] = "Últimos 7 días",

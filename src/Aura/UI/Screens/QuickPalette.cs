@@ -27,6 +27,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     internal List<PaletteEntry> PaletteRows { get; set; } = [];
     internal int PaletteIndex { get; set; }
     private int _paletteTicket;
+    private string[][] _songWords = [];
 
     /// <summary>What the shared text box said before a panel took it.</summary>
     internal string PagePlaceholder { get; set; } = "";
@@ -94,6 +95,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
     {
         _paletteTicket++;
         PaletteSongs = [];
+        _songWords = [];
         _paletteItems = [];
         _paletteSettings = [];
         PaletteRows = [];
@@ -113,6 +115,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         if (ticket != _paletteTicket || IsDisposed)
             return;
         PaletteSongs = songs;
+        _songWords = [];
         PaletteLikedCount = likedCount;
         FindInPalette();
     }
@@ -268,28 +271,6 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         string detail
     ) => new(name, detail, Icons.Settings, () => Window.OpenSettingsPage(section));
 
-    /// <summary>
-    /// How well a name answers the text: 0 starts with it, 1 has a word that does, 2 contains it
-    /// and 3 has every word somewhere, also in the detail. Null when it does not.
-    /// </summary>
-    internal static int? RankMatch(string name, string detail, string text)
-    {
-        var compare = CultureInfo.InvariantCulture.CompareInfo;
-        const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
-        int place = compare.IndexOf(name, text, options);
-        if (place >= 0)
-            return place == 0 ? 0
-                : char.IsLetterOrDigit(name[place - 1]) ? 2
-                : 1;
-        return text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .All(word =>
-                compare.IndexOf(name, word, options) >= 0
-                || compare.IndexOf(detail, word, options) >= 0
-            )
-            ? 3
-            : null;
-    }
-
     internal void FindInPalette()
     {
         string text = Window.InputBox.Text.Trim();
@@ -301,25 +282,23 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         else
         {
             const int room = MaxPaletteRows - 1;
-            IEnumerable<(int? Rank, PaletteEntry Item)> Rank(List<PaletteEntry> items) =>
-                items.Select(item => (RankMatch(item.Name, item.Detail, text), item));
-            var songs = PaletteSongs
-                .Select(
-                    (song, index) =>
-                        (Rank: RankMatch(song.Title, song.Artist, text), Song: song, Index: index)
-                )
-                .Where(match => match.Rank != null)
-                .OrderBy(match => match.Rank)
-                .Take(MaxPaletteSongs)
-                .Select(match => (match.Rank, Item: CreateSongEntry(match.Song, match.Index)));
-            // The order is stable: actions, lists, songs and settings that match as well.
-            PaletteRows = Rank(_paletteItems)
-                .Concat(songs)
-                .Concat(Rank(_paletteSettings))
-                .Where(match => match.Rank != null)
+            var found = RankPalette(entry => NameMatch.Rank(entry.Name, entry.Detail, text));
+            // Names with mistakes only fill the room that the good ones leave.
+            if (found.Count < room)
+            {
+                string[] typed = NameMatch.SplitWords(text);
+                found.AddRange(
+                    RankPalette(entry =>
+                        NameMatch.Rank(entry.Name, entry.Detail, text) == null
+                            ? NameMatch.RankWithMistakes(entry.Words, typed)
+                            : null
+                    )
+                );
+            }
+            PaletteRows = found
                 .OrderBy(match => match.Rank)
                 .Take(room)
-                .Select(match => match.Item)
+                .Select(match => match.CreateRow())
                 .Append(
                     new(
                         string.Format(Translate("Search Spotify for “{0}”"), text),
@@ -332,6 +311,55 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
                 .ToList();
         }
         Invalidate();
+    }
+
+    /// <summary>What the search compares. The words are prepared only if there are mistakes.</summary>
+    private readonly record struct PaletteName(string Name, string Detail, Func<string[]> GetWords)
+    {
+        internal string[] Words => GetWords();
+    }
+
+    /// <summary>The order is stable: actions, lists, songs and settings that match as well.</summary>
+    private List<(int Rank, Func<PaletteEntry> CreateRow)> RankPalette(Func<PaletteName, int?> rank)
+    {
+        IEnumerable<(int Rank, Func<PaletteEntry> CreateRow)> RankEntries(
+            List<PaletteEntry> entries
+        )
+        {
+            foreach (var entry in entries)
+                if (
+                    rank(new(entry.Name, entry.Detail, () => NameMatch.SplitWords(entry.Name)))
+                    is int place
+                )
+                    yield return (place, () => entry);
+        }
+
+        var songs = PaletteSongs
+            .Select(
+                (song, index) =>
+                    (Rank: rank(new(song.Title, song.Artist, () => GetSongWords(index))), index)
+            )
+            .Where(match => match.Rank != null)
+            .OrderBy(match => match.Rank)
+            .Take(MaxPaletteSongs)
+            .Select(match =>
+                (
+                    match.Rank.Value,
+                    (Func<PaletteEntry>)(
+                        () => CreateSongEntry(PaletteSongs[match.index], match.index)
+                    )
+                )
+            );
+        return [.. RankEntries(_paletteItems), .. songs, .. RankEntries(_paletteSettings)];
+    }
+
+    /// <summary>Kept while the palette is open, because each key asks for all of them again.</summary>
+    private string[] GetSongWords(int index)
+    {
+        if (_songWords.Length != PaletteSongs.Count)
+            _songWords = new string[PaletteSongs.Count][];
+        var song = PaletteSongs[index];
+        return _songWords[index] ??= NameMatch.SplitWords(song.Title + " " + song.Artist);
     }
 
     private PaletteEntry CreateSongEntry(Song song, int index)
