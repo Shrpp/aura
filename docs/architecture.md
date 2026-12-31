@@ -138,9 +138,9 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Player and mini player | `UI/Screens/PlayerBar.cs`, `UI/Screens/MiniPlayer.cs` |
 | Devices | `UI/Screens/DevicesScreen.cs` |
 | Soloist: page, installation, renewal and silence | `UI/Screens/SoloistScreen*.cs`, `Infrastructure/SoundCheck.cs`, `Infrastructure/CodeSignature.cs` |
-| Settings, keyboard page and equalizer | `UI/Screens/SettingsScreen*.cs`, `Infrastructure/SystemEqualizer.cs` |
+| Settings: one file per kind of section, and `Rows` with what they are made of | `UI/Screens/SettingsScreen*.cs`, `Infrastructure/SystemEqualizer.cs` |
 | Guide of the first day and permissions | `UI/Screens/GuideScreen*.cs`, with its moving pictures in `GuideScreen.Pictures.cs` |
-| Problem reports | `UI/Screens/ReportScreen.cs`, `Infrastructure/ProblemReport.cs` |
+| Messages for the author | `UI/Screens/ReportScreen.cs`, `Infrastructure/ProblemReport.cs` |
 | Global play counts | `UI/Screens/StreamCountsScreen.cs` |
 | Notices | `UI/Screens/Notices.cs`, `UI/Toast.cs` |
 | One-click update and versions over the internet | `UI/Screens/Updates.cs`, `Infrastructure/AppUpdate.cs`, `Infrastructure/UpdateFeed.cs` |

@@ -29,6 +29,10 @@ internal sealed partial class MainWindow
             image.Save(Path.Combine(folder, name + ".png"), ImageFormat.Png);
         }
         window.FillWithDemoMusic();
+        window.SettingsScreen.CoverBytes = 15_300_000;
+        window.SettingsScreen.EqualizerFolder = "demo";
+        window.SettingsScreen.InstalledCable = new("demo", true);
+        window.Settings.FadeSeconds = 4;
         window.Page = Page.Settings;
         foreach (var section in Enum.GetValues<SettingsScreen.SettingsSection>())
         {

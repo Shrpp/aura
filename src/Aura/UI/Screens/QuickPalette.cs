@@ -237,7 +237,7 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             (Translate("Sign out"), SettingsScreen.SettingsSection.Account),
             (Translate("Output"), SettingsScreen.SettingsSection.Playback),
             (Translate("Continue with recommendations"), SettingsScreen.SettingsSection.Playback),
-            (Translate("Keep playing when closed"), SettingsScreen.SettingsSection.Playback),
+            (Translate("Keep playing when closed"), SettingsScreen.SettingsSection.Data),
             (Translate("Fade between songs"), SettingsScreen.SettingsSection.Playback),
             (Translate("Turn music off after"), SettingsScreen.SettingsSection.Playback),
             (Translate("Theme"), SettingsScreen.SettingsSection.Appearance),
@@ -253,6 +253,11 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
             (Translate("Saved covers"), SettingsScreen.SettingsSection.Data),
             (Translate("What the DJ learned"), SettingsScreen.SettingsSection.Data),
             (Translate("Open with Windows"), SettingsScreen.SettingsSection.Data),
+            (Translate("DJ button"), SettingsScreen.SettingsSection.Appearance),
+            (Translate("Report a problem"), SettingsScreen.SettingsSection.Contact),
+            (Translate("What's new"), SettingsScreen.SettingsSection.About),
+            (Translate("Terms of use"), SettingsScreen.SettingsSection.About),
+            (Translate("Privacy policy"), SettingsScreen.SettingsSection.About),
         ];
         foreach (var (name, section) in settings)
             yield return CreateSettingEntry(name, section, SettingsScreen.GetSectionName(section));

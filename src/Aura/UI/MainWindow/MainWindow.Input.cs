@@ -69,6 +69,12 @@ internal sealed partial class MainWindow
     private void UpdateSliderDrag(float x)
     {
         Widgets.MoveDrag(x);
+        // Those of the settings change what is around them.
+        if (Page == Page.Settings)
+        {
+            Invalidate();
+            return;
+        }
         Invalidate(
             new Rectangle(
                 0,

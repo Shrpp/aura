@@ -41,7 +41,7 @@ internal sealed partial class MainWindow
     {
         using var window = new MainWindow(true);
         window.Navigate(Page.Settings);
-        window.SettingsScreen.Open(SettingsScreen.SettingsSection.Data);
+        window.SettingsScreen.Open(SettingsScreen.SettingsSection.About);
         window.Updates.UpdateCheckedAt = new DateTime(2026, 12, 30, 16, 55, 0);
         SaveReportSnapshot(window, dir, "version-latest", new(1170, 758));
         SetLanguage("fr");

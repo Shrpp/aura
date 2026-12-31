@@ -30,19 +30,23 @@ internal sealed partial class Widgets
         return current;
     }
 
+    /// <summary>Puts a value somewhere at once, while the pointer moves it.</summary>
+    private void HoldGlide(string key, float value) => _glides[key] = new(value, value, 0);
+
     /// <summary>Another page starts with everything in place.</summary>
     internal void ForgetGlides() => _glides.Clear();
 
     internal const float SwitchWidth = 44;
 
-    internal void DrawSwitch(string key, float x, float middle, bool isOn, Action<bool> change)
+    /// <summary>It has no area of its own, because its whole row can be pressed.</summary>
+    /// <param name="hover">From 0 to 1, how much the pointer is over the row.</param>
+    internal void DrawSwitch(string key, float x, float middle, bool isOn, float hover)
     {
         const float height = 24;
         const float knob = 16;
-        bool isHovered = AddHitArea(x - 6, middle - 18, SwitchWidth + 12, 36, () => change(!isOn));
         float on = GlideTo(key, isOn ? 1 : 0);
         float top = middle - height / 2;
-        int off = BlendRgb(Shade(0x3a3a3a), Shade(0x525252), GetHoverAmount(isHovered));
+        int off = BlendRgb(Shade(0x3a3a3a), Shade(0x525252), hover);
         canvas.FillRoundedRect(
             x,
             top,

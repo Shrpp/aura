@@ -3,66 +3,57 @@ namespace Aura;
 /// <summary>The settings page that lists the shortcuts.</summary>
 internal sealed partial class SettingsScreen
 {
-    private void DrawKeyboardSettings(float x, float width)
+    private void DrawKeyboardSettings()
     {
-        DrawPaletteCard(x, width);
-        DrawShortcutGroup(
-            x,
-            width,
+        DrawPaletteCard(_left, _width);
+        DrawGroup(
             Translate("Playback"),
-            [
-                (Translate("Play or pause"), Translate("Space")),
-                (Translate("Previous or next"), "Ctrl ←  /  Ctrl →"),
-                (Translate("Volume"), "Ctrl ↑  /  Ctrl ↓"),
-            ]
+            CreateShortcutRow(Translate("Play or pause"), Translate("Space")),
+            CreateShortcutRow(Translate("Previous or next"), "Ctrl ←  /  Ctrl →"),
+            CreateShortcutRow(Translate("Volume"), "Ctrl ↑  /  Ctrl ↓")
         );
-        DrawShortcutGroup(
-            x,
-            width,
+        DrawGroup(
             Translate("Getting around"),
-            [
-                (Translate("Lyrics"), "Ctrl L"),
-                (Translate("Full screen"), "F11"),
-                (Translate("Queue"), "Ctrl Q"),
-                (Translate("Undo a queue change"), "Ctrl Z"),
-                (Translate("Mini player"), "Ctrl M"),
-                (Translate("Go to the current song"), "Ctrl J"),
-                (Translate("Select the whole list"), "Ctrl A"),
-                (Translate("Back or close"), "Esc  /  Alt ←"),
-            ]
+            CreateShortcutRow(Translate("Lyrics"), "Ctrl L"),
+            CreateShortcutRow(Translate("Full screen"), "F11"),
+            CreateShortcutRow(Translate("Queue"), "Ctrl Q"),
+            CreateShortcutRow(Translate("Undo a queue change"), "Ctrl Z"),
+            CreateShortcutRow(Translate("Mini player"), "Ctrl M"),
+            CreateShortcutRow(Translate("Go to the current song"), "Ctrl J"),
+            CreateShortcutRow(Translate("Select the whole list"), "Ctrl A"),
+            CreateShortcutRow(Translate("Back or close"), "Esc  /  Alt ←")
         );
-        DrawShortcutTitle(x, width, Translate("With another app in front"));
-        DrawSwitchSetting(
-            x,
-            width,
-            Translate("Shortcuts across Windows"),
-            Translate("They work even when you can't see Aura"),
-            Settings.UsesGlobalShortcuts,
-            value => Settings.UsesGlobalShortcuts = value
+        bool isGlobal = Settings.UsesGlobalShortcuts;
+        DrawGroup(
+            Translate("With another app in front"),
+            CreateSwitchRow(
+                Translate("Shortcuts across Windows"),
+                Translate("They work even when you can't see Aura"),
+                isGlobal,
+                value => Settings.UsesGlobalShortcuts = value
+            ),
+            Reveal(
+                "show",
+                isGlobal,
+                CreateShortcutRow(Translate("Show or hide Aura"), "Ctrl Alt A")
+            ),
+            Reveal(
+                "save",
+                isGlobal,
+                CreateShortcutRow(Translate("Save the song to Liked Songs"), "Ctrl Alt L")
+            ),
+            CreateSwitchRow(
+                Translate("Palette over other apps"),
+                Translate("Play, queue or save music without opening Aura"),
+                Settings.UsesGlobalPalette,
+                value =>
+                {
+                    IsChoosingKeys = false;
+                    Settings.UsesGlobalPalette = value;
+                }
+            ),
+            Reveal("palette", Settings.UsesGlobalPalette, CreatePaletteKeysRow())
         );
-        if (Settings.UsesGlobalShortcuts)
-            DrawShortcutRows(
-                x,
-                width,
-                [
-                    (Translate("Show or hide Aura"), "Ctrl Alt A"),
-                    (Translate("Save the song to Liked Songs"), "Ctrl Alt L"),
-                ]
-            );
-        DrawSwitchSetting(
-            x,
-            width,
-            Translate("Palette over other apps"),
-            Translate("Play, queue or save music without opening Aura"),
-            Settings.UsesGlobalPalette,
-            value =>
-            {
-                IsChoosingKeys = false;
-                Settings.UsesGlobalPalette = value;
-            }
-        );
-        if (Settings.UsesGlobalPalette)
-            DrawPaletteKeys(x, width);
     }
 
     /// <summary>The next keys that the user presses become the shortcut of the palette.</summary>
@@ -74,35 +65,34 @@ internal sealed partial class SettingsScreen
         Invalidate();
     }
 
-    private void DrawPaletteKeys(float x, float width)
+    private Row CreatePaletteKeysRow()
     {
         string action = IsChoosingKeys ? Translate("Press the keys…") : Translate("Change keys");
         string keys = ShortcutKeys.Describe((Keys)Settings.PaletteKeys);
-        float buttonWidth = Canvas.MeasureText(action, 14, 1) + 32;
-        float keysWidth = Canvas.MeasureKeys(keys) + 16;
-        BeginSetting(
-            x,
-            width,
+        float buttonWidth = MeasureButton(action);
+        return CreateRow(
             Translate("Keys of the palette"),
             Window.IsPaletteShortcutTaken
                 ? string.Format(Translate("Another app already uses {0}."), keys)
                 : Translate("Two of Ctrl, Alt and Shift, and one more key"),
-            buttonWidth + keysWidth
-        );
-        float middle = SettingY - SettingRowHeight / 2;
-        Canvas.DrawKeys(keys, x + width - buttonWidth - 16, middle);
-        Widgets.DrawButton(
-            action,
-            x + width - buttonWidth,
-            middle - 18,
-            buttonWidth,
-            () =>
+            buttonWidth + Canvas.MeasureKeys(keys) + 16,
+            (middle, _) =>
             {
-                IsChoosingKeys = !IsChoosingKeys;
-                Invalidate();
-            },
-            IsChoosingKeys,
-            36
+                Canvas.DrawKeys(keys, _left + _width - buttonWidth - 16, middle);
+                Widgets.DrawButton(
+                    action,
+                    _left + _width - buttonWidth,
+                    middle - ButtonHeight / 2,
+                    buttonWidth,
+                    () =>
+                    {
+                        IsChoosingKeys = !IsChoosingKeys;
+                        Invalidate();
+                    },
+                    IsChoosingKeys,
+                    ButtonHeight
+                );
+            }
         );
     }
 
@@ -148,12 +138,7 @@ internal sealed partial class SettingsScreen
         const float keySize = 44;
         const float buttonHeight = 42;
         const string keys = "Ctrl K";
-        var area = new RectangleF(
-            x - SettingCardPadding,
-            SettingY + 3,
-            width + 2 * SettingCardPadding,
-            height
-        );
+        var area = new RectangleF(x - CardPadding, _y + 3, width + 2 * CardPadding, height);
         Canvas.FillGlass(area.X, area.Y, area.Width, area.Height, .055f, 16);
         var inside = RectangleF.Inflate(area, -1, -1);
         using (var edge = CreateRoundedRect(inside.X, inside.Y, inside.Width, inside.Height, 15))
@@ -180,49 +165,17 @@ internal sealed partial class SettingsScreen
         float top = middle - (Canvas.MeasureText(detail, 14) <= room ? 29 : 37);
         Canvas.DrawLabel(Translate("Quick palette"), left, top, room, 32, 22, InkColor, 2);
         Canvas.DrawParagraph(detail, left, top + 36, room, 14, MutedColor);
-        SettingY += height + 10;
+        _y += height + 10;
     }
 
-    private void DrawShortcutTitle(float x, float width, string title)
+    private Row CreateShortcutRow(string action, string keys)
     {
-        Canvas.DrawLabel(title, x, SettingY + 14, width, 26, 15, MutedColor, 1);
-        SettingY += 46;
-    }
-
-    private void DrawShortcutGroup(
-        float x,
-        float width,
-        string title,
-        (string Action, string Keys)[] shortcuts
-    )
-    {
-        DrawShortcutTitle(x, width, title);
-        DrawShortcutRows(x, width, shortcuts);
-    }
-
-    /// <summary>Rows that share one card, with a thin line between them.</summary>
-    private void DrawShortcutRows(float x, float width, (string Action, string Keys)[] shortcuts)
-    {
-        const float rowHeight = 48;
-        DrawSettingCard(x, width, shortcuts.Length * rowHeight);
-        for (int i = 0; i < shortcuts.Length; i++)
+        const float height = 46;
+        return new(height, y =>
         {
-            var (action, keys) = shortcuts[i];
-            float keysWidth = Canvas.MeasureKeys(keys);
-            if (i > 0)
-                Canvas.DrawRule(x, SettingY, width, .07f);
-            Canvas.DrawLabel(
-                action,
-                x,
-                SettingY,
-                width - keysWidth - 14,
-                rowHeight,
-                15,
-                InkColor,
-                1
-            );
-            Canvas.DrawKeys(keys, x + width, SettingY + rowHeight / 2);
-            SettingY += rowHeight;
-        }
+            float room = _width - Canvas.MeasureKeys(keys) - 14;
+            Canvas.DrawLabel(action, _left, y, room, height, 15, InkColor, 1);
+            Canvas.DrawKeys(keys, _left + _width, y + height / 2);
+        });
     }
 }

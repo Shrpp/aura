@@ -21,15 +21,7 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         float grow = Widgets.GetHoverAmount(isHovered) - Widgets.GetPressAmount();
         var area = new RectangleF(centerX - size / 2, middle - size / 2, size, size);
         area.Inflate(grow, grow);
-        string url = Settings.ShowsCoverOnDj ? Player.CurrentTrack?.Cover : null;
-        var cover = string.IsNullOrEmpty(url) ? null : Window.CoverStore.Find(url);
-        if (cover != null)
-        {
-            Canvas.DrawPicture(cover, area.X, area.Y, area.Width, area.Height, area.Width / 2);
-            DrawRecordDetails(centerX, middle, area.Width);
-        }
-        else
-            DrawCoverColors(area);
+        DrawDjFace(area, Settings.ShowsCoverOnDj);
         if (Window.OpenOverlay == MainWindow.Overlay.Dj)
         {
             using var border = new Pen(ToColor(InkColor), 2);
@@ -37,6 +29,20 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         }
         if (isHovered)
             Widgets.SetTooltip(Translate("Aura DJ"), centerX, middle);
+    }
+
+    /// <summary>The settings also show it, to choose between both.</summary>
+    internal void DrawDjFace(RectangleF area, bool showsCover)
+    {
+        string url = showsCover ? Player.CurrentTrack?.Cover : null;
+        var cover = string.IsNullOrEmpty(url) ? null : Window.CoverStore.Find(url);
+        if (cover != null)
+        {
+            Canvas.DrawPicture(cover, area.X, area.Y, area.Width, area.Height, area.Width / 2);
+            DrawRecordDetails(area.X + area.Width / 2, area.Y + area.Height / 2, area.Width);
+        }
+        else
+            DrawCoverColors(area);
     }
 
     private void DrawCoverColors(RectangleF area)

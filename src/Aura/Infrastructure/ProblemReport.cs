@@ -8,7 +8,7 @@ internal static class ProblemReport
 {
     internal const int MaxTextLength = 1500;
 
-    private const string Recipient = "me@shrpp.dev";
+    internal const string Recipient = "me@shrpp.dev";
 
     /// <summary>Windows may refuse to open longer addresses.</summary>
     private const int MaxAddressLength = 2000;

@@ -41,6 +41,7 @@ internal sealed partial class MainWindow
         TestTaskbar(check);
         TestRenewalNotice(check, dir);
         TestReport(check, dir);
+        TestSettingsControls(check, dir);
     }
 
     private static void TestLyricsLookup(Action<bool, string> check)

@@ -47,6 +47,7 @@ internal sealed partial class MainWindow
         if (IsTestMode)
             return;
         GuideScreen.ReadCopiedClientId();
+        Updates.CheckOnReturn(NowMs);
         if (
             Page != Page.Settings
             || SettingsScreen.Section != SettingsScreen.SettingsSection.Equalizer

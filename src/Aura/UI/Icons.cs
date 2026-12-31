@@ -25,10 +25,14 @@ internal static class Icons
     internal const string Heart = "\uEB51";
     internal const string HeartFilled = "\uEB52";
     internal const string Home = "\uE80F";
+    internal const string Info = "\uE946";
+    internal const string Keyboard = "\uE765";
+    internal const string Language = "\uE774";
     internal const string Library = "\uE8F1";
     internal const string Link = "\uE71B";
     internal const string List = "\uEA37";
     internal const string Locate = "\uE81D";
+    internal const string Mail = "\uE715";
     internal const string Maximize = "\uE922";
     internal const string Microphone = "\uE720";
     internal const string MiniPlayer = "\uE8A7";
@@ -38,6 +42,7 @@ internal static class Icons
     internal const string MusicNote = "\uE189";
     internal const string Muted = "\uE74F";
     internal const string Next = "\uE893";
+    internal const string OpenOutside = "\uE8A8";
     internal const string Pause = "\uE769";
     internal const string Person = "\uE77B";
     internal const string Phone = "\uE8EA";
@@ -53,6 +58,8 @@ internal static class Icons
     internal const string Search = "\uE721";
     internal const string Settings = "\uE713";
     internal const string Shuffle = "\uE8B1";
+    internal const string Sliders = "\uE9E9";
+    internal const string Star = "\uE734";
     internal const string Volume = "\uE767";
     internal const string Warning = "\uE7BA";
 }

@@ -72,6 +72,18 @@ internal static class IconShapes
             .Line(12.5f, 16, 21.5f, 16),
         [Icons.Heart] = new Shape().Heart(isFilled: false),
         [Icons.HeartFilled] = new Shape().Heart(isFilled: true),
+        [Icons.Info] = new Shape().Halo(12, 12, 8.5f).Line(12, 11.5f, 12, 16).Dot(12, 7.8f, 1.4f),
+        [Icons.Keyboard] = new Shape()
+            .Line(2.5f, 6, 21.5f, 6, 21.5f, 18, 2.5f, 18, 2.5f, 6, 21.5f, 6)
+            .Dot(7, 10, 1.2f)
+            .Dot(12, 10, 1.2f)
+            .Dot(17, 10, 1.2f)
+            .Line(8, 14.3f, 16, 14.3f),
+        [Icons.Language] = new Shape(2)
+            .Halo(12, 12, 8.5f)
+            .Line(3.5f, 12, 20.5f, 12)
+            .Curve(12, 3.5f, 7, 8, 7, 16, 12, 20.5f)
+            .Curve(12, 3.5f, 17, 8, 17, 16, 12, 20.5f),
         [Icons.Library] = new Shape()
             .Line(4.5f, 4, 4.5f, 20)
             .Line(10.5f, 4, 10.5f, 20)
@@ -84,6 +96,9 @@ internal static class IconShapes
             .Line(12, 19, 12, 21.5f)
             .Line(2.5f, 12, 5, 12)
             .Line(19, 12, 21.5f, 12),
+        [Icons.Mail] = new Shape()
+            .Line(3, 5.5f, 21, 5.5f, 21, 18.5f, 3, 18.5f, 3, 5.5f, 21, 5.5f)
+            .Line(4, 7, 12, 13, 20, 7),
         [Icons.Maximize] = new Shape().Line(3, 3, 21, 3, 21, 21, 3, 21, 3, 3, 21, 3),
         [Icons.Minimize] = new Shape().Line(3, 12, 21, 12),
         [Icons.Restore] = new Shape()
@@ -105,6 +120,10 @@ internal static class IconShapes
             .Line(16.5f, 9.5f, 21.5f, 14.5f)
             .Line(21.5f, 9.5f, 16.5f, 14.5f),
         [Icons.Next] = new Shape().Solid(5, 5.5f, 14.5f, 12, 5, 18.5f).Line(19.5f, 5, 19.5f, 19),
+        [Icons.OpenOutside] = new Shape()
+            .Line(10, 5, 4.5f, 5, 4.5f, 19.5f, 19, 19.5f, 19, 14)
+            .Line(14, 4, 20, 4, 20, 10)
+            .Line(20, 4, 11.5f, 12.5f),
         [Icons.Pause] = new Shape().Line(8, 5, 8, 19).Line(16, 5, 16, 19),
         [Icons.Person] = new Shape().Halo(12, 8, 4).Arc(12, 21, 7.5f, 180, 180),
         [Icons.Play] = new Shape().Solid(7, 5, 18.5f, 12, 7, 19),
@@ -125,6 +144,28 @@ internal static class IconShapes
             .Curve(3, 17, 11, 17, 11, 7, 20, 7)
             .Line(17.5f, 4, 20.5f, 7, 17.5f, 10)
             .Line(17.5f, 14, 20.5f, 17, 17.5f, 20),
+        // Three bars of sound with their knobs.
+        [Icons.Sliders] = new Shape()
+            .Line(5, 4, 5, 20)
+            .Line(12, 4, 12, 20)
+            .Line(19, 4, 19, 20)
+            .Dot(5, 14.5f, 3)
+            .Dot(12, 8.5f, 3)
+            .Dot(19, 13, 3),
+        [Icons.Star] = new Shape(2).Line([
+            .. Enumerable
+                .Range(0, 12)
+                .SelectMany(i =>
+                {
+                    float radius = i % 2 == 0 ? 9.5f : 4.2f;
+                    float angle = i * MathF.PI / 5;
+                    return new[]
+                    {
+                        12 + radius * MathF.Sin(angle),
+                        12.6f - radius * MathF.Cos(angle),
+                    };
+                }),
+        ]),
         [Icons.Volume] = new Shape()
             .Speaker()
             .Arc(12, 12, 4.2f, -45, 90)

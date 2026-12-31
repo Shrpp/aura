@@ -8,8 +8,11 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
 {
     private const int UpdateCheckMs = 30000;
     internal const int MaxPlayOnStartMs = 45000;
-    private const int FeedCheckMs = 6 * 60 * 60 * 1000;
-    private const int FeedRetryMs = 30 * 60 * 1000;
+
+    // The answer is a small file of GitHub, so asking often costs little.
+    internal const int FeedCheckMs = 15 * 60 * 1000;
+    private const int FeedRetryMs = 2 * 60 * 1000;
+    private const int ReturnCheckMs = 5 * 60 * 1000;
     internal UpdateFeed Feed { get; set; } = UpdateFeed.Create();
 
     /// <summary>A shorter turn of the spinner would look like a flicker.</summary>
@@ -25,6 +28,8 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
     /// <summary>It is on this PC, ready to be installed.</summary>
     internal Version NewVersion { get; set; }
     private long _nextUpdateCheckAt;
+    private long _askedAt;
+    private int _failuresInARow;
     internal long PlayOnStartUntil { get; set; }
 
     internal void Check(long now)
@@ -36,6 +41,22 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
         if (now >= NextFeedCheckAt)
             RunAndReport(LookAsync);
     }
+
+    /// <summary>Someone who comes back to the window should not wait for the next turn.</summary>
+    internal void CheckOnReturn(long now)
+    {
+        if (now - _askedAt > ReturnCheckMs)
+            NextFeedCheckAt = Math.Min(NextFeedCheckAt, now);
+    }
+
+    /// <summary>
+    /// Soon after the first failure, because it is usually the network that is not back yet. If it
+    /// goes on failing it waits as long as usual.
+    /// </summary>
+    internal static int GetFeedWaitMs(int failuresInARow) =>
+        failuresInARow == 0
+            ? FeedCheckMs
+            : Math.Min(FeedCheckMs, FeedRetryMs << Math.Min(failuresInARow - 1, 3));
 
     /// <summary>The scripts of the project can also leave one there.</summary>
     private void FindReadyVersion()
@@ -53,6 +74,7 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
             return;
         IsLookingForUpdate = true;
         _hasUpdateFailed = false;
+        _askedAt = NowMs;
         UpToDateAt = 0;
         var spinner = IsTestMode ? Task.CompletedTask : Task.Delay(MinSpinnerMs);
         Invalidate();
@@ -83,7 +105,8 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
             await spinner;
             IsLookingForUpdate = false;
             _downloadingVersion = null;
-            NextFeedCheckAt = NowMs + (_hasUpdateFailed ? FeedRetryMs : FeedCheckMs);
+            _failuresInARow = _hasUpdateFailed ? _failuresInARow + 1 : 0;
+            NextFeedCheckAt = NowMs + GetFeedWaitMs(_failuresInARow);
             if (!_hasUpdateFailed)
                 UpdateCheckedAt = DateTime.Now;
         }
@@ -140,7 +163,8 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
     /// <summary>
     /// The version of Aura with its mark. It takes the colours of the mark when a new one waits.
     /// </summary>
-    internal void DrawCard(float x, float width)
+    /// <returns>Its height, with the space to the next part.</returns>
+    internal float DrawCard(float x, float y, float width)
     {
         const float height = 128;
         const float markSize = 76;
@@ -148,9 +172,9 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
         bool isReady = NewVersion != null;
         bool isLatest = !isReady && !IsLookingForUpdate && !_hasUpdateFailed;
         var area = new RectangleF(
-            x - SettingsScreen.SettingCardPadding,
-            Window.SettingsScreen.SettingY + 3,
-            width + 2 * SettingsScreen.SettingCardPadding,
+            x - SettingsScreen.CardPadding,
+            y,
+            width + 2 * SettingsScreen.CardPadding,
             height
         );
         using (var card = CreateRoundedRect(area.X, area.Y, area.Width, area.Height, 16))
@@ -227,7 +251,7 @@ internal sealed partial class Updates(MainWindow window) : AppScreen(window)
             isReady ? ink : MutedColor,
             isReady ? 1 : 0
         );
-        Window.SettingsScreen.SettingY += height + 14;
+        return height + 14;
     }
 
     private void DrawVersionMark(float x, float y, float size, bool isOnColor)

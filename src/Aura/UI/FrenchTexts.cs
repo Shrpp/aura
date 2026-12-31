@@ -330,7 +330,6 @@ internal static class FrenchTexts
         ["Keyboard"] = "Clavier",
         ["Keys and services"] = "Clés et services",
         ["Language"] = "Langue",
-        ["Data and version"] = "Données et version",
         ["Windows didn't allow saving the settings."] =
             "Windows n'a pas permis d'enregistrer les réglages.",
         ["Connected in this Windows profile"] = "Connecté dans ce profil Windows",
@@ -358,9 +357,6 @@ internal static class FrenchTexts
         ["The background takes the colours of what is playing"] =
             "Le fond prend les couleurs de ce que vous écoutez",
         ["Light intensity"] = "Intensité de la lumière",
-        ["Soft"] = "Douce",
-        ["Medium"] = "Moyenne",
-        ["Strong"] = "Forte",
         ["Interface size"] = "Taille de l'interface",
         ["Animations"] = "Animations",
         ["Windows can also turn them off for every app"] =
@@ -369,7 +365,6 @@ internal static class FrenchTexts
         ["Uses the lyrics of another edition of the same length"] =
             "Utilise les paroles d'une autre édition de même durée",
         ["Timing adjustment"] = "Décalage des paroles",
-        ["Press the time to return to normal"] = "Cliquez sur la durée pour revenir à la normale",
         ["On time"] = "À l'heure",
         ["{0} s later"] = "{0} s plus tard",
         ["{0} s earlier"] = "{0} s plus tôt",
@@ -379,22 +374,17 @@ internal static class FrenchTexts
         ["Previous or next"] = "Précédent ou suivant",
         ["Mini player"] = "Mini-lecteur",
         ["Back or close"] = "Retour ou fermer",
-        ["The identifier of your personal app"] = "L'identifiant de votre appli personnelle",
         ["Check"] = "Vérifier",
         ["Add"] = "Ajouter",
         ["Not installed"] = "Non installé",
-        ["Key stored by Soloist on this PC"] = "Clé gardée par Soloist sur ce PC",
         ["Your personal key is missing"] = "Il manque votre clé personnelle",
         ["Manage"] = "Gérer",
         ["Key stored and encrypted on this PC"] = "Clé enregistrée et chiffrée sur ce PC",
-        ["Global play counts. Optional and paid"] = "Écoutes mondiales. Facultatif et payant",
-        ["Lyrics. Free, no key needed"] = "Paroles. Gratuit, sans clé",
         ["Spotify is responding."] = "Spotify répond.",
         ["LRCLIB is responding."] = "LRCLIB répond.",
         ["LRCLIB isn't responding right now."] = "LRCLIB ne répond pas pour l'instant.",
         ["Same as Windows"] = "Comme Windows",
         ["Saved covers"] = "Pochettes enregistrées",
-        ["Up to 24 MB for seven days"] = "Jusqu'à 24 Mo pendant sept jours",
         ["Clear"] = "Effacer",
         ["What the DJ learned"] = "Ce que le DJ a appris",
         ["Skips, plays and related artists, encrypted on this PC"] =
@@ -670,8 +660,6 @@ internal static class FrenchTexts
         ["Music will pause in {0} minutes."] = "La musique s'arrêtera dans {0} minutes.",
         ["Sleep timer: music paused."] = "Minuterie : musique en pause.",
         ["Turn music off after"] = "Arrêter la musique après",
-        ["Never"] = "Jamais",
-        ["End of song"] = "Fin du titre",
         ["Volume"] = "Volume",
         ["Fade between songs"] = "Fondu entre les titres",
         ["Off"] = "Désactivé",
@@ -777,8 +765,6 @@ internal static class FrenchTexts
         ["Copy"] = "Copier",
         ["Aura adds this"] = "Aura ajoute ceci",
         ["Report"] = "Signaler",
-        ["Tell the author of Aura what went wrong"] =
-            "Dites à l’auteur d’Aura ce qui n’a pas marché",
         ["Looking for a new version…"] = "Recherche d’une nouvelle version…",
         ["Couldn't look for a new version. Try again later."] =
             "Recherche impossible pour le moment. Réessayez plus tard.",
@@ -872,5 +858,83 @@ internal static class FrenchTexts
             "Only the first time: in Spotify, on this PC or your phone, choose Aura PC as the device."
         ] =
             "La première fois seulement : dans Spotify, sur ce PC ou votre téléphone, choisissez l'appareil Aura PC.",
+        ["About Aura"] = "À propos d'Aura",
+        ["Address copied."] = "Adresse copiée.",
+        ["An open source project"] = "Un projet open source",
+        ["And what it sends, to whom and why"] = "Et ce qu'il envoie, à qui et pourquoi",
+        ["App"] = "Application",
+        ["Aura"] = "Aura",
+        [
+            "Aura is an independent project. It is not affiliated with Spotify AB or endorsed by it."
+        ] =
+            "Aura est un projet indépendant. Il n'est ni affilié à Spotify AB ni approuvé par elle.",
+        ["Aura is free, and anyone can read its code, learn from it or help to improve it."] =
+            "Aura est gratuit, et chacun peut lire son code, s'en inspirer ou aider à l'améliorer.",
+        ["Between songs"] = "Entre les titres",
+        ["Connected"] = "Connecté",
+        ["Contact"] = "Contact",
+        ["Do you like Aura?"] = "Vous aimez Aura ?",
+        ["Email"] = "E-mail",
+        ["Everything that Aura keeps"] = "Tout ce qu'Aura conserve",
+        ["Extras"] = "Extras",
+        ["Free, no key needed"] = "Gratuit, sans clé",
+        ["Headphones"] = "Casque",
+        ["How many times each song was played in the world"] =
+            "Combien de fois chaque titre a été écouté dans le monde",
+        ["I have an idea"] = "J'ai une idée",
+        ["If the lyrics arrive late, move it to the left. If early, to the right."] =
+            "Si les paroles sont en retard, allez vers la gauche. Si elles sont en avance, vers la droite.",
+        ["It changes when you let go"] = "La taille change quand vous relâchez",
+        ["It is public: anyone can read what you write there and answer"] =
+            "C'est public : tout le monde peut lire ce que vous écrivez et répondre",
+        ["Leave it a star on GitHub. It helps other people find it."] =
+            "Laissez-lui une étoile sur GitHub. Cela aide d'autres personnes à le trouver.",
+        ["MIT licence"] = "Licence MIT",
+        ["Made in the open"] = "Un code visible par tous",
+        ["Music"] = "Musique",
+        ["On this PC"] = "Sur ce PC",
+        ["One song goes down before the next one comes up"] =
+            "Un titre baisse avant que le suivant ne monte",
+        ["Only this time, without counting minutes"] =
+            "Seulement cette fois, sans compter les minutes",
+        ["Optional and paid"] = "Facultatif et payant",
+        ["Other ways"] = "Autres moyens",
+        ["Pauses the music when you fall asleep"] =
+            "Met la musique en pause quand vous vous endormez",
+        ["Privacy policy"] = "Politique de confidentialité",
+        ["Ready"] = "Prêt",
+        ["Share an idea"] = "Proposer une idée",
+        ["Size and movement"] = "Taille et mouvement",
+        ["Sleep timer"] = "Minuterie de sommeil",
+        ["Something else"] = "Autre chose",
+        ["Something fails"] = "Quelque chose ne va pas",
+        ["Source code"] = "Code source",
+        ["Spotify's player, which sounds on this PC"] = "Le lecteur de Spotify qui joue sur ce PC",
+        ["The changes of each version"] = "Les changements de chaque version",
+        ["The lyrics of the songs"] = "Les paroles des titres",
+        ["The music stops at {0}"] = "La musique s'arrête à {0}",
+        ["The small print"] = "Mentions légales",
+        ["Third-party software"] = "Logiciels tiers",
+        ["Timing"] = "Synchronisation",
+        ["What Aura keeps"] = "Ce qu'Aura conserve",
+        ["What do you want to say?"] = "Que voulez-vous dire ?",
+        ["What makes Aura work"] = "Ce qui fait marcher Aura",
+        ["What would you like Aura to do?"] = "Qu'aimeriez-vous qu'Aura fasse ?",
+        ["What's new"] = "Nouveautés",
+        ["When this song ends"] = "À la fin de ce titre",
+        ["Where it sounds"] = "Où ça joue",
+        ["Which ones and where"] = "Lesquelles et où",
+        ["With Windows"] = "Avec Windows",
+        ["Write to the author"] = "Écrire à l'auteur",
+        ["Write your message first."] = "Écrivez d'abord votre message.",
+        ["You"] = "Vous",
+        ["Your Client ID is missing"] = "Votre Client ID manque",
+        ["Your music, your playlists and the controls"] =
+            "Votre musique, vos playlists et les commandes",
+        ["Your session"] = "Votre session",
+        ["Your sound"] = "Votre son",
+        ["{0} of {1} MB. They are renewed every seven days."] =
+            "{0} sur {1} Mo. Elles sont renouvelées tous les sept jours.",
+        ["Background"] = "Arrière-plan",
     };
 }

@@ -6,6 +6,9 @@ internal sealed partial class MainWindow
     internal const float AccountPhotoSize = 28;
 
     private string _accountName = "";
+
+    internal string AccountName => _accountName;
+
     private string _accountPhoto = "";
 
     internal void ReadAccountPicture(JsonNode account)
@@ -17,10 +20,15 @@ internal sealed partial class MainWindow
 
     /// <summary>A circle with the photo, or the first letter of the name without one.</summary>
     /// <param name="stateColor">Colour of the small dot that tells whether the output is ready.</param>
-    internal void DrawAccountPhoto(float x, float middle, int stateColor)
+    internal void DrawAccountPhoto(
+        float x,
+        float middle,
+        int stateColor,
+        float size = AccountPhotoSize
+    )
     {
-        const float size = AccountPhotoSize;
-        const float dot = 9;
+        float scale = size / AccountPhotoSize;
+        float dot = 9 * MathF.Sqrt(scale);
         const float ring = 2;
         float y = middle - size / 2;
         var photo = _accountPhoto == "" ? null : CoverStore.Find(_accountPhoto);
@@ -33,12 +41,12 @@ internal sealed partial class MainWindow
                 .GetNextTextElement(_accountName.Trim())
                 .ToUpper(CurrentCulture);
             if (initial == "")
-                Canvas.DrawIcon(Icons.Person, x + size / 2, middle, 12, MutedColor);
+                Canvas.DrawIcon(Icons.Person, x + size / 2, middle, 12 * scale, MutedColor);
             else
-                Canvas.DrawLabel(initial, x, y, size, size, 13, InkColor, 1, 1);
+                Canvas.DrawLabel(initial, x, y, size, size, 13 * scale, InkColor, 1, 1);
         }
-        float dotX = x + size - dot + 1;
-        float dotY = y + size - dot + 1;
+        float dotX = x + size - dot + 1 / scale;
+        float dotY = y + size - dot + 1 / scale;
         Canvas.FillRoundedRect(
             dotX - ring,
             dotY - ring,

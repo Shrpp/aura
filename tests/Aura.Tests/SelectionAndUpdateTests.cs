@@ -337,7 +337,8 @@ internal sealed partial class MainWindow
                 window.Updates.DescribeUpdate().StartsWith("You have the latest")
                     && window.Updates.NewVersion == null
                     && window.Updates.UpToDateAt != 0
-                    && window.Updates.NextFeedCheckAt > NowMs + 60 * 60 * 1000,
+                    && window.Updates.NextFeedCheckAt > NowMs + 10 * 60 * 1000
+                    && window.Updates.NextFeedCheckAt <= NowMs + Updates.FeedCheckMs,
                 "the settings say that the version is the latest"
             );
             window.Updates.NewVersion = new(9, 1, 0, 0);
