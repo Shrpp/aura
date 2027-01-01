@@ -31,24 +31,16 @@ internal sealed partial class Dj
 
     internal static SavedMusic ReadSavedMusic()
     {
-        try
-        {
-            string text = ServiceSecret.Read(SavedMusicFile);
-            SavedMusic saved = text == "" ? null : JsonSerializer.Deserialize<SavedMusic>(text);
-            return saved?.Groups == null ? null : saved;
-        }
-        catch (JsonException)
-        {
-            // A damaged file is replaced with the next load.
-            return null;
-        }
+        // A damaged file is replaced with the next load.
+        var saved = SavedJson.Read<SavedMusic>(SavedMusicFile);
+        return saved?.Groups == null ? null : saved;
     }
 
     internal static void SaveMusic(SavedMusic music)
     {
         try
         {
-            ServiceSecret.Save(SavedMusicFile, JsonSerializer.Serialize(music));
+            SavedJson.Save(SavedMusicFile, music);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

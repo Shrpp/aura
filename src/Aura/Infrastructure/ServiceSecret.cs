@@ -7,35 +7,35 @@ internal static class ServiceSecret
 
     internal static string GetFile(string service) => Path.Combine(DataFolder, service + ".dat");
 
-    internal static void Save(string file, string secret)
+    internal static void Save(string file, string secret) =>
+        Save(file, Encoding.UTF8.GetBytes(secret));
+
+    internal static void Save(string file, byte[] secret)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file));
-        byte[] encrypted = ProtectedData.Protect(
-            Encoding.UTF8.GetBytes(secret),
-            Purpose,
-            DataProtectionScope.CurrentUser
-        );
+        byte[] encrypted = ProtectedData.Protect(secret, Purpose, DataProtectionScope.CurrentUser);
         File.WriteAllBytes(file, encrypted);
     }
 
     /// <summary>The secret, or an empty text when there is none or it cannot be read.</summary>
-    internal static string Read(string file)
+    internal static string Read(string file) => Encoding.UTF8.GetString(ReadBytes(file));
+
+    internal static byte[] ReadBytes(string file)
     {
         try
         {
             if (!File.Exists(file))
-                return "";
-            byte[] secret = ProtectedData.Unprotect(
+                return [];
+            return ProtectedData.Unprotect(
                 File.ReadAllBytes(file),
                 Purpose,
                 DataProtectionScope.CurrentUser
             );
-            return Encoding.UTF8.GetString(secret);
         }
         catch (Exception ex)
             when (ex is CryptographicException or IOException or UnauthorizedAccessException)
         {
-            return "";
+            return [];
         }
     }
 

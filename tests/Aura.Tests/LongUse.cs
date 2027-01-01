@@ -27,9 +27,55 @@ internal sealed partial class MainWindow
             // The window adds its own work first, so this comes after all of it.
             window.Update();
             Console.WriteLine(
-                $"entry {entryMs:0} created {createdMs:0} ready {GetElapsedMs():0} ms"
+                $"{System.Runtime.JitInfo.GetCompiledMethodCount()} methods compiled while opening, {System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds:0} ms; entry {entryMs:0} created {createdMs:0} ready {GetElapsedMs():0} ms"
             );
             window.BeginInvoke(() => Environment.Exit(0));
+        };
+        Application.Run(window);
+    }
+
+    /// <summary>
+    /// Memory after reading a long list of Liked Songs three times, as the DJ, the hearts and the
+    /// search do, and then with the lyrics open.
+    /// </summary>
+    internal static void MeasureMemory()
+    {
+        var window = new MainWindow();
+        window.Shown += async (s, e) =>
+        {
+            void Report(string moment)
+            {
+                using var process = Process.GetCurrentProcess();
+                Console.WriteLine(
+                    $"{moment, -24} {process.PrivateMemorySize64 / 1048576.0, 6:0.0} MB private, "
+                        + $"{GC.GetGCMemoryInfo().TotalCommittedBytes / 1048576.0, 5:0.0} MB of .NET, "
+                        + $"{GC.CollectionCount(2)} full collections"
+                );
+            }
+            await Task.Delay(1500);
+            Report("open");
+            var songs = CreateManySongs(6700);
+            await window.LikedSongs.SaveAsync(songs.Count, songs);
+            songs = null;
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+            Report("list saved and cleaned");
+            List<Song> kept = null;
+            for (int i = 0; i < 3; i++)
+                kept = await Task.Run(() => window.LikedSongs.ReadSaved().Tracks);
+            Report("read three times");
+            window.FillWithDemoMusic();
+            window.Player.IsPlaying = true;
+            // The guide for new users would cover the page.
+            window.OpenOverlay = Overlay.None;
+            window.Page = Page.NowPlaying;
+            window.Invalidate();
+            await Task.Delay(3000);
+            Report("lyrics, after 3 s");
+            // Aura cleans by itself when nothing moves.
+            await Task.Delay(32_000);
+            Report("after 35 s");
+            GC.KeepAlive(kept);
+            Environment.Exit(0);
         };
         Application.Run(window);
     }

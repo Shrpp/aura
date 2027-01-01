@@ -6,13 +6,12 @@ namespace Aura;
 /// </summary>
 internal sealed class LikedCover(MainWindow window) : AppScreen(window)
 {
-    // 25 times a second is enough for something this slow.
     private readonly CloudPatch _clouds = new(window, new(44, 2.3f), DrawHeart, false);
 
     internal void Draw(float x, float y, float size) =>
         _clouds.Draw(x, y, size, GetCoverRadius(size));
 
-    private static void DrawHeart(Graphics graphics, int pixels) =>
+    internal static void DrawHeart(Graphics graphics, int pixels) =>
         IconShapes.TryDraw(
             graphics,
             Icons.HeartFilled,
