@@ -105,6 +105,8 @@ internal sealed class CloudPatch(
             return;
         bool canBeUnder =
             _isCut
+            // A cover lights up under the pointer.
+            || _area.Contains(Window.PointToClient(Cursor.Position))
             || Window.OpenOverlay != MainWindow.Overlay.None
             || Window.Notices.Until > NowMs
             || Widgets.TooltipText != "";

@@ -131,10 +131,35 @@ internal sealed partial class MainWindow
                 && saved.Tracks[0].Id == songs[7].Id,
             "a pressed heart changes the list of this PC too"
         );
+        TestSavedLikedPage(check, songs.Count);
         MeasureLiked(likes);
         likes.ForgetSaved();
 
         TestWholeLikedInMix(check);
+    }
+
+    /// <summary>The list of this PC arrives after the page is open.</summary>
+    private static void TestSavedLikedPage(Action<bool, string> check, int count)
+    {
+        // Only a window that is not for tests reads the files of its profile, which is temporary.
+        using var window = new MainWindow();
+        window.Page = Page.Liked;
+        var reading = window.TrackListScreen.RestoreSavedLikedAsync();
+        bool isWaiting = window.IsLoadingTracks && window.Tracks.Count == 0;
+        Pump(reading);
+        check(
+            isWaiting && reading.Result && !window.IsLoadingTracks && window.Tracks.Count == count,
+            "Liked Songs opens at once and its songs arrive from this PC"
+        );
+        window.Tracks.Clear();
+        reading = window.TrackListScreen.RestoreSavedLikedAsync();
+        window.Page = Page.Home;
+        window.PageGeneration++;
+        Pump(reading);
+        check(
+            !reading.Result && window.Tracks.Count == 0,
+            "the songs do not appear in the page that opened meanwhile"
+        );
     }
 
     /// <summary>With texts as long as those of Spotify.</summary>

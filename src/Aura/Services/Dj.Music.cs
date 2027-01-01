@@ -73,10 +73,10 @@ internal sealed partial class Dj
     }
 
     /// <param name="Numbers">One for each recording, as in <see cref="SavedMusic.Known"/>.</param>
-    private sealed record WholeLiked(int Total, List<Song> Tracks, HashSet<long> Numbers);
+    internal sealed record WholeLiked(int Total, List<Song> Tracks, HashSet<long> Numbers);
 
     /// <param name="liked">All the Liked Songs, or null when this PC does not have them yet.</param>
-    private DjMixer CreateMixer(SavedMusic music, bool likedOnly, WholeLiked liked)
+    internal DjMixer CreateMixer(SavedMusic music, bool likedOnly, WholeLiked liked)
     {
         // The other groups are Liked Songs and playlists.
         if (!likedOnly)
@@ -119,8 +119,8 @@ internal sealed partial class Dj
     /// <summary>Gathers the user's music. Returns null if the user cancelled meanwhile.</summary>
     internal async Task<DjMixer> BuildMixerAsync(bool likedOnly, Func<bool> isCurrent)
     {
-        SavedMusic saved = ReadSavedMusic();
-        var liked = await ReadWholeLikedAsync();
+        // In another thread, because thousands of songs would stop the window.
+        var (saved, liked) = await Task.Run(() => (ReadSavedMusic(), ReadWholeLiked()));
         if (!isCurrent())
             return null;
         if (likedOnly && liked != null)
@@ -167,17 +167,14 @@ internal sealed partial class Dj
         return CreateMixer(music, likedOnly, liked);
     }
 
-    /// <summary>In another thread, because thousands of songs would stop the window.</summary>
-    private Task<WholeLiked> ReadWholeLikedAsync() =>
-        Task.Run(() =>
-            LikedSongs.ReadSaved() is { Tracks.Count: > 0 } saved
-                ? new WholeLiked(
-                    saved.Total,
-                    saved.Tracks,
-                    saved.Tracks.Select(ListeningTaste.GetRecordingNumber).ToHashSet()
-                )
-                : null
-        );
+    internal WholeLiked ReadWholeLiked() =>
+        LikedSongs.ReadSaved() is { Tracks.Count: > 0 } saved
+            ? new(
+                saved.Total,
+                saved.Tracks,
+                saved.Tracks.Select(ListeningTaste.GetRecordingNumber).ToHashSet()
+            )
+            : null;
 
     private async Task<(SavedMusic Music, bool IsComplete)> GatherMusicAsync(
         bool likedOnly,

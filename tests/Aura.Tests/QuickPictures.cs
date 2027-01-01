@@ -33,6 +33,14 @@ internal sealed partial class MainWindow
         window.SettingsScreen.EqualizerFolder = "demo";
         window.SettingsScreen.InstalledCable = new("demo", true);
         window.Settings.FadeSeconds = 4;
+        window.Page = Page.Home;
+        Save("home");
+        Save("home-tall", 1170, 1500);
+        window.Page = Page.Playlists;
+        window.Settings.UsesCollectionGrid = true;
+        Save("collection-grid");
+        window.Settings.UsesCollectionGrid = false;
+        Save("collection-list");
         SaveLikedPage(window, Save);
         window.Page = Page.Settings;
         foreach (var section in Enum.GetValues<SettingsScreen.SettingsSection>())
