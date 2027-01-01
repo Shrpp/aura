@@ -108,7 +108,7 @@ internal sealed partial class MainWindow
             ("Electrónica de los 90", new("electronic", 1990, 1999)),
             ("80s rock", new("rock", 1980, 1989)),
             ("canciones de billie elish de 2019", new("", 2019, 2019, Artist: "Billie Eilish")),
-            ("mis canciones de rock de los 90", new("rock", 1990, 1999, IsMine: true)),
+            ("mis canciones de rock de los 90", new("rock", 1990, 1999)),
             ("rock der 80er", new("rock", 1980, 1989)),
             ("chansons tristes", new(Mood: "tristes")),
         ];
@@ -141,12 +141,11 @@ internal sealed partial class MainWindow
             new("b", "Two", "Bad Bunny, Drake", 1000, ArtistId: "x", Year: 2022),
             new("c", "Three", "Sail", 1000, ArtistId: "y", Year: 2018),
         ];
-        string[] FindGenres(string artist) => artist == "x" ? ["Reggaeton", "trap latino"] : [];
         check(
-            Parse("mis canciones de bad bunny").Filter(songs, FindGenres).Count == 2
-                && Parse("my reggaeton songs of the 2010s").Filter(songs, FindGenres).Single().Id
-                    == "a"
-                && Parse("my songs metal").Filter(songs, FindGenres).Count == 0,
+            Parse("mis canciones de bad bunny").Filter(songs).Count == 2
+                && Parse("my songs of the 2010s").Filter(songs).Count == 2
+                && Parse("my reggaeton songs") is { IsMine: false } reggaeton
+                && reggaeton.BuildQuery() == "genre:\"reggaeton\"",
             "the liked songs are filtered only with what is known about them"
         );
     }

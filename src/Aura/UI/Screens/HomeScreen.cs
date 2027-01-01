@@ -1,14 +1,13 @@
 namespace Aura;
 
 /// <summary>
-/// The first page: a mix for now, shortcuts, new releases and the lists of Spotify.
+/// The first page: a mix for now, new songs, shortcuts and the lists of Spotify.
 /// </summary>
 internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
 {
     internal const float SectionGap = 44;
     internal const float SectionTitleHeight = 40;
     private const float ShortcutHeight = 62;
-    private const float ReleaseRowHeight = 76;
     private const float RecentLabelHeight = 50;
     private bool IsOnline => Spotify.Connected || IsTestMode && Library.Playlists.Items.Count > 0;
 
@@ -26,11 +25,7 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         int shortcutRows = (shortcuts.Count + shortcutColumns - 1) / shortcutColumns;
         float coversHeight = GetRecentHeight();
         float suggestionsHeight = ShownSuggestions.Count == 0 ? 0 : FeaturedHeight;
-        var releases = ShownReleases;
-        float releasesHeight =
-            releases.Count == 0
-                ? 0
-                : SectionTitleHeight + releases.Count * ReleaseRowHeight + SectionGap;
+        float newsHeight = HasNews ? FeaturedHeight : 0;
         float y = Window.BeginScroll(
             16
                 + heroHeight
@@ -41,13 +36,16 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
                 + FeaturedHeight
                 + coversHeight
                 + suggestionsHeight
-                + releasesHeight
+                + newsHeight
                 + GetCountriesHeight(shortcutColumns)
         );
         y += 16;
         if (Window.IsInViewport(y, heroHeight))
             DrawDailyMix(y, heroHeight);
         y += heroHeight + SectionGap;
+        if (newsHeight > 0 && Window.IsInViewport(y, newsHeight))
+            DrawNews(y);
+        y += newsHeight;
         DrawSectionTitle(Translate("Your playlists"), y);
         y += SectionTitleHeight;
         DrawShortcuts(shortcuts, shortcutColumns, y);
@@ -61,9 +59,6 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
         if (suggestionsHeight > 0 && Window.IsInViewport(y, suggestionsHeight))
             DrawSuggestions(y);
         y += suggestionsHeight;
-        if (releasesHeight > 0)
-            DrawNewReleases(releases, y);
-        y += releasesHeight;
         DrawCountries(y, shortcutColumns);
         Window.EndScroll();
     }
@@ -282,82 +277,5 @@ internal sealed partial class HomeScreen(MainWindow window) : AppScreen(window)
             13,
             MutedColor
         );
-    }
-
-    private void DrawNewReleases(List<ReleaseReader.Release> releases, float y)
-    {
-        DrawSectionTitle(Translate("New from your artists"), y);
-        string all = Translate("See all");
-        Window.GuideScreen.DrawTextLink(
-            all,
-            ContentRight - Canvas.MeasureText(all, 13, 1),
-            y + 3,
-            () => Navigate(Page.Releases)
-        );
-        y += SectionTitleHeight;
-        foreach (var release in releases)
-        {
-            if (Window.IsInViewport(y, ReleaseRowHeight))
-            {
-                bool isHovered = Widgets.AddHitArea(
-                    ContentLeft,
-                    y,
-                    ContentWidth,
-                    ReleaseRowHeight,
-                    () => Navigate(Page.Album, release.Album)
-                );
-                Window.OfferMenu(release.Album, Page.Album);
-                float hover = Widgets.GetHoverAmount(isHovered);
-                Window.DrawRowHighlight(
-                    ContentLeft,
-                    y,
-                    ContentWidth,
-                    ReleaseRowHeight,
-                    .09f * hover
-                );
-                DrawCover(release.Album.Cover, ContentLeft, y + 10, 56);
-                float width = ContentWidth - 230;
-                Canvas.DrawLabel(
-                    release.Album.Name,
-                    ContentLeft + 74 + 4 * hover,
-                    y + 12,
-                    width,
-                    30,
-                    22,
-                    InkColor,
-                    1
-                );
-                Canvas.DrawLabel(
-                    release.Album.Info,
-                    ContentLeft + 74 + 4 * hover,
-                    y + 43,
-                    width,
-                    20,
-                    13,
-                    MutedColor
-                );
-                Canvas.DrawLabel(
-                    DescribeReleaseDate(release.Date, DateTime.Today),
-                    ContentRight - 150,
-                    y,
-                    150,
-                    ReleaseRowHeight,
-                    14,
-                    MutedColor,
-                    0,
-                    2
-                );
-            }
-            y += ReleaseRowHeight;
-        }
-    }
-
-    internal static string DescribeReleaseDate(DateTime date, DateTime today)
-    {
-        int days = (today - date).Days;
-        return days <= 0 ? Translate("Today")
-            : days == 1 ? Translate("Yesterday")
-            : days < 14 ? string.Format(Translate("{0} days ago"), days)
-            : date.ToString("d MMM", CurrentCulture);
     }
 }

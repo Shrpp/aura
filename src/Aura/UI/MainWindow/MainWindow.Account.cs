@@ -62,6 +62,15 @@ internal sealed partial class MainWindow
         HomeScreen.Refresh();
     }
 
+    /// <summary>The connection came back. What could not be read without it is asked now.</summary>
+    internal void CatchUp()
+    {
+        Updates.CheckOnReturn(NowMs);
+        Player.NextPollAt = 0;
+        if (Spotify.Connected && Library.Playlists.Items.Count == 0)
+            RunAndReport(LoadLibraryAsync);
+    }
+
     internal void SignOut()
     {
         SearchScreen.SearchText = "";

@@ -1,12 +1,12 @@
 namespace Aura;
 
-/// <summary>The playlists, albums and artists of the user, as names or as covers.</summary>
+/// <summary>The playlists, albums and artists of the user, as a list or as covers.</summary>
 internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(window)
 {
     internal const float IndexTop = 78;
     internal int IndexPreview { get; set; }
 
-    /// <summary>Large names, with the cover of the one under the pointer beside them.</summary>
+    /// <summary>In the list, the cover of the one under the pointer is large beside them.</summary>
     internal void Draw()
     {
         if (!Spotify.Connected && !IsTestMode)
@@ -19,12 +19,14 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
         float listHeight = isGrid
             ? GetGridHeight(items.Count)
             : items.Count * MainWindow.ScrollStep;
-        float y = Window.BeginScroll(IndexTop + listHeight + 40);
+        float y = Window.BeginScroll(ListTop + listHeight + 40);
         DrawTabs(y);
         DrawCollectionTools(y);
+        if (HasGroups)
+            DrawPlaylistTools(y + IndexTop - 2);
         float previewSize = Math.Clamp(ContentWidth * .27f, 200, 300);
         float width = ContentWidth - previewSize - 48;
-        float top = y + IndexTop;
+        float top = y + ListTop;
         if (isGrid)
             DrawTiles(items, top);
         for (int i = 0; i < items.Count && !isGrid; i++)
@@ -41,14 +43,17 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
         {
             if (isLimited)
                 return;
-            DrawEmptyCollection();
+            if (HasGroups)
+                Window.DrawHintText(Translate("There is nothing here yet."), top);
+            else
+                DrawEmptyCollection();
             return;
         }
         if (items.Count == 0 || isGrid)
             return;
         var preview = items[Math.Clamp(IndexPreview, 0, items.Count - 1)];
         float previewX = ContentRight - previewSize;
-        float previewY = MainWindow.TopBarHeight + IndexTop;
+        float previewY = MainWindow.TopBarHeight + ListTop;
         DrawCover(
             preview.Cover,
             previewX,
@@ -99,7 +104,6 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
         );
     }
 
-    /// <summary>Liked goes first because it behaves like one more playlist.</summary>
     internal MediaItem LikedShortcut => new("", Translate("Liked Songs"), Count: LikedSongs.Total);
 
     private List<MediaItem> GetCollectionItems() =>
@@ -108,7 +112,7 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
             Page.SavedAlbums => Library.Albums.Items,
             Page.FollowedArtists => Library.Artists.Items,
             _ when Library.Playlists.Items.Count == 0 && Window.PageItems?.IsLoading == true => [],
-            _ => [LikedShortcut, .. Library.Playlists.Items],
+            _ => GetShownPlaylists(),
         };
 
     /// <summary>What Spotify answered, without the shortcut to Liked.</summary>
@@ -136,16 +140,33 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
         bool isSelected = IndexPreview == index;
         float hover = isSelected ? 1 : Widgets.GetHoverAmount(isHovered);
         Window.DrawRowHighlight(ContentLeft, y, width, MainWindow.ScrollStep, .08f * hover);
+        const float coverSize = 42;
+        float coverY = y + (MainWindow.ScrollStep - coverSize) / 2;
+        float coverX = ContentLeft + 8;
+        if (Window.Page == Page.FollowedArtists)
+            Window.SearchScreen.DrawRoundCover(item.Cover, coverX, coverY, coverSize);
+        else
+            DrawCover(
+                item.Cover,
+                coverX,
+                coverY,
+                coverSize,
+                MainWindow.IsLikedShortcut(item) ? Icons.HeartFilled : Icons.Library
+            );
+        float textX = coverX + coverSize + 16;
+        float textWidth = ContentLeft + width - 94 - textX;
+        bool hasDetail = item.Info != "";
         Canvas.DrawLabel(
             item.Name,
-            ContentLeft + 6 * hover,
-            y,
-            width - 94,
-            MainWindow.ScrollStep,
-            26,
-            BlendRgb(Shade(0x9c9c9c), InkColor, hover),
+            textX,
+            hasDetail ? y + 6 : y,
+            textWidth,
+            hasDetail ? 25 : MainWindow.ScrollStep,
+            18,
+            InkColor,
             1
         );
+        Canvas.DrawLabel(item.Info, textX, y + 31, textWidth, 19, 13, MutedColor);
         if (Library.Versions.IsChanged(item))
             DrawChangedDot(ContentLeft + width - 74, y + MainWindow.ScrollStep / 2, isHovered);
         if (item.Count > 0)
@@ -153,7 +174,7 @@ internal sealed partial class CollectionScreen(MainWindow window) : AppScreen(wi
                 item.Count.ToString("N0", CurrentCulture),
                 ContentLeft + width - 74,
                 y,
-                74,
+                62,
                 MainWindow.ScrollStep,
                 14,
                 MutedColor,

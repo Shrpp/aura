@@ -15,6 +15,7 @@ internal static class Icons
     internal const string Close = "\uE8BB";
     internal const string Contrast = "\uE793";
     internal const string Computer = "\uE7F8";
+    internal const string Delete = "\uE74D";
     internal const string Devices = "\uE772";
     internal const string Edit = "\uE70F";
     internal const string Exit = "\uE711";
@@ -37,11 +38,13 @@ internal static class Icons
     internal const string Microphone = "\uE720";
     internal const string MiniPlayer = "\uE8A7";
     internal const string Minimize = "\uE921";
+    internal const string More = "\uE712";
     internal const string MoveDown = "\uE74B";
     internal const string MoveUp = "\uE74A";
     internal const string MusicNote = "\uE189";
     internal const string Muted = "\uE74F";
     internal const string Next = "\uE893";
+    internal const string Offline = "\uF384";
     internal const string OpenOutside = "\uE8A8";
     internal const string Pause = "\uE769";
     internal const string Person = "\uE77B";

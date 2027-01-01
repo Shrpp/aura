@@ -33,6 +33,7 @@ internal sealed partial class HomeScreen
     /// <summary>What Home had last time, so that it is not empty while Spotify answers.</summary>
     internal void ReadSaved()
     {
+        Window.Releases.ReadSaved();
         try
         {
             string text = ServiceSecret.Read(SavedFile);
@@ -69,6 +70,14 @@ internal sealed partial class HomeScreen
         {
             // The next start waits for Spotify.
         }
+    }
+
+    internal void ForgetItem(string id)
+    {
+        RecentItems.RemoveAll(item => item.Id == id);
+        Shortcuts.RemoveAll(item => item.Id == id);
+        ShownRecent = ShownRecent.Exists(item => item.Id == id) ? ChooseRecent() : ShownRecent;
+        Save();
     }
 
     private void ForgetContent()
@@ -168,7 +177,7 @@ internal sealed partial class HomeScreen
             .ToHashSet();
         return Window
             .Releases.Items.Where(release => !shown.Contains(release.Album.Id))
-            .Take(ReleasesShown)
+            .Take(NewsShown)
             .ToList();
     }
 }

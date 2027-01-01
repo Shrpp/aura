@@ -45,6 +45,17 @@ internal sealed partial class MainWindow
                             track = Describe("h" + i, "Moon"),
                         }),
                 };
+            else if (path.EndsWith("/tracks"))
+                answer = new
+                {
+                    items = new[] { 40000, 200000 }.Select(length => new
+                    {
+                        uri = "spotify:track:n" + length,
+                        name = "New " + length,
+                        duration_ms = length,
+                        artists = new[] { new { id = "moon", name = "Moon" } },
+                    }),
+                };
             else if (path.EndsWith("/search"))
             {
                 string query = Uri.UnescapeDataString(request.RequestUri.Query);
@@ -133,6 +144,18 @@ internal sealed partial class MainWindow
             Join(home.ShownReleases.Select(release => release.Album)) == "new1 new2"
                 && ids.Distinct().Count() == ids.Count,
             "nothing appears in two sections"
+        );
+        server.Paths.Clear();
+        var news = home.ShownReleases.Select(release => release.Album).ToList();
+        Pump(window.Releases.LoadSongsAsync(news, () => true));
+        Pump(window.Releases.LoadSongsAsync(news, () => true));
+        home.Arrange();
+        check(
+            server.Paths.Count == 2
+                && home.ShownReleases.All(release =>
+                    release.Song is { Title: "New 200000" } song && song.AlbumId == release.Album.Id
+                ),
+            "Home offers a song of each release, skips the introduction and asks only once"
         );
         SaveReportSnapshot(window, dir, "home-dynamic", new(1170, 1900));
 

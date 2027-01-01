@@ -20,4 +20,5 @@ internal enum Page
     FollowedArtists,
     Releases,
     Duplicates,
+    SpotifyLists,
 }

@@ -117,12 +117,14 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | New releases of the artists | `Services/ReleaseReader.cs`, `UI/Screens/ReleasesScreen.cs` |
 | Names with typing mistakes, sentences such as “rock of the 2000s” | `Search/NameMatch.cs`, `Search/SearchIntent.cs`, `aura.blood` |
 | Artists that this PC knows, to correct names | `Services/KnownMusic.cs` |
-| Search for genres | `Services/GenreReader.cs` |
+| Values of each filter, and how many songs they leave | `Models/ListView.cs`, `UI/Screens/FilterPanel.cs` |
 | **Screens** | |
-| Home and its data. `HomeScreen.Content.cs` chooses what each section shows | `UI/Screens/HomeScreen*.cs` |
+| Home and its data. `HomeScreen.Content.cs` chooses what each section shows, and `HomeScreen.News.cs` draws the new songs | `UI/Screens/HomeScreen*.cs` |
 | Search and recent searches | `UI/Screens/SearchScreen*.cs` |
 | Artists | `UI/Screens/ArtistScreen.cs`, `UI/ArtistPhoto.cs` |
-| Collection as covers or names | `UI/Screens/CollectionScreen*.cs` |
+| Collection as covers or as a list. `Tools` has the groups and the order | `UI/Screens/CollectionScreen*.cs` |
+| Playlists made by Spotify and their page | `Models/SpotifyLists.cs`, `UI/Screens/SpotifyListsScreen.cs` |
+| Deleting a playlist | `UI/Screens/DeletePlaylistPanel.cs` |
 | Following artists and saving albums | `UI/MainWindow/MainWindow.SavedItems.cs` |
 | Playlists, albums and Liked: table, filters, order, selection and saved lists | `UI/Screens/TrackListScreen*.cs`, `Models/ListView.cs` |
 | Adding to playlists and creating them | `UI/Screens/PlaylistEditor.cs` |
@@ -144,6 +146,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Global play counts | `UI/Screens/StreamCountsScreen.cs` |
 | Notices | `UI/Screens/Notices.cs`, `UI/Toast.cs` |
 | One-click update and versions over the internet | `UI/Screens/Updates.cs`, `Infrastructure/AppUpdate.cs`, `Infrastructure/UpdateFeed.cs` |
+| Notice of no connection, or of Spotify down, in the top bar | `UI/Screens/ConnectionPill.cs`, `Infrastructure/InternetCheck.cs` |
 | Covers, their light and their colour | `UI/Screens/CoverStore.cs`, `UI/Screens/Backdrop.cs`, `UI/CoverLight.cs` |
 | Long lists of songs, encrypted | `Infrastructure/SavedJson.cs`, `Infrastructure/ServiceSecret.cs` |
 | Memory given back when nothing moves | `UI/MainWindow/MainWindow.Memory.cs` |

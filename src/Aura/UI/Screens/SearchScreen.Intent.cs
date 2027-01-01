@@ -57,7 +57,6 @@ internal sealed partial class SearchScreen
         int generation = Window.PageGeneration;
         var intent = Intent;
         Window.IsLoadingTracks = true;
-        Window.GenreReader.ReadSaved();
         var liked = await Task.Run(Known.ReadLiked);
         if (generation != Window.PageGeneration || IsDisposed)
             return;
@@ -69,7 +68,7 @@ internal sealed partial class SearchScreen
             await FetchAsync(true);
             return;
         }
-        Window.Tracks.AddRange(intent.Filter(liked, Window.GenreReader.Find));
+        Window.Tracks.AddRange(intent.Filter(liked));
         Filter = SearchFilter.Songs;
         Invalidate();
     }

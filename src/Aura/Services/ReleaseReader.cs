@@ -13,11 +13,16 @@ internal sealed class ReleaseReader(SpotifyClient spotify, bool isTestMode)
     private const int FollowedPages = 4;
     private const int PauseMs = 1000;
 
+    // The first song of some albums is only an introduction.
+    private const int SongsPerAlbum = 5;
+    private const int ShortestSongMs = 90000;
+
     // A favourite artist comes back sooner than another one that waited for the same days.
     private const int FavouriteWeight = 4;
     private const int DaysOfUncheckedArtist = 30;
 
-    internal sealed record Release(MediaItem Album, DateTime Date);
+    /// <param name="Song">The one that Home offers, or null until it is read.</param>
+    internal sealed record Release(MediaItem Album, DateTime Date, Song Song = null);
 
     /// <param name="Day">When Home last looked for releases.</param>
     /// <param name="VisitDay">When their page last did.</param>
@@ -136,6 +141,42 @@ internal sealed class ReleaseReader(SpotifyClient spotify, bool isTestMode)
             IsLoading = false;
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// Finds a song of each of these releases. It takes one request for each, only once, because
+    /// the song is saved with the release.
+    /// </summary>
+    internal async Task LoadSongsAsync(IReadOnlyList<MediaItem> albums, Func<bool> isCurrent)
+    {
+        bool hasNew = false;
+        foreach (var album in albums)
+        {
+            if (_saved.Items.Find(release => release.Album.Id == album.Id) is not { Song: null })
+                continue;
+            if (hasNew && !isTestMode)
+                await Task.Delay(PauseMs);
+            var page = await spotify.TrySendAsync(
+                $"albums/{album.Id}/tracks?limit={SongsPerAlbum}"
+            );
+            if (!isCurrent())
+                return;
+            var songs = SpotifyClient.ParseTracks(page).ToList();
+            var song = songs.Find(track => track.Duration >= ShortestSongMs)
+                ?? songs.FirstOrDefault();
+            // Another load may have changed the list meanwhile.
+            int index = _saved.Items.FindIndex(release => release.Album.Id == album.Id);
+            if (song == null || index < 0)
+                continue;
+            _saved.Items[index] = _saved.Items[index] with
+            {
+                Song = song with { Cover = album.Cover, Album = album.Name, AlbumId = album.Id },
+            };
+            hasNew = true;
+            Changed?.Invoke();
+        }
+        if (hasNew)
+            Save();
     }
 
     private void Add(string artistId, IEnumerable<Release> found)

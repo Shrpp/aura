@@ -146,14 +146,15 @@ internal sealed partial class MainWindow
 
     private static void TestSpotifyLists(Action<bool, string> check)
     {
-        var all = SpotifyLists.Featured.Concat(SpotifyLists.Countries).ToArray();
+        var all = SpotifyLists.Groups.SelectMany(group => group.Items).ToArray();
         check(
             all.All(item => IsValidId(item.Id) && SpotifyLists.IsOwnedBySpotify(item.Id))
                 && all.Select(item => item.Id).Distinct().Count() == all.Length,
             "Spotify's playlists have valid and different identifiers"
         );
         check(
-            all.All(item => SpanishTexts.All.ContainsKey(item.Info)),
+            all.All(item => item.Info == "Spotify" || SpanishTexts.All.ContainsKey(item.Info))
+                && SpotifyLists.Groups.All(group => SpanishTexts.All.ContainsKey(group.Name)),
             "Spotify's playlists have a Spanish description"
         );
         SlowServer server = new SlowServer();

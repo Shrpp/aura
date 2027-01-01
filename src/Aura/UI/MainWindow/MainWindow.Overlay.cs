@@ -20,11 +20,13 @@ internal sealed partial class MainWindow
         Credits,
         Palette,
         PlaylistDetails,
+        Filter,
+        DeletePlaylist,
     }
 
     /// <summary>These panels borrow the text box of the page.</summary>
     private static bool IsTypingOverlay(Overlay kind) =>
-        kind is Overlay.NewPlaylist or Overlay.Palette or Overlay.PlaylistDetails;
+        kind is Overlay.NewPlaylist or Overlay.Palette or Overlay.PlaylistDetails or Overlay.Filter;
 
     internal void CloseOverlay()
     {
@@ -93,11 +95,12 @@ internal sealed partial class MainWindow
         MenuTargets.Clear();
         Widgets.TooltipText = "";
         float fade = Motion.GetProgress(_overlayOpenedAt, 195);
-        using (
-            var dim = new SolidBrush(
-                Color.FromArgb((int)((IsLight ? 90 : 150) * fade), Color.Black)
-            )
-        )
+        // The list changes behind the filters, so it stays in sight.
+        int darkness =
+            OpenOverlay == Overlay.Filter ? 0
+            : IsLight ? 90
+            : 150;
+        using (var dim = new SolidBrush(Color.FromArgb((int)(darkness * fade), Color.Black)))
             Canvas.Graphics.FillRectangle(dim, 0, 0, WindowWidth, PlayerTop);
         int rows = Math.Clamp((int)((PlayerTop - FloatingMargin - 233) / 56), 4, 7);
         float width = OverlayWidth;
@@ -110,14 +113,16 @@ internal sealed partial class MainWindow
         };
         float x = WindowWidth - width - FloatingMargin;
         float y = PlayerTop - height - FloatingMargin;
-        if (OpenOverlay is Overlay.Palette or Overlay.PlaylistDetails)
+        RectangleF? ownPlace = OpenOverlay switch
         {
-            var place =
-                OpenOverlay == Overlay.Palette
-                    ? QuickPalette.GetBounds()
-                    : PlaylistDetails.GetBounds();
+            Overlay.Palette => QuickPalette.GetBounds(),
+            Overlay.PlaylistDetails => PlaylistDetails.GetBounds(),
+            Overlay.Filter => FilterPanel.GetBounds(),
+            Overlay.DeletePlaylist => DeletePlaylistPanel.GetBounds(),
+            _ => null,
+        };
+        if (ownPlace is RectangleF place)
             (x, y, width, height) = (place.X, place.Y, place.Width, place.Height);
-        }
         OverlayBounds = new(x, y, width, height);
         void PanelBody()
         {
@@ -130,6 +135,12 @@ internal sealed partial class MainWindow
                 PanelColor,
                 PanelRadius - 1
             );
+            if (OpenOverlay == Overlay.Filter)
+            {
+                // It closes by pressing outside, as a list of Windows does.
+                FilterPanel.Draw(x, y, height);
+                return;
+            }
             if (OpenOverlay == Overlay.Dj)
                 DjPanel.Draw(x, y, width);
             else if (OpenOverlay == Overlay.Credits)
@@ -138,6 +149,8 @@ internal sealed partial class MainWindow
                 PlaylistEditor.DrawNewPlaylistOverlay(x, y);
             else if (OpenOverlay == Overlay.PlaylistDetails)
                 PlaylistDetails.Draw(x, y);
+            else if (OpenOverlay == Overlay.DeletePlaylist)
+                DeletePlaylistPanel.Draw(x, y);
             else if (OpenOverlay == Overlay.Palette)
                 QuickPalette.Draw(x, y, width);
             else

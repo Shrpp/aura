@@ -96,6 +96,7 @@ internal sealed partial class PlaylistDetails
             choiceWidth
         );
         DrawActions(x + Width - Margin, y + ButtonsTop);
+        DrawDelete(x + Margin, y + ButtonsTop);
     }
 
     private void DrawFieldLabel(string text, float x, float y) =>
@@ -129,6 +130,21 @@ internal sealed partial class PlaylistDetails
             1,
             1
         );
+    }
+
+    private void DrawDelete(float x, float y)
+    {
+        string text = Translate("Delete playlist");
+        float width = Canvas.MeasureText(text, 14, 1) + 2;
+        var playlist = Edited;
+        bool isHovered = Widgets.AddHitArea(x, y, width + 26, 40, () =>
+        {
+            if (!IsSaving)
+                Window.DeletePlaylistPanel.Open(playlist);
+        });
+        int color = BlendRgb(MutedColor, DangerColor, Widgets.GetHoverAmount(isHovered));
+        Canvas.DrawIcon(Icons.Delete, x + 9, y + 20, 16, color);
+        Canvas.DrawLabel(text, x + 26, y, width, 40, 14, color, 1);
     }
 
     private void DrawPrivacyChoice(

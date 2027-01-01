@@ -24,15 +24,23 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
         if (isLogoHovered)
             Widgets.SetTooltip(Translate("Home"), ContentLeft + 30, 30);
         float x = ContentLeft + 108;
-        x = Widgets.DrawTab(Translate("Home"), x, 14, Window.Page == Page.Home, () =>
-            Navigate(Page.Home)
+        x = Widgets.DrawTab(
+            Translate("Home"),
+            x,
+            14,
+            Window.Page is Page.Home or Page.SpotifyLists,
+            () => Navigate(Page.Home)
         );
         x = Widgets.DrawTab(Translate("Collection"), x, 14, IsCollectionPage, () =>
             Navigate(Page.Playlists)
         );
         float settingsX = DrawSettingsButton(Window.WindowWidth - 138);
         float outputX = settingsX - 24 - Window.DevicesScreen.DrawOutput(settingsX - 24, 30, 170);
-        outputX -= Window.Updates.DrawButton(outputX - 20);
+        // A fault of the connection matters more than an update, which can wait for it to end.
+        outputX -=
+            Window.ConnectionPill.State == Connection.Fine
+                ? Window.Updates.DrawButton(outputX - 20)
+                : Window.ConnectionPill.Draw(outputX - 20);
         x = DrawSearchBar(x + 8, outputX - 30);
         DrawStickyTitle(x + 10, outputX - 30);
         DrawWindowButtons();
@@ -120,6 +128,7 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
             Page.Liked => Translate("Liked Songs"),
             Page.Playlists => Translate("Collection"),
             Page.Releases => Translate("Releases"),
+            Page.SpotifyLists => Translate("Made by Spotify"),
             Page.Duplicates => Translate("Repeated songs"),
             Page.Queue => Translate("Queue"),
             Page.Playlist => Window.CurrentItem?.Name ?? "Playlist",

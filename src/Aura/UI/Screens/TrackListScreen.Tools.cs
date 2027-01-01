@@ -7,7 +7,6 @@ internal sealed partial class TrackListScreen
     private const float ColumnHeaderHeight = 34;
     private const float RowNumberWidth = 40;
     private const float AddedColumnWidth = 120;
-    private const int MaxFilterChoices = 30;
 
     // Spotify limits Aura when it asks for many pages in a row.
     private const int WholeListPauseMs = 350;
@@ -15,7 +14,6 @@ internal sealed partial class TrackListScreen
     internal ListView ListView { get; set; } = DefaultListView;
     private List<Song> _shownTracks = [];
     private object _shownTracksState;
-    private bool _isOpeningFilter;
 
     private bool HasListTools =>
         Window.Page is Page.Playlist or Page.Liked && !IsSpotifyList && Window.Tracks.Count > 0;
@@ -23,7 +21,8 @@ internal sealed partial class TrackListScreen
     /// <summary>Filters wait for it instead of asking Spotify for the same pages.</summary>
     private bool IsReadingLiked => Window.Page == Page.Liked && Window.LikedReader.IsReading;
 
-    private bool NeedsWholeList => IsFilteringList || _isOpeningFilter || ListView.IsRefined;
+    private bool NeedsWholeList =>
+        IsFilteringList || Window.FilterPanel.IsOpen || ListView.IsRefined;
 
     internal IReadOnlyList<Song> ShownTracks
     {
@@ -40,14 +39,14 @@ internal sealed partial class TrackListScreen
             );
             if (!state.Equals(_shownTracksState))
             {
-                _shownTracks = ListView.Apply(Window.Tracks, Window.GenreReader.Find);
+                _shownTracks = ListView.Apply(Window.Tracks, DateTime.Today);
                 _shownTracksState = state;
             }
             return _shownTracks;
         }
     }
 
-    private void ChangeListView(ListView view)
+    internal void ChangeListView(ListView view)
     {
         Window.StartCrossfade();
         ListView = view;
@@ -57,9 +56,17 @@ internal sealed partial class TrackListScreen
             (int)(ListHeaderHeight / MainWindow.ScrollStep)
         );
         Widgets.FocusedArea = -1;
+        ReadWholeList();
+        Invalidate();
+    }
+
+    /// <summary>Whether songs are still missing for what the user chose.</summary>
+    internal bool IsReadingWholeList => NeedsWholeList && Window.HasMoreTracks;
+
+    internal void ReadWholeList()
+    {
         if (NeedsWholeList)
             RunAndReport(LoadWholeListAsync);
-        Invalidate();
     }
 
     /// <summary>Filters and orders need every song, not only the pages already seen.</summary>
@@ -95,153 +102,54 @@ internal sealed partial class TrackListScreen
             : ListView with { Sort = ListSort.Original, IsDescending = false }
         );
 
-    private void OpenFilter(
-        PointF place,
-        Func<List<(string Text, ListView View)>> getChoices,
-        Func<Task> prepare = null
-    ) =>
-        RunAndReport(async () =>
-        {
-            int generation = Window.PageGeneration;
-            _isOpeningFilter = true;
-            try
-            {
-                await LoadWholeListAsync();
-                if (prepare != null)
-                    await prepare();
-            }
-            finally
-            {
-                _isOpeningFilter = false;
-            }
-            if (generation != Window.PageGeneration || IsDisposed)
-                return;
-            var choices = getChoices();
-            if (choices.Count > 0)
-                Window.ShowMenuAt(
-                    place,
-                    choices
-                        .Select(choice => new MainWindow.MenuEntry(choice.Text, () =>
-                            ChangeListView(choice.View)
-                        ))
-                        .ToList()
-                );
-        });
-
-    /// <summary>The most common values first, with the number of songs of each one.</summary>
-    private static List<(string Text, ListView View)> CountChoices<TValue>(
-        IEnumerable<TValue> values,
-        Func<TValue, string> getName,
-        Func<TValue, ListView> getView
-    ) =>
-        values
-            .GroupBy(value => value, (value, equals) => (Value: value, Count: equals.Count()))
-            .OrderByDescending(choice => choice.Count)
-            .Take(MaxFilterChoices)
-            .Select(choice =>
-                ($"{getName(choice.Value)}   ({choice.Count})", getView(choice.Value))
-            )
-            .ToList();
-
-    private List<(string Text, ListView View)> GetArtistChoices() =>
-        CountChoices(
-            Window.Tracks.Select(track => track.PrimaryArtist).Where(name => name != ""),
-            name => name,
-            name => ListView with { Artist = name }
-        );
-
-    private List<(string Text, ListView View)> GetDecadeChoices() =>
-        CountChoices(
-                Window.Tracks.Select(ListView.GetDecade).Where(decade => decade > 0),
-                FormatDecade,
-                decade => ListView with { Decade = decade }
-            )
-            .OrderByDescending(choice => choice.View.Decade)
-            .ToList();
-
-    internal List<(string Text, ListView View)> GetGenreChoices() =>
-        CountChoices(
-            Window.Tracks.SelectMany(track => Window.GenreReader.Find(track.ArtistId)),
-            genre => char.ToUpper(genre[0], CurrentCulture) + genre[1..],
-            genre => ListView with { Genre = genre }
-        );
-
-    internal async Task LoadGenresAsync()
-    {
-        bool wasUnavailable = Window.GenreReader.IsUnavailable;
-        await Window.GenreReader.LoadAsync(Window.Tracks.Select(track => track.ArtistId));
-        if (Window.GenreReader.IsUnavailable && !wasUnavailable && !IsDisposed)
-            ShowToast(Translate("Spotify no longer shares genres with personal apps."), 7);
-    }
-
-    private static string FormatDecade(int decade) =>
-        string.Format(Translate("{0}s"), decade < 2000 ? decade % 100 : decade);
-
     private void DrawFilterRow(float y)
     {
+        var filters = Enum.GetValues<ListFilter>();
+        // A narrow window still shows them all in one line.
+        float room = (ContentWidth - 190) / filters.Length - 8;
         float x = ContentLeft;
-        if (!Window.GenreReader.IsUnavailable)
-            x = DrawFilterChip(
-                Translate("Genre"),
-                ListView.Genre,
-                x,
-                y,
-                place => OpenFilter(place, GetGenreChoices, LoadGenresAsync),
-                ListView with
-                {
-                    Genre = "",
-                }
+        foreach (var filter in filters)
+            x = DrawFilterChip(filter, x, y, room);
+        if (!ListView.HasFilters)
+            return;
+        string count = MainWindow.FormatTrackCount(ShownTracks.Count);
+        float countWidth = Canvas.MeasureText(count, 13) + 4;
+        Canvas.DrawLabel(count, x + 8, y, countWidth, 34, 13, MutedColor);
+        if (ListView.Chosen.Select(entry => entry.Filter).Distinct().Count() > 1)
+            Window.GuideScreen.DrawTextLink(
+                Translate("Clear filters"),
+                x + countWidth + 24,
+                y + 5,
+                () => ChangeListView(ListView with { Chosen = [] })
             );
-        x = DrawFilterChip(
-            Translate("Artist"),
-            ListView.Artist,
-            x,
-            y,
-            place => OpenFilter(place, GetArtistChoices),
-            ListView with
-            {
-                Artist = "",
-            }
-        );
-        x = DrawFilterChip(
-            Translate("Era"),
-            ListView.Decade == 0 ? "" : FormatDecade(ListView.Decade),
-            x,
-            y,
-            place => OpenFilter(place, GetDecadeChoices),
-            ListView with
-            {
-                Decade = 0,
-            }
-        );
-        string state = ListView.HasFilters ? MainWindow.FormatTrackCount(ShownTracks.Count) : "";
-        Canvas.DrawLabel(state, x + 8, y, 260, 34, 13, MutedColor);
     }
 
-    /// <summary>
-    /// A button that opens its values, or the chosen value with a cross to remove it.
-    /// </summary>
-    private float DrawFilterChip(
-        string name,
-        string value,
-        float x,
-        float y,
-        Action<PointF> open,
-        ListView withoutFilter
-    )
+    /// <summary>What a button says: its name, its value or its first value and how many more.</summary>
+    internal string DescribeFilter(ListFilter filter)
+    {
+        var chosen = ListView.GetChosen(filter);
+        if (chosen.Length == 0)
+            return FilterPanel.GetName(filter);
+        var example =
+            filter == ListFilter.Album
+                ? Window.Tracks.Find(track => track.AlbumId == chosen[0])
+                : null;
+        string name = FilterPanel.GetValueName(filter, chosen[0], example);
+        return chosen.Length == 1 ? name : $"{name} +{chosen.Length - 1}";
+    }
+
+    /// <summary>It opens its values. With one chosen, it also has a cross to remove it.</summary>
+    private float DrawFilterChip(ListFilter filter, float x, float y, float maxWidth)
     {
         const float height = 34;
-        bool isActive = value != "";
-        string text = isActive ? value : name;
-        float textWidth = Math.Min(Canvas.MeasureText(text, 14, 1) + 2, 220);
+        const float crossWidth = 30;
+        bool isActive = ListView.GetChosen(filter).Length > 0;
+        string text = DescribeFilter(filter);
+        float textWidth = Math.Min(Canvas.MeasureText(text, 14, 1) + 2, maxWidth - 46);
         float width = textWidth + 46;
         bool isHovered = Widgets.AddHitArea(x, y, width, height, () =>
-        {
-            if (isActive)
-                ChangeListView(withoutFilter);
-            else
-                open(new(x, y + height + 4));
-        });
+            Window.FilterPanel.Open(filter, new(x, y + height + 4))
+        );
         float hover = Widgets.GetHoverAmount(isHovered);
         if (isActive)
             Canvas.FillRoundedRect(
@@ -256,6 +164,10 @@ internal sealed partial class TrackListScreen
             Canvas.FillGlass(x, y, width, height, .1f + .1f * hover, ControlRadius);
         int color = isActive ? BackgroundColor : InkColor;
         Canvas.DrawLabel(text, x + 14, y, textWidth, height, 14, color, 1);
+        if (isActive)
+            Widgets.AddHitArea(x + width - crossWidth, y, crossWidth, height, () =>
+                ChangeListView(ListView.Without(filter))
+            );
         Canvas.DrawIcon(
             isActive ? Icons.Close : Icons.ChevronDown,
             x + width - 17,
@@ -315,18 +227,22 @@ internal sealed partial class TrackListScreen
         && Window.Tracks.Count > 0
         && Window.Tracks[0].Added != "";
 
-    /// <summary>"Today", "Yesterday" or the date. An unknown date leaves the place empty.</summary>
-    internal static string FormatAdded(string added, DateTime today)
-    {
-        bool isKnown = DateTimeOffset.TryParse(
+    /// <summary>The day in this PC, or null when Spotify does not say it.</summary>
+    internal static DateTime? ParseAdded(string added) =>
+        DateTimeOffset.TryParse(
             added,
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal,
             out var moment
-        );
-        if (!isKnown)
+        )
+            ? moment.ToLocalTime().Date
+            : null;
+
+    /// <summary>"Today", "Yesterday" or the date. An unknown date leaves the place empty.</summary>
+    internal static string FormatAdded(string added, DateTime today)
+    {
+        if (ParseAdded(added) is not DateTime day)
             return "";
-        var day = moment.ToLocalTime().Date;
         return (today - day).Days switch
         {
             0 => Translate("Today"),
