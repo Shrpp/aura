@@ -34,6 +34,30 @@ internal sealed partial class MainWindow
         Backdrop.ReleaseClouds();
         Canvas.Release();
         BufferedGraphicsManager.Current.Invalidate();
+        GiveMemoryBack();
+    }
+
+    private const int CleanEveryMs = 30_000;
+    private const long SpareBytes = 10_000_000;
+    private long _cleanedAt = NowMs;
+    private long _keptBytes;
+
+    /// <summary>
+    /// Long lists leave a lot behind when they are read, and .NET keeps that memory for later. It
+    /// takes about 10 ms, so it waits until nothing moves.
+    /// </summary>
+    private void CleanMemory(long now)
+    {
+        if (now - _cleanedAt < CleanEveryMs || Motion.IsRunning)
+            return;
+        _cleanedAt = now;
+        if (GC.GetGCMemoryInfo().TotalCommittedBytes > _keptBytes + SpareBytes)
+            GiveMemoryBack();
+    }
+
+    private void GiveMemoryBack()
+    {
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+        _keptBytes = GC.GetGCMemoryInfo().TotalCommittedBytes;
     }
 }

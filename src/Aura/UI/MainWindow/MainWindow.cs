@@ -377,6 +377,7 @@ internal sealed partial class MainWindow : Form
         SoloistScreen.PollReceiver(now);
         SoloistScreen.LookForSoloist();
         GuideScreen.RefreshGuide();
+        CleanMemory(now);
         Player.CheckSleepTimer();
         Player.CheckPendingQueue();
         CloseForgottenMenu();

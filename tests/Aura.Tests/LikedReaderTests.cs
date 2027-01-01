@@ -138,10 +138,9 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>With texts as long as those of Spotify.</summary>
-    private static void MeasureLiked(LikedSongs likes)
-    {
-        var songs = Enumerable
-            .Range(0, 6700)
+    private static List<Song> CreateManySongs(int count) =>
+        Enumerable
+            .Range(0, count)
             .Select(i => new Song(
                 $"spotify:track:{i:D22}",
                 $"Song with a usual title {i}",
@@ -158,6 +157,10 @@ internal sealed partial class MainWindow
                 "2026-01-01T00:00:00Z"
             ))
             .ToList();
+
+    private static void MeasureLiked(LikedSongs likes)
+    {
+        var songs = CreateManySongs(6700);
         Pump(likes.SaveAsync(songs.Count, songs));
         songs = null;
         // The first time also counts what .NET prepares to read the file.

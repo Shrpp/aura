@@ -752,6 +752,19 @@ internal sealed partial class MainWindow
                 .All(color => Backdrop.GetLuminance(color) < .4),
             "with a white cover the clouds stay dark enough for a white heart"
         );
+        // Taller than two strips, and without reaching the end of the third.
+        clouds.Render(90, 150, 10, Clouds.RestColors);
+        using var strips = new Bitmap(90, 150, PixelFormat.Format32bppPArgb);
+        using (var graphics = Graphics.FromImage(strips))
+            clouds.Draw(graphics);
+        check(
+            Enumerable
+                .Range(0, 90 * 150)
+                .All(i =>
+                    strips.GetPixel(i % 90, i / 90) == clouds.Picture.GetPixel(i % 90, i / 90)
+                ),
+            "clouds drawn in strips are the same as in one picture"
+        );
     }
 
     private static void TestConfirmedSetting(

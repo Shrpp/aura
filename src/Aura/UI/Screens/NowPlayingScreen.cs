@@ -366,7 +366,7 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
             DrawPiece(piece.Text, font, sung, point);
             Canvas.Graphics.Restore(state);
         }
-        if (isSinging && Player.IsPlaying && Motion.IsEnabled)
+        if (isSinging && Player.IsPlaying && Motion.IsEnabled && !Window.Backdrop.AreCloudsMoving)
             Window.RequestRepaint(
                 new RectangleF(x - 4, y - 6, width + 8, row.Height + 12),
                 WordFrameMs

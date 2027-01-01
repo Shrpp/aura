@@ -127,7 +127,7 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
                 or Page.Devices
         )
             return;
-        if (Window.Page == Page.NowPlaying && Player.CurrentTrack != null)
+        if (HasClouds)
         {
             ReplaceLight(null, "");
             DrawClouds();

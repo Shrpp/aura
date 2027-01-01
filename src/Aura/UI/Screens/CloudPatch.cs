@@ -43,7 +43,12 @@ internal sealed class CloudPatch(
         _paint = Window.PaintCount;
         Render();
         graphics.ResetTransform();
-        Show(graphics, 0);
+        using (var brush = new TextureBrush(clouds.Picture, WrapMode.TileFlipXY))
+        using (var shape = CreateShape(0))
+        {
+            brush.TranslateTransform(_area.X, _area.Y);
+            graphics.FillPath(brush, shape);
+        }
         graphics.TransformElements = transform;
         if (!IsMoving)
             return;
@@ -72,19 +77,14 @@ internal sealed class CloudPatch(
     }
 
     /// <param name="inset">Pixels that are left out around it.</param>
-    private void Show(Graphics graphics, float inset)
-    {
-        using var brush = new TextureBrush(clouds.Picture, WrapMode.TileFlipXY);
-        brush.TranslateTransform(_area.X, _area.Y);
-        using var path = CreateRoundedRect(
+    private GraphicsPath CreateShape(float inset) =>
+        CreateRoundedRect(
             _area.X + inset,
             _area.Y + inset,
             _area.Width - 2 * inset,
             _area.Height - 2 * inset,
             _radius
         );
-        graphics.FillPath(brush, path);
-    }
 
     private void OnTick()
     {
@@ -117,7 +117,8 @@ internal sealed class CloudPatch(
         Render();
         using var graphics = Window.CreateGraphics();
         // The smooth edge is already there, and drawing it over itself would spoil it.
-        Show(graphics, _radius * 2 >= _area.Width ? 1 : 0);
+        using var shape = CreateShape(_radius * 2 >= _area.Width ? 1 : 0);
+        PixelCopy.Show(graphics, clouds.Picture, _area.X, _area.Y, shape);
     }
 
     internal void Release()

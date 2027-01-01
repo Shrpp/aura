@@ -30,28 +30,42 @@ internal sealed partial class Backdrop
         }
     }
 
+    /// <summary>Whether the page has clouds from side to side, so nothing behind them shows.</summary>
+    internal bool HasClouds =>
+        Window.Page == Page.NowPlaying
+        && !string.IsNullOrEmpty(Player.CurrentTrack?.Cover)
+        && Settings.UsesCoverLight;
+
+    /// <summary>They draw the page many times a second, so its small movements need no timer.</summary>
+    internal bool AreCloudsMoving => HasClouds && Motion.IsEnabled && Player.IsPlaying;
+
+    /// <summary>The player has its own colour. In full screen there is no player.</summary>
+    private Size CloudSize =>
+        Window.IsFullScreen
+            ? Window.ClientSize
+            : new(
+                Window.ClientSize.Width,
+                Math.Clamp(Canvas.ToPixels(PlayerTop) + 1, 1, Window.ClientSize.Height)
+            );
+
     private void DrawClouds()
     {
+        var size = CloudSize;
         var colors = Clouds.Prepare(CoverColors);
-        var state = (Window.ClientSize, colors.Main, colors.Second, Settings.LightPercent, IsLight);
-        // The words of the lyrics can ask for more frames than the clouds need.
+        var state = (size, colors.Main, colors.Second, Settings.LightPercent, IsLight);
+        // A small part that is drawn alone keeps the same clouds, or its edges would show.
+        bool isWhole = Canvas.Graphics.VisibleClipBounds.Height * Canvas.Scale > size.Height / 2;
         if (
-            _clouds.Picture == null
+            !_clouds.IsComputed
             || state != _cloudState
-            || NowMs - _cloudsDrawnAt >= Clouds.FrameMs - 8
+            || isWhole && NowMs - _cloudsDrawnAt >= Clouds.FrameMs - 8
         )
         {
             _cloudState = state;
             _cloudsDrawnAt = NowMs;
-            _clouds.Render(
-                Window.ClientSize.Width,
-                Window.ClientSize.Height,
-                MusicSeconds,
-                colors,
-                SoftenForText
-            );
+            _clouds.Compute(size.Width, size.Height, MusicSeconds, colors, SoftenForText);
         }
-        DrawLightLayer(_clouds.Picture, 1);
+        _clouds.Draw(Canvas.Graphics);
         _cloudPaint = Window.PaintCount;
         if (!Motion.IsEnabled || !Player.IsPlaying)
             return;
@@ -71,7 +85,7 @@ internal sealed partial class Backdrop
         if (IsDisposed || _cloudPaint != Window.PaintCount || !Player.IsPlaying)
             _cloudTimer.Stop();
         else if (!Motion.IsRunning)
-            Invalidate();
+            Window.Invalidate(new Rectangle(Point.Empty, CloudSize));
     }
 
     /// <summary>Calmer on the right, where the lyrics are.</summary>

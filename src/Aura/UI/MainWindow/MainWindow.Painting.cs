@@ -174,7 +174,8 @@ internal sealed partial class MainWindow
         ContentWidth = ContentRight - ContentLeft;
         PlayerTop = WindowHeight - PlayerHeight;
         Canvas.Begin(graphics);
-        Canvas.Graphics.Clear(ToColor(BackgroundColor));
+        if (IsMiniPlayer || OpenOverlay == Overlay.Welcome || !Backdrop.HasClouds)
+            Canvas.Graphics.Clear(ToColor(BackgroundColor));
         ScrollLimit = 0;
         if (IsMiniPlayer)
             MiniPlayer.Draw();

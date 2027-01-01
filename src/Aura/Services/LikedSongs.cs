@@ -125,45 +125,7 @@ internal sealed class LikedSongs(
         Changed?.Invoke();
     }
 
-    internal SavedList ReadSaved()
-    {
-        if (!keepsFile)
-            return null;
-        try
-        {
-            string text = ServiceSecret.Read(SavedFile);
-            var saved = text == "" ? null : JsonSerializer.Deserialize<SavedList>(text);
-            return saved?.Tracks == null ? saved : saved with { Tracks = ShareTexts(saved.Tracks) };
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>Thousands of songs repeat artists and albums, so each text is kept only once.</summary>
-    private static List<Song> ShareTexts(List<Song> tracks)
-    {
-        var texts = new HashSet<string>();
-        string Share(string text)
-        {
-            if (texts.TryGetValue(text, out string known))
-                return known;
-            texts.Add(text);
-            return text;
-        }
-        return tracks.ConvertAll(track =>
-            track with
-            {
-                Artist = Share(track.Artist),
-                Lead = Share(track.Lead),
-                ArtistId = Share(track.ArtistId),
-                Album = Share(track.Album),
-                AlbumId = Share(track.AlbumId),
-                Cover = Share(track.Cover),
-            }
-        );
-    }
+    internal SavedList ReadSaved() => keepsFile ? SavedJson.Read<SavedList>(SavedFile) : null;
 
     /// <summary>
     /// Only a complete list should be saved. It works in another thread, because thousands of
@@ -217,7 +179,7 @@ internal sealed class LikedSongs(
     {
         try
         {
-            ServiceSecret.Save(SavedFile, JsonSerializer.Serialize(list));
+            SavedJson.Save(SavedFile, list);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

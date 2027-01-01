@@ -10,7 +10,7 @@ internal static class TestProgram
         {
             Console.Error.WriteLine(
                 "Usage: Aura.Tests <output-folder>, --live-lyrics, --soloist-recovery, "
-                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --focus, --startup, --long-use=<seconds>, --palette, --guide [language], --liked [language], --lyrics [language] or --window=<profile-folder> [--demo]"
+                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --paint-parts, --usage, --memory, --focus, --startup, --long-use=<seconds>, --palette, --guide [language], --liked [language], --lyrics [language] or --window=<profile-folder> [--demo]"
             );
             return 2;
         }
@@ -99,6 +99,24 @@ internal static class TestProgram
         if (args[0] == "--focus-taker")
         {
             MainWindow.ShowFocusTaker();
+            return 0;
+        }
+
+        if (args[0] == "--paint-parts")
+        {
+            MainWindow.MeasurePaintParts();
+            return 0;
+        }
+
+        if (args[0] == "--usage")
+        {
+            MainWindow.MeasureUsage();
+            return 0;
+        }
+
+        if (args[0] == "--memory")
+        {
+            MainWindow.MeasureMemory();
             return 0;
         }
 

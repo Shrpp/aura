@@ -134,6 +134,14 @@ internal sealed partial class MainWindow
 
     protected override void WndProc(ref Message m)
     {
+        const int getObjectMessage = 0x3d;
+        if (m.Msg == getObjectMessage)
+        {
+            // Windows describes the window by its title, as Windows Forms would, but without the
+            // 200 methods that .NET has to prepare for it while Aura opens.
+            DefWndProc(ref m);
+            return;
+        }
         if (m.Msg == 0x1a)
         {
             ReadMotionPreference();

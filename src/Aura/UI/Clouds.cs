@@ -30,6 +30,10 @@ internal sealed class Clouds(int columns, float count) : IDisposable
     private ushort[] _wide = [];
     private ushort[] _grain = [];
     private int[] _line = [];
+    private const int StripHeight = 64;
+    private Bitmap _strip;
+    private Size _size;
+    private int _rows;
 
     internal Bitmap Picture { get; private set; }
 
@@ -50,13 +54,55 @@ internal sealed class Clouds(int columns, float count) : IDisposable
         {
             Picture?.Dispose();
             Picture = new(width, height, PixelFormat.Format32bppPArgb);
-            _line = new int[width + Vector128<int>.Count];
-            _wide = [];
         }
-        int rows = Math.Max(4, columns * height / width);
-        FillGrid(rows, seconds, colors, tone);
-        Widen(rows, width);
-        Enlarge(rows, width, height);
+        Compute(width, height, seconds, colors, tone);
+        Enlarge(Picture, 0);
+    }
+
+    /// <summary>Whether there is something to draw in strips.</summary>
+    internal bool IsComputed => _wide.Length > 0;
+
+    /// <summary>Prepares a frame that <see cref="Draw"/> shows, as many times as needed.</summary>
+    internal void Compute(
+        int width,
+        int height,
+        float seconds,
+        (int Main, int Second) colors,
+        Func<int, float, int> tone = null
+    )
+    {
+        _size = new(width, height);
+        _rows = Math.Max(4, columns * height / width);
+        FillGrid(_rows, seconds, colors, tone);
+        Widen(_rows, width);
+    }
+
+    /// <summary>
+    /// Draws the frame in strips, only where it shows. A picture as large as the window would take
+    /// up to 16 MB, and a strip also stays in the cache of the processor.
+    /// </summary>
+    internal void Draw(Graphics graphics)
+    {
+        if (_strip?.Width != _size.Width)
+        {
+            _strip?.Dispose();
+            _strip = new(_size.Width, StripHeight, PixelFormat.Format32bppPArgb);
+        }
+        var state = graphics.Save();
+        graphics.ResetTransform();
+        // The clouds have no transparent pixels, so copying them is enough.
+        graphics.CompositingMode = CompositingMode.SourceCopy;
+        graphics.SmoothingMode = SmoothingMode.None;
+        graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+        var visible = graphics.VisibleClipBounds;
+        int first = Math.Max(0, (int)visible.Top / StripHeight * StripHeight);
+        float end = Math.Min(_size.Height, visible.Bottom);
+        for (int top = first; top < end; top += StripHeight)
+        {
+            Enlarge(_strip, top);
+            graphics.DrawImageUnscaled(_strip, 0, top);
+        }
+        graphics.Restore(state);
     }
 
     /// <summary>
@@ -135,22 +181,28 @@ internal sealed class Clouds(int columns, float count) : IDisposable
     /// Joins four rows for each line of the picture, eight numbers at a time. A window has more
     /// than a million points, and one by one they would take most of a frame.
     /// </summary>
-    private void Enlarge(int rows, int width, int height)
+    /// <param name="top">Line of the whole frame where the picture starts.</param>
+    private void Enlarge(Bitmap picture, int top)
     {
+        int rows = _rows;
+        int width = picture.Width;
+        if (_line.Length != width + Vector128<int>.Count)
+            _line = new int[width + Vector128<int>.Count];
         int length = width * Channels;
         PrepareGrain(length);
-        var data = Picture.LockBits(
-            new(0, 0, width, height),
+        var data = picture.LockBits(
+            new(0, 0, width, picture.Height),
             ImageLockMode.WriteOnly,
             PixelFormat.Format32bppPArgb
         );
         Span<float> weights = stackalloc float[4];
         var opaque = Vector128.Create(0xff000000u).AsByte();
         var bytes = MemoryMarshal.AsBytes(_line.AsSpan());
-        uint seed = 2463534242;
-        for (int y = 0; y < height; y++)
+        for (int y = 0; y < picture.Height; y++)
         {
-            float place = (float)y / height * (rows - 1);
+            // The last strip can go below the frame.
+            int line = Math.Min(top + y, _size.Height - 1);
+            float place = (float)line / _size.Height * (rows - 1);
             SetWeights(place - MathF.Floor(place), weights);
             ReadOnlySpan<ushort> GetRow(int step) =>
                 _wide.AsSpan(Math.Clamp((int)place + step, 0, rows - 1) * length, length);
@@ -162,9 +214,9 @@ internal sealed class Clouds(int columns, float count) : IDisposable
             var secondWeight = Vector128.Create((ushort)(weights[1] * 65535));
             var thirdWeight = Vector128.Create((ushort)(weights[2] * 65535));
             var fourthWeight = Vector128.Create((ushort)(weights[3] * 65535));
-            seed ^= seed << 13;
-            seed ^= seed >> 17;
-            seed ^= seed << 5;
+            // The same line always has the same grain, also when it is drawn alone.
+            uint seed = (uint)(line + 1) * 2654435761;
+            seed ^= seed >> 15;
             var grain = _grain.AsSpan((int)(seed % GrainShifts) * Channels);
 
             int x = Avx2.IsSupported
@@ -216,7 +268,7 @@ internal sealed class Clouds(int columns, float count) : IDisposable
             }
             Marshal.Copy(_line, 0, IntPtr.Add(data.Scan0, y * data.Stride), width);
         }
-        Picture.UnlockBits(data);
+        picture.UnlockBits(data);
     }
 
     /// <summary>The same as above, sixteen numbers at a time, for the processors that can.</summary>
@@ -358,5 +410,8 @@ internal sealed class Clouds(int columns, float count) : IDisposable
     {
         Picture?.Dispose();
         Picture = null;
+        _strip?.Dispose();
+        _strip = null;
+        _wide = [];
     }
 }
