@@ -346,6 +346,19 @@ internal sealed partial class MainWindow
                 window.Updates.DescribeUpdate().StartsWith("Aura 9.1.0 is ready"),
                 "the settings offer the version that is ready"
             );
+            window.Player.NextPollAt = NowMs + 60000;
+            window.ConnectionPill.Show(true);
+            check(
+                !window.ConnectionPill.IsOffline && window.Player.NextPollAt != 0,
+                "with a connection the top bar says nothing"
+            );
+            window.ConnectionPill.Show(false);
+            check(window.ConnectionPill.IsOffline, "the top bar says that there is no connection");
+            window.ConnectionPill.Show(true);
+            check(
+                !window.ConnectionPill.IsOffline && window.Player.NextPollAt == 0,
+                "when the connection comes back, Aura looks at the player at once"
+            );
         }
     }
 

@@ -941,5 +941,7 @@ internal static class PortugueseTexts
         ["Love and heartbreak"] = "Amor e desilusão",
         ["Rap, rock and more"] = "Rap, rock e mais",
         ["Through the decades"] = "Por décadas",
+        ["No connection"] = "Sem conexão",
+        ["This PC has no Internet connection"] = "Este PC está sem conexão com a Internet",
     };
 }

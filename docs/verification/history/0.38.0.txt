@@ -597,6 +597,9 @@ OK   without an address Aura asks nobody
 OK   a false version counts as a failed check
 OK   the settings say that the version is the latest
 OK   the settings offer the version that is ready
+OK   with a connection the top bar says nothing
+OK   the top bar says that there is no connection
+OK   when the connection comes back, Aura looks at the player at once
 OK   a program without signature
 OK   a program that is not the Soloist of Aura is never closed
 OK   a Soloist that outlived Aura is closed before the next one

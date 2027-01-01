@@ -935,5 +935,7 @@ internal static class ItalianTexts
         ["Love and heartbreak"] = "Amore e delusioni",
         ["Rap, rock and more"] = "Rap, rock e altro",
         ["Through the decades"] = "Attraverso i decenni",
+        ["No connection"] = "Nessuna connessione",
+        ["This PC has no Internet connection"] = "Questo PC non è connesso a Internet",
     };
 }

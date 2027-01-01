@@ -36,7 +36,10 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
         );
         float settingsX = DrawSettingsButton(Window.WindowWidth - 138);
         float outputX = settingsX - 24 - Window.DevicesScreen.DrawOutput(settingsX - 24, 30, 170);
-        outputX -= Window.Updates.DrawButton(outputX - 20);
+        // Without a connection there is nothing better to say there. The button comes back later.
+        outputX -= Window.ConnectionPill.IsOffline
+            ? Window.ConnectionPill.Draw(outputX - 20)
+            : Window.Updates.DrawButton(outputX - 20);
         x = DrawSearchBar(x + 8, outputX - 30);
         DrawStickyTitle(x + 10, outputX - 30);
         DrawWindowButtons();

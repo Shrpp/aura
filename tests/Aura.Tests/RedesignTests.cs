@@ -846,6 +846,10 @@ internal sealed partial class MainWindow
         save("demo-selection", false);
         save("demo-selection-compact", true);
         window.TrackListScreen.SelectedIds.Clear();
+        window.ConnectionPill.Show(false);
+        save("demo-offline", false);
+        save("demo-offline-compact", true);
+        window.ConnectionPill.Show(true);
         window.Updates.NewVersion = null;
         window.Page = Page.Liked;
         MoveTo(0);

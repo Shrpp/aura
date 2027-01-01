@@ -945,5 +945,7 @@ internal static class GermanTexts
         ["Love and heartbreak"] = "Liebe und Liebeskummer",
         ["Rap, rock and more"] = "Rap, Rock und mehr",
         ["Through the decades"] = "Durch die Jahrzehnte",
+        ["No connection"] = "Keine Verbindung",
+        ["This PC has no Internet connection"] = "Dieser PC ist nicht mit dem Internet verbunden",
     };
 }

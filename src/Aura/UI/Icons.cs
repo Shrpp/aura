@@ -44,6 +44,7 @@ internal static class Icons
     internal const string MusicNote = "\uE189";
     internal const string Muted = "\uE74F";
     internal const string Next = "\uE893";
+    internal const string Offline = "\uF384";
     internal const string OpenOutside = "\uE8A8";
     internal const string Pause = "\uE769";
     internal const string Person = "\uE77B";

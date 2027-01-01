@@ -220,6 +220,10 @@ Each bar changes with the pointer. The size of the interface waits until you let
 
 In **Settings → Contact**, choose **Report a problem**, write what happened and press **Open the email**. Your email app opens with a message for the author of Aura, and you send it. Below the text you see what Aura adds: versions, language, the state of Soloist and of the sound, and the kind of the last errors. It has no songs, names of devices, keys or account data. **Copy** lets you send it another way. **Suggest an idea** and **Something else** open the same form and add nothing to your text.
 
+### Without a connection
+
+**No connection** appears in the top bar, in the place of **Update**, while your PC cannot reach the Internet. It goes away by itself a few seconds after the connection comes back.
+
 ### Updating
 
 When Aura opens, every 15 minutes, and when you come back to its window after a while, it asks GitHub whether there is a new version. If there is, it downloads it in the background, about 1.4 MB, and checks that its author signed it. **Update** appears in the top bar when it is ready. Nothing is installed until you press it. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.

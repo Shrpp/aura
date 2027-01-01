@@ -946,5 +946,7 @@ internal static class FrenchTexts
         ["Love and heartbreak"] = "Amour et chagrin",
         ["Rap, rock and more"] = "Rap, rock et plus",
         ["Through the decades"] = "Au fil des décennies",
+        ["No connection"] = "Hors connexion",
+        ["This PC has no Internet connection"] = "Ce PC n’est pas connecté à Internet",
     };
 }

@@ -13,6 +13,7 @@ internal sealed partial class MainWindow : Form
     internal Backdrop Backdrop { get; }
     internal CoverStore CoverStore { get; }
     internal Updates Updates { get; }
+    internal ConnectionPill ConnectionPill { get; }
     internal Notices Notices { get; }
     internal QuickPalette QuickPalette { get; }
     internal FilterPanel FilterPanel { get; }
@@ -88,6 +89,7 @@ internal sealed partial class MainWindow : Form
         Backdrop = new(this);
         CoverStore = new(this);
         Updates = new(this);
+        ConnectionPill = new(this);
         Notices = new(this);
         QuickPalette = new(this);
         FilterPanel = new(this);
@@ -410,6 +412,7 @@ internal sealed partial class MainWindow : Form
         Fader.Check();
         SoloistScreen.CheckSound(now);
         Updates.Check(now);
+        ConnectionPill.Check(now);
         SoloistScreen.CheckRenewal(now);
         CheckFullScreen(now);
         Updates.PlayOnStart(now);

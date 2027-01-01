@@ -125,6 +125,11 @@ internal static class IconShapes
             .Line(16.5f, 9.5f, 21.5f, 14.5f)
             .Line(21.5f, 9.5f, 16.5f, 14.5f),
         [Icons.Next] = new Shape().Solid(5, 5.5f, 14.5f, 12, 5, 18.5f).Line(19.5f, 5, 19.5f, 19),
+        [Icons.Offline] = new Shape()
+            .Arc(12, 19, 13, 225, 90)
+            .Arc(12, 19, 7, 225, 90)
+            .Dot(12, 19, 1.8f)
+            .Line(4, 3.5f, 20, 20.5f),
         [Icons.OpenOutside] = new Shape()
             .Line(10, 5, 4.5f, 5, 4.5f, 19.5f, 19, 19.5f, 19, 14)
             .Line(14, 4, 20, 4, 20, 10)

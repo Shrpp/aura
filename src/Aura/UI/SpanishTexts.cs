@@ -936,5 +936,7 @@ internal static class SpanishTexts
         ["Love and heartbreak"] = "Amor y desamor",
         ["Rap, rock and more"] = "Rap, rock y más",
         ["Through the decades"] = "Por décadas",
+        ["No connection"] = "Sin conexión",
+        ["This PC has no Internet connection"] = "Este PC no tiene conexión a Internet",
     };
 }
