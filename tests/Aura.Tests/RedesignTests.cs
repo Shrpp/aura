@@ -846,10 +846,13 @@ internal sealed partial class MainWindow
         save("demo-selection", false);
         save("demo-selection-compact", true);
         window.TrackListScreen.SelectedIds.Clear();
-        window.ConnectionPill.Show(false);
+        window.ConnectionPill.Show(Connection.SpotifyDown);
+        save("demo-spotify-down", false);
+        save("demo-spotify-down-compact", true);
+        window.ConnectionPill.Show(Connection.Offline);
         save("demo-offline", false);
         save("demo-offline-compact", true);
-        window.ConnectionPill.Show(true);
+        window.ConnectionPill.Show(Connection.Fine);
         window.Updates.NewVersion = null;
         window.Page = Page.Liked;
         MoveTo(0);

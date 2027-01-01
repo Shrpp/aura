@@ -937,5 +937,8 @@ internal static class ItalianTexts
         ["Through the decades"] = "Attraverso i decenni",
         ["No connection"] = "Nessuna connessione",
         ["This PC has no Internet connection"] = "Questo PC non è connesso a Internet",
+        ["Spotify is down"] = "Spotify è giù",
+        ["It's not you, it's Spotify. Aura keeps trying."] =
+            "Non sei tu, è Spotify. Aura continua a provare.",
     };
 }

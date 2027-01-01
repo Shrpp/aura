@@ -274,9 +274,8 @@ internal sealed class SpotifyClient
     )
     {
         int sessionEpoch = SessionEpoch;
-        using var response = await _http.PostAsync(
-            TokenEndpoint,
-            new FormUrlEncodedContent(body),
+        using var response = await WatchAsync(
+            _http.PostAsync(TokenEndpoint, new FormUrlEncodedContent(body), cancellationToken),
             cancellationToken
         );
         if (!response.IsSuccessStatusCode)
@@ -393,7 +392,10 @@ internal sealed class SpotifyClient
                 Encoding.UTF8,
                 "application/json"
             );
-        using var response = await _http.SendAsync(request, cancellationToken);
+        using var response = await WatchAsync(
+            _http.SendAsync(request, cancellationToken),
+            cancellationToken
+        );
         cancellationToken.ThrowIfCancellationRequested();
         if (sessionEpoch != SessionEpoch)
             throw new OperationCanceledException();
@@ -452,6 +454,50 @@ internal sealed class SpotifyClient
         if (sessionEpoch != SessionEpoch)
             throw new OperationCanceledException();
         return string.IsNullOrWhiteSpace(raw) ? null : JsonNode.Parse(raw);
+    }
+
+    private int _failuresInARow;
+
+    /// <summary>One failure alone is usual. Any answer that is not a fault of Spotify ends it.</summary>
+    internal bool SeemsDown => Connected && _failuresInARow >= 2;
+
+    /// <summary>Notes whether Spotify answers, and gives the answer as it came.</summary>
+    private async Task<HttpResponseMessage> WatchAsync(
+        Task<HttpResponseMessage> sending,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            var response = await sending;
+            if ((int)response.StatusCode >= 500)
+                Interlocked.Increment(ref _failuresInARow);
+            else
+                _failuresInARow = 0;
+            return response;
+        }
+        catch (Exception ex)
+            when (ex is HttpRequestException or OperationCanceledException
+                && !cancellationToken.IsCancellationRequested
+            )
+        {
+            Interlocked.Increment(ref _failuresInARow);
+            throw;
+        }
+    }
+
+    /// <summary>A small real request, because the servers can answer while the service fails.</summary>
+    internal async Task<bool> IsStillDownAsync()
+    {
+        try
+        {
+            await TrySendAsync("me");
+        }
+        catch (OperationCanceledException)
+        {
+            // It took too long, which is also a failure.
+        }
+        return SeemsDown;
     }
 
     /// <summary>Returns null instead of failing, for what is only a complement.</summary>

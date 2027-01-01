@@ -224,6 +224,8 @@ In **Settings → Contact**, choose **Report a problem**, write what happened an
 
 **No connection** appears in the top bar, in the place of **Update**, while your PC cannot reach the Internet. It goes away by itself a few seconds after the connection comes back.
 
+**Spotify is down** appears there when you have Internet but Spotify fails several times in a row. Aura asks again every 15 seconds and removes the notice when Spotify answers.
+
 ### Updating
 
 When Aura opens, every 15 minutes, and when you come back to its window after a while, it asks GitHub whether there is a new version. If there is, it downloads it in the background, about 1.4 MB, and checks that its author signed it. **Update** appears in the top bar when it is ready. Nothing is installed until you press it. One click closes Aura, replaces it and opens it. The music stops for a few seconds and then continues on Aura PC. The previous version stays next to the app, in a folder that ends in `-previous`.

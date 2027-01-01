@@ -13,6 +13,7 @@ internal sealed partial class MainWindow
         TestLikedEditions(check);
         TestUpdate(check, dir);
         TestUpdateFeed(check, dir);
+        TestSpotifyDown(check);
         TestSoloistSignature(check, dir);
     }
 
@@ -347,19 +348,79 @@ internal sealed partial class MainWindow
                 "the settings offer the version that is ready"
             );
             window.Player.NextPollAt = NowMs + 60000;
-            window.ConnectionPill.Show(true);
+            window.ConnectionPill.Show(Connection.Fine);
             check(
-                !window.ConnectionPill.IsOffline && window.Player.NextPollAt != 0,
+                window.ConnectionPill.State == Connection.Fine && window.Player.NextPollAt != 0,
                 "with a connection the top bar says nothing"
             );
-            window.ConnectionPill.Show(false);
-            check(window.ConnectionPill.IsOffline, "the top bar says that there is no connection");
-            window.ConnectionPill.Show(true);
+            window.ConnectionPill.Show(Connection.Offline);
             check(
-                !window.ConnectionPill.IsOffline && window.Player.NextPollAt == 0,
+                window.ConnectionPill.State == Connection.Offline,
+                "the top bar says that there is no connection"
+            );
+            window.ConnectionPill.Show(Connection.Fine);
+            check(
+                window.ConnectionPill.State == Connection.Fine && window.Player.NextPollAt == 0,
                 "when the connection comes back, Aura looks at the player at once"
             );
         }
+    }
+
+    private sealed class StatusServer : HttpMessageHandler
+    {
+        internal HttpStatusCode Status = HttpStatusCode.ServiceUnavailable;
+        internal bool IsReachable = true;
+        internal int Requests;
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Requests++;
+            return IsReachable
+                ? Task.FromResult(
+                    new HttpResponseMessage(Status) { Content = new StringContent("{}") }
+                )
+                : Task.FromException<HttpResponseMessage>(new HttpRequestException());
+        }
+    }
+
+    private static void TestSpotifyDown(Action<bool, string> check)
+    {
+        var server = new StatusServer();
+        var spotify = new SpotifyClient(server);
+        using var window = new MainWindow(true, testApi: spotify);
+        void Ask() => spotify.TrySendAsync("me").GetAwaiter().GetResult();
+        Connection Look() => window.ConnectionPill.LookAtSpotifyAsync().GetAwaiter().GetResult();
+
+        Ask();
+        int sent = server.Requests;
+        check(
+            !spotify.SeemsDown && Look() == Connection.Fine && server.Requests == sent,
+            "one failure of Spotify is not an outage"
+        );
+        server.Status = HttpStatusCode.NotFound;
+        Ask();
+        server.Status = HttpStatusCode.BadGateway;
+        Ask();
+        check(!spotify.SeemsDown, "an answer between two failures ends the count");
+        server.IsReachable = false;
+        Ask();
+        sent = server.Requests;
+        window.ConnectionPill.Show(Look());
+        check(
+            window.ConnectionPill.State == Connection.SpotifyDown && server.Requests == sent + 1,
+            "after several failures Aura asks once more and says that Spotify is down"
+        );
+        check(
+            Look() == Connection.SpotifyDown && server.Requests == sent + 1,
+            "while it is down, Aura does not ask at every look"
+        );
+        server.IsReachable = true;
+        server.Status = HttpStatusCode.OK;
+        Ask();
+        check(Look() == Connection.Fine, "the notice ends when Spotify answers");
     }
 
     private static void TestSoloistSignature(Action<bool, string> check, string dir)

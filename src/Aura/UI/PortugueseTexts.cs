@@ -943,5 +943,8 @@ internal static class PortugueseTexts
         ["Through the decades"] = "Por décadas",
         ["No connection"] = "Sem conexão",
         ["This PC has no Internet connection"] = "Este PC está sem conexão com a Internet",
+        ["Spotify is down"] = "O Spotify caiu",
+        ["It's not you, it's Spotify. Aura keeps trying."] =
+            "Não é você, é o Spotify. O Aura continua tentando.",
     };
 }

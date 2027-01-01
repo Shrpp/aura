@@ -948,5 +948,8 @@ internal static class FrenchTexts
         ["Through the decades"] = "Au fil des décennies",
         ["No connection"] = "Hors connexion",
         ["This PC has no Internet connection"] = "Ce PC n’est pas connecté à Internet",
+        ["Spotify is down"] = "Spotify est en panne",
+        ["It's not you, it's Spotify. Aura keeps trying."] =
+            "Ce n’est pas vous, c’est Spotify. Aura réessaie.",
     };
 }

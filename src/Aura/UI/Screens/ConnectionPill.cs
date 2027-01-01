@@ -1,15 +1,26 @@
 namespace Aura;
 
-/// <summary>Says in the top bar that this PC has no internet.</summary>
+internal enum Connection
+{
+    Fine,
+    Offline,
+    SpotifyDown,
+}
+
+/// <summary>Says in the top bar that this PC has no internet, or that Spotify does not answer.</summary>
 internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
 {
     private const int CheckMs = 3000;
+
+    /// <summary>Spotify limits the requests of an app, so it is asked less often.</summary>
+    private const int SpotifyCheckMs = 15000;
     private const float Height = 30;
 
     private long _nextCheckAt;
+    private long _nextSpotifyCheckAt;
     private bool _isChecking;
 
-    internal bool IsOffline { get; private set; }
+    internal Connection State { get; private set; }
 
     internal void Check(long now)
     {
@@ -32,8 +43,9 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
         try
         {
             bool isOnline = await Task.Run(InternetCheck.IsOnlineAsync);
+            var state = isOnline ? await LookAtSpotifyAsync() : Connection.Offline;
             if (!IsDisposed)
-                Show(isOnline);
+                Show(state);
         }
         finally
         {
@@ -41,12 +53,23 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
         }
     }
 
-    internal void Show(bool isOnline)
+    /// <summary>It sends nothing while the usual requests of Aura go well.</summary>
+    internal async Task<Connection> LookAtSpotifyAsync()
     {
-        if (IsOffline == !isOnline)
+        if (!Spotify.SeemsDown)
+            return Connection.Fine;
+        if (NowMs < _nextSpotifyCheckAt)
+            return State == Connection.SpotifyDown ? State : Connection.Fine;
+        _nextSpotifyCheckAt = NowMs + SpotifyCheckMs;
+        return await Spotify.IsStillDownAsync() ? Connection.SpotifyDown : Connection.Fine;
+    }
+
+    internal void Show(Connection state)
+    {
+        if (State == state)
             return;
-        IsOffline = !isOnline;
-        if (isOnline)
+        State = state;
+        if (state == Connection.Fine)
             Window.CatchUp();
         Invalidate();
     }
@@ -54,17 +77,30 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
     /// <returns>The width it used, with the space to the next control.</returns>
     internal float Draw(float right)
     {
-        if (!IsOffline)
+        if (State == Connection.Fine)
             return 0;
         const float y = 15;
-        string label = Translate("No connection");
+        bool isOffline = State == Connection.Offline;
+        string label = isOffline ? Translate("No connection") : Translate("Spotify is down");
         float width = Canvas.MeasureText(label, 13, 1) + 46;
         float x = right - width;
         Canvas.FillGlass(x, y, width, Height, .1f, Height / 2);
-        Canvas.DrawIcon(Icons.Offline, x + 19, y + Height / 2, 15, WaitingColor);
+        Canvas.DrawIcon(
+            isOffline ? Icons.Offline : Icons.Warning,
+            x + 19,
+            y + Height / 2,
+            15,
+            WaitingColor
+        );
         Canvas.DrawLabel(label, x + 32, y, width - 40, Height, 13, InkColor, 1);
         if (new RectangleF(x, y, width, Height).Contains(Widgets.Pointer))
-            Widgets.SetTooltip(Translate("This PC has no Internet connection"), x + width / 2, 30);
+            Widgets.SetTooltip(
+                isOffline
+                    ? Translate("This PC has no Internet connection")
+                    : Translate("It's not you, it's Spotify. Aura keeps trying."),
+                x + width / 2,
+                30
+            );
         return width + 24;
     }
 }
