@@ -938,8 +938,8 @@ internal static class SpanishTexts
         ["Through the decades"] = "Por décadas",
         ["No connection"] = "Sin conexión",
         ["This PC has no Internet connection"] = "Este PC no tiene conexión a Internet",
-        ["Spotify is down"] = "Spotify se cayó",
-        ["It's not you, it's Spotify. Aura keeps trying."] =
-            "No eres tú, es Spotify. Aura lo sigue intentando.",
+        ["Spotify is having issues"] = "Spotify tiene problemas",
+        ["Spotify isn't responding. Aura tries again every 15 seconds."] =
+            "Spotify no responde. Aura lo intenta de nuevo cada 15 segundos.",
     };
 }

@@ -81,7 +81,9 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
             return 0;
         const float y = 15;
         bool isOffline = State == Connection.Offline;
-        string label = isOffline ? Translate("No connection") : Translate("Spotify is down");
+        string label = isOffline
+            ? Translate("No connection")
+            : Translate("Spotify is having issues");
         float width = Canvas.MeasureText(label, 13, 1) + 46;
         float x = right - width;
         Canvas.FillGlass(x, y, width, Height, .1f, Height / 2);
@@ -97,7 +99,7 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
             Widgets.SetTooltip(
                 isOffline
                     ? Translate("This PC has no Internet connection")
-                    : Translate("It's not you, it's Spotify. Aura keeps trying."),
+                    : Translate("Spotify isn't responding. Aura tries again every 15 seconds."),
                 x + width / 2,
                 30
             );

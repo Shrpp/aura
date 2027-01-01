@@ -947,8 +947,8 @@ internal static class GermanTexts
         ["Through the decades"] = "Durch die Jahrzehnte",
         ["No connection"] = "Keine Verbindung",
         ["This PC has no Internet connection"] = "Dieser PC ist nicht mit dem Internet verbunden",
-        ["Spotify is down"] = "Spotify ist down",
-        ["It's not you, it's Spotify. Aura keeps trying."] =
-            "Es liegt nicht an dir, sondern an Spotify. Aura versucht es weiter.",
+        ["Spotify is having issues"] = "Spotify hat Probleme",
+        ["Spotify isn't responding. Aura tries again every 15 seconds."] =
+            "Spotify antwortet nicht. Aura versucht es alle 15 Sekunden erneut.",
     };
 }

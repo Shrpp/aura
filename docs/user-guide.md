@@ -224,7 +224,7 @@ In **Settings → Contact**, choose **Report a problem**, write what happened an
 
 **No connection** appears in the top bar, in the place of **Update**, while your PC cannot reach the Internet. It goes away by itself a few seconds after the connection comes back.
 
-**Spotify is down** appears there when you have Internet but Spotify fails several times in a row. Aura asks again every 15 seconds and removes the notice when Spotify answers.
+**Spotify is having issues** appears there when you have Internet but Spotify fails several times in a row. Aura asks again every 15 seconds and removes the notice when Spotify answers.
 
 ### Updating
 
