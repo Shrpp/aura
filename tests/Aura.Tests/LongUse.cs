@@ -35,6 +35,57 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>
+    /// What Aura does with a library of 6,700 songs in the thread of the window. More than one
+    /// frame, 16 ms, is a small stop.
+    /// </summary>
+    internal static void MeasureStops()
+    {
+        using var window = new MainWindow();
+        using var likes = window.LikedSongs;
+        var songs = CreateManySongs(6700);
+        Pump(likes.SaveAsync(songs.Count, songs));
+        Dj.SaveMusic(
+            new(
+                DateTime.Today,
+                songs.Count,
+                [
+                    new(songs.Take(150).ToList(), 1.7, IsLiked: true),
+                    new(songs.Skip(3000).Take(450).ToList(), 2),
+                ],
+                Enumerable.Range(0, 20000).Select(i => i * 7919L * 104729).ToHashSet()
+            )
+        );
+
+        void Measure(string name, Action action)
+        {
+            long start = Stopwatch.GetTimestamp();
+            action();
+            double first = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            var times = new double[9];
+            for (int i = 0; i < times.Length; i++)
+            {
+                start = Stopwatch.GetTimestamp();
+                action();
+                times[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            }
+            Array.Sort(times);
+            Console.WriteLine($"{name, -34} first {first, 6:0.0} ms, then {times[4], 6:0.0} ms");
+        }
+
+        Measure("read the music of the DJ", () => Dj.ReadSavedMusic());
+        Measure("read all the Liked Songs", () => likes.ReadSaved());
+        Measure("codes of the editions", () => LikedSongs.GetEditions(songs));
+        Measure("add the listed songs", () => likes.AddListed(songs));
+        Measure("prepare the mix of the day, whole", () =>
+            Pump(window.Dj.PrepareDailyMixAsync(() => true))
+        );
+        Measure("choose a mix", window.Dj.PlanDailyMix);
+        var music = Dj.ReadSavedMusic();
+        var liked = window.Dj.ReadWholeLiked();
+        Measure("fill the mixer", () => window.Dj.CreateMixer(music, false, liked));
+    }
+
+    /// <summary>
     /// Memory after reading a long list of Liked Songs three times, as the DJ, the hearts and the
     /// search do, and then with the lyrics open.
     /// </summary>

@@ -111,11 +111,18 @@ internal sealed partial class TrackListScreen
         Invalidate();
     }
 
-    internal bool RestoreSavedLiked()
+    /// <summary>The whole list of this PC, the first time that the page opens.</summary>
+    internal async Task<bool> RestoreSavedLikedAsync()
     {
-        if (Window.Page != Page.Liked)
+        if (Window.Page != Page.Liked || IsTestMode)
             return false;
-        var saved = LikedSongs.ReadSaved();
+        int generation = Window.PageGeneration;
+        // Otherwise the page would say for a moment that there are no songs.
+        Window.IsLoadingTracks = true;
+        var saved = await Task.Run(LikedSongs.ReadSaved);
+        if (generation != Window.PageGeneration || IsDisposed)
+            return false;
+        Window.IsLoadingTracks = false;
         if (saved?.Tracks is not { Count: > 0 })
             return false;
         Window.Tracks.Clear();
@@ -125,6 +132,7 @@ internal sealed partial class TrackListScreen
         Window.HasMoreTracks = false;
         // Old enough for the first page to be checked now.
         TracksReadAt = NowMs - TrackListFreshMs;
+        Invalidate();
         return true;
     }
 

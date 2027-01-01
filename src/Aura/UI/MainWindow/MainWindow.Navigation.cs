@@ -112,8 +112,7 @@ internal sealed partial class MainWindow
         // What this PC remembers of a playlist that changed is old.
         if (Page == Page.Playlist && Library.Versions.IsChanged(Library.FindPlaylist(item)))
             TrackListScreen.TrackLists.Remove(TrackListScreen.GetListKey(Page, item));
-        bool isRemembered =
-            Spotify.Connected && (TrackListScreen.Restore() || TrackListScreen.RestoreSavedLiked());
+        bool isRemembered = Spotify.Connected && TrackListScreen.Restore();
         NowPlayingScreen.FollowLyrics = true;
         if (Page == Page.Search)
         {
@@ -144,6 +143,10 @@ internal sealed partial class MainWindow
             if (Page is Page.Liked or Page.Playlist or Page.Album)
                 RunAndReport(async () =>
                 {
+                    int generation = PageGeneration;
+                    isRemembered = isRemembered || await TrackListScreen.RestoreSavedLikedAsync();
+                    if (generation != PageGeneration)
+                        return;
                     await (isRemembered ? TrackListScreen.RefreshAsync() : LoadTrackPageAsync());
                     if (Page == Page.Liked && HasMoreTracks && !IsTestMode)
                         await LikedReader.ReadAsync();

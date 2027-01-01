@@ -176,21 +176,18 @@ internal sealed partial class CoverStore(MainWindow window) : AppScreen(window)
                 return;
             }
         }
-        bool isHeart = icon == Icons.HeartFilled;
-        canvas.FillRoundedRect(
-            x,
-            y,
-            size,
-            size,
-            isHeart ? Window.Backdrop.AccentColor : Shade(0x1b1b1b),
-            GetCoverRadius(size)
-        );
+        if (icon == Icons.HeartFilled)
+        {
+            Window.LikedCover.Draw(x, y, size);
+            return;
+        }
+        canvas.FillRoundedRect(x, y, size, size, Shade(0x1b1b1b), GetCoverRadius(size));
         canvas.DrawIcon(
             icon,
             x + size / 2,
             y + size / 2,
             Math.Max(11, size * .3f),
-            isHeart ? BackgroundColor : Shade(0x707070)
+            Shade(0x707070)
         );
     }
 }
