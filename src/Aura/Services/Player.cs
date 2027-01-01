@@ -26,7 +26,16 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
     internal List<Song> Upcoming { get; } = [];
 
     /// <summary>Unlike the position on screen, it goes on past the end of the song.</summary>
-    internal long RunningPositionMs => PositionMs + NowMs - PositionUpdatedAt;
+    internal long RunningPositionMs => PositionMs + (long)((NowMs - PositionUpdatedAt) * Speed);
+
+    /// <summary>1 is the normal one. Spotify changes it in the playlists that it mixes.</summary>
+    internal double Speed { get; private set; } = 1;
+
+    /// <summary>The address of the playlist or album that Spotify plays, or an empty text.</summary>
+    internal string ContextUri { get; set; } = "";
+
+    /// <summary>Spotify mixes the songs that play now.</summary>
+    internal bool IsMixing => CurrentTrack != null && Library.Mixed.Contains(ContextUri);
 
     internal Song CurrentTrack { get; set; }
 
@@ -77,7 +86,7 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
             ? 0
             : NativeEngine.GetProgress(
                 PositionMs,
-                (int)Math.Clamp(NowMs - PositionUpdatedAt, 0, int.MaxValue),
+                (int)Math.Clamp((NowMs - PositionUpdatedAt) * Speed, 0, int.MaxValue),
                 CurrentTrack.Duration,
                 IsPlaying
             );
@@ -180,6 +189,7 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
             PreviousTrack = before;
         else
             PreviousTrack = null;
+        Speed = 1;
         SetPlaybackState(predicted, 0, true);
     }
 
@@ -366,6 +376,12 @@ internal sealed partial class Player(IAppHost host) : AppService(host)
                 if (ShuffledTrackId != "" && current?.Id != ShuffledTrackId)
                     ClearShuffle();
                 var context = GetText(state?["context"], "uri");
+                ContextUri = context;
+                // Only Soloist says it. A podcast can have another speed because the user chose it.
+                double? speed = state?["speed"]?.GetValue<double>();
+                Speed = speed > 0 ? speed.Value : 1;
+                if (speed != null && current.Id.StartsWith("spotify:track:"))
+                    Library.Mixed.Learn(context, Speed, change == null && different && !waking);
                 if (
                     change == null
                     && context.StartsWith("spotify:playlist:")

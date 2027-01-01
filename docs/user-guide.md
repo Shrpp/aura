@@ -147,6 +147,8 @@ The list icon with a **+**, at the top of the panel, creates a private playlist 
 
 In **Settings → Playback** move the bar up to 8 seconds. The drawing above it shows how the two songs change. The song gets quieter at the end and the next one rises. They do not overlap, because Spotify does not allow other apps to do that. It only works on Aura PC and does not change your volume. Albums are left out unless you turn on **Fade in albums too**.
 
+If a playlist has **Mix** turned on in Spotify, Spotify joins its songs and Aura leaves out its own fade. **Mix** appears next to the song that plays and on the page of the playlist. Spotify does not tell other apps which playlists have it, so Aura learns it when Spotify changes the speed of a song to match the one before, usually in the first changes of song, and remembers it. After twelve changes in a row without that, it takes the label away. It needs Aura PC and the order of the playlist: with the shuffle of Aura or the DJ, Spotify receives separate songs.
+
 ### Equalizer
 
 It is in **Settings → Equalizer** and only changes the music of Aura PC. Other programs sound the same. It needs two Windows programs, and the page guides you step by step:

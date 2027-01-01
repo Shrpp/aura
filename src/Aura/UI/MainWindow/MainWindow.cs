@@ -14,6 +14,7 @@ internal sealed partial class MainWindow : Form
     internal CoverStore CoverStore { get; }
     internal Updates Updates { get; }
     internal ConnectionPill ConnectionPill { get; }
+    internal MixLabel MixLabel { get; }
     internal Notices Notices { get; }
     internal QuickPalette QuickPalette { get; }
     internal FilterPanel FilterPanel { get; }
@@ -90,6 +91,7 @@ internal sealed partial class MainWindow : Form
         CoverStore = new(this);
         Updates = new(this);
         ConnectionPill = new(this);
+        MixLabel = new(this);
         Notices = new(this);
         QuickPalette = new(this);
         FilterPanel = new(this);

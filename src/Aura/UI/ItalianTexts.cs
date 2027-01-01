@@ -941,5 +941,7 @@ internal static class ItalianTexts
         ["Spotify isn't responding. Aura tries again every 15 seconds."] =
             "Spotify non risponde. Aura riprova ogni 15 secondi.",
         ["This page will load by itself."] = "Questa pagina si caricherà da sola.",
+        ["Mix"] = "Mix",
+        ["Spotify mixes the songs of this playlist"] = "Spotify mixa i brani di questa playlist",
     };
 }

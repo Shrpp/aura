@@ -952,5 +952,7 @@ internal static class FrenchTexts
         ["Spotify isn't responding. Aura tries again every 15 seconds."] =
             "Spotify ne répond pas. Aura réessaie toutes les 15 secondes.",
         ["This page will load by itself."] = "Cette page se chargera toute seule.",
+        ["Mix"] = "Mix",
+        ["Spotify mixes the songs of this playlist"] = "Spotify mixe les titres de cette playlist",
     };
 }

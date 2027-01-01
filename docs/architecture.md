@@ -146,6 +146,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Global play counts | `UI/Screens/StreamCountsScreen.cs` |
 | Notices | `UI/Screens/Notices.cs`, `UI/Toast.cs` |
 | One-click update and versions over the internet | `UI/Screens/Updates.cs`, `Infrastructure/AppUpdate.cs`, `Infrastructure/UpdateFeed.cs` |
+| Playlists that Spotify mixes, and their label | `Services/MixedPlaylists.cs`, `UI/Screens/MixLabel.cs` |
 | The collection of the last time, to open without a connection | `Services/Library.Saved.cs` |
 | Notice of no connection, or of Spotify down, in the top bar | `UI/Screens/ConnectionPill.cs`, `Infrastructure/InternetCheck.cs` |
 | Covers, their light and their colour | `UI/Screens/CoverStore.cs`, `UI/Screens/Backdrop.cs`, `UI/CoverLight.cs` |

@@ -31,6 +31,8 @@ internal sealed partial class Library
 
     internal PlaylistVersions Versions { get; } = new();
 
+    internal MixedPlaylists Mixed { get; } = new();
+
     internal bool IsSaving { get; private set; }
 
     internal void Reset()
@@ -40,6 +42,7 @@ internal sealed partial class Library
         Artists.Reset();
         Saved.Clear();
         Versions.Forget();
+        Mixed.Forget();
         ForgetSaved();
     }
 

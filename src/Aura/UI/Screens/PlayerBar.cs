@@ -236,6 +236,8 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         }
         float titleWidth = Math.Min(room, Canvas.MeasureText(Player.CurrentTrack.Title, 15, 1) + 4);
         float artistWidth = Math.Min(room, Canvas.MeasureText(Player.CurrentTrack.Artist, 13) + 4);
+        float mixWidth = Player.IsMixing ? Window.MixLabel.Draw(x, middle + 11, 13) : 0;
+        artistWidth = Math.Min(room, artistWidth + mixWidth);
         float textWidth = Math.Max(titleWidth, artistWidth);
         if (Widgets.AddHitArea(0, y + 13, textX + titleWidth, 34, () => Navigate(Page.NowPlaying)))
             Widgets.SetTooltip(Translate("Show lyrics"), x + titleWidth / 2, middle);
@@ -251,7 +253,14 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             15,
             InkColor
         );
-        Window.DrawArtistLink(Player.CurrentTrack, x, middle + 1, room, 20, 13);
+        Window.DrawArtistLink(
+            Player.CurrentTrack,
+            x + mixWidth,
+            middle + 1,
+            room - mixWidth,
+            20,
+            13
+        );
         Window.DrawHeart(Player.CurrentTrack, x + textWidth + 26, middle);
     }
 

@@ -17,10 +17,12 @@ internal sealed partial class TrackFader(IAppHost host, Player player) : AppServ
     private int _isSettingVolume;
     private volatile float _sentGain = 1;
     private int _gainProcessId;
-    private bool FadesTracks =>
+    internal bool FadesTracks =>
         Settings.FadeSeconds > 0
         && Output.PrefersLocalOutput
         && Output.ReceiverRunning
+        // The mix of Spotify already joins the songs.
+        && !player.IsMixing
         && (
             Settings.FadesAlbums || player.Source?.ContextUri?.StartsWith("spotify:album:") != true
         );

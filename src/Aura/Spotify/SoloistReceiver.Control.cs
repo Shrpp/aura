@@ -178,6 +178,8 @@ internal sealed partial class SoloistReceiver
                 progress_ms = positionMs,
                 repeat_state = GetText(state["options"], "repeat"),
                 shuffle_state = state["options"]?["shuffle"]?.GetValue<bool>() == true,
+                // The Web API does not have it. Spotify changes it in the playlists that it mixes.
+                speed = state["options"]?["playback_speed"]?.GetValue<double>() ?? 1,
                 item = track == null
                     ? null
                     : new

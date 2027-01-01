@@ -159,11 +159,14 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
         string credits = Translate("Credits");
         float creditsWidth = Canvas.MeasureText(credits, 13, 1);
         float artistY = y + size + 55 * growth;
+        float mixWidth = Player.IsMixing
+            ? Window.MixLabel.Draw(x, artistY + 12 * growth, 16 * growth)
+            : 0;
         Window.DrawArtistLink(
             Player.CurrentTrack,
-            x,
+            x + mixWidth,
             artistY,
-            size - creditsWidth - 24,
+            size - creditsWidth - 24 - mixWidth,
             24 * growth,
             16 * growth
         );

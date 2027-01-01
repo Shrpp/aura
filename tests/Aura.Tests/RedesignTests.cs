@@ -858,6 +858,17 @@ internal sealed partial class MainWindow
         window.Tracks.AddRange(songs);
         window.ConnectionPill.Show(Connection.Fine);
         window.Updates.NewVersion = null;
+        string mixedUri = "spotify:playlist:" + window.CurrentItem.Id;
+        window.Library.Mixed.Learn(mixedUri, 1.07, true);
+        window.Player.ContextUri = mixedUri;
+        save("demo-mix", false);
+        save("demo-mix-compact", true);
+        var listPage = window.Page;
+        window.Page = Page.NowPlaying;
+        save("demo-mix-playing", false);
+        window.Page = listPage;
+        window.Player.ContextUri = "";
+        window.Library.Mixed.Forget();
         window.Page = Page.Liked;
         MoveTo(0);
         window.TrackListScreen.ListView = new ListView(Sort: ListSort.Artist).Toggle(
