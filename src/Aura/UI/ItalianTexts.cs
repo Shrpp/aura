@@ -940,5 +940,6 @@ internal static class ItalianTexts
         ["Spotify is having issues"] = "Spotify ha problemi",
         ["Spotify isn't responding. Aura tries again every 15 seconds."] =
             "Spotify non risponde. Aura riprova ogni 15 secondi.",
+        ["This page will load by itself."] = "Questa pagina si caricherà da sola.",
     };
 }

@@ -950,5 +950,6 @@ internal static class GermanTexts
         ["Spotify is having issues"] = "Spotify hat Probleme",
         ["Spotify isn't responding. Aura tries again every 15 seconds."] =
             "Spotify antwortet nicht. Aura versucht es alle 15 Sekunden erneut.",
+        ["This page will load by itself."] = "Diese Seite lädt von selbst.",
     };
 }

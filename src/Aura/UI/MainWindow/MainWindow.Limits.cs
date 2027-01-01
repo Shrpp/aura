@@ -67,21 +67,25 @@ internal sealed partial class MainWindow
             RunAndReport(ArtistScreen.LoadAlbumsAsync);
         else if (Page == Page.Search && SearchScreen.Offsets.All(offset => offset == 0))
             RunAndReport(() => SearchScreen.FetchAsync(true));
-        else if (PageItems?.Items.Count == 0)
+        else if (PageItems is { IsFresh: false } or { Items.Count: 0 })
             RunAndReport(ReloadPageItemsAsync);
         else if (TrackListScreen.CanFilterList && Tracks.Count == 0)
             RunAndReport(LoadTrackPageAsync);
+        else if (IsListPage(Page) && ScrollTarget == 0)
+            RunAndReport(TrackListScreen.RefreshAsync);
         else
             LoadMoreRows();
         Invalidate();
     }
 
-    /// <summary>Takes the place of an empty list when a limit is the reason.</summary>
-    /// <returns>False when there is no limit, so the page can show its own text.</returns>
+    /// <summary>
+    /// Takes the place of an empty list when the reason is a limit or the connection.
+    /// </summary>
+    /// <returns>False when there is no such reason, so the page can show its own text.</returns>
     internal bool DrawLimitNotice(string kind, float y)
     {
         if (!Spotify.IsLimited(kind))
-            return false;
+            return ConnectionPill.DrawNotice(y);
         var until = Spotify.GetLimit(kind);
         string title = string.Format(
             Translate("Spotify has limited {0}"),

@@ -256,12 +256,23 @@ internal sealed partial class MainWindow
         Invalidate();
     }
 
+    private long _userActedAt;
+
+    /// <summary>
+    /// The user just pressed something and waits for it. Opening a page does not count, because the
+    /// page itself says what is missing.
+    /// </summary>
+    internal bool IsUserWaiting => NowMs - _userActedAt < 5000 && _pageShownAt < _userActedAt;
+
+    internal void NoteUserAction() => _userActedAt = NowMs;
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         if (e.Button == MouseButtons.XButton1)
             NavigateBack();
         if (e.Button != MouseButtons.Left)
             return;
+        NoteUserAction();
         Widgets.Pointer = new(e.X / Canvas.Scale, e.Y / Canvas.Scale);
         int index = Widgets.FindHitArea(Widgets.Pointer);
         if (index >= 0)
@@ -336,6 +347,7 @@ internal sealed partial class MainWindow
 
     protected override bool ProcessCmdKey(ref Message msg, Keys key)
     {
+        NoteUserAction();
         if (IsFullScreen && (key & Keys.KeyCode) == Keys.Tab)
             ShowControls();
         if (SettingsScreen.ChooseKeys(key))

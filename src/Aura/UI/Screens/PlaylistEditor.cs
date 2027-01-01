@@ -9,7 +9,14 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
     private const int MaxPlaylistChoices = 40;
     private const int TracksPerRequest = 100;
     private const int TracksPerPage = 50;
-    internal string OwnUserId { get; set; } = "";
+    internal string OwnUserId
+    {
+        get => Library.UserId;
+        set => Library.UserId = value;
+    }
+
+    /// <summary>The name comes from this PC, so the account still has to be read.</summary>
+    internal bool IsUserFromDisk { get; set; }
     internal List<Song> NewPlaylistTracks { get; set; } = [];
 
     internal bool CanEdit(MediaItem playlist) =>
@@ -17,9 +24,12 @@ internal sealed partial class PlaylistEditor(MainWindow window) : AppScreen(wind
 
     internal async Task ReadOwnUserAsync()
     {
-        if (OwnUserId != "")
+        if (OwnUserId != "" && !IsUserFromDisk)
             return;
         var account = await Spotify.TrySendAsync("me");
+        if (account == null)
+            return;
+        IsUserFromDisk = false;
         OwnUserId = GetText(account, "id");
         Window.ReadAccountPicture(account);
     }

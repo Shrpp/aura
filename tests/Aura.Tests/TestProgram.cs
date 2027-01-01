@@ -10,7 +10,7 @@ internal static class TestProgram
         {
             Console.Error.WriteLine(
                 "Usage: Aura.Tests <output-folder>, --live-lyrics, --soloist-recovery, "
-                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --paint-parts, --usage, --memory, --stops, --focus, --startup, --long-use=<seconds>, --palette, --guide [language], --liked [language], --lyrics [language] or --window=<profile-folder> [--demo]"
+                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --paint-parts, --usage, --memory, --stops, --focus, --startup, --long-use=<seconds>, --palette, --guide [language], --liked [language], --lyrics [language], --song-change [language] or --window=<profile-folder> [--demo]"
             );
             return 2;
         }
@@ -61,9 +61,13 @@ internal static class TestProgram
             return 0;
         }
 
-        if (args[0] is "--liked" or "--lyrics")
+        if (args[0] is "--liked" or "--lyrics" or "--song-change")
         {
-            MainWindow.ShowLikedTour(args.Length > 1 ? args[1] : "en", args[0] == "--lyrics");
+            MainWindow.ShowLikedTour(
+                args.Length > 1 ? args[1] : "en",
+                args[0] == "--lyrics",
+                args[0] == "--song-change"
+            );
             return 0;
         }
 

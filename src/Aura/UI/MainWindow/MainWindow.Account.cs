@@ -62,13 +62,26 @@ internal sealed partial class MainWindow
         HomeScreen.Refresh();
     }
 
+    private int _failuresSeen;
+
     /// <summary>The connection came back. What could not be read without it is asked now.</summary>
     internal void CatchUp()
     {
         Updates.CheckOnReturn(NowMs);
         Player.NextPollAt = 0;
-        if (Spotify.Connected && Library.Playlists.Items.Count == 0)
+        // A short cut that nobody noticed needs no more requests.
+        if (!Spotify.Connected || Spotify.FailureCount == _failuresSeen)
+            return;
+        _failuresSeen = Spotify.FailureCount;
+        CoverStore.CoverRetryAt.Clear();
+        if (!IsTestMode)
+            RunAndReport(PlaylistEditor.ReadOwnUserAsync);
+        if (!Library.Playlists.IsFresh && Page != Page.Playlists)
             RunAndReport(LoadLibraryAsync);
+        else if (Page != Page.Home)
+            HomeScreen.Refresh();
+        foreach (string kind in PageRequestKinds.Take(Page == Page.Artist ? 2 : 1))
+            RetryPage(kind);
     }
 
     internal void SignOut()

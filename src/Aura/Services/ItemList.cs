@@ -26,7 +26,22 @@ internal sealed class ItemList(Func<string, Task<ItemPage>> read)
 
     internal bool IsLoading { get; private set; }
 
+    /// <summary>Spotify gave it since Aura opened. Otherwise it is what this PC remembers.</summary>
+    internal bool IsFresh { get; private set; }
+
     internal event Action Changed;
+
+    /// <summary>A page arrived from Spotify.</summary>
+    internal event Action Read;
+
+    /// <summary>Shows what this PC remembers until Spotify answers.</summary>
+    internal void Restore(IReadOnlyCollection<MediaItem> items, int total)
+    {
+        if (IsFresh || Items.Count > 0)
+            return;
+        Items.AddRange(items);
+        Total = total;
+    }
 
     internal Task ReloadAsync() => LoadAsync(Start);
 
@@ -48,6 +63,8 @@ internal sealed class ItemList(Func<string, Task<ItemPage>> read)
             Items.AddRange(page.Items.Where(item => known.Add(item.Id)));
             Next = page.Next;
             Total = page.Total;
+            IsFresh = true;
+            Read?.Invoke();
         }
         finally
         {
@@ -82,7 +99,7 @@ internal sealed class ItemList(Func<string, Task<ItemPage>> read)
     internal void Reset()
     {
         _ticket++;
-        IsLoading = false;
+        IsLoading = IsFresh = false;
         Next = "";
         Total = 0;
         Items.Clear();

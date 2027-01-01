@@ -144,7 +144,7 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
             Widgets.SetTooltip(Translate("Open in Spotify"), x + size / 2, y + size / 2);
         // It shrinks towards the title, so that both stay in line on the left.
         float inset = size * PausedCoverInset * GetPausedAmount();
-        DrawCover(Player.CurrentTrack.Cover, x, y + inset, size - inset);
+        Window.SongChange.DrawCovers(x, y + inset, size - inset);
         Window.DrawSongTitle(
             MainWindow.MarqueeSlot.NowPlaying,
             Player.CurrentTrack,
@@ -175,6 +175,7 @@ internal sealed partial class NowPlayingScreen(MainWindow window) : AppScreen(wi
             () => Window.CreditsPanel.Open(track)
         );
         Window.DrawHeart(Player.CurrentTrack, x + size - 12, y + size + 36 * growth);
+        Window.SongChange.DrawName(x, y + size + 82 * growth, size, 13 * growth);
     }
 
     private void DrawMissingLyrics(float x, float y, float width)

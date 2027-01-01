@@ -20,6 +20,7 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
 
     private (int Main, int Second) _coverFrom = (InkColor, InkColor);
     private (int Main, int Second) _coverTo = (InkColor, InkColor);
+    private (int Main, int Second) _shownColors = (InkColor, InkColor);
     private long _coverColorsAt;
 
     /// <summary>The two main colours of the current cover, as they are. The ink without one.</summary>
@@ -29,9 +30,11 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
         {
             var target = Player.CurrentTrack == null ? (InkColor, InkColor) : _coverTo;
             float progress = Motion.GetProgress(_coverColorsAt, ColorChangeMs);
-            return (
-                BlendRgb(_coverFrom.Main, target.Item1, progress),
-                BlendRgb(_coverFrom.Second, target.Item2, progress)
+            return _shownColors = Window.SongChange.Blend(
+                (
+                    BlendRgb(_coverFrom.Main, target.Item1, progress),
+                    BlendRgb(_coverFrom.Second, target.Item2, progress)
+                )
             );
         }
     }
@@ -40,7 +43,8 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
     {
         if (colors == _coverTo)
             return;
-        _coverFrom = CoverColors;
+        // The song already changed, so only what was seen last has the part of the next cover.
+        _coverFrom = _shownColors;
         _coverTo = colors;
         _coverColorsAt = NowMs;
         Motion.Animate(ColorChangeMs);
@@ -167,9 +171,15 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
         if (AccentSource == url)
             return;
         AccentSource = url;
-        var (main, second) = ArtistScreen.ExtractPalette(cover);
+        var (main, _) = ArtistScreen.ExtractPalette(cover);
         SetAccent(GetReadableAccent(main));
-        SetCoverColors((GetVisible(main), GetVisible(second)));
+        SetCoverColors(ReadCoverColors(cover));
+    }
+
+    internal static (int Main, int Second) ReadCoverColors(Bitmap cover)
+    {
+        var (main, second) = ArtistScreen.ExtractPalette(cover);
+        return (GetVisible(main), GetVisible(second));
     }
 
     private async void RenderLight(

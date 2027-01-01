@@ -180,6 +180,7 @@ internal sealed partial class MainWindow
         if (IsMiniPlayer || OpenOverlay == Overlay.Welcome || !Backdrop.HasClouds)
             Canvas.Graphics.Clear(ToColor(BackgroundColor));
         ScrollLimit = 0;
+        SongChange.Update();
         if (IsMiniPlayer)
             MiniPlayer.Draw();
         else if (OpenOverlay == Overlay.Welcome)
