@@ -14,7 +14,6 @@ internal sealed partial class MainWindow : Form
     internal CoverStore CoverStore { get; }
     internal Updates Updates { get; }
     internal ConnectionPill ConnectionPill { get; }
-    internal SongChange SongChange { get; }
     internal Notices Notices { get; }
     internal QuickPalette QuickPalette { get; }
     internal FilterPanel FilterPanel { get; }
@@ -91,7 +90,6 @@ internal sealed partial class MainWindow : Form
         CoverStore = new(this);
         Updates = new(this);
         ConnectionPill = new(this);
-        SongChange = new(this);
         Notices = new(this);
         QuickPalette = new(this);
         FilterPanel = new(this);
@@ -447,10 +445,6 @@ internal sealed partial class MainWindow : Form
             Invalidate();
         if (ShouldShowLoader && !Motion.IsRunning && WindowState != FormWindowState.Minimized)
             Motion.Animate(160);
-        // Without clouds nothing else moves that page while the next cover grows.
-        if (SongChange.Amount > 0 && Page == Page.NowPlaying && Player.IsPlaying)
-            if (!Backdrop.AreCloudsMoving)
-                Motion.Animate(1100);
         if (Player.IsPlaying && WindowState != FormWindowState.Minimized)
         {
             int height = Canvas.ToPixels(PlayerHeight + 8);

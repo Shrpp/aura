@@ -695,67 +695,6 @@ internal sealed partial class MainWindow
         window.StreamCountsScreen.Timer.Dispose();
     }
 
-    private static void TestSongChange(
-        Action<bool, string> check,
-        MainWindow window,
-        Action<string, int, int> save
-    )
-    {
-        var player = window.Player;
-        var change = window.SongChange;
-        var page = window.Page;
-        var (song, positionMs, repeat) = (
-            player.CurrentTrack,
-            player.PositionMs,
-            player.RepeatMode
-        );
-        var upcoming = player.Upcoming.ToList();
-        player.RepeatMode = 0;
-        window.Page = Page.NowPlaying;
-        player.PositionMs = song.Duration / 2;
-        save("song-change-before", 1170, 758);
-        var before = window.Backdrop.CoverColors;
-        check(change.Amount == 0, "in the middle of a song the next one does not show");
-        player.PositionMs = song.Duration - 3000;
-        save("song-change", 1170, 758);
-        save("song-change-compact", 880, 610);
-        check(
-            change.Amount is > .5f and < 1
-                && change.Next.Id == upcoming[0].Id
-                && window.Backdrop.CoverColors != before,
-            "near the end, the cover and the colours of the next song arrive"
-        );
-        bool shownBefore = change.IsFinishing;
-        window.Motion.IsEnabled = true;
-        player.CurrentTrack = upcoming[0];
-        change.Update();
-        bool finishes = change.IsFinishing;
-        player.CurrentTrack = song;
-        change.Update();
-        check(
-            !shownBefore && finishes && !change.IsFinishing,
-            "the cover grows to its whole size when the expected song starts, and not with another"
-        );
-        window.Motion.IsEnabled = false;
-        player.RepeatMode = 2;
-        change.Update();
-        check(change.Next == null && change.Amount == 0, "a song on repeat has no next one");
-        player.RepeatMode = 0;
-        player.Upcoming.Clear();
-        change.Update();
-        check(change.Amount == 0, "without a queue there is nothing to show");
-        player.Upcoming.AddRange(upcoming);
-        check(
-            SongChange.GetAmount(180000, 180000) == 1
-                && SongChange.GetAmount(172000, 180000) == 0
-                && SongChange.GetAmount(7000, 12000) == 0
-                && SongChange.GetAmount(0, 0) == 0,
-            "the next song takes eight seconds, or less in a short one"
-        );
-        (player.PositionMs, player.RepeatMode, window.Page) = (positionMs, repeat, page);
-        change.Update();
-    }
-
     private static void TestDjButton(
         Action<bool, string> check,
         MainWindow window,
@@ -779,7 +718,6 @@ internal sealed partial class MainWindow
             "without music it has the colour of the text"
         );
         window.Player.CurrentTrack = track;
-        TestSongChange(check, window, save);
         TestClouds(check);
         check(
             ProcessSpeed.SetFull(true) && ProcessSpeed.SetFull(false),

@@ -179,17 +179,13 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         {
             _lastPlayerCover = _playerCover;
             _playerCover = cover;
-            // The cover that was already growing goes on from there.
-            PlayerCoverAt = Window.SongChange.IsFinishing ? 0 : NowMs;
+            PlayerCoverAt = NowMs;
             Motion.Animate(PlayerCoverMs);
         }
         float progress = Motion.GetProgress(PlayerCoverAt, PlayerCoverMs);
         if (progress >= 1 || _lastPlayerCover == null)
         {
-            if (cover == Player.CurrentTrack?.Cover)
-                Window.SongChange.DrawCovers(x, y, size);
-            else
-                Window.CoverStore.Draw(cover, x, y, size);
+            Window.CoverStore.Draw(cover, x, y, size);
             return;
         }
         var state = Canvas.Graphics.Save();

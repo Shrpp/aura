@@ -152,7 +152,6 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Long lists of songs, encrypted | `Infrastructure/SavedJson.cs`, `Infrastructure/ServiceSecret.cs` |
 | Memory given back when nothing moves | `UI/MainWindow/MainWindow.Memory.cs` |
 | Speed while another program has the focus | `Infrastructure/ProcessSpeed.cs`, `UI/MainWindow/MainWindow.Memory.cs` |
-| The next cover while a song ends | `UI/Screens/SongChange.cs` |
 | Moving clouds: lyrics, DJ button and Liked Songs | `UI/Clouds.cs`, `UI/Screens/Backdrop.Clouds.cs`, `UI/Screens/CloudPatch.cs`, `UI/PixelCopy.cs`, `UI/Screens/LikedCover.cs` |
 | **Drawing** | |
 | Texts, shapes, outlines and keys | `UI/Canvas/` |

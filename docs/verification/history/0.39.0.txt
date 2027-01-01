@@ -342,12 +342,6 @@ OK   the second press does it, and the button tells
 OK   opening another section forgets the question
 OK   the DJ has two colours of the cover unless the user prefers the photo
 OK   without music it has the colour of the text
-OK   in the middle of a song the next one does not show
-OK   near the end, the cover and the colours of the next song arrive
-OK   the cover grows to its whole size when the expected song starts, and not with another
-OK   a song on repeat has no next one
-OK   without a queue there is nothing to show
-OK   the next song takes eight seconds, or less in a short one
 OK   the clouds only change with time
 OK   with a white cover the clouds stay dark enough for a white heart
 OK   clouds drawn in strips are the same as in one picture
@@ -364,12 +358,6 @@ OK   the second press does it, and the button tells
 OK   opening another section forgets the question
 OK   the DJ has two colours of the cover unless the user prefers the photo
 OK   without music it has the colour of the text
-OK   in the middle of a song the next one does not show
-OK   near the end, the cover and the colours of the next song arrive
-OK   the cover grows to its whole size when the expected song starts, and not with another
-OK   a song on repeat has no next one
-OK   without a queue there is nothing to show
-OK   the next song takes eight seconds, or less in a short one
 OK   the clouds only change with time
 OK   with a white cover the clouds stay dark enough for a white heart
 OK   clouds drawn in strips are the same as in one picture

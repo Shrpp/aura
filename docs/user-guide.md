@@ -171,8 +171,6 @@ The **mini player** (Ctrl + M) shows the line that is sung while a song with tim
 
 While this view or the mini player is open, Aura asks [LRCLIB](https://lrclib.net/docs), a free service, and sends it the title, artist, album and length. If there are no timed lyrics for your edition, it uses those of another edition by the same artist with almost the same length, but never mixes the original with a live, acoustic, remixed or sped up one. You can turn off other editions or adjust the timing in **Settings → Lyrics**. The adjustment applies to every song. **+** makes the lyrics later, **−** makes them earlier, and pressing the time returns to normal. Some songs have no lyrics. In that case you can look for them in Musixmatch from the browser.
 
-In the last eight seconds of a song, the next cover grows from a corner of the current one, its colours arrive in the background and its name appears below the artist. Spotify does not tell other apps when it mixes two songs, so Aura follows the end of the song. It respects the Windows option to reduce animations.
-
 ### Credits
 
 They are in **Now playing** and in the right-click menu of each song. They show artists, album, date, label and rights. Writers and producers are only shown in Spotify.
