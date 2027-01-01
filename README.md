@@ -16,7 +16,7 @@ Windows may warn that it does not know the app, because it has no paid certifica
 
 - **Its own DJ.** It mixes your music with discoveries, and learns from what you skip and what you hear to the end.
 - **Synchronised lyrics.** Click a line to jump to that moment. The mini player shows the line that is sung.
-- **Playlists your way.** Filter by genre, artist or era, sort by column, edit your playlists and find repeated songs.
+- **Playlists your way.** Filter by artist, album, era, date or duration, sort by column, edit your playlists and find repeated songs.
 - **A clear queue.** Move, remove or shuffle songs without cutting the one that is playing.
 - **Sound.** Fade between songs and an optional equalizer.
 - **Quick palette.** Ctrl K jumps to a song, a playlist or a setting as you type. It can also open over any other app.

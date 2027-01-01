@@ -118,7 +118,13 @@ internal sealed partial class MainWindow
             _ => null,
         };
 
-    private Task ReloadPageItemsAsync() => ShowLoaderAsync(PageItems.ReloadAsync());
+    private async Task ReloadPageItemsAsync()
+    {
+        var items = PageItems;
+        await ShowLoaderAsync(items.ReloadAsync());
+        if (items == Library.Playlists)
+            await CollectionScreen.ReadAllPlaylistsAsync();
+    }
 
     private async Task ShowLoaderAsync(Task loading)
     {

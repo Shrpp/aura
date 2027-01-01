@@ -5,9 +5,8 @@ internal sealed partial class HomeScreen
     private const int HomeRefreshMs = 20 * 60000;
 
     // Spotify counts requests in windows of 30 seconds, so this part waits for the next one.
-    private const int ReleasesDelayMs = 40000;
+    private const int SuggestionsDelayMs = 40000;
     private const int RecentItemCount = 5;
-    private const int ReleasesShown = 4;
     internal List<MediaItem> RecentItems { get; } = [];
     internal bool HasRecentHistory { get; set; }
     private bool _isLoadingHome;
@@ -22,7 +21,6 @@ internal sealed partial class HomeScreen
         LikedSongs.ForgetSaved();
         Window.LikedReader.Forget();
         TrackListScreen.ForgetSavedCharts();
-        Window.GenreReader.Forget();
         Window.KnownMusic.Forget();
         Dj.DailyMix = [];
         Dj.DailyMixer = null;
@@ -50,19 +48,20 @@ internal sealed partial class HomeScreen
         int sessionEpoch = Spotify.SessionEpoch;
         bool IsCurrent() => !IsDisposed && sessionEpoch == Spotify.SessionEpoch;
         _isLoadingHome = true;
-        RunAndReport(LoadFeaturedCoversAsync);
+        LoadFeaturedCovers();
         try
         {
             Dj.ReadSuggestions();
-            bool hasReleases = Window.Releases.ReadSaved();
+            // The news go first, and one request at a time, next to the rest.
+            RunAndReport(() => LoadNewsAsync(IsCurrent));
             await LoadRecentAsync(IsCurrent);
             await Dj.PrepareDailyMixAsync(IsCurrent);
-            if (!hasReleases || !Dj.HasTodaysSuggestions)
-                await Task.Delay(ReleasesDelayMs);
-            if (!Dj.HasTodaysSuggestions && IsCurrent())
-                await Dj.FindSuggestionsAsync(IsCurrent);
-            if (!hasReleases && IsCurrent())
-                await Window.Releases.LoadForHomeAsync(IsCurrent);
+            if (!Dj.HasTodaysSuggestions)
+            {
+                await Task.Delay(SuggestionsDelayMs);
+                if (IsCurrent())
+                    await Dj.FindSuggestionsAsync(IsCurrent);
+            }
             if (IsCurrent())
                 HomeLoadedAt = NowMs;
         }
@@ -75,6 +74,25 @@ internal sealed partial class HomeScreen
             _isLoadingHome = false;
         }
     }
+
+    /// <summary>What is saved appears at once. The songs of the newest releases come later.</summary>
+    internal async Task LoadNewsAsync(Func<bool> isCurrent)
+    {
+        var releases = Window.Releases;
+        bool hasToday = releases.ReadSaved();
+        await LoadNewsSongsAsync(isCurrent);
+        if (hasToday || !isCurrent())
+            return;
+        await releases.LoadForHomeAsync(isCurrent);
+        if (isCurrent())
+            await LoadNewsSongsAsync(isCurrent);
+    }
+
+    private Task LoadNewsSongsAsync(Func<bool> isCurrent) =>
+        Window.Releases.LoadSongsAsync(
+            ChooseReleases().Select(release => release.Album).ToList(),
+            isCurrent
+        );
 
     internal async Task LoadRecentAsync(Func<bool> isCurrent)
     {

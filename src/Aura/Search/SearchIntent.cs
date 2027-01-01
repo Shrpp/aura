@@ -184,7 +184,8 @@ internal sealed record SearchIntent(
         bool isRequest = isMine || saysMusic && (clues > 0 || artist != "") || clues > 1;
         bool combinesArtist = artist != "" && clues > 0;
         return isRequest || combinesArtist
-            ? new(genre, fromYear, toYear, mood, artist, isMine)
+            // Nobody says the genre of a saved song, so Spotify looks for that genre.
+            ? new(genre, fromYear, toYear, mood, artist, isMine && genre == "")
             : null;
     }
 
@@ -271,21 +272,13 @@ internal sealed record SearchIntent(
         return string.Join("   ·   ", parts);
     }
 
-    /// <param name="findGenres">The genres of an artist, by identifier.</param>
-    internal List<Song> Filter(IEnumerable<Song> tracks, Func<string, string[]> findGenres)
+    internal List<Song> Filter(IEnumerable<Song> tracks)
     {
         string artist = NameMatch.Normalize(Artist);
         return tracks
             .Where(track =>
                 (artist == "" || NameMatch.Normalize(track.Artist).Contains(artist))
                 && (!HasYears || track.Year >= FromYear && track.Year <= ToYear)
-                && (
-                    Genre == ""
-                    || findGenres(track.ArtistId)
-                        .Any(genre =>
-                            NameMatch.Normalize(genre).Contains(NameMatch.Normalize(Genre))
-                        )
-                )
             )
             .ToList();
     }

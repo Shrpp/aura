@@ -15,6 +15,8 @@ internal sealed partial class MainWindow : Form
     internal Updates Updates { get; }
     internal Notices Notices { get; }
     internal QuickPalette QuickPalette { get; }
+    internal FilterPanel FilterPanel { get; }
+    internal DeletePlaylistPanel DeletePlaylistPanel { get; }
     internal CreditsPanel CreditsPanel { get; }
     internal GuideScreen GuideScreen { get; }
     internal SoloistReceiver Receiver { get; }
@@ -28,6 +30,7 @@ internal sealed partial class MainWindow : Form
     internal LikedCover LikedCover { get; }
     internal CollectionScreen CollectionScreen { get; }
     internal ReleasesScreen ReleasesScreen { get; }
+    internal SpotifyListsScreen SpotifyListsScreen { get; }
     internal DuplicatesScreen DuplicatesScreen { get; }
     internal DevicesScreen DevicesScreen { get; }
     internal HomeScreen HomeScreen { get; }
@@ -37,7 +40,6 @@ internal sealed partial class MainWindow : Form
     internal ReportScreen ReportScreen { get; }
     internal SpotifyClient Spotify { get; }
     internal List<Song> Tracks { get; } = [];
-    internal GenreReader GenreReader { get; }
     internal KnownMusic KnownMusic { get; }
     internal LikedReader LikedReader { get; }
     internal ReleaseReader Releases { get; }
@@ -70,7 +72,6 @@ internal sealed partial class MainWindow : Form
         LikedSongs = CreateLikedSongs();
         Library = new(Spotify);
         Library.Changed += Invalidate;
-        GenreReader = new(Spotify, !IsTestMode);
         Releases = new(Spotify, IsTestMode);
         KnownMusic = new(LikedSongs, Library);
         LikedReader = new(this);
@@ -89,6 +90,8 @@ internal sealed partial class MainWindow : Form
         Updates = new(this);
         Notices = new(this);
         QuickPalette = new(this);
+        FilterPanel = new(this);
+        DeletePlaylistPanel = new(this);
         CreditsPanel = new(this);
         GuideScreen = new(this);
         SoloistScreen = new(this);
@@ -101,6 +104,7 @@ internal sealed partial class MainWindow : Form
         LikedCover = new(this);
         CollectionScreen = new(this);
         ReleasesScreen = new(this);
+        SpotifyListsScreen = new(this);
         DuplicatesScreen = new(this);
         DuplicatesScreen.Remover.Changed += Invalidate;
         DevicesScreen = new(this);
@@ -152,6 +156,8 @@ internal sealed partial class MainWindow : Form
                     RunAndReport(PlaylistDetails.SaveAsync);
                 else if (OpenOverlay == Overlay.Palette)
                     QuickPalette.RunPaletteRow(QuickPalette.PaletteIndex);
+                else if (FilterPanel.IsOpen)
+                    FilterPanel.ToggleFirst();
                 else if (Page == Page.Search)
                     RunAndReport(async () =>
                     {
@@ -169,6 +175,11 @@ internal sealed partial class MainWindow : Form
                 return;
             if (OpenOverlay == Overlay.Palette)
                 QuickPalette.FindInPalette();
+            else if (FilterPanel.IsOpen)
+            {
+                QueuePanel.Scroll = 0;
+                Invalidate();
+            }
             else if (Page == Page.Search)
                 SearchScreen.OnTextChanged();
             else if (TrackListScreen.IsFilteringList)
@@ -201,6 +212,8 @@ internal sealed partial class MainWindow : Form
                 ApplyGlobalShortcuts();
                 WatchSpeakers();
                 PinnedIcon.Renew();
+                // Versions before 0.38 kept the genres of the artists.
+                ServiceSecret.Delete(ServiceSecret.GetFile("genres"));
                 SettingsScreen.ApplyEqualizer();
                 StreamCountsScreen.ApiKey = ServiceSecret.Read(
                     ServiceSecret.GetFile(StreamCountsScreen.Service)
@@ -278,7 +291,15 @@ internal sealed partial class MainWindow : Form
         bool isTyping =
             OpenOverlay == Overlay.None && (Page == Page.Search || TrackListScreen.IsFilteringList);
         bool isShown =
-            !IsMiniPlayer && (isWelcome || isNaming || isEditing || isInPalette || isTyping);
+            !IsMiniPlayer
+            && (
+                isWelcome
+                || isNaming
+                || isEditing
+                || isInPalette
+                || FilterPanel.ShowsField
+                || isTyping
+            );
         InputBox.Visible = isShown;
         // The details place it next to their other field.
         if (!isShown || isEditing)
@@ -297,6 +318,8 @@ internal sealed partial class MainWindow : Form
             var field = PlaylistEditor.NewPlaylistField;
             PlaceField(InputBox, field.X + 14, field.Y, field.Width - 28, field.Height - 1, 16);
         }
+        else if (FilterPanel.ShowsField)
+            FilterPanel.Layout();
         else if (isInPalette)
         {
             var field = QuickPalette.PaletteField;

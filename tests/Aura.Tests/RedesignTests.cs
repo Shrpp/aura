@@ -650,7 +650,6 @@ internal sealed partial class MainWindow
                 )),
             ]
         );
-        SaveMenu("demo-menu-filter", [new("1990s", () => { }), new("2000s", () => { })]);
         window.ScrollTarget = 8;
         window.SnapScroll();
         Save("demo-playlist-scrolled");
@@ -819,6 +818,8 @@ internal sealed partial class MainWindow
         window.CloseOverlay();
     }
 
+    private const float ContentLeftForFilters = 120;
+
     private static void SaveListSnapshots(MainWindow window, Action<string, bool> save)
     {
         void MoveTo(int row)
@@ -848,10 +849,32 @@ internal sealed partial class MainWindow
         window.Updates.NewVersion = null;
         window.Page = Page.Liked;
         MoveTo(0);
-        window.TrackListScreen.ListView = new(Decade: 1990, Sort: ListSort.Artist);
+        window.TrackListScreen.ListView = new ListView(Sort: ListSort.Artist).Toggle(
+            ListFilter.Era,
+            "1990"
+        );
         save("demo-liked-filtered", false);
         save("demo-liked-filtered-compact", true);
+        foreach (var filter in new[] { ListFilter.Era, ListFilter.Artist, ListFilter.Added })
+        {
+            window.FilterPanel.Open(filter, new(ContentLeftForFilters, 340));
+            window._overlayOpenedAt = 0;
+            save("demo-filter-" + filter.ToString().ToLowerInvariant(), false);
+            save($"demo-filter-{filter.ToString().ToLowerInvariant()}-compact", true);
+            window.CloseOverlay();
+        }
         window.TrackListScreen.ListView = TrackListScreen.DefaultListView;
+        window.DeletePlaylistPanel.Show(window.Library.Playlists.Items[1]);
+        window._overlayOpenedAt = 0;
+        save("demo-delete-playlist", false);
+        window.CloseOverlay();
+        window.Page = Page.SpotifyLists;
+        save("demo-spotify-lists", false);
+        save("demo-spotify-lists-compact", true);
+        window.Page = Page.Playlists;
+        window.Widgets.Pointer = new(330, 300);
+        save("demo-collection-hover", false);
+        window.Widgets.Pointer = new(-1, -1);
         window.Page = Page.Album;
         window.Library.Saved["spotify:album:item1"] = true;
         save("demo-album", false);

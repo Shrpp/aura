@@ -1,6 +1,6 @@
 namespace Aura;
 
-/// <summary>The collection as covers. The other view is the list of large names.</summary>
+/// <summary>The collection as covers. The other view is a list.</summary>
 internal sealed partial class CollectionScreen
 {
     private const float TileGap = 22;
@@ -44,21 +44,29 @@ internal sealed partial class CollectionScreen
     }
 
     /// <param name="describe">The second line of each tile. Without it, what the item says.</param>
-    internal void DrawTiles(List<MediaItem> items, float top, Func<int, string> describe = null)
+    /// <param name="prepare">Runs for each tile in sight, before drawing it.</param>
+    internal void DrawTiles(
+        List<MediaItem> items,
+        float top,
+        Func<int, string> describe = null,
+        Action<int> prepare = null
+    )
     {
         float size = GridTileSize;
         float rowHeight = size + TileTextHeight;
         for (int i = 0; i < items.Count; i++)
         {
             float y = top + i / GridColumns * rowHeight;
-            if (Window.IsInViewport(y, rowHeight))
-                DrawCollectionTile(
-                    items[i],
-                    ContentLeft + i % GridColumns * (size + TileGap),
-                    y,
-                    size,
-                    describe?.Invoke(i) ?? GetItemDetail(items[i])
-                );
+            if (!Window.IsInViewport(y, rowHeight))
+                continue;
+            prepare?.Invoke(i);
+            DrawCollectionTile(
+                items[i],
+                ContentLeft + i % GridColumns * (size + TileGap),
+                y,
+                size,
+                describe?.Invoke(i) ?? GetItemDetail(items[i])
+            );
         }
     }
 
@@ -86,6 +94,7 @@ internal sealed partial class CollectionScreen
                 RunAndReport(() => Window.TrackListScreen.PlayWholeListAsync(item, page))
             );
             Canvas.DrawRoundPlayButton(buttonX, buttonY, button);
+            DrawMoreButton(item, page, x + size - 27, y + 27);
         }
         int alignment = isArtist ? 1 : 0;
         bool isChanged = Library.Versions.IsChanged(item);
@@ -94,6 +103,21 @@ internal sealed partial class CollectionScreen
         float nameWidth = size - (isChanged ? 18 : 0);
         Canvas.DrawLabel(item.Name, x, y + size + 7, nameWidth, 21, 15, InkColor, 1, alignment);
         Canvas.DrawLabel(detail, x, y + size + 28, size, 19, 13, MutedColor, 0, alignment);
+    }
+
+    private void DrawMoreButton(MediaItem item, Page page, float centerX, float centerY)
+    {
+        const float size = 34;
+        float left = centerX - size / 2;
+        float top = centerY - size / 2;
+        bool isHovered = Widgets.AddHitArea(left, top, size, size, () =>
+            Window.ShowItemMenu(item, page, new(left, top + size + 4))
+        );
+        int opacity = isHovered ? 225 : 165;
+        Canvas.FillShape(left, top, size, size, Color.FromArgb(opacity, Color.Black), size / 2);
+        Canvas.DrawIcon(Icons.More, centerX, centerY, 17, OnCoverColor);
+        if (isHovered)
+            Widgets.SetTooltip(Translate("More options"), centerX, centerY);
     }
 
     internal Page GetItemPage() =>

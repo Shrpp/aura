@@ -22,19 +22,42 @@ internal sealed partial class HomeScreen
         + (SpotifyLists.Countries.Length + columns - 1) / columns * ShortcutHeight
         + SectionGap;
 
-    private async Task LoadFeaturedCoversAsync()
+    private readonly HashSet<string> _requestedCovers = [];
+    private readonly SemaphoreSlim _coverTurns = new(4);
+
+    private void LoadFeaturedCovers()
     {
-        foreach (var item in SpotifyLists.Featured.Where(item => item.Cover == ""))
-            try
-            {
-                FeaturedCovers[item.Id] = await SpotifyClient.GetPlaylistCoverAsync(item.Id);
+        // The ones that failed or are old have another chance.
+        _requestedCovers.Clear();
+        foreach (var item in SpotifyLists.Featured)
+            RequestCover(item);
+    }
+
+    /// <summary>Asks once for the cover of a playlist of Spotify, a few at a time.</summary>
+    internal void RequestCover(MediaItem item)
+    {
+        if (item.Cover == "" && !IsTestMode && _requestedCovers.Add(item.Id))
+            RunAndReport(() => LoadCoverAsync(item.Id));
+    }
+
+    private async Task LoadCoverAsync(string id)
+    {
+        await _coverTurns.WaitAsync();
+        try
+        {
+            FeaturedCovers[id] = await SpotifyClient.GetPlaylistCoverAsync(id);
+            if (!IsDisposed)
                 Invalidate();
-            }
-            catch (Exception ex)
-                when (ex is HttpRequestException or OperationCanceledException or JsonException)
-            {
-                // The playlist still works without its cover.
-            }
+        }
+        catch (Exception ex)
+            when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            // The playlist still works without its cover.
+        }
+        finally
+        {
+            _coverTurns.Release();
+        }
     }
 
     /// <summary>Texts follow the language, and the cover is the latest one known.</summary>
@@ -49,6 +72,7 @@ internal sealed partial class HomeScreen
     private void DrawFeatured(float y)
     {
         DrawSectionTitle(Translate("Trending"), y);
+        DrawSeeAll(y, Page.SpotifyLists);
         y += SectionTitleHeight;
         float size = FeaturedCoverSize;
         for (int i = 0; i < SpotifyLists.Featured.Length; i++)
@@ -63,6 +87,17 @@ internal sealed partial class HomeScreen
                 Window.TrackListScreen.PlayWholeListAsync(item, Page.Playlist)
             );
         }
+    }
+
+    private void DrawSeeAll(float y, Page page)
+    {
+        string all = Translate("See all");
+        Window.GuideScreen.DrawTextLink(
+            all,
+            ContentRight - Canvas.MeasureText(all, 13, 1),
+            y + 3,
+            () => Navigate(page)
+        );
     }
 
     /// <summary>Pressing a song plays it, and the others of the row follow.</summary>

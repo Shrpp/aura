@@ -231,13 +231,30 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             DrawSaveButton(x + 256);
         else if (own != null)
             Widgets.DrawIconButton(Icons.Edit, x + 256, bottom - 20, EditDetails, 17);
+        float nextX = x + (canSave || own != null ? 300 : 256);
         if (Player.CurrentTrack != null)
+        {
             Widgets.DrawIconButton(
                 Icons.Locate,
-                x + (canSave || own != null ? 300 : 256),
+                nextX,
                 bottom - 20,
                 () => RunAndReport(GoToCurrentTrackAsync),
                 17
+            );
+            nextX += 44;
+        }
+        if (!isLiked)
+            Widgets.DrawIconButton(
+                Icons.More,
+                nextX,
+                bottom - 20,
+                () =>
+                    Window.ShowItemMenu(
+                        Window.CurrentItem,
+                        Window.Page,
+                        new(nextX - 16, bottom + 2)
+                    ),
+                18
             );
     }
 

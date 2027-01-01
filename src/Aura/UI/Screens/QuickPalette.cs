@@ -165,6 +165,9 @@ internal sealed partial class QuickPalette(MainWindow window) : AppScreen(window
         yield return CreateCommand(Translate("Releases"), "", Icons.Library, () =>
             Navigate(Page.Releases)
         );
+        yield return CreateCommand(Translate("Made by Spotify"), "", Icons.Library, () =>
+            Navigate(Page.SpotifyLists)
+        );
         yield return CreateCommand(Translate("Devices"), "", Icons.Devices, () =>
             Navigate(Page.Devices)
         );

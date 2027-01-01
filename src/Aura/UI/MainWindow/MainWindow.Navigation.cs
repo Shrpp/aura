@@ -61,7 +61,6 @@ internal sealed partial class MainWindow
         TrackListScreen.Remember();
         TrackListScreen.IsFilteringList = false;
         TrackListScreen.ListView = TrackListScreen.DefaultListView;
-        GenreReader.ReadSaved();
         TrackListScreen.TrackTotal = item?.Count ?? 0;
         if (target != Page.StreamCounts)
             StreamCountsScreen.ClearKeyField();
@@ -185,6 +184,14 @@ internal sealed partial class MainWindow
             NavigateBack();
         else
             Navigate(Page.NowPlaying);
+    }
+
+    /// <summary>Nobody can go back to something that no longer exists.</summary>
+    internal void LeaveItem(string id)
+    {
+        History.RemoveAll(visit => visit.Item?.Id == id);
+        if (CurrentItem?.Id == id)
+            NavigateBack();
     }
 
     internal void NavigateBack()

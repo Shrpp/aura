@@ -24,8 +24,12 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
         if (isLogoHovered)
             Widgets.SetTooltip(Translate("Home"), ContentLeft + 30, 30);
         float x = ContentLeft + 108;
-        x = Widgets.DrawTab(Translate("Home"), x, 14, Window.Page == Page.Home, () =>
-            Navigate(Page.Home)
+        x = Widgets.DrawTab(
+            Translate("Home"),
+            x,
+            14,
+            Window.Page is Page.Home or Page.SpotifyLists,
+            () => Navigate(Page.Home)
         );
         x = Widgets.DrawTab(Translate("Collection"), x, 14, IsCollectionPage, () =>
             Navigate(Page.Playlists)
@@ -120,6 +124,7 @@ internal sealed partial class TopBar(MainWindow window) : AppScreen(window)
             Page.Liked => Translate("Liked Songs"),
             Page.Playlists => Translate("Collection"),
             Page.Releases => Translate("Releases"),
+            Page.SpotifyLists => Translate("Made by Spotify"),
             Page.Duplicates => Translate("Repeated songs"),
             Page.Queue => Translate("Queue"),
             Page.Playlist => Window.CurrentItem?.Name ?? "Playlist",

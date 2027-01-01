@@ -44,6 +44,14 @@ internal sealed partial class MainWindow
         return true;
     }
 
+    /// <summary>The same menu of the right button, for those who do not know it.</summary>
+    internal void ShowItemMenu(MediaItem item, Page page, PointF place)
+    {
+        _menuPlace = place;
+        var target = new MenuTarget(null, item, page);
+        ShowMenuAt(place, GetMenuActions(target), GetMenuHeader(target));
+    }
+
     internal void ShowMenuAt(PointF point, List<MenuEntry> entries, MenuHeader header = null)
     {
         OpenMenu?.Dispose();
@@ -280,6 +288,15 @@ internal sealed partial class MainWindow
         actions.Add(
             new(Translate("Copy link"), () => CopyLink(GetLinkKind(page), item.Id), Icons.Link)
         );
+        if (page == Page.Playlist && PlaylistDetails.FindOwn(item) is MediaItem deletable)
+            actions.AddRange([
+                MenuEntry.Separator,
+                new(
+                    Translate("Delete playlist"),
+                    () => BeginInvoke(() => DeletePlaylistPanel.Open(deletable)),
+                    Icons.Delete
+                ),
+            ]);
         return actions;
     }
 

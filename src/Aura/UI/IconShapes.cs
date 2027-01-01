@@ -25,6 +25,10 @@ internal static class IconShapes
         [Icons.Computer] = new Shape()
             .Line(3.5f, 5, 20.5f, 5, 20.5f, 16, 3.5f, 16, 3.5f, 5, 20.5f, 5)
             .Line(8, 20.5f, 16, 20.5f),
+        [Icons.Delete] = new Shape()
+            .Line(4, 6.5f, 20, 6.5f)
+            .Line(9, 6, 9, 3, 15, 3, 15, 6)
+            .Line(6.5f, 7, 7.5f, 20.5f, 16.5f, 20.5f, 17.5f, 7),
         [Icons.Devices] = new Shape()
             .Line(5.5f, 3, 18.5f, 3, 18.5f, 21, 5.5f, 21, 5.5f, 3, 18.5f, 3)
             .Halo(12, 14.5f, 3)
@@ -112,6 +116,7 @@ internal static class IconShapes
         [Icons.MiniPlayer] = new Shape()
             .Line(11, 18.5f, 3.5f, 18.5f, 3.5f, 5, 20.5f, 5, 20.5f, 9.5f)
             .Solid(15.5f, 14.5f, 20.5f, 14.5f, 20.5f, 18.5f, 15.5f, 18.5f),
+        [Icons.More] = new Shape().Dot(5, 12, 2).Dot(12, 12, 2).Dot(19, 12, 2),
         [Icons.MoveDown] = new Shape().Line(12, 4, 12, 20).Line(5, 13, 12, 20, 19, 13),
         [Icons.MoveUp] = new Shape().Line(12, 20, 12, 4).Line(5, 11, 12, 4, 19, 11),
         [Icons.MusicNote] = new Shape().Halo(8, 17, 3.3f).Line(11.3f, 17, 11.3f, 4, 18, 7),

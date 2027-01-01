@@ -8,7 +8,8 @@ internal sealed partial class MainWindow
     {
         TestListViews(check);
         TestSavedLibrary(check);
-        TestGenres(check);
+        TestFilterPanel(check);
+        TestDeletingPlaylist(check);
         TestRecentSearches(check);
         TestClosingToTray(check);
         TestPlaylistEditing(check);
@@ -44,8 +45,8 @@ internal sealed partial class MainWindow
             CreateListSong("b", "norte", "Mist", 2021, "2025-01-02T00:00:00Z", 100),
             CreateListSong("c", "Zinc", "Sail", 1999, "2023-01-02T00:00:00Z", 200),
         ];
-        string Show(ListView view) =>
-            JoinIds(view.Apply(tracks, artist => artist == "Sail" ? ["rock"] : []));
+        string Show(ListView view) => JoinIds(view.Apply(tracks, new DateTime(2025, 1, 10)));
+        ListView Choose(params (ListFilter, string)[] chosen) => new() { Chosen = chosen };
         check(
             Show(new(Sort: ListSort.Title)) == "bac"
                 && Show(new(Sort: ListSort.Artist)) == "bac"
@@ -55,11 +56,14 @@ internal sealed partial class MainWindow
             "lists sort by each column without changing the original"
         );
         check(
-            Show(new(Artist: "Sail")) == "ac"
-                && Show(new(Decade: 1990)) == "ac"
-                && Show(new(Decade: 2020)) == "b"
-                && Show(new(Genre: "rock", Text: "oxido")) == "a",
-            "filters by artist, decade and genre work together with the text"
+            Show(Choose((ListFilter.Artist, "Sail"))) == "ac"
+                && Show(Choose((ListFilter.Era, "1990"))) == "ac"
+                && Show(Choose((ListFilter.Era, "1990"), (ListFilter.Era, "2020"))) == "abc"
+                && Show(Choose((ListFilter.Added, ListView.LastMonth))) == "b"
+                && Show(Choose((ListFilter.Added, "2024"))) == "a"
+                && Show(Choose((ListFilter.Length, ListView.Short))) == "abc"
+                && Show(Choose((ListFilter.Artist, "Sail")) with { Text = "oxido" }) == "a",
+            "the filters work together with the text, and each one accepts several values"
         );
         using var window = new MainWindow(true);
         window.Page = Page.Liked;
@@ -100,28 +104,107 @@ internal sealed partial class MainWindow
         );
     }
 
-    private static void TestGenres(Action<bool, string> check)
+    private static void TestFilterPanel(Action<bool, string> check)
     {
         SlowServer server = new SlowServer();
         using var window = new MainWindow(true, testApi: new SpotifyClient(server));
         window.Page = Page.Liked;
-        window.Tracks.Add(CreateListSong("a", "One", "artist1"));
-        window.Tracks.Add(CreateListSong("b", "Two", "artist2"));
-        window.RunAndReport(window.TrackListScreen.LoadGenresAsync);
-        server.Reply("""{"artists":[{"id":"artist1","genres":["latin rock"]},{"id":"artist2"}]}""");
+        window.ClientSize = new(1170, 758);
+        for (int i = 0; i < 12; i++)
+            window.Tracks.Add(
+                CreateListSong(
+                    "s" + (char)('a' + i),
+                    "One",
+                    i < 6 ? "Óscar" : "Mist " + i,
+                    1990 + i
+                )
+            );
+        var panel = window.FilterPanel;
+        panel.Open(ListFilter.Artist, new(40, 300));
         check(
-            Eventually(() => window.TrackListScreen.GetGenreChoices().Count == 1)
-                && window.TrackListScreen.GetGenreChoices()[0].Text.StartsWith("Latin rock")
-                && !window.GenreReader.IsUnavailable
-                && server.Requests[0].Path == "/v1/artists?ids=artist1,artist2",
-            "genres come from the artists of the list"
+            panel.Choices.Count == 7
+                && panel.Choices[0] is { Value: "Óscar", Count: 6 }
+                && panel.ShowsField,
+            "the artists with more songs go first"
         );
-        window.GenreReader.Forget();
-        window.RunAndReport(window.TrackListScreen.LoadGenresAsync);
-        server.Reply("""{"artists":[{"id":"artist1"},{"id":"artist2"}]}""");
+        window.InputBox.Text = "oscar";
+        panel.ToggleFirst();
+        window.InputBox.Text = "mist 7";
+        panel.ToggleFirst();
         check(
-            Eventually(() => window.GenreReader.IsUnavailable) && window.Notices.Text != "",
-            "the genre filter goes away and says why when Spotify sends none"
+            window.TrackListScreen.ShownTracks.Count == 7
+                && window.OpenOverlay == Overlay.Filter
+                && window.TrackListScreen.DescribeFilter(ListFilter.Artist) == "Óscar +1",
+            "the panel finds without accents and lets choose several artists"
+        );
+        window.CloseOverlay();
+        panel.Open(ListFilter.Era, new(40, 300));
+        check(
+            panel.Choices.Single() is { Value: "1990", Count: 7 },
+            "each filter counts what the others leave"
+        );
+        window.CloseOverlay();
+        check(
+            window.InputBox.Text == "" && window.TrackListScreen.ShownTracks.Count == 7,
+            "closing the panel keeps the filters"
+        );
+        window.DisposeGraphics();
+    }
+
+    private static void TestDeletingPlaylist(Action<bool, string> check)
+    {
+        SlowServer server = new SlowServer();
+        using var window = new MainWindow(true, testApi: new SpotifyClient(server));
+        var mine = new MediaItem("mine", "Mia", Count: 2, OwnerId: "me");
+        var other = new MediaItem("other", "Foreign", OwnerId: "someone");
+        var official = new MediaItem("37i9dQZF1DX4sWSpwq3LiO", "Piano", OwnerId: "spotify");
+        window.PlaylistEditor.OwnUserId = "me";
+        window.Library.Playlists.Items.AddRange([mine, other, official]);
+        window.Page = Page.Playlists;
+        var collection = window.CollectionScreen;
+        string Show(CollectionScreen.PlaylistGroup group)
+        {
+            collection.Group = group;
+            return string.Join(" ", collection.GetShownPlaylists().Select(item => item.Name));
+        }
+        string liked = collection.LikedShortcut.Name;
+        check(
+            Show(CollectionScreen.PlaylistGroup.Own) == liked + " Mia"
+                && Show(CollectionScreen.PlaylistGroup.Saved) == "Foreign"
+                && Show(CollectionScreen.PlaylistGroup.Spotify) == "Piano",
+            "the playlists are grouped by who made them"
+        );
+        collection.Order = CollectionScreen.PlaylistOrder.Name;
+        check(
+            Show(CollectionScreen.PlaylistGroup.All) == liked + " Foreign Mia Piano",
+            "the playlists can go by name"
+        );
+        bool Offers(MediaItem item) =>
+            window
+                .GetMenuActions(new(null, item, Page.Playlist))
+                .Exists(entry => entry.Text == Translate("Delete playlist"));
+        Pump(window.DeletePlaylistPanel.DeleteAsync(other));
+        check(
+            Offers(mine) && !Offers(other) && !Offers(official) && server.Requests.Count == 0,
+            "only the playlists of the user can be deleted"
+        );
+        window.History.Add(new(Page.Playlists, null, 0, null));
+        window.Page = Page.Playlist;
+        window.CurrentItem = mine;
+        window.RunAndReport(() => window.DeletePlaylistPanel.DeleteAsync(mine));
+        server.Reply("");
+        check(
+            Eventually(() => window.Library.Playlists.Items.Count == 2)
+                && Eventually(() => window.Page == Page.Playlists)
+                && server.Requests[0].Path == "/v1/me/library?uris=spotify%3Aplaylist%3Amine",
+            "deleting a playlist takes it out and leaves its page"
+        );
+        window.Notices.Current.Action();
+        server.Reply("");
+        check(
+            Eventually(() => window.Library.Playlists.Items[0].Id == "mine")
+                && server.Requests.Count == 2,
+            "a deleted playlist can come back"
         );
         window.DisposeGraphics();
     }

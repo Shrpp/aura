@@ -121,6 +121,9 @@ internal sealed partial class MainWindow
             case Page.Releases:
                 ReleasesScreen.Draw();
                 break;
+            case Page.SpotifyLists:
+                SpotifyListsScreen.Draw();
+                break;
             case Page.Duplicates:
                 DuplicatesScreen.Draw();
                 break;

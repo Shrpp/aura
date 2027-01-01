@@ -20,11 +20,13 @@ The app keeps this data in `%LOCALAPPDATA%\AuraMusic\resume.dat`, protected with
 
 ### Home
 
-**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Below it are your playlists, what you heard recently, six songs to discover and what your artists released in the last 60 days. Nothing appears in two sections, and what you are looking at does not change until you rest the pointer or come back.
+**Home** opens with a DJ mix for that time of day. Choose the level and press **Play**. Right below are up to six new songs of your artists, from the last 60 days. Then come your playlists, what you heard recently and six songs to discover. Nothing appears in two sections, and what you are looking at does not change until you rest the pointer or come back.
+
+**New from your artists** shows what it knew last time as soon as Aura opens, and looks for more once a day. Press a song to play it, and the rest of the row follows.
 
 **Songs to discover** come from artists close to yours. Aura looks for them once a day and shows others each time it opens. Press one to play it, and the rest of the row follows.
 
-You will also find Spotify's playlists:
+You will also find Spotify's playlists. **See all**, next to **Trending**, opens a page with more than 80 of them, by kind. Spotify does not let other apps search for its own playlists, so the list comes with Aura.
 
 - **Trending** gathers Top 50 Global, the weekly top, Today’s Top Hits, Viral Hits, New Music Friday and Fresh Finds.
 - **Top 50 by country** covers 18 countries and is updated daily. Spotify publishes 50 songs per list, not 100.
@@ -37,7 +39,7 @@ Open a playlist and press **Play**, or use the button that appears over the cove
 
 **Typing mistakes.** If you write *the weknd* or *bad buny*, Aura corrects the name when it belongs to an artist of your music, and says so above the results. Press **Search “…” instead** to look for exactly what you typed. The artists come from your Liked Songs, the DJ and the ones you follow, so Aura asks Spotify nothing more. The quick palette forgives mistakes too, after the names that match exactly.
 
-**Your own words.** You can describe the music: *rock of the 2000s*, *reggaeton of the 2010s*, *calm songs* or *my songs by Bad Bunny*. Aura understands genres, decades, some moods, artists and “my”, in its six languages, and combines them. It uses fixed rules, not artificial intelligence. Genres and years become Spotify's own filters. Spotify has no filter for moods, so those also search for playlists. With “my”, Aura looks only in your Liked Songs, on this PC, and you must have opened that page once.
+**Your own words.** You can describe the music: *rock of the 2000s*, *reggaeton of the 2010s*, *calm songs* or *my songs by Bad Bunny*. Aura understands genres, decades, some moods, artists and “my”, in its six languages, and combines them. It uses fixed rules, not artificial intelligence. Genres and years become Spotify's own filters. Spotify has no filter for moods, so those also search for playlists. Spotify does not say the genre of your songs, so a request with a genre always searches all of Spotify. With “my” and no genre, Aura looks only in your Liked Songs, on this PC, and you must have opened that page once.
 
 ### The audio output
 
@@ -53,7 +55,9 @@ Drag the progress to see a preview. Aura jumps to that point when you release. O
 
 ### Collection
 
-**Collection** gathers playlists, saved albums, artists you follow and their **Releases** of the last 60 days, by date. It is shown as covers. The icon on the right switches to a list of names, and Aura remembers your choice.
+**Collection** gathers playlists, saved albums, artists you follow and their **Releases** of the last 60 days, by date. It is shown as covers. The icon on the right switches to a list, and Aura remembers your choice. In **Playlists**, the buttons below show only the ones you created, the ones you saved or those of Spotify, and the text on the right changes the order.
+
+**Deleting a playlist.** Hover over a cover and press the three dots, or use the right button, then **Delete playlist**. It is also in **Edit details**. Aura only offers it for playlists that you created, asks first, and the notice lets you undo it.
 
 **Releases** also opens with **See all**, next to **New from your artists** in Home. Spotify needs one request for each artist and can block an app that asks too much, so Aura looks at a few artists each day: 6 from Home and 12 more when you open this page. Until it has seen them all, the page says how many are left.
 
@@ -63,11 +67,7 @@ A green dot next to a playlist means that it changed since you last opened it. I
 
 ### Playlists and Liked Songs
 
-The **Genre**, **Artist** and **Era** buttons filter the list and can be combined. Press an active filter to remove it. Press **Title**, **Artist**, **Album**, **Added** or **Duration** to sort. A second press reverses the order and a third restores the original. **Play** and **Shuffle** use what you see. The magnifier searches by title, artist or album, ignoring accents. With a filter, an order or the magnifier, Aura first loads the whole list. Long lists take a few seconds. The target, or **Ctrl + J**, goes to the song that is playing. Press **+** to send a song to the queue.
-
-### Genres
-
-They belong to the artist, not to each song. Spotify no longer documents this data for personal apps. If it does not send it, Aura says so, hides the filter and tries again after 30 days.
+The **Artist**, **Album**, **Era**, **Added** and **Duration** buttons filter the list and can be combined. Each one shows its values with the number of songs, and you can choose several. Write to find an artist or an album. Press the cross of a button to remove its filter. Press **Title**, **Artist**, **Album**, **Added** or **Duration** to sort. A second press reverses the order and a third restores the original. **Play** and **Shuffle** use what you see. The magnifier searches by title, artist or album, ignoring accents. With a filter, an order or the magnifier, Aura first loads the whole list. Long lists take a few seconds. The target, or **Ctrl + J**, goes to the song that is playing. Press **+** to send a song to the queue.
 
 ### The heart
 
