@@ -97,8 +97,13 @@ internal sealed partial class MainWindow
         }
         Dj.Taste.RecordLike(track, change.IsSaved, DateTimeOffset.UtcNow);
         Dj.SaveTaste();
+        var listed = track with { Added = DateTime.UtcNow.ToString("s") + "Z" };
+        LikedReader.Apply(listed, change);
+        RunAndReport(() => LikedSongs.UpdateSavedAsync(listed, change));
+        // The list of this PC has the change, and the remembered one does not.
+        TrackListScreen.TrackLists.Remove(TrackListScreen.GetListKey(Page.Liked, null));
         if (Page == Page.Liked)
-            UpdateLikedPage(track, change);
+            UpdateLikedPage(listed, change);
         Notices.Show(
             new Toast(
                 change.IsSaved
@@ -122,6 +127,7 @@ internal sealed partial class MainWindow
         {
             int removed = Tracks.RemoveAll(known => known.Id == change.TrackId);
             TrackOffset = Math.Max(0, TrackOffset - removed);
+            TrackListScreen.TrackTotal -= removed;
             if (Tracks.Count == 0 && HasMoreTracks)
                 RunAndReport(LoadTrackPageAsync);
         }
@@ -129,6 +135,7 @@ internal sealed partial class MainWindow
         {
             Tracks.Insert(0, track);
             TrackOffset++;
+            TrackListScreen.TrackTotal++;
         }
     }
 

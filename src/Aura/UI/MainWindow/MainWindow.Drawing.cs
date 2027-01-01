@@ -20,6 +20,9 @@ internal sealed partial class MainWindow
         Backdrop.PreviousLight?.Dispose();
         foreach (var bitmap in CoverStore.Pictures.Values)
             bitmap?.Dispose();
+        LikedCover.Release();
+        PlayerBar.Release();
+        Backdrop.ReleaseClouds();
         Canvas.Dispose();
     }
 }

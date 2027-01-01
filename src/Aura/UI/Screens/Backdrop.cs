@@ -127,6 +127,13 @@ internal sealed partial class Backdrop(MainWindow window) : AppScreen(window)
                 or Page.Devices
         )
             return;
+        if (Window.Page == Page.NowPlaying && Player.CurrentTrack != null)
+        {
+            ReplaceLight(null, "");
+            DrawClouds();
+            return;
+        }
+        ReleaseClouds();
         var shape =
             Window.Page == Page.NowPlaying ? CoverLight.Shape.Full : CoverLight.Shape.Corner;
         int width = Window.ClientSize.Width;

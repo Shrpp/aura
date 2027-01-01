@@ -159,6 +159,7 @@ internal static class ItalianTexts
             "Soloist si è chiuso. Controlla la chiave e riavvialo.",
         ["Linked and chosen as the output"] = "Abbinato e scelto come uscita",
         ["Linked. Another output is chosen now"] = "Abbinato. Ora è scelta un'altra uscita",
+        ["Waiting for Spotify"] = "In attesa di Spotify",
         ["Waiting for Spotify to find Aura PC"] = "Attendo che Spotify trovi Aura PC",
         ["Soloist is stopped"] = "Soloist è fermo",
         ["Soloist is installed. Your personal key is missing"] =

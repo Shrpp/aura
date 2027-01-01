@@ -160,6 +160,7 @@ internal static class FrenchTexts
             "Soloist s'est fermé. Vérifiez votre clé et redémarrez-le.",
         ["Linked and chosen as the output"] = "Associé et choisi comme sortie",
         ["Linked. Another output is chosen now"] = "Associé. Une autre sortie est choisie",
+        ["Waiting for Spotify"] = "En attente de Spotify",
         ["Waiting for Spotify to find Aura PC"] = "En attente que Spotify trouve Aura PC",
         ["Soloist is stopped"] = "Soloist est arrêté",
         ["Soloist is installed. Your personal key is missing"] =

@@ -22,7 +22,9 @@ internal sealed class NoOutputException : InvalidOperationException
 internal sealed class RateLimitedException : InvalidOperationException
 {
     internal RateLimitedException(string path, DateTime until)
-        : base(Describe(path, until)) { }
+        : base(Describe(path, until)) => Until = until;
+
+    internal DateTime Until { get; }
 
     private static string Describe(string path, DateTime until) =>
         string.Format(

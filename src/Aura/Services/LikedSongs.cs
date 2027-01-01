@@ -44,6 +44,7 @@ internal sealed class LikedSongs(
     private readonly HashSet<string> _listedIds = [];
     private bool _hasReadEditions;
     private bool _isPreparing;
+    private Task _fileChange = Task.CompletedTask;
     private bool _isDisposed;
 
     internal event Action Changed;
@@ -131,7 +132,8 @@ internal sealed class LikedSongs(
         try
         {
             string text = ServiceSecret.Read(SavedFile);
-            return text == "" ? null : JsonSerializer.Deserialize<SavedList>(text);
+            var saved = text == "" ? null : JsonSerializer.Deserialize<SavedList>(text);
+            return saved?.Tracks == null ? saved : saved with { Tracks = ShareTexts(saved.Tracks) };
         }
         catch (JsonException)
         {
@@ -139,26 +141,96 @@ internal sealed class LikedSongs(
         }
     }
 
-    /// <summary>Only a complete list should be saved.</summary>
-    internal void Save(int total, List<Song> tracks)
+    /// <summary>Thousands of songs repeat artists and albums, so each text is kept only once.</summary>
+    private static List<Song> ShareTexts(List<Song> tracks)
     {
-        if (!keepsFile)
+        var texts = new HashSet<string>();
+        string Share(string text)
+        {
+            if (texts.TryGetValue(text, out string known))
+                return known;
+            texts.Add(text);
+            return text;
+        }
+        return tracks.ConvertAll(track =>
+            track with
+            {
+                Artist = Share(track.Artist),
+                Lead = Share(track.Lead),
+                ArtistId = Share(track.ArtistId),
+                Album = Share(track.Album),
+                AlbumId = Share(track.AlbumId),
+                Cover = Share(track.Cover),
+            }
+        );
+    }
+
+    /// <summary>
+    /// Only a complete list should be saved. It works in another thread, because thousands of
+    /// songs would stop the window.
+    /// </summary>
+    internal async Task SaveAsync(int total, List<Song> tracks)
+    {
+        int sessionEpoch = spotify.SessionEpoch;
+        bool isSaved = false;
+        if (keepsFile)
+            await ChangeFileAsync(() => isSaved = Write(new(total, tracks)));
+        if (!isSaved || IsOutdated(sessionEpoch))
             return;
+        UseList(tracks);
+        _hasReadEditions = true;
+    }
+
+    /// <summary>
+    /// Writes a pressed heart in the list of this PC. Otherwise the counts would not match and
+    /// the whole list would have to be read again.
+    /// </summary>
+    internal Task UpdateSavedAsync(Song track, LikeChange change) =>
+        !keepsFile
+            ? Task.CompletedTask
+            : ChangeFileAsync(() =>
+            {
+                if (ReadSaved() is not { Tracks: { } tracks } saved)
+                    return;
+                int removed = tracks.RemoveAll(known => known.Id == change.TrackId);
+                if (change.IsSaved)
+                    tracks.Insert(0, track);
+                Write(new(saved.Total - removed + (change.IsSaved ? 1 : 0), tracks));
+            });
+
+    /// <summary>One change after another, because each one rewrites the file.</summary>
+    private Task ChangeFileAsync(Action change)
+    {
+        int sessionEpoch = spotify.SessionEpoch;
+        return _fileChange = _fileChange.ContinueWith(
+            _ =>
+            {
+                // After signing out, the file must not come back.
+                if (sessionEpoch == spotify.SessionEpoch)
+                    change();
+            },
+            TaskScheduler.Default
+        );
+    }
+
+    private static bool Write(SavedList list)
+    {
         try
         {
-            var list = new SavedList(total, tracks);
             ServiceSecret.Save(SavedFile, JsonSerializer.Serialize(list));
-            UseList(list.Tracks);
-            _hasReadEditions = true;
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // The list is read from Spotify next time.
+            return false;
         }
     }
 
     internal void ForgetSaved()
     {
+        // Windows does not delete a file while it is being written.
+        _fileChange.Wait();
         ServiceSecret.Delete(SavedFile);
         _editions = null;
         _listedIds.Clear();

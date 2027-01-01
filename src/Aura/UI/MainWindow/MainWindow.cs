@@ -25,6 +25,7 @@ internal sealed partial class MainWindow : Form
     internal PlaylistEditor PlaylistEditor { get; }
     internal PlaylistDetails PlaylistDetails { get; }
     internal TrackListScreen TrackListScreen { get; }
+    internal LikedCover LikedCover { get; }
     internal CollectionScreen CollectionScreen { get; }
     internal ReleasesScreen ReleasesScreen { get; }
     internal DuplicatesScreen DuplicatesScreen { get; }
@@ -38,6 +39,7 @@ internal sealed partial class MainWindow : Form
     internal List<Song> Tracks { get; } = [];
     internal GenreReader GenreReader { get; }
     internal KnownMusic KnownMusic { get; }
+    internal LikedReader LikedReader { get; }
     internal ReleaseReader Releases { get; }
     internal Library Library { get; }
     private readonly System.Windows.Forms.Timer _clockTimer = new() { Interval = 1000 };
@@ -71,6 +73,7 @@ internal sealed partial class MainWindow : Form
         GenreReader = new(Spotify, !IsTestMode);
         Releases = new(Spotify, IsTestMode);
         KnownMusic = new(LikedSongs, Library);
+        LikedReader = new(this);
         Releases.Changed += Invalidate;
         DjPanel = new(this);
         QueuePanel = new(this);
@@ -95,6 +98,7 @@ internal sealed partial class MainWindow : Form
         PlaylistEditor = new(this);
         PlaylistDetails = new(this);
         TrackListScreen = new(this);
+        LikedCover = new(this);
         CollectionScreen = new(this);
         ReleasesScreen = new(this);
         DuplicatesScreen = new(this);
@@ -206,6 +210,7 @@ internal sealed partial class MainWindow : Form
                 {
                     SoloistScreen.RestoreReceiver();
                     RunAndReport(LoadLibraryAsync);
+                    RunAndReport(LikedReader.ResumeAsync);
                     RunAndReport(() => Player.SyncAsync(true));
                     if (showPc)
                         SoloistScreen.Open();
@@ -246,8 +251,10 @@ internal sealed partial class MainWindow : Form
             Receiver.Dispose();
             DisposeGraphics();
         };
+        VisibleChanged += (s, e) => UpdateSpeed();
         Resize += (s, e) =>
         {
+            UpdateSpeed();
             if (WindowState == FormWindowState.Minimized)
             {
                 ReleaseDrawings();
@@ -374,6 +381,8 @@ internal sealed partial class MainWindow : Form
         Player.CheckPendingQueue();
         CloseForgottenMenu();
         ShowTaskbarButtons();
+        // A pause from Aura and signing out do not go through StateChanged.
+        ShowPlaybackInTitle();
         Fader.Check();
         SoloistScreen.CheckSound(now);
         Updates.Check(now);

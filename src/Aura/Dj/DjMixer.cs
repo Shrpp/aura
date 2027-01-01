@@ -28,6 +28,9 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
         internal double Affinity;
         internal bool IsNew;
 
+        /// <summary>In lower case. Creating it in every draw would be slow with a long list.</summary>
+        internal string Artist;
+
         internal readonly HashSet<string> Playlists = [];
     }
 
@@ -59,8 +62,31 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
             .Select(candidate => candidate.Track)
             .ToList();
 
+    /// <summary>
+    /// Adds the whole list of Liked Songs. All of them can come out, but together they weigh like
+    /// a few hundred, or the songs that the user plays most would hardly sound.
+    /// </summary>
+    internal void AddLiked(IReadOnlyList<Song> tracks)
+    {
+        const int recentCount = 50;
+        const int olderWeight = 300;
+        const double olderAffinity = 1.2;
+        AddKnown(tracks.Take(recentCount).ToList(), 1.7);
+        // At random, because the earlier ones of a list count more.
+        var older = tracks.Skip(recentCount).ToArray();
+        random.Shuffle(older);
+        double share = Math.Min(1, (double)olderWeight / Math.Max(1, older.Length));
+        AddKnown(older, olderAffinity * share, interest: olderAffinity);
+    }
+
     /// <summary>Adds tracks from the user's library. Earlier tracks in the list count slightly more.</summary>
-    internal void AddKnown(IReadOnlyList<Song> tracks, double affinity, string playlist = null)
+    /// <param name="interest">How much each track says about its artist, if it is not the affinity.</param>
+    internal void AddKnown(
+        IReadOnlyList<Song> tracks,
+        double affinity,
+        string playlist = null,
+        double? interest = null
+    )
     {
         for (int i = 0; i < tracks.Count; i++)
         {
@@ -72,7 +98,7 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
             candidate.IsNew = false;
             candidate.Affinity = Math.Max(candidate.Affinity, value);
             _artistInterest[track.PrimaryArtist] =
-                _artistInterest.GetValueOrDefault(track.PrimaryArtist) + value;
+                _artistInterest.GetValueOrDefault(track.PrimaryArtist) + (interest ?? value);
         }
     }
 
@@ -94,7 +120,11 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
     {
         string key = ListeningTaste.GetTrackKey(track);
         if (!_candidates.TryGetValue(key, out var candidate))
-            _candidates[key] = candidate = new() { Track = track };
+            _candidates[key] = candidate = new()
+            {
+                Track = track,
+                Artist = track.PrimaryArtist.ToLowerInvariant(),
+            };
         return candidate;
     }
 
@@ -218,7 +248,7 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
             {
                 string artist = entry.Candidate.Track.PrimaryArtist;
                 double cohesion =
-                    ListeningTaste.IsBy(entry.Candidate.Track, relatedArtists) ? 10
+                    relatedArtists.Contains(entry.Candidate.Artist) ? 10
                     : leaderPlaylists != null && entry.Candidate.Playlists.Overlaps(leaderPlaylists)
                         ? 3
                     : 1;
@@ -229,8 +259,8 @@ internal sealed class DjMixer(Random random, Func<Song, bool> isKnown = null)
             }
 
             // The level decides the kind of song. The other kind only fills in when it runs out.
-            var fitting = pool.Where(entry => entry.IsNew == wantsNew).ToList();
-            var selected = (fitting.Count > 0 ? fitting : pool).MinBy(Draw);
+            bool hasFitting = pool.Exists(entry => entry.IsNew == wantsNew);
+            var selected = pool.Where(entry => !hasFitting || entry.IsNew == wantsNew).MinBy(Draw);
             pool.Remove(selected);
             var chosen = selected.Candidate.Track;
             order.Add(chosen);

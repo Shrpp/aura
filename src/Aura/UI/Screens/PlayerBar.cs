@@ -21,7 +21,7 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
         float grow = Widgets.GetHoverAmount(isHovered) - Widgets.GetPressAmount();
         var area = new RectangleF(centerX - size / 2, middle - size / 2, size, size);
         area.Inflate(grow, grow);
-        DrawDjFace(area, Settings.ShowsCoverOnDj);
+        DrawDjFace(area, Settings.ShowsCoverOnDj, _djClouds ??= CreateDjClouds());
         if (Window.OpenOverlay == MainWindow.Overlay.Dj)
         {
             using var border = new Pen(ToColor(InkColor), 2);
@@ -31,8 +31,20 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             Widgets.SetTooltip(Translate("Aura DJ"), centerX, middle);
     }
 
+    private CloudPatch _djClouds;
+
+    /// <summary>Each place that shows the button needs its own.</summary>
+    internal CloudPatch CreateDjClouds() =>
+        new(Window, new(16, 1.5f), (graphics, pixels) => Canvas.DrawOn(graphics, () =>
+                {
+                    float middle = pixels / Canvas.Scale / 2;
+                    DrawSoundBars(middle, middle, 0xffffff);
+                }), stopsInPause: true);
+
+    internal void Release() => _djClouds?.Release();
+
     /// <summary>The settings also show it, to choose between both.</summary>
-    internal void DrawDjFace(RectangleF area, bool showsCover)
+    internal void DrawDjFace(RectangleF area, bool showsCover, CloudPatch clouds)
     {
         string url = showsCover ? Player.CurrentTrack?.Cover : null;
         var cover = string.IsNullOrEmpty(url) ? null : Window.CoverStore.Find(url);
@@ -42,26 +54,7 @@ internal sealed partial class PlayerBar(MainWindow window) : AppScreen(window)
             DrawRecordDetails(area.X + area.Width / 2, area.Y + area.Height / 2, area.Width);
         }
         else
-            DrawCoverColors(area);
-    }
-
-    private void DrawCoverColors(RectangleF area)
-    {
-        var (main, second) = Window.Backdrop.CoverColors;
-        using var brush = new LinearGradientBrush(
-            RectangleF.Inflate(area, 1, 1),
-            ToColor(main),
-            ToColor(second),
-            LinearGradientMode.ForwardDiagonal
-        );
-        Canvas.Graphics.FillEllipse(brush, area);
-        // Black or white, whichever stands out more on the middle of both colours.
-        bool isBright = Backdrop.GetLuminance(BlendRgb(main, second, .5f)) > .18;
-        DrawSoundBars(
-            area.X + area.Width / 2,
-            area.Y + area.Height / 2,
-            isBright ? 0x000000 : 0xffffff
-        );
+            clouds.Draw(area.X, area.Y, area.Width, area.Width / 2);
     }
 
     /// <summary>Four bars of sound, like those of a mixer.</summary>

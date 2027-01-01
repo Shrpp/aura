@@ -109,7 +109,7 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Audio output | `Services/AudioOutput.cs`, `Spotify/SoloistReceiver*.cs` |
 | Playlists, albums and artists of the user | `Services/Library.cs`, `Services/ItemList.cs` |
 | Mark on the playlists that changed | `Services/PlaylistVersions.cs` |
-| Liked Songs, also those saved on the PC | `Services/LikedSongs.cs`, `UI/MainWindow/MainWindow.Likes.cs` |
+| Liked Songs, also those saved on the PC | `Services/LikedSongs.cs`, `Services/LikedReader.cs`, `UI/MainWindow/MainWindow.Likes.cs` |
 | Lyrics of the current song | `Services/LyricsReader.cs` |
 | Order of the lyrics services, time limits and memory | `Services/LyricsFinder.cs` |
 | Each lyrics service, and which edition fits a song | `Lyrics/` |
@@ -145,6 +145,8 @@ The paths start with `src/Aura/` unless they start with another folder of the pr
 | Notices | `UI/Screens/Notices.cs`, `UI/Toast.cs` |
 | One-click update and versions over the internet | `UI/Screens/Updates.cs`, `Infrastructure/AppUpdate.cs`, `Infrastructure/UpdateFeed.cs` |
 | Covers, their light and their colour | `UI/Screens/CoverStore.cs`, `UI/Screens/Backdrop.cs`, `UI/CoverLight.cs` |
+| Speed while another program has the focus | `Infrastructure/ProcessSpeed.cs`, `UI/MainWindow/MainWindow.Memory.cs` |
+| Moving clouds: lyrics, DJ button and Liked Songs | `UI/Clouds.cs`, `UI/Screens/Backdrop.Clouds.cs`, `UI/Screens/CloudPatch.cs`, `UI/Screens/LikedCover.cs` |
 | **Drawing** | |
 | Texts, shapes, outlines and keys | `UI/Canvas/` |
 | Radii and rounded covers | `UI/Canvas/Shapes.cs`, `UI/MainWindow/MainWindow.Shapes.cs` |

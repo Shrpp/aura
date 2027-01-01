@@ -156,8 +156,12 @@ internal sealed partial class MainWindow
         }
     }
 
+    /// <summary>How many times the window was drawn.</summary>
+    internal long PaintCount { get; private set; }
+
     private void DrawWindow(Graphics graphics)
     {
+        PaintCount++;
         BeginTitleFrame();
         CoverStore.VisibleCovers.Clear();
         Widgets.TooltipText = "";

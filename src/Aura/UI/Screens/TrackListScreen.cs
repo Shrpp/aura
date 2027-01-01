@@ -144,14 +144,10 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
                 Translate("Edit details"),
                 EditDetails
             );
+        else if (isLiked)
+            Window.LikedCover.Draw(ContentLeft, y, coverSize);
         else
-            DrawCover(
-                isLiked ? "" : Window.CurrentItem.Cover,
-                ContentLeft,
-                y,
-                coverSize,
-                isLiked ? Icons.HeartFilled : Icons.Library
-            );
+            DrawCover(Window.CurrentItem.Cover, ContentLeft, y, coverSize, Icons.Library);
         float x = ContentLeft + coverSize + 32;
         float width = ContentRight - x;
         string title = Window.TopBar.GetPageCaption();
@@ -160,7 +156,9 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             titleSize -= 3;
         float bottom = y + coverSize;
         string description = Window.Page == Page.Playlist ? Window.CurrentItem.Description : "";
-        float descriptionHeight = description == "" ? 0 : 26;
+        float loading = Widgets.GlideTo("list-loading", IsLoadingWholeList ? 1 : 0);
+        float loadingHeight = 26 * loading;
+        float descriptionHeight = loadingHeight + (description == "" ? 0 : 26);
         Canvas.DrawLabel(
             title,
             x - titleSize * .04f,
@@ -180,7 +178,9 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             15,
             InkColor
         );
-        Canvas.DrawLabel(DescribeList(), x, bottom - 82, width, 24, 15, MutedColor);
+        Canvas.DrawLabel(DescribeList(), x, bottom - 82 - loadingHeight, width, 24, 15, MutedColor);
+        if (loading > 0)
+            DrawLoadedPart(x, bottom - 70, width, loading);
         bool isPlayingHere = IsPlayingThisList && Player.IsPlaying;
         Widgets.DrawButton(
             isPlayingHere ? Translate("Pause") : Translate("Play"),
@@ -239,6 +239,50 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
                 () => RunAndReport(GoToCurrentTrackAsync),
                 17
             );
+    }
+
+    private bool IsLoadingWholeList =>
+        Window.HasMoreTracks
+        && (NeedsWholeList || Window.Page == Page.Liked && Window.LikedReader.IsRunning);
+
+    /// <summary>A bar with how many songs are here and how many there are.</summary>
+    /// <param name="opacity">From 0 to 1, while it comes and goes.</param>
+    private void DrawLoadedPart(float x, float middle, float width, float opacity)
+    {
+        const float barHeight = 6;
+        const float textWidth = 300;
+        float barWidth = Math.Clamp(width - textWidth, 90, 300);
+        // It is full while it goes away.
+        float goal = IsLoadingWholeList
+            ? Math.Clamp((float)Window.Tracks.Count / Math.Max(1, TrackTotal), 0, 1)
+            : 1;
+        float part = Widgets.GlideTo("list-loaded", goal);
+        if (opacity < 1)
+            part = goal;
+        float top = middle - barHeight / 2;
+        Canvas.FillGlass(x, top, barWidth, barHeight, .14f * opacity, barHeight / 2);
+        Canvas.FillShape(
+            x,
+            top,
+            Math.Max(barHeight, barWidth * part),
+            barHeight,
+            Color.FromArgb((int)(255 * opacity), ToColor(Window.Backdrop.AccentColor)),
+            barHeight / 2
+        );
+        string text =
+            $"{Window.Tracks.Count.ToString("N0", CurrentCulture)} / {TrackTotal.ToString("N0", CurrentCulture)}";
+        if (Window.Page == Page.Liked && Window.LikedReader.IsWaiting)
+            text += "   ·   " + Translate("Waiting for Spotify");
+        Canvas.DrawLabel(
+            text,
+            x + barWidth + 14,
+            middle - 12,
+            width - barWidth - 14,
+            24,
+            14,
+            BlendRgb(BackgroundColor, InkColor, opacity),
+            1
+        );
     }
 
     internal string DescribeList()

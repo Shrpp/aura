@@ -161,6 +161,7 @@ internal static class GermanTexts
         ["Linked and chosen as the output"] = "Verknüpft und als Ausgabe gewählt",
         ["Linked. Another output is chosen now"] =
             "Verknüpft. Gerade ist eine andere Ausgabe gewählt",
+        ["Waiting for Spotify"] = "Warte auf Spotify",
         ["Waiting for Spotify to find Aura PC"] = "Warte, bis Spotify Aura PC findet",
         ["Soloist is stopped"] = "Soloist ist angehalten",
         ["Soloist is installed. Your personal key is missing"] =

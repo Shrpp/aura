@@ -31,7 +31,6 @@ internal sealed partial class MainWindow
     private void ApplySettings()
     {
         SetLanguage(Settings.Language);
-        ShowPlaybackInTitle();
         ApplyTheme();
         ReadMotionPreference();
         ApplyInterfaceSize();

@@ -5,6 +5,7 @@ namespace Aura;
 /// <summary>How Aura looks, and its language.</summary>
 internal sealed partial class SettingsScreen
 {
+    private CloudPatch _djClouds;
     private const int MinLightPercent = 40;
     private const int MaxLightPercent = 140;
     private const int LightPercentStep = 5;
@@ -65,7 +66,8 @@ internal sealed partial class SettingsScreen
                         size,
                         size
                     ),
-                    index == 1
+                    index == 1,
+                    _djClouds ??= Window.PlayerBar.CreateDjClouds()
                 );
             }
         );

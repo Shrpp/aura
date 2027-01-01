@@ -33,6 +33,7 @@ internal sealed partial class MainWindow
         window.SettingsScreen.EqualizerFolder = "demo";
         window.SettingsScreen.InstalledCable = new("demo", true);
         window.Settings.FadeSeconds = 4;
+        SaveLikedPage(window, Save);
         window.Page = Page.Settings;
         foreach (var section in Enum.GetValues<SettingsScreen.SettingsSection>())
         {
@@ -43,6 +44,28 @@ internal sealed partial class MainWindow
         window.Settings.IsGuidePending = true;
         window.GuideScreen.OfferWelcome();
         SaveGuideScenes(window, (name, width, height) => Save("guide-" + name, width, height));
+    }
+
+    /// <summary>While the list is being read, and whole.</summary>
+    private static void SaveLikedPage(MainWindow window, Action<string, int, int> save)
+    {
+        window.Page = Page.Liked;
+        window.Tracks.AddRange(window._demoSongs);
+        window.TrackListScreen.TrackTotal = 72;
+        window.HasMoreTracks = true;
+        window.LikedReader.IsRunning = true;
+        save("liked-reading", 1170, 758);
+        save("liked-reading-compact", 880, 610);
+        window.HasMoreTracks = window.LikedReader.IsRunning = false;
+        var playing = window.Player.CurrentTrack;
+        window.Player.CurrentTrack = null;
+        save("liked-whole", 1170, 758);
+        window.Player.CurrentTrack = playing;
+        window.Tracks.Clear();
+        window.Page = Page.NowPlaying;
+        window.NowPlayingScreen.SongLyrics.Current = LyricsFile.Parse(TimedLyricsFile);
+        window.NowPlayingScreen.SongLyrics.TrackId = playing.Id;
+        save("lyrics-clouds", 1170, 758);
     }
 
     /// <summary>Each scene of each step, at the moment that shows the most.</summary>
