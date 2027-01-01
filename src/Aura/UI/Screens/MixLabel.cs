@@ -15,7 +15,7 @@ internal sealed class MixLabel(MainWindow window) : AppScreen(window)
         float top = middle - height / 2;
         Canvas.FillGlass(x, top, width, height, .16f, height / 2);
         Canvas.DrawLabel(text, x, top, width, height, textSize, InkColor, 1, 1);
-        if (Widgets.AddHitArea(x, top, width, height, null))
+        if (new RectangleF(x, top, width, height).Contains(Widgets.Pointer))
             Widgets.SetTooltip(
                 Translate("Spotify mixes the songs of this playlist"),
                 x + width / 2,
