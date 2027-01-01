@@ -20,6 +20,9 @@ internal sealed partial class TrackListScreen
     private bool HasListTools =>
         Window.Page is Page.Playlist or Page.Liked && !IsSpotifyList && Window.Tracks.Count > 0;
 
+    /// <summary>Filters wait for it instead of asking Spotify for the same pages.</summary>
+    private bool IsReadingLiked => Window.Page == Page.Liked && Window.LikedReader.IsReading;
+
     private bool NeedsWholeList => IsFilteringList || _isOpeningFilter || ListView.IsRefined;
 
     internal IReadOnlyList<Song> ShownTracks
@@ -71,7 +74,7 @@ internal sealed partial class TrackListScreen
         )
         {
             int before = Window.TrackOffset;
-            if (Window.IsLoadingTracks)
+            if (Window.IsLoadingTracks || IsReadingLiked)
             {
                 await Task.Delay(120);
                 continue;
@@ -211,15 +214,7 @@ internal sealed partial class TrackListScreen
                 Decade = 0,
             }
         );
-        string state =
-            NeedsWholeList && Window.HasMoreTracks
-                ? string.Format(
-                    Translate("Loading {0} of {1}"),
-                    Window.Tracks.Count.ToString("N0", CurrentCulture),
-                    TrackTotal.ToString("N0", CurrentCulture)
-                )
-            : ListView.HasFilters ? MainWindow.FormatTrackCount(ShownTracks.Count)
-            : "";
+        string state = ListView.HasFilters ? MainWindow.FormatTrackCount(ShownTracks.Count) : "";
         Canvas.DrawLabel(state, x + 8, y, 260, 34, 13, MutedColor);
     }
 

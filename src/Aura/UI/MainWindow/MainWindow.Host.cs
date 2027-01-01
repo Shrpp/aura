@@ -47,6 +47,12 @@ internal sealed partial class MainWindow : IAppHost
         Player.QueueReplaced += QueuePanel.ShowFromTop;
         Player.QueueRead += OnQueueRead;
         Player.Shuffled += QueuePanel.Open;
+        LikedReader.Advanced += TrackListScreen.ShowLikedProgress;
+        LikedReader.Completed += () =>
+        {
+            KnownMusic.Forget();
+            RunAndReport(Dj.UseWholeLikedAsync);
+        };
         Dj.Follow();
         SmartPause.Follow();
         Dj.MixChosen += () =>
@@ -65,10 +71,16 @@ internal sealed partial class MainWindow : IAppHost
             RunAndReport(() => LikedSongs.LoadAsync(Player.Upcoming.ToList()));
     }
 
-    /// <summary>The taskbar and Alt Tab show the title of the window.</summary>
-    private void ShowPlaybackInTitle() =>
+    /// <summary>
+    /// The taskbar and Alt Tab show the title of the window. The song goes first because Windows
+    /// cuts the end of a long one.
+    /// </summary>
+    private void ShowPlaybackInTitle()
+    {
+        var track = Player.IsPlaying ? Player.CurrentTrack : null;
         Text =
-            Player.IsPlaying && Player.CurrentTrack != null
-                ? $"Aura · {Translate("Now playing")}"
-                : "Aura";
+            track == null ? "Aura"
+            : string.IsNullOrEmpty(track.Artist) ? track.Title
+            : $"{track.Title} · {track.Artist}";
+    }
 }

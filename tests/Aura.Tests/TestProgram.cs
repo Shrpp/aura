@@ -10,7 +10,7 @@ internal static class TestProgram
         {
             Console.Error.WriteLine(
                 "Usage: Aura.Tests <output-folder>, --live-lyrics, --soloist-recovery, "
-                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --startup, --long-use=<seconds>, --palette, --guide [language] or --window=<profile-folder> [--demo]"
+                    + "--banner=<file>, --pictures=<folder> [language] [--light], --paint-times, --frame-times, --focus, --startup, --long-use=<seconds>, --palette, --guide [language], --liked [language], --lyrics [language] or --window=<profile-folder> [--demo]"
             );
             return 2;
         }
@@ -61,6 +61,12 @@ internal static class TestProgram
             return 0;
         }
 
+        if (args[0] is "--liked" or "--lyrics")
+        {
+            MainWindow.ShowLikedTour(args.Length > 1 ? args[1] : "en", args[0] == "--lyrics");
+            return 0;
+        }
+
         if (args[0].StartsWith("--banner="))
         {
             Banner.Save(Path.GetFullPath(args[0]["--banner=".Length..]));
@@ -81,6 +87,18 @@ internal static class TestProgram
         if (args[0] == "--frame-times")
         {
             MainWindow.MeasureFrames();
+            return 0;
+        }
+
+        if (args[0] == "--focus")
+        {
+            MainWindow.MeasureFocus();
+            return 0;
+        }
+
+        if (args[0] == "--focus-taker")
+        {
+            MainWindow.ShowFocusTaker();
             return 0;
         }
 

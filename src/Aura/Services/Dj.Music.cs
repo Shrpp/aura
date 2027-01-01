@@ -2,7 +2,8 @@ namespace Aura;
 
 /// <summary>
 /// Keeps the music that the DJ mixes. Gathering it takes about ten requests, and Spotify stops
-/// answering for hours when Aura asks too much. Once a day is enough.
+/// answering for hours when Aura asks too much. Once a day is enough. Liked Songs come whole from
+/// this PC once Aura has read them, and until then from some of their pages.
 /// </summary>
 internal sealed partial class Dj
 {
@@ -71,7 +72,19 @@ internal sealed partial class Dj
         );
     }
 
-    private DjMixer CreateMixer(SavedMusic music, bool likedOnly)
+    /// <summary>The whole list of Liked Songs is on this PC, and the mix was made without it.</summary>
+    internal async Task UseWholeLikedAsync()
+    {
+        int sessionEpoch = Spotify.SessionEpoch;
+        if (DailyMixer != null)
+            await PrepareDailyMixAsync(() => !IsClosed && sessionEpoch == Spotify.SessionEpoch);
+    }
+
+    /// <param name="Numbers">One for each recording, as in <see cref="SavedMusic.Known"/>.</param>
+    private sealed record WholeLiked(int Total, List<Song> Tracks, HashSet<long> Numbers);
+
+    /// <param name="liked">All the Liked Songs, or null when this PC does not have them yet.</param>
+    private DjMixer CreateMixer(SavedMusic music, bool likedOnly, WholeLiked liked)
     {
         // The other groups are Liked Songs and playlists.
         if (!likedOnly)
@@ -82,17 +95,21 @@ internal sealed partial class Dj
                 .ToHashSet();
         var known = music.Known ?? JoinKnown(null, music.Groups);
         var mixer = new DjMixer(Random.Shared, track =>
-            known.Contains(ListeningTaste.GetRecordingNumber(track))
+            ListeningTaste.GetRecordingNumber(track) is var number
+                && (known.Contains(number) || liked?.Numbers.Contains(number) == true)
             || LikedSongs.FindSavedEdition(track) != null
         );
         foreach (MusicGroup group in music.Groups.Where(group => group.IsLiked || !likedOnly))
         {
-            mixer.AddKnown(group.Tracks, group.Affinity, group.Playlist);
+            if (!group.IsLiked || liked == null)
+                mixer.AddKnown(group.Tracks, group.Affinity, group.Playlist);
             if (group.IsLiked)
                 LikedSongs.AddListed(group.Tracks);
         }
+        if (liked != null)
+            mixer.AddLiked(liked.Tracks);
         PoolSize = mixer.Count;
-        LikedSongs.Total = music.LikedTotal;
+        LikedSongs.Total = liked?.Total ?? music.LikedTotal;
         Invalidate();
         return mixer;
     }
@@ -111,32 +128,68 @@ internal sealed partial class Dj
     internal async Task<DjMixer> BuildMixerAsync(bool likedOnly, Func<bool> isCurrent)
     {
         SavedMusic saved = ReadSavedMusic();
+        var liked = await ReadWholeLikedAsync();
+        if (!isCurrent())
+            return null;
+        if (likedOnly && liked != null)
+            return CreateMixer(new(DateTime.Today, liked.Total, []), true, liked);
         if (!likedOnly && saved?.Day == DateTime.Today)
-            return CreateMixer(saved, false);
+            return CreateMixer(saved, false, liked);
         SavedMusic music;
         bool isComplete;
         try
         {
-            (music, isComplete) = await GatherMusicAsync(likedOnly, isCurrent);
+            (music, isComplete) = await GatherMusicAsync(likedOnly, liked != null, isCurrent);
         }
         catch (Exception ex)
             when (saved != null && ex is InvalidOperationException or HttpRequestException)
         {
             // Yesterday's music is better than no DJ.
-            return isCurrent() ? CreateMixer(saved, likedOnly) : null;
+            return isCurrent() ? CreateMixer(saved, likedOnly, liked) : null;
         }
         if (music == null)
             return null;
         music = music with { Known = JoinKnown(saved?.Known, music.Groups) };
+        // The first page also tells what the user liked on the phone.
+        if (
+            liked != null
+            && LikedSongs.MergeFirstPage(
+                liked.Tracks,
+                liked.Total,
+                music.Groups[0].Tracks,
+                music.LikedTotal
+            )
+                is { } merged
+        )
+        {
+            if (music.LikedTotal != liked.Total)
+                await LikedSongs.SaveAsync(music.LikedTotal, merged);
+            if (!isCurrent())
+                return null;
+            liked = liked with { Total = music.LikedTotal, Tracks = merged };
+        }
         if (!likedOnly && isComplete)
             SaveMusic(music);
         else if (!isComplete && saved != null)
             music = saved;
-        return CreateMixer(music, likedOnly);
+        return CreateMixer(music, likedOnly, liked);
     }
+
+    /// <summary>In another thread, because thousands of songs would stop the window.</summary>
+    private Task<WholeLiked> ReadWholeLikedAsync() =>
+        Task.Run(() =>
+            LikedSongs.ReadSaved() is { Tracks.Count: > 0 } saved
+                ? new WholeLiked(
+                    saved.Total,
+                    saved.Tracks,
+                    saved.Tracks.Select(ListeningTaste.GetRecordingNumber).ToHashSet()
+                )
+                : null
+        );
 
     private async Task<(SavedMusic Music, bool IsComplete)> GatherMusicAsync(
         bool likedOnly,
+        bool hasWholeLiked,
         Func<bool> isCurrent
     )
     {
@@ -188,7 +241,11 @@ internal sealed partial class Dj
             Enumerable
                 .Range(1, Math.Clamp(pageCount - 1, 0, 2000))
                 .OrderBy(_ => Random.Shared.Next())
-                .Take(likedOnly ? 5 : 3)
+                .Take(
+                    hasWholeLiked ? 0
+                    : likedOnly ? 5
+                    : 3
+                )
                 .Select(page => Spotify.TrySendAsync(likedPath + page * pageSize))
         );
         if (!isCurrent())

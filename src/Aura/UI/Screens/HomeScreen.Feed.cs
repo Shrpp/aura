@@ -20,6 +20,7 @@ internal sealed partial class HomeScreen
         Window.Releases.Forget();
         ServiceSecret.Delete(Dj.SavedMusicFile);
         LikedSongs.ForgetSaved();
+        Window.LikedReader.Forget();
         TrackListScreen.ForgetSavedCharts();
         Window.GenreReader.Forget();
         Window.KnownMusic.Forget();

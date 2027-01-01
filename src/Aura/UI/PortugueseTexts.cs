@@ -160,6 +160,7 @@ internal static class PortugueseTexts
             "O Soloist fechou. Confira sua chave e inicie de novo.",
         ["Linked and chosen as the output"] = "Vinculado e escolhido como saída",
         ["Linked. Another output is chosen now"] = "Vinculado. Agora outra saída está escolhida",
+        ["Waiting for Spotify"] = "Esperando o Spotify",
         ["Waiting for Spotify to find Aura PC"] = "Esperando o Spotify encontrar o Aura PC",
         ["Soloist is stopped"] = "O Soloist está parado",
         ["Soloist is installed. Your personal key is missing"] =

@@ -425,6 +425,7 @@ internal sealed partial class MainWindow
         TestSpeedAndLists(Check);
         TestRasters(Check);
         TestRequests(Check);
+        TestLikedReader(Check);
         TestLimits(Check, dir);
         TestConveniences(Check);
         TestListEditing(Check);

@@ -77,7 +77,9 @@ The heart is checked with Spotify when a search loads and when the song changes.
 
 ### Liked Songs on this PC
 
-Once the whole list has loaded, Aura keeps it encrypted. Next time it opens at once and only asks for what is new.
+The first time you open **Liked Songs**, Aura reads the whole list in the background, a little under 50 songs per second. You can go to other pages meanwhile, and if you close Aura it continues the next time. The list stays encrypted on this PC. After that it opens at once and only asks for what is new. If you remove songs on the phone, Aura reads it again when you open the page.
+
+The DJ and **Shuffle** need that list to choose from all your Liked Songs. Until it is complete, they use a part of it.
 
 ### The heart and other editions
 
@@ -162,6 +164,8 @@ Then turn on **Use equalizer**, choose a preset or drag the ten points. If music
 **Now playing** brings the cover and the lyrics together. Press the title, the microphone or Ctrl + L. If there are timings, Aura highlights the current line and, when available, the words as they are sung. Press a line to jump to that moment. If you scroll, Aura returns to the current line after three seconds. If there is only text, you can read it at your own pace.
 
 **Full screen** shows only the cover and the lyrics, larger, for a television or a second monitor. Press **F11** or the button at the top right of Now playing. It opens on the screen where the window is. The player and the pointer leave after a moment and return when you move the mouse. The screen stays on while music plays. Esc returns to the page where you were.
+
+Behind the lyrics there are clouds with the colours of the cover. They move with the music and stop in pause. In **Settings → Appearance** you can make them softer or turn off the light of the cover. If Windows has its animation effects off, they stay still.
 
 The **mini player** (Ctrl + M) shows the line that is sung while a song with timings plays. Move the pointer over it to see the controls. In pause, or without timed lyrics, the controls stay. You can turn it off in **Settings → Lyrics**.
 

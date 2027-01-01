@@ -128,10 +128,29 @@ internal sealed partial class TrackListScreen
         return true;
     }
 
+    /// <summary>The songs appear as they are read, without scrolling to the end.</summary>
+    internal void ShowLikedProgress(LikedReader.Progress progress)
+    {
+        if (
+            Window.Page != Page.Liked
+            || Window.IsLoadingTracks
+            || progress.Offset <= Window.TrackOffset
+        )
+            return;
+        Window.Tracks.Clear();
+        Window.Tracks.AddRange(progress.Tracks);
+        Window.TrackOffset = progress.Offset;
+        TrackTotal = LikedSongs.Total = progress.Total;
+        Window.HasMoreTracks = progress.Offset < progress.Total;
+    }
+
     /// <summary>Saves the list once it is complete.</summary>
     internal void SaveLiked()
     {
-        if (Window.Page == Page.Liked && !Window.HasMoreTracks && Window.Tracks.Count > 0)
-            LikedSongs.Save(TrackTotal, Window.Tracks.ToList());
+        if (Window.Page != Page.Liked || Window.HasMoreTracks || Window.Tracks.Count == 0)
+            return;
+        int total = TrackTotal;
+        var tracks = Window.Tracks.ToList();
+        RunAndReport(() => LikedSongs.SaveAsync(total, tracks));
     }
 }

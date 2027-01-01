@@ -175,7 +175,7 @@ internal sealed partial class MainWindow
         SlowServer server = new SlowServer();
         using var likes = new LikedSongs(new SpotifyClient(server), true, () => null, () => []);
         var liked = CreateListSong("a", "One") with { Isrc = "ONE" };
-        likes.Save(1, [liked]);
+        Pump(likes.SaveAsync(1, [liked]));
         using var opened = new LikedSongs(new SpotifyClient(server), true, () => null, () => []);
         bool wasUnknown = opened.FindSavedEdition(liked) == null;
         Pump(opened.PrepareAsync());

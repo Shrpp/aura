@@ -142,7 +142,12 @@ internal sealed partial class MainWindow
             else if (Page == Page.Artist)
                 RunAndReport(ArtistScreen.LoadAsync);
             if (Page is Page.Liked or Page.Playlist or Page.Album)
-                RunAndReport(isRemembered ? TrackListScreen.RefreshAsync : LoadTrackPageAsync);
+                RunAndReport(async () =>
+                {
+                    await (isRemembered ? TrackListScreen.RefreshAsync() : LoadTrackPageAsync());
+                    if (Page == Page.Liked && HasMoreTracks && !IsTestMode)
+                        await LikedReader.ReadAsync();
+                });
             // Going back shows what was there. Only a new visit asks Spotify again.
             if (visit != null && Page == Page.Playlists && Library.Playlists.Items.Count > 0) { }
             else if (PageItems != null && (Page != Page.Playlists || !PageItems.IsLoading))

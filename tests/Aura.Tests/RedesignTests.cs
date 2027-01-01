@@ -440,10 +440,20 @@ internal sealed partial class MainWindow
         window.ChangeSetting(() => window.Settings.InterfacePercent = 100);
         window.ChangeSetting(() => window.Settings.Language = "en");
         window.Player.SetPlaybackState(new("spotify:track:a", "A", "Artist", 60000), 0, true);
-        bool isEnglish = Translate("Settings") == "Settings" && window.Text == "Aura · Now playing";
+        bool showsSong = window.Text == "A · Artist";
+        window.Player.SetPlaybackState(new("spotify:track:b", "B", "", 60000), 0, true);
+        bool showsNext = window.Text == "B";
+        window.Player.IsPlaying = false;
+        window.OnClockTick();
+        check(
+            showsSong && showsNext && window.Text == "Aura",
+            "the taskbar shows the song that plays, and Aura when it is paused"
+        );
+        window.Player.SetPlaybackState(new("spotify:track:a", "A", "Artist", 60000), 0, true);
+        bool isEnglish = Translate("Settings") == "Settings";
         window.ChangeSetting(() => window.Settings.Language = "es");
         check(
-            isEnglish && Translate("Settings") == "Ajustes" && window.Text == "Aura · Sonando",
+            isEnglish && Translate("Settings") == "Ajustes",
             "the language changes without restarting"
         );
         window.ChangeSetting(() => window.Settings.Language = "en");
@@ -709,6 +719,39 @@ internal sealed partial class MainWindow
             "without music it has the colour of the text"
         );
         window.Player.CurrentTrack = track;
+        TestClouds(check);
+        check(
+            ProcessSpeed.SetFull(true) && ProcessSpeed.SetFull(false),
+            "Windows accepts that Aura keeps its speed without the focus"
+        );
+    }
+
+    private static void TestClouds(Action<bool, string> check)
+    {
+        using var clouds = new Clouds(16, 1.5f);
+        int[] GetPixels(float seconds, (int Main, int Second) colors)
+        {
+            clouds.Render(60, 60, seconds, colors);
+            return
+            [
+                .. Enumerable
+                    .Range(0, 36)
+                    .Select(i =>
+                        clouds.Picture.GetPixel(5 + i % 6 * 10, 5 + i / 6 * 10).ToArgb() & 0xffffff
+                    ),
+            ];
+        }
+        var first = GetPixels(10, Clouds.RestColors);
+        check(
+            first.SequenceEqual(GetPixels(10, Clouds.RestColors))
+                && !first.SequenceEqual(GetPixels(14, Clouds.RestColors)),
+            "the clouds only change with time"
+        );
+        check(
+            GetPixels(10, Clouds.Prepare((0xffffff, 0xffff80)))
+                .All(color => Backdrop.GetLuminance(color) < .4),
+            "with a white cover the clouds stay dark enough for a white heart"
+        );
     }
 
     private static void TestConfirmedSetting(
@@ -930,14 +973,29 @@ internal sealed partial class MainWindow
         NowPlayingScreen.SongLyrics.TrackId = Player.CurrentTrack.Id;
         // As if the DJ were playing, so that its record turns.
         Player.Source = new(PlaybackSource.DjName, null, [.. _demoSongs]);
-        Player.PositionMs = 0;
-        Player.PositionUpdatedAt = NowMs;
-        Invalidate();
+        Player.SetPlaybackState(Player.CurrentTrack, 0, true);
     }
 
     internal static void MeasurePaintTimes()
     {
         const int frames = 60;
+        foreach (
+            var (name, columns, width, height) in new[]
+            {
+                ("lyrics", 30, 1755, 1137),
+                ("cover", 44, 338, 338),
+                ("DJ", 16, 54, 54),
+            }
+        )
+        {
+            using var clouds = new Clouds(columns, 2);
+            for (int i = 0; i < 100; i++)
+                clouds.Render(width, height, i, Clouds.RestColors);
+            var clock = Stopwatch.StartNew();
+            for (int i = 0; i < 100; i++)
+                clouds.Render(width, height, i, Clouds.RestColors);
+            Console.WriteLine($"clouds, {name}: {clock.Elapsed.TotalMilliseconds / 100:0.00} ms");
+        }
         using var window = new MainWindow(true, false, new SpotifyClient(new FakeSpotifyServer()));
         window.FillWithDemoMusic();
         window.NowPlayingScreen.SongLyrics.Current = LyricsFile.Parse(TimedLyricsFile);

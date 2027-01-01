@@ -79,7 +79,7 @@ internal static class CoverLight
         .299f * red + .587f * green + .114f * blue;
 
     /// <summary>Four weights of a cubic B-spline, which never shows the grid.</summary>
-    private static void SetWeights(float fraction, Span<float> weights)
+    internal static void SetWeights(float fraction, Span<float> weights)
     {
         float rest = 1 - fraction;
         weights[0] = rest * rest * rest / 6;
