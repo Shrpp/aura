@@ -946,6 +946,6 @@ internal static class SpanishTexts
         ["We read the rhythm of what you play to spot the mix."] =
             "Analizamos el ritmo de lo que escuchas para detectar el mix.",
         ["Spotify doesn't confirm it, so it isn't 100% reliable."] =
-            "Spotify no lo confirma, así que no es 100 % fiable.",
+            "Spotify no lo confirma, así que no es 100% fiable.",
     };
 }
