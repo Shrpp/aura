@@ -1,46 +1,25 @@
 namespace Aura;
 
 /// <summary>
-/// Marks what Spotify mixes: two songs that cross, drawn as an infinity with the colours of
-/// Spotify. It goes before the artist of a song or the author of a playlist.
+/// Marks what Spotify mixes: a hollow ring with the greens of Spotify. It goes before the artist
+/// of a song or the author of a playlist.
 /// </summary>
 internal sealed class MixLabel(MainWindow window) : AppScreen(window)
 {
-    private const int CurvePoints = 48;
-
-    /// <summary>Green, blue, violet, pink, orange and yellow.</summary>
-    private static readonly int[] DarkColors =
-    [
-        0x1ed760,
-        0x2fb9ff,
-        0x9a6bff,
-        0xf549a8,
-        0xff6a3d,
-        0xffc933,
-    ];
+    /// <summary>From the light side of the ring to the dark one.</summary>
+    private static readonly int[] DarkColors = [0x8dffb5, 0x1ed760, 0x0f7f39];
 
     /// <summary>The same ones, dark enough to be seen on white.</summary>
-    private static readonly int[] LightColors =
-    [
-        0x0f9f43,
-        0x0a84cf,
-        0x6d3fe0,
-        0xd11f83,
-        0xd9430f,
-        0xb97d00,
-    ];
-
-    /// <summary>The ends of the curve are narrow, so their colours take more room.</summary>
-    private static readonly float[] ColorPositions = [0, .32f, .5f, .66f, .8f, 1];
+    private static readonly int[] LightColors = [0x35cf6c, 0x169c46, 0x07552a];
 
     /// <param name="middle">The centre of the line of text that follows.</param>
     /// <param name="size">The size of that text.</param>
     /// <returns>How much room it took, with its margin.</returns>
     internal float Draw(float x, float middle, float size, bool showsName = false)
     {
-        float iconWidth = size * 1.75f;
+        float iconWidth = size;
         float width = iconWidth;
-        DrawInfinity(x, middle, iconWidth, size * .8f);
+        DrawRing(x, middle, iconWidth);
         if (showsName)
         {
             string name = Translate("Mix");
@@ -59,32 +38,27 @@ internal sealed class MixLabel(MainWindow window) : AppScreen(window)
         return width + size * (showsName ? .9f : .6f);
     }
 
-    private void DrawInfinity(float x, float middle, float width, float height)
+    private void DrawRing(float x, float middle, float size)
     {
-        float thickness = height * .19f;
-        float radiusX = (width - thickness) / 2;
-        float radiusY = (height - thickness) / 2;
-        var points = new PointF[CurvePoints];
-        for (int i = 0; i < CurvePoints; i++)
-        {
-            double angle = 2 * Math.PI * i / CurvePoints;
-            points[i] = new(
-                x + width / 2 + radiusX * (float)Math.Cos(angle),
-                middle + radiusY * (float)Math.Sin(2 * angle)
-            );
-        }
+        float thickness = size * .2f;
         var colors = IsLight ? LightColors : DarkColors;
-        // A little wider than the drawing, because a gradient starts again at its edge.
-        var area = new RectangleF(x - 1, middle - height, width + 2, height * 2);
-        using var brush = new LinearGradientBrush(area, Color.Black, Color.Black, 0f)
+        // A little larger than the ring, because a gradient starts again at its edge.
+        var area = new RectangleF(x - 1, middle - size / 2 - 1, size + 2, size + 2);
+        using var brush = new LinearGradientBrush(area, Color.Black, Color.Black, 45f)
         {
             InterpolationColors = new ColorBlend
             {
                 Colors = [.. colors.Select(ToColor)],
-                Positions = ColorPositions,
+                Positions = [0, .5f, 1],
             },
         };
-        using var pen = new Pen(brush, thickness) { LineJoin = LineJoin.Round };
-        Canvas.Graphics.DrawClosedCurve(pen, points);
+        using var pen = new Pen(brush, thickness);
+        Canvas.Graphics.DrawEllipse(
+            pen,
+            x + thickness / 2,
+            middle - size / 2 + thickness / 2,
+            size - thickness,
+            size - thickness
+        );
     }
 }
