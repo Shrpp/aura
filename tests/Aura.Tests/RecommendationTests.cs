@@ -406,7 +406,7 @@ internal sealed partial class MainWindow
                 && new MixedPlaylists().Contains(new MediaItem("list", "My list")),
             "a song at another speed tells that Spotify mixes its playlist, and Aura does not fade it"
         );
-        for (int i = 0; i < 11; i++)
+        for (int i = 0; i < 39; i++)
         {
             soloist.State = Describe("plain" + i, true);
             Pump(window.Player.SyncAsync(true));
@@ -417,7 +417,7 @@ internal sealed partial class MainWindow
         Pump(window.Player.SyncAsync(true));
         check(
             isKept && !window.Player.IsMixing && window.Fader.FadesTracks,
-            "after twelve changes at the normal speed the playlist is not mixed any more"
+            "after forty changes at the normal speed the playlist is not mixed any more"
         );
         mixed.Learn("spotify:album:x", 1.07, true);
         mixed.Learn("spotify:playlist:x", 1.07, true);

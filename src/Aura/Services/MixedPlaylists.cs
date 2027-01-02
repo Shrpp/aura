@@ -10,10 +10,10 @@ internal sealed class MixedPlaylists
     private const string PlaylistPrefix = "spotify:playlist:";
 
     /// <summary>
-    /// Most changes keep the normal speed: two of every three in the one that was measured. After this many changes in a row at the normal
+    /// Most changes keep the normal speed: six of every seven in the one that was measured. After this many changes in a row at the normal
     /// speed, the user probably turned Mix off.
     /// </summary>
-    private const int ChangesToForget = 12;
+    private const int ChangesToForget = 40;
 
     /// <summary>Less than this is only the rounding of a number.</summary>
     private const double SmallestDifference = .001;

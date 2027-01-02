@@ -249,7 +249,7 @@ OK   the volume follows the slider before it is released
 OK   the volume of the release is the last one that arrives
 OK   the volume chosen on this PC is kept for the next start
 OK   a song at another speed tells that Spotify mixes its playlist, and Aura does not fade it
-OK   after twelve changes at the normal speed the playlist is not mixed any more
+OK   after forty changes at the normal speed the playlist is not mixed any more
 OK   only playlists are mixed, and signing out forgets them
 OK   the queue completes a track that Spotify names in another way
 OK   music that moved to another device stops here
