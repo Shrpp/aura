@@ -181,7 +181,7 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
         float describedY = bottom - 82 - loadingHeight;
         float mixWidth =
             Window.Page == Page.Playlist && Library.Mixed.Contains(Window.CurrentItem)
-                ? Window.MixLabel.Draw(x, describedY + 12, 15)
+                ? Window.MixLabel.Draw(x, describedY + 12, 15, showsName: true)
                 : 0;
         Canvas.DrawLabel(
             DescribeList(),

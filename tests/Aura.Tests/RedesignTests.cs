@@ -862,6 +862,9 @@ internal sealed partial class MainWindow
         window.Library.Mixed.Learn(mixedUri, 1.07, true);
         window.Player.ContextUri = mixedUri;
         save("demo-mix", false);
+        window.Widgets.Pointer = new(330, 265);
+        save("demo-mix-hover", false);
+        window.Widgets.Pointer = new(-1, -1);
         save("demo-mix-compact", true);
         var listPage = window.Page;
         window.Page = Page.NowPlaying;

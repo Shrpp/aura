@@ -953,6 +953,9 @@ internal static class FrenchTexts
             "Spotify ne répond pas. Aura réessaie toutes les 15 secondes.",
         ["This page will load by itself."] = "Cette page se chargera toute seule.",
         ["Mix"] = "Mix",
-        ["Spotify mixes the songs of this playlist"] = "Spotify mixe les titres de cette playlist",
+        ["We read the rhythm of what you play to spot the mix."] =
+            "Nous analysons le rythme de ce que vous écoutez pour repérer le mix.",
+        ["Spotify doesn't confirm it, so it isn't 100% reliable."] =
+            "Spotify ne le confirme pas, donc ce n'est pas fiable à 100 %.",
     };
 }
