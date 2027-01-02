@@ -48,6 +48,7 @@ internal sealed partial class HomeScreen
         int sessionEpoch = Spotify.SessionEpoch;
         bool IsCurrent() => !IsDisposed && sessionEpoch == Spotify.SessionEpoch;
         _isLoadingHome = true;
+        int failures = Spotify.FailureCount;
         LoadFeaturedCovers();
         try
         {
@@ -56,6 +57,9 @@ internal sealed partial class HomeScreen
             RunAndReport(() => LoadNewsAsync(IsCurrent));
             await LoadRecentAsync(IsCurrent);
             await Dj.PrepareDailyMixAsync(IsCurrent);
+            // The rest has to wait for the connection, which loads Home again when it returns.
+            if (Spotify.FailureCount != failures)
+                return;
             if (!Dj.HasTodaysSuggestions)
             {
                 await Task.Delay(SuggestionsDelayMs);
@@ -99,7 +103,8 @@ internal sealed partial class HomeScreen
         JsonNode history = Spotify.CanReadRecent
             ? await Spotify.TrySendAsync("me/player/recently-played?limit=50")
             : null;
-        if (!isCurrent())
+        // Without an answer, what was there is better than nothing.
+        if (!isCurrent() || history == null && RecentItems.Count > 0)
             return;
         Dj.RememberHeard(ParseHeard(history));
         var items = ParseRecentItems(history, KnownPlaylists);

@@ -286,6 +286,8 @@ internal sealed class SpotifyClient
                 && sessionEpoch == SessionEpoch
             )
                 Forget();
+            if ((int)response.StatusCode >= 500)
+                throw new SpotifyFaultException((int)response.StatusCode);
             throw new InvalidOperationException(
                 Translate(
                     "Spotify didn't authorise the session. Check the Client ID and redirect URI."
@@ -434,6 +436,8 @@ internal sealed class SpotifyClient
             );
         if (status == 404 && path.StartsWith("me/player") && method != "GET")
             throw new NoOutputException();
+        if (status >= 500)
+            throw new SpotifyFaultException(status);
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException(
                 status switch
@@ -457,6 +461,10 @@ internal sealed class SpotifyClient
     }
 
     private int _failuresInARow;
+    private int _failureCount;
+
+    /// <summary>How many requests got no useful answer since Aura opened.</summary>
+    internal int FailureCount => _failureCount;
 
     /// <summary>One failure alone is usual. Any answer that is not a fault of Spotify ends it.</summary>
     internal bool SeemsDown => Connected && _failuresInARow >= 2;
@@ -471,7 +479,7 @@ internal sealed class SpotifyClient
         {
             var response = await sending;
             if ((int)response.StatusCode >= 500)
-                Interlocked.Increment(ref _failuresInARow);
+                NoteFailure();
             else
                 _failuresInARow = 0;
             return response;
@@ -481,9 +489,15 @@ internal sealed class SpotifyClient
                 && !cancellationToken.IsCancellationRequested
             )
         {
-            Interlocked.Increment(ref _failuresInARow);
+            NoteFailure();
             throw;
         }
+    }
+
+    private void NoteFailure()
+    {
+        Interlocked.Increment(ref _failuresInARow);
+        Interlocked.Increment(ref _failureCount);
     }
 
     /// <summary>A small real request, because the servers can answer while the service fails.</summary>

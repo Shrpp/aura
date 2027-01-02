@@ -14,6 +14,7 @@ internal sealed partial class MainWindow
         TestUpdate(check, dir);
         TestUpdateFeed(check, dir);
         TestSpotifyDown(check);
+        TestOffline(check);
         TestSoloistSignature(check, dir);
     }
 

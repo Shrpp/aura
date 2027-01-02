@@ -950,5 +950,11 @@ internal static class GermanTexts
         ["Spotify is having issues"] = "Spotify hat Probleme",
         ["Spotify isn't responding. Aura tries again every 15 seconds."] =
             "Spotify antwortet nicht. Aura versucht es alle 15 Sekunden erneut.",
+        ["This page will load by itself."] = "Diese Seite lädt von selbst.",
+        ["Mix"] = "Mix",
+        ["We read the rhythm of what you play to spot the mix."] =
+            "Wir analysieren den Rhythmus deiner Musik, um den Mix zu erkennen.",
+        ["Spotify doesn't confirm it, so it isn't 100% reliable."] =
+            "Spotify bestätigt das nicht, also ist es nicht zu 100 % sicher.",
     };
 }

@@ -306,9 +306,10 @@ internal sealed partial class MainWindow
         Directory.CreateDirectory(Path.GetDirectoryName(portFile));
         using FakeSoloistServer soloist = new FakeSoloistServer();
         File.WriteAllText(portFile, soloist.Port.ToString());
-        string Describe(string id, bool isActive) =>
-            """{"type":"playback_state","status":"playing","is_active":ACTIVE,"volume":40,"options":{"repeat":"off","shuffle":false},"context":{"uri":"spotify:playlist:list"},"position":{"position_ms":5000},"item":{"uri":"spotify:track:ID","decorations":{"identity":{"name":"Tide"},"playback":{"duration_ms":200000},"creators":[{"entity":{"uri":"spotify:artist:y","decorations":{"identity":{"name":"Moon"}}}}]}}}"""
+        string Describe(string id, bool isActive, string speed = "1") =>
+            """{"type":"playback_state","status":"playing","is_active":ACTIVE,"volume":40,"options":{"repeat":"off","shuffle":false,"playback_speed":SPEED},"context":{"uri":"spotify:playlist:list"},"position":{"position_ms":5000},"item":{"uri":"spotify:track:ID","decorations":{"identity":{"name":"Tide"},"playback":{"duration_ms":200000},"creators":[{"entity":{"uri":"spotify:artist:y","decorations":{"identity":{"name":"Moon"}}}}]}}}"""
                 .Replace("ACTIVE", isActive ? "true" : "false")
+                .Replace("SPEED", speed)
                 .Replace("ID", id);
         SlowServer server = new SlowServer();
         using var window = new MainWindow(
@@ -391,6 +392,42 @@ internal sealed partial class MainWindow
             window.Settings.ReceiverVolume == window.Player.Volume,
             "the volume chosen on this PC is kept for the next start"
         );
+
+        var mixed = window.Library.Mixed;
+        window.Settings.FadeSeconds = 2;
+        bool fadedBefore = window.Fader.FadesTracks && !window.Player.IsMixing;
+        soloist.State = Describe("one", true, "1.0756710767745972");
+        Pump(window.Player.SyncAsync(true));
+        check(
+            fadedBefore
+                && window.Player.IsMixing
+                && !window.Fader.FadesTracks
+                && window.Player.Speed > 1.07
+                && new MixedPlaylists().Contains(new MediaItem("list", "My list")),
+            "a song at another speed tells that Spotify mixes its playlist, and Aura does not fade it"
+        );
+        for (int i = 0; i < 39; i++)
+        {
+            soloist.State = Describe("plain" + i, true);
+            Pump(window.Player.SyncAsync(true));
+            Pump(window.Player.SyncAsync(true));
+        }
+        bool isKept = window.Player.IsMixing;
+        soloist.State = Describe("plain", true);
+        Pump(window.Player.SyncAsync(true));
+        check(
+            isKept && !window.Player.IsMixing && window.Fader.FadesTracks,
+            "after forty changes at the normal speed the playlist is not mixed any more"
+        );
+        mixed.Learn("spotify:album:x", 1.07, true);
+        mixed.Learn("spotify:playlist:x", 1.07, true);
+        window.Library.Reset();
+        check(
+            !mixed.Contains("spotify:album:x")
+                && !new MixedPlaylists().Contains("spotify:playlist:x"),
+            "only playlists are mixed, and signing out forgets them"
+        );
+        window.Settings.FadeSeconds = 0;
 
         soloist.State = Describe("three", true);
         Pump(window.Player.SyncAsync(true));

@@ -18,6 +18,13 @@ internal sealed class NoOutputException : InvalidOperationException
         : base(Translate("Choose an output in Devices.")) { }
 }
 
+/// <summary>Spotify answers that it is the one that fails.</summary>
+internal sealed class SpotifyFaultException : InvalidOperationException
+{
+    internal SpotifyFaultException(int status)
+        : base(Translate("Spotify couldn't complete the request (") + status + ").") { }
+}
+
 /// <summary>Spotify refuses one kind of request until a given time.</summary>
 internal sealed class RateLimitedException : InvalidOperationException
 {

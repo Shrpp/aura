@@ -11,8 +11,10 @@ Everything is in `%LOCALAPPDATA%\AuraMusic`.
 | Spotify session | Not asking you to sign in every time | Yes | Yes |
 | Last song, position and queue | Continuing where you left off | Yes | Yes |
 | Taste learned by the DJ, with what you played lately and numbers that identify the songs you know | Choosing the mix and telling new songs from known ones | Yes | Yes |
+| Your playlists, saved albums and artists that you follow, with the identifier of your account | Showing your collection at once and without a connection | Yes | Yes |
 | Liked Songs, new releases and their songs, suggested songs, what Home showed last and Spotify playlists you opened | Opening sooner and asking Spotify less | Yes | Yes |
 | Recent searches and what you opened from them | Showing them in Search | Yes | Yes |
+| Which of your playlists Spotify mixes | Showing **Mix** on them and leaving out the fade of Aura | Yes | Yes |
 | Which version of each playlist you saw last | Marking the ones that changed | Yes | Yes |
 | Covers and the picture of your account, up to 24 MB and seven days | Avoiding flicker | No | No. Clear them in **Settings → On this PC** |
 | Preferences and last volume of Aura PC | Remembering your settings | No | No |

@@ -1,7 +1,7 @@
 namespace Aura;
 
 /// <summary>The playlists, albums and artists of the user.</summary>
-internal sealed class Library
+internal sealed partial class Library
 {
     private const int PageSize = 50;
 
@@ -14,7 +14,10 @@ internal sealed class Library
         Albums = new(ReadAlbumsAsync);
         Artists = new(ReadArtistsAsync);
         foreach (var list in new[] { Playlists, Albums, Artists })
+        {
             list.Changed += () => Changed?.Invoke();
+            list.Read += Save;
+        }
     }
 
     internal event Action Changed;
@@ -28,6 +31,8 @@ internal sealed class Library
 
     internal PlaylistVersions Versions { get; } = new();
 
+    internal MixedPlaylists Mixed { get; } = new();
+
     internal bool IsSaving { get; private set; }
 
     internal void Reset()
@@ -37,6 +42,8 @@ internal sealed class Library
         Artists.Reset();
         Saved.Clear();
         Versions.Forget();
+        Mixed.Forget();
+        ForgetSaved();
     }
 
     /// <summary>The playlist as the library has it now. A page can keep an earlier copy.</summary>

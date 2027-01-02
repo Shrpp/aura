@@ -178,7 +178,20 @@ internal sealed partial class TrackListScreen(MainWindow window) : AppScreen(win
             15,
             InkColor
         );
-        Canvas.DrawLabel(DescribeList(), x, bottom - 82 - loadingHeight, width, 24, 15, MutedColor);
+        float describedY = bottom - 82 - loadingHeight;
+        float mixWidth =
+            Window.Page == Page.Playlist && Library.Mixed.Contains(Window.CurrentItem)
+                ? Window.MixLabel.Draw(x, describedY + 12, 15, showsName: true)
+                : 0;
+        Canvas.DrawLabel(
+            DescribeList(),
+            x + mixWidth,
+            describedY,
+            width - mixWidth,
+            24,
+            15,
+            MutedColor
+        );
         if (loading > 0)
             DrawLoadedPart(x, bottom - 70, width, loading);
         bool isPlayingHere = IsPlayingThisList && Player.IsPlaying;

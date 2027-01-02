@@ -946,5 +946,11 @@ internal static class PortugueseTexts
         ["Spotify is having issues"] = "O Spotify está com problemas",
         ["Spotify isn't responding. Aura tries again every 15 seconds."] =
             "O Spotify não responde. O Aura tenta de novo a cada 15 segundos.",
+        ["This page will load by itself."] = "Esta página vai carregar sozinha.",
+        ["Mix"] = "Mix",
+        ["We read the rhythm of what you play to spot the mix."] =
+            "Analisamos o ritmo do que você ouve para detectar o mix.",
+        ["Spotify doesn't confirm it, so it isn't 100% reliable."] =
+            "O Spotify não confirma, então não é 100% confiável.",
     };
 }

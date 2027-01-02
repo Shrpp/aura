@@ -192,10 +192,28 @@ internal sealed partial class Notices(MainWindow window) : AppScreen(window)
             _ => Translate("Couldn't update Spotify. Choose the song again."),
         };
 
-    internal void ShowError(Exception ex)
+    /// <summary>What fails without a connection, or while Spotify does not work.</summary>
+    private static bool IsConnectionFault(Exception ex) =>
+        ex
+            is HttpRequestException
+                or SpotifyFaultException
+                or OperationCanceledException { InnerException: TimeoutException };
+
+    /// <summary>
+    /// While the top bar says that there is no connection, only what the user just pressed gets its
+    /// own notice. Otherwise every request in the background would repeat the same.
+    /// </summary>
+    internal async void ShowError(Exception ex)
     {
         if (IsDisposed)
             return;
+        if (IsConnectionFault(ex))
+        {
+            bool isUserWaiting = Window.IsUserWaiting;
+            await Window.ConnectionPill.LookNowAsync();
+            if (IsDisposed || Window.ConnectionPill.State != Connection.Fine && !isUserWaiting)
+                return;
+        }
         // Several reads in the background meet the same limit.
         if (ex is RateLimitedException)
         {

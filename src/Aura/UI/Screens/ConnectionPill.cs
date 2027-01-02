@@ -18,7 +18,7 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
 
     private long _nextCheckAt;
     private long _nextSpotifyCheckAt;
-    private bool _isChecking;
+    private Task _looking = Task.CompletedTask;
 
     internal Connection State { get; private set; }
 
@@ -27,30 +27,30 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
         // Nobody sees it in a minimised window, and coming back checks at once.
         if (
             IsTestMode
-            || _isChecking
+            || !_looking.IsCompleted
             || now < _nextCheckAt
             || !Window.Visible
             || Window.WindowState == FormWindowState.Minimized
         )
             return;
         _nextCheckAt = now + CheckMs;
-        RunAndReport(LookAsync);
+        RunAndReport(LookNowAsync);
+    }
+
+    /// <summary>A request failed, so there is no need to wait for the next turn to know why.</summary>
+    internal Task LookNowAsync()
+    {
+        if (!IsTestMode && _looking.IsCompleted)
+            _looking = LookAsync();
+        return _looking;
     }
 
     private async Task LookAsync()
     {
-        _isChecking = true;
-        try
-        {
-            bool isOnline = await Task.Run(InternetCheck.IsOnlineAsync);
-            var state = isOnline ? await LookAtSpotifyAsync() : Connection.Offline;
-            if (!IsDisposed)
-                Show(state);
-        }
-        finally
-        {
-            _isChecking = false;
-        }
+        bool isOnline = await Task.Run(InternetCheck.IsOnlineAsync);
+        var state = isOnline ? await LookAtSpotifyAsync() : Connection.Offline;
+        if (!IsDisposed)
+            Show(state);
     }
 
     /// <summary>It sends nothing while the usual requests of Aura go well.</summary>
@@ -74,6 +74,29 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
         Invalidate();
     }
 
+    /// <summary>Takes the place of an empty page, which will fill when the connection returns.</summary>
+    internal bool DrawNotice(float y)
+    {
+        if (State == Connection.Fine)
+            return false;
+        Canvas.DrawLabel(Label, ContentLeft, y, ContentWidth, 26, 17, InkColor, 1);
+        Canvas.DrawLabel(
+            Translate("This page will load by itself."),
+            ContentLeft,
+            y + 28,
+            ContentWidth,
+            24,
+            14,
+            MutedColor
+        );
+        return true;
+    }
+
+    private string Label =>
+        State == Connection.Offline
+            ? Translate("No connection")
+            : Translate("Spotify is having issues");
+
     /// <returns>The width it used, with the space to the next control.</returns>
     internal float Draw(float right)
     {
@@ -81,9 +104,7 @@ internal sealed class ConnectionPill(MainWindow window) : AppScreen(window)
             return 0;
         const float y = 15;
         bool isOffline = State == Connection.Offline;
-        string label = isOffline
-            ? Translate("No connection")
-            : Translate("Spotify is having issues");
+        string label = Label;
         float width = Canvas.MeasureText(label, 13, 1) + 46;
         float x = right - width;
         Canvas.FillGlass(x, y, width, Height, .1f, Height / 2);
